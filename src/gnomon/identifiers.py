@@ -46,6 +46,18 @@ SEGMENT = r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*"
 #: A segment still holding the placeholder of a template, such as ``TOPIC`` in ``quest.TOPIC.NAME``.
 PLACEHOLDER_SEGMENT = re.compile(r"(?:^|\.)[A-Z][A-Z0-9_]*(?:\.|$)")
 
+#: The identifier of a repository in a logical target, as the definition ``repository-id`` of the
+#: addressing schema of Anagraphe states it; a whole value matches, through ``fullmatch``.
+REPOSITORY_ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+
+#: The identifier of a record in a logical target, as the definition ``record-id`` of the addressing
+#: schema of Anagraphe states it. Every dotted identifier of a Gnomon record matches it.
+RECORD_ID = re.compile(r"[a-z0-9]+(?:[._-][a-z0-9]+)*")
+
+#: The identifier of a unit in a logical target, as the definition ``unit-id`` of the addressing
+#: schema of Anagraphe states it.
+UNIT_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
+
 
 def identifier_pattern(prefix: str) -> str:
     """Return the pattern of a record identifier that opens on ``prefix``.

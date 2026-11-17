@@ -543,13 +543,40 @@ def record_kinds() -> dict[str, str]:
 
 
 @cache
-@cache
 def published_contracts() -> dict[str, dict[str, Any]]:
     """Return current and retained record contracts, keyed by logical identifier."""
     paths = [contract_path(kind) for kind in kinds()]
     paths += sorted(COMPATIBILITY.glob("*.contract.schema.yml"))
     contracts = [yaml.safe_load(path.read_text(encoding="utf-8")) for path in paths]
     return {str(document["properties"]["_schema"]["const"]): document for document in contracts}
+
+
+@cache
+def published_bases() -> dict[str, dict[str, Any]]:
+    """Return the current and the retained base schemas, keyed by their absolute identifier."""
+    bases = [load_base(name) for name in kinds()]
+    bases += [
+        yaml.safe_load(path.read_text(encoding="utf-8"))
+        for path in sorted(COMPATIBILITY.glob("*.base.schema.yml"))
+    ]
+    return {str(base["$id"]): base for base in bases}
+
+
+@cache
+def contract_bases() -> dict[str, dict[str, Any]]:
+    """Return the base schema that each current or retained record contract composes, keyed by the
+    logical identifier of the contract.
+
+    >>> contract_bases()["gnomon:model@3"]["$id"].endswith("/model.base.schema.yml")
+    True
+    """
+    bases = published_bases()
+    return {
+        name: bases[str(part["$ref"])]
+        for name, document in published_contracts().items()
+        for part in document.get("allOf") or []
+        if str(part.get("$ref")) in bases
+    }
 
 
 @cache
@@ -564,12 +591,7 @@ def contract_validator(contract_id: str) -> Any:
         if contract_id.startswith(f"{NAMESPACE}:")
         else identifier(contract_id, int(load_base(contract_id).get("x-version", 1)))
     )
-    bases = [load_base(name) for name in kinds()]
-    bases += [
-        yaml.safe_load(path.read_text(encoding="utf-8"))
-        for path in sorted(COMPATIBILITY.glob("*.base.schema.yml"))
-    ]
-    resources = [(base["$id"], Resource.from_contents(base)) for base in bases]
+    resources = [(uri, Resource.from_contents(base)) for uri, base in published_bases().items()]
     return Draft202012Validator(
         published_contracts()[named],
         registry=Registry().with_resources(resources),

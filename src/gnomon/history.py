@@ -13,13 +13,20 @@ GitStates
     clone.
 git_states
     Return a reader of the records of a workspace at a revision, backed by git.
+public_location
+    Return the location of a repository without the user information of its URL.
+repository_sources
+    Return the repository, the commit and the state of each repository holding a set of files.
 """
 
 from __future__ import annotations
 
+import re
 import subprocess
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any, Callable, Mapping
+from urllib.parse import urlsplit, urlunsplit
 
 import yaml
 
@@ -108,3 +115,57 @@ class GitStates:
 def git_states(files: Mapping[str, Path]) -> GitStates:
     """Return a reader of the records of a workspace at a revision, backed by git."""
     return GitStates(files)
+
+
+#: The user of a remote written in the form of ``scp``, ``user@host:path``, which has no scheme.
+SCP_USER = re.compile(r"\A[^@/:]+@(?=[^/:]+:)")
+
+
+def public_location(url: str) -> str:
+    """Return the location of a repository without the user information of its URL.
+
+    A remote may carry a user and a token, which a generated document must not publish. A URL with a
+    scheme keeps its host after the last ``@``, and a remote in the form of ``scp`` drops its user.
+
+    >>> public_location("https://user:token@github.com/org/repo.git")
+    'https://github.com/org/repo.git'
+    >>> public_location("git@github.com:org/repo.git"), public_location("/path/to/repo")
+    ('github.com:org/repo.git', '/path/to/repo')
+    """
+    parts = urlsplit(url)
+    if parts.scheme and parts.netloc:
+        host = parts.netloc.rpartition("@")[2]
+        return urlunsplit((parts.scheme, host, parts.path, parts.query, parts.fragment))
+    return SCP_USER.sub("", url)
+
+
+def repository_sources(paths: Iterable[Path]) -> list[dict[str, Any]]:
+    """Return the repository, the commit and the state of each repository holding one of the files.
+
+    Each item names the location of the repository, the public address of its remote ``origin`` or
+    else the path of its root, the full identifier of the commit checked out, and whether its
+    working tree holds uncommitted changes, as the block ``sources`` of a document of Onomasia
+    states them.
+    A file outside every repository, or in a repository without a commit, adds no item. The items
+    follow the order of the location, then of the commit.
+    """
+    roots = set()
+    for path in paths:
+        top = _git(["rev-parse", "--show-toplevel"], path.resolve().parent)
+        if top is not None:
+            roots.add(Path(top.strip()).resolve())
+    found = []
+    for root in roots:
+        commit = _git(["rev-parse", "HEAD"], root)
+        if commit is None:
+            continue
+        remote = (_git(["config", "--get", "remote.origin.url"], root) or "").strip()
+        status = _git(["status", "--porcelain"], root) or ""
+        found.append(
+            {
+                "repository": public_location(remote) if remote else str(root),
+                "commit": commit.strip(),
+                "dirty": bool(status.strip()),
+            }
+        )
+    return sorted(found, key=lambda item: (item["repository"], item["commit"]))
