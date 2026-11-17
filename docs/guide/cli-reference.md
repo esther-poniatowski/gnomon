@@ -251,20 +251,19 @@ gnomon vocabulary <directory>
 
 ## `denotes-targets`
 
-An author of a notation of Onomasia needs the arguments of the macro of each unit that an entry denotes. Onomasia reads those arguments from a document of the contract `onomasia:denotes-targets@2`, specified in the [contracts of Onomasia](https://github.com/esther-poniatowski/onomasia/blob/main/docs/contracts.md#^denotes-targets). The `denotes-targets` command writes this document for the records of a directory tree: ^cli-denotes-targets
+An author of a notation of Onomasia needs the arguments of the macro of each unit that an entry denotes. Onomasia reads those arguments from a document of the contract `onomasia:denotes-targets@3`, specified in the [contracts of Onomasia](https://github.com/esther-poniatowski/onomasia/blob/main/docs/contracts.md#^denotes-targets). The `denotes-targets` command writes this document for the records of one repository, read from a directory tree: ^cli-denotes-targets
 
 ```sh
-gnomon denotes-targets <directory> [--output PATH]
+gnomon denotes-targets <directory> [--output PATH] [--repository ID]
 ```
 
 | Argument or option | Description                                                                                          |
 | ------------------ | ---------------------------------------------------------------------------------------------------- |
 | `<directory>`      | Directory of records, read recursively, as `gnomon views` reads it.                                  |
 | `--output`, `-o`   | File receiving the document; `denotes-targets.yml` in `<directory>` by default; its missing folders are created. |
+| `--repository`     | Identifier of the repository holding the records, written in every target; omitted by default.      |
 
-The document lists each unit identified by a symbol. A unit is an item of an array whose item schema declares `x-identifier: symbol`, in the contract that the record names under `_schema`. Only the current contracts of Gnomon declare such units, so a record of a retained contract contributes none. Each unit is named by its normalized logical target: the identifier of its repository, the identifier of its record and its symbol.
-
-The identifier of the repository is declared under `repository.id` by the manifest `repository.yml` at the root of the repository holding the record. That root is the nearest folder, from the folder of the record upward, holding a manifest or a `.git` entry.
+The document lists each unit identified by a symbol. A unit is an item of an array whose item schema declares `x-identifier: symbol`, in the contract that the record names under `_schema`. Only the current contracts of Gnomon declare such units, so a record of a retained contract contributes none. Each unit is named by its logical target: the identifier of its record and its symbol. A target without repository names a unit of the repository that reads the document, so Gnomon needs no identifier of the repository. A reader in another repository needs the identifier, which `--repository` writes in every target. A record lying in a Git repository nested below `<directory>`, such as a submodule, belongs to another repository. The command leaves it out and names it on standard error.
 
 The arguments of the macro of a unit follow from its declaration:
 
@@ -276,7 +275,7 @@ The arguments of the macro of a unit follow from its declaration:
 
 An operator has no arity when it states both a signature and an arity, or neither of them. The document omits that operator without reporting it. Onomasia then gives the operator no argument, as it does for any unit absent from the document.
 
-**Output:** the document, opened by a comment naming the command. The block `sources` of the document names the location, the commit and the state of each Git repository holding a record, in the order of the location. The block is empty when no record lies in a repository with a commit. Since `sources` records the commit and the state of the working tree, two runs need not write the same file. The items of `targets` follow the order of the repository, then the record, then the unit, each compared by code point.
+**Output:** the document, opened by a comment naming the command. The block `sources` of the document names the location, the commit and the state of each Git repository holding a record, in the order of the location. The block is empty when no record lies in a repository with a commit. Since `sources` records the commit and the state of the working tree, two runs need not write the same file. The items of `targets` follow the order of the record, then the unit, each compared by code point.
 
 Onomasia reads no unit from a document that breaks its schema. Therefore, the command leaves out each record or unit whose target cannot be stated, and names it on standard error:
 
@@ -284,7 +283,7 @@ Onomasia reads no unit from a document that breaks its schema. Therefore, the co
 - a record or a unit whose identifier is outside the pattern of a logical target;
 - a unit whose target is declared by more than one entry.
 
-The final line names the document, then gives the number of units written and the number of records or units left out. The document is written even when a record or a unit is left out. The command exits with code 1 when the directory does not exist, when a file cannot be read, or when a record or a unit is left out. The command exits with code 2 when the document cannot be written.
+The final line names the document, then gives the number of units written and the number of records or units left out. The document is written even when a record or a unit is left out. The command exits with code 1 when the directory does not exist, when a file cannot be read, or when a record or a unit is left out. The command exits with code 2 when the identifier given to `--repository` is outside the pattern of a repository identifier, or when the document cannot be written.
 
 ## `itinerary`
 
