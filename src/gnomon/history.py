@@ -17,6 +17,8 @@ public_location
     Return the location of a repository without the user information of its URL.
 repository_sources
     Return the repository, the commit and the state of each repository holding a set of files.
+in_nested_repository
+    Tell whether a file lies in a Git repository nested below a directory.
 """
 
 from __future__ import annotations
@@ -169,3 +171,26 @@ def repository_sources(paths: Iterable[Path]) -> list[dict[str, Any]]:
             }
         )
     return sorted(found, key=lambda item: (item["repository"], item["commit"]))
+
+
+def in_nested_repository(path: Path, directory: Path) -> bool:
+    """Tell whether a file below a directory lies in a Git repository nested below that directory,
+    such as a submodule: a folder between the file and the directory, the directory excluded, holds
+    the entry ``.git`` of a working tree.
+
+    >>> import tempfile
+    >>> with tempfile.TemporaryDirectory() as folder:
+    ...     root = Path(folder)
+    ...     (root / "sub" / "deep").mkdir(parents=True)
+    ...     _ = (root / "sub" / ".git").write_text("gitdir: elsewhere", encoding="utf-8")
+    ...     (in_nested_repository(root / "sub" / "deep" / "a.yml", root),
+    ...      in_nested_repository(root / "b.yml", root))
+    (True, False)
+    """
+    directory = directory.resolve()
+    for folder in path.resolve().parents:
+        if folder == directory or not folder.is_relative_to(directory):
+            return False
+        if (folder / ".git").exists():
+            return True
+    return False

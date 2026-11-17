@@ -1,7 +1,6 @@
 """
-The denotes targets of a set of records: each unit that a notation may denote, as a normalized
-logical target, with the arguments of its macro, in the contract ``onomasia:denotes-targets@2`` of
-Onomasia.
+The denotes targets of a set of records: each unit that a notation may denote, as a logical target,
+with the arguments of its macro, in the contract ``onomasia:denotes-targets@3`` of Onomasia.
 
 A notation of Onomasia names the unit that an entry denotes by a logical target of Anagraphe, and
 Onomasia reads the arguments of the macro of that entry from this document, matching the two by
@@ -9,8 +8,9 @@ their normalized targets. A unit of a YAML record is an item of an array whose s
 ``x-identifier``, as ADR 0006 of Anagraphe states, read from the schema of the contract that the
 record names under ``_schema``. A notation prints symbols, so the units listed are those whose
 identifier is a symbol; a step, identified by an ``id``, is no unit of a notation. A target names
-the record by its identifier and the unit by its symbol, and carries the identifier of the
-repository holding the record, which the caller reads from the manifest of that repository.
+the record by its identifier and the unit by its symbol. It omits the repository, and then names a
+unit of the repository that reads the document; a caller that knows the identifier of the
+repository may supply it, and every target then carries it.
 
 The arguments of a macro follow from the declaration of its unit, as the specification of
 expressions states the arguments of a call:
@@ -25,15 +25,14 @@ expressions states the arguments of a call:
   listed, and Onomasia gives it no argument, as it does for any unit absent from the document;
 - every other unit, such as an index set, a constituent or a law, takes no argument.
 
-A unit whose target the document could not state is left out and reported: a record of a
-repository that declares no identifier, an identifier outside the pattern of a logical target, and
-a target that two declarations carry. One invalid item would make Onomasia discard the whole
-document, so no such item is written.
+A unit whose target the document could not state is left out and reported: an identifier outside
+the pattern of a logical target, and a target that two declarations carry. One invalid item would
+make Onomasia discard the whole document, so no such item is written.
 
 Classes
 -------
 UnitArguments
-    The normalized target of one unit, with the arguments of its macro.
+    The target of one unit, with the arguments of its macro.
 Omission
     A record or a unit left out of the document, with the reason.
 DenotesTargets
@@ -48,7 +47,7 @@ record_units
 denotes_targets
     Return the units that a set of records declares, each with its target and its arguments.
 document
-    Return the document of the contract ``onomasia:denotes-targets@2``.
+    Return the document of the contract ``onomasia:denotes-targets@3``.
 """
 
 from __future__ import annotations
@@ -64,7 +63,7 @@ from .schemas import contract_bases
 from .vocabulary.operators import operator_arity
 
 #: The contract of the document, published by Onomasia.
-CONTRACT = "onomasia:denotes-targets@2"
+CONTRACT = "onomasia:denotes-targets@3"
 
 #: The field that identifies a unit that a notation may denote: the symbol of a declared element.
 SYMBOL_FIELD = "symbol"
@@ -82,12 +81,13 @@ Arguments = tuple[int, int | None, bool]
 
 @dataclass(frozen=True, order=True)
 class UnitArguments:
-    """The normalized target of one unit, with the arguments of its macro.
+    """The target of one unit, with the arguments of its macro.
 
     Attributes
     ----------
-    repository : str
-        The identifier of the repository holding the record.
+    repository : str or None
+        The identifier of the repository holding the record, or None for the repository reading the
+        document.
     record : str
         The identifier of the record declaring the unit.
     unit : str
@@ -100,7 +100,7 @@ class UnitArguments:
         Whether the one argument of the macro holds a list of items.
     """
 
-    repository: str
+    repository: str | None
     record: str
     unit: str
     arity: int
@@ -108,16 +108,18 @@ class UnitArguments:
     variadic: bool = False
 
     def item(self) -> dict[str, Any]:
-        """Return the item of the document: the target and the arity, with the binder and the
-        variadic flag only when they hold.
+        """Return the item of the document: the target and the arity, with the repository, the
+        binder and the variadic flag only when they hold.
 
         >>> UnitArguments("lab", "ops.a", "sum", 2, binder=1).item()
         {'target': {'repository': 'lab', 'id': 'ops.a', 'unit': 'sum'}, 'arity': 2, 'binder': 1}
+        >>> UnitArguments(None, "ops.a", "sum", 2).item()
+        {'target': {'id': 'ops.a', 'unit': 'sum'}, 'arity': 2}
         """
-        found: dict[str, Any] = {
-            "target": {"repository": self.repository, "id": self.record, "unit": self.unit},
-            "arity": self.arity,
-        }
+        target = {"id": self.record, "unit": self.unit}
+        if self.repository is not None:
+            target = {"repository": self.repository, **target}
+        found: dict[str, Any] = {"target": target, "arity": self.arity}
         if self.binder is not None:
             found["binder"] = self.binder
         if self.variadic:
@@ -156,7 +158,7 @@ class DenotesTargets:
     Attributes
     ----------
     units : tuple of UnitArguments
-        The units listed, in the order of the repository, the record and the unit.
+        The units listed, in the order of the record and the unit.
     omissions : tuple of Omission
         The records and the units left out, in the order of the record and the unit.
     """
@@ -253,33 +255,31 @@ def record_units(record: Mapping[str, Any]) -> list[tuple[str, Arguments | None]
     ]
 
 
-def denotes_targets(records: Iterable[tuple[str | None, Mapping[str, Any]]]) -> DenotesTargets:
-    """Return the units that a set of records declares, each with its normalized target and the
-    arguments of its macro, and the records and units left out.
+def denotes_targets(
+    records: Iterable[Mapping[str, Any]], repository: str | None = None
+) -> DenotesTargets:
+    """Return the units that a set of records of one repository declares, each with its target and
+    the arguments of its macro, and the records and units left out.
 
-    Each record comes with the identifier of the repository holding it, or None when that
-    repository declares none. A record that declares no unit is passed over.
+    Each target carries ``repository`` when it is given, and otherwise names a unit of the
+    repository reading the document. A record that declares no unit is passed over.
 
     >>> found = denotes_targets([
-    ...     ("lab", {"_schema": "gnomon:operators@2", "id": "ops.lab",
-    ...              "operators": [{"symbol": "avg", "kind": "binder", "signature": ["S"]}]}),
-    ...     (None, {"_schema": "gnomon:operators@2", "id": "ops.other",
-    ...             "operators": [{"symbol": "avg", "signature": ["S"]}]})])
+    ...     {"_schema": "gnomon:operators@2", "id": "ops.lab",
+    ...      "operators": [{"symbol": "avg", "kind": "binder", "signature": ["S"]}]},
+    ...     {"_schema": "gnomon:operators@2", "id": "Ops",
+    ...      "operators": [{"symbol": "avg", "signature": ["S"]}]}])
     >>> [unit.item() for unit in found.units]
-    [{'target': {'repository': 'lab', 'id': 'ops.lab', 'unit': 'avg'}, 'arity': 2, 'binder': 1}]
+    [{'target': {'id': 'ops.lab', 'unit': 'avg'}, 'arity': 2, 'binder': 1}]
     >>> [omission.record for omission in found.omissions]
-    ['ops.other']
+    ['Ops']
     """
-    stated: dict[tuple[str, str, str], list[Arguments | None]] = {}
+    stated: dict[tuple[str, str], list[Arguments | None]] = {}
     omissions: list[Omission] = []
-    for repository, record in records:
+    for record in records:
         identifier = str(record.get("id", ""))
         units = record_units(record)
         if not units:
-            continue
-        if repository is None:
-            reason = "the repository holding the record declares no identifier in repository.yml"
-            omissions.append(Omission(identifier, "", reason))
             continue
         if not RECORD_ID.fullmatch(identifier):
             reason = "the identifier of the record is outside the pattern of a logical target"
@@ -287,12 +287,12 @@ def denotes_targets(records: Iterable[tuple[str | None, Mapping[str, Any]]]) -> 
             continue
         for unit, arguments in units:
             if UNIT_ID.fullmatch(unit):
-                stated.setdefault((repository, identifier, unit), []).append(arguments)
+                stated.setdefault((identifier, unit), []).append(arguments)
             else:
                 reason = "the symbol is outside the pattern of the unit of a logical target"
                 omissions.append(Omission(identifier, unit, reason))
     listed: list[UnitArguments] = []
-    for (repository, identifier, unit), declared in sorted(stated.items()):
+    for (identifier, unit), declared in sorted(stated.items()):
         if len(declared) > 1:
             reason = f"{len(declared)} declarations carry the target, so it names no one unit"
             omissions.append(Omission(identifier, unit, reason))
@@ -302,7 +302,7 @@ def denotes_targets(records: Iterable[tuple[str | None, Mapping[str, Any]]]) -> 
 
 
 def document(targets: DenotesTargets, sources: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
-    """Return the document of the contract ``onomasia:denotes-targets@2``: the contract, the
+    """Return the document of the contract ``onomasia:denotes-targets@3``: the contract, the
     repositories of the records under ``sources``, and the units under ``targets``.
 
     >>> document(DenotesTargets((UnitArguments("lab", "ops.a", "set", 1, variadic=True),), ()),

@@ -603,32 +603,51 @@ def cli_denotes_targets(
         "-o",
         help="File receiving the document; `denotes-targets.yml` in the directory by default.",
     ),
+    repository: str | None = typer.Option(
+        None,
+        "--repository",
+        help="Identifier of the repository holding the records, written in every target; "
+        "omitted by default, so that each target names a unit of the repository reading it.",
+    ),
 ) -> None:
     """Write the units that a notation may denote, with the arguments of their macros, as a
-    document of the contract ``onomasia:denotes-targets@2`` that Onomasia reads.
+    document of the contract ``onomasia:denotes-targets@3`` that Onomasia reads.
 
-    Each unit is named by its normalized logical target, whose repository is the identifier that
-    the manifest ``repository.yml`` of the repository holding its record declares. The block
-    ``sources`` names the commit and the state of each Git repository holding a record. Every
-    record or unit whose target cannot be stated is left out and named on standard error. The
-    command exits with status 1 when a file cannot be read or a unit is left out, and 2 when the
-    document cannot be written.
+    The records are those of one repository. Each unit is named by a logical target without
+    repository, which names a unit of the repository reading the document; ``--repository``
+    writes the given identifier in every target instead. A record lying in a Git repository nested
+    below the directory, such as a submodule, belongs to another repository, so it is left out.
+    The block ``sources`` names the commit and the state of each Git repository holding a record.
+    Every record or unit whose target cannot be stated is left out and named on standard error.
+    The command exits with status 1 when a file cannot be read or a record or unit is left out,
+    and 2 when the identifier of the repository or the document is invalid.
     """
     from .check import load_workspace
     from .denotes_targets import denotes_targets, document
-    from .history import repository_sources
-    from .repository import repository_identifier
+    from .history import in_nested_repository, repository_sources
+    from .identifiers import REPOSITORY_ID
 
+    if repository is not None and not REPOSITORY_ID.fullmatch(repository):
+        typer.echo(
+            f"error: {repository!r} is outside the pattern of the identifier of a repository",
+            err=True,
+        )
+        raise typer.Exit(code=2)
     source = _directory(directory)
     workspace = load_workspace(source)
     for line in workspace.failures:
         typer.echo(line, err=True)
-    files = [path for problem in workspace.problems for path in problem.files.values()]
-    targets = denotes_targets(
-        (repository_identifier(path), problem.records[identifier])
+    held = [
+        (path, problem.records[identifier])
         for problem in workspace.problems
         for identifier, path in problem.files.items()
-    )
+    ]
+    nested = sorted(str(path) for path, _ in held if in_nested_repository(path, source))
+    for path in nested:
+        typer.echo(f"{path}: left out: the record lies in a Git repository nested below", err=True)
+    kept = [(path, record) for path, record in held if str(path) not in nested]
+    files = [path for path, _ in kept]
+    targets = denotes_targets((record for _, record in kept), repository)
     for omission in targets.omissions:
         typer.echo(omission.describe(), err=True)
     target = output if output is not None else source / "denotes-targets.yml"
@@ -643,8 +662,9 @@ def cli_denotes_targets(
         target,
         "document",
     )
-    typer.echo(f"{target}: {len(targets.units)} units written, {len(targets.omissions)} left out")
-    if workspace.failures or targets.omissions:
+    left_out = len(targets.omissions) + len(nested)
+    typer.echo(f"{target}: {len(targets.units)} units written, {left_out} left out")
+    if workspace.failures or targets.omissions or nested:
         raise typer.Exit(code=1)
 
 

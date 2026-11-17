@@ -1,10 +1,9 @@
-"""The denotes targets: each unit that a notation may denote, as a normalized logical target, with
-the arguments of its macro, in the contract ``onomasia:denotes-targets@2`` of Onomasia.
+"""The denotes targets: each unit that a notation may denote, as a logical target, with the
+arguments of its macro, in the contract ``onomasia:denotes-targets@3`` of Onomasia.
 
 A quantity takes one argument per place of its signature, a binder takes its indices first, and the
-items of a variadic operator travel in one argument. A unit is named with the repository that the
-manifest of its repository declares; a record of a repository without manifest is left out and
-reported, since Onomasia discards a whole document holding one target without repository.
+items of a variadic operator travel in one argument. A target omits the repository unless the
+caller supplies it, and a record lying in a nested Git repository is left out and reported.
 """
 
 from __future__ import annotations
@@ -18,8 +17,7 @@ from typer.testing import CliRunner
 
 from gnomon.cli import app
 from gnomon.denotes_targets import CONTRACT, denotes_targets, document
-from gnomon.history import repository_sources
-from gnomon.repository import manifest_identifier, repository_identifier
+from gnomon.history import in_nested_repository, repository_sources
 
 SYSTEM: dict[str, Any] = {
     "_schema": "gnomon:target-system@2",
@@ -57,12 +55,10 @@ ITINERARY: dict[str, Any] = {
     "steps": [{"id": "derive"}],
 }
 
-MANIFEST = "_schema: anagraphe:repository@1\nrepository:\n  id: flow-lab\n"
-
 
 def _items(records: list[dict[str, Any]], repository: str | None = "flow-lab") -> dict[str, Any]:
     """Return the item of each unit listed for records of one repository, keyed by its unit."""
-    found = denotes_targets((repository, record) for record in records)
+    found = denotes_targets(records, repository)
     return {unit.unit: unit.item() for unit in found.units}
 
 
@@ -99,7 +95,7 @@ def test_a_binder_takes_its_indices_first_and_a_variadic_operator_one_list() -> 
 
 
 def test_an_operator_whose_signature_is_open_and_a_step_are_not_listed() -> None:
-    found = denotes_targets([("flow-lab", OPERATORS), ("flow-lab", ITINERARY)])
+    found = denotes_targets([OPERATORS, ITINERARY])
     assert "flow" not in {unit.unit for unit in found.units}
     assert not [unit for unit in found.units if unit.record == ITINERARY["id"]]
     assert not found.omissions
@@ -110,84 +106,61 @@ def test_a_record_without_a_current_contract_declares_no_unit() -> None:
     unit that a logical target can name."""
     unbound = {key: value for key, value in SYSTEM.items() if key != "_schema"}
     retained = {**SYSTEM, "_schema": "gnomon:target-system@1"}
-    assert denotes_targets([("flow-lab", SYSTEM)]).units
-    assert not denotes_targets([("flow-lab", unbound), ("flow-lab", retained)]).units
+    assert denotes_targets([SYSTEM]).units
+    assert not denotes_targets([unbound, retained]).units
 
 
-def test_the_items_follow_the_repository_the_record_and_the_unit() -> None:
-    found = denotes_targets(
-        [("zeta-lab", PHENOMENON), ("flow-lab", OPERATORS), ("flow-lab", SYSTEM)]
-    )
-    keys = [(unit.repository, unit.record, unit.unit) for unit in found.units]
+def test_the_items_follow_the_record_and_the_unit() -> None:
+    found = denotes_targets([PHENOMENON, OPERATORS, SYSTEM])
+    keys = [(unit.record, unit.unit) for unit in found.units]
     assert keys == sorted(keys)
-    assert keys[0] == ("flow-lab", "ops.flow", "avg")
-    assert keys[-1] == ("zeta-lab", "phen.flow.decay", "E")
+    assert keys[0] == ("ops.flow", "avg")
+    assert keys[-1] == ("system.flow", "x")
 
 
-def test_a_record_of_a_repository_without_identifier_is_left_out_and_reported() -> None:
-    found = denotes_targets([(None, SYSTEM), ("flow-lab", PHENOMENON)])
+def test_a_target_omits_the_repository_unless_the_caller_supplies_it() -> None:
+    assert _items([PHENOMENON], None)["E"]["target"] == {"id": "phen.flow.decay", "unit": "E"}
+    assert _items([PHENOMENON])["E"]["target"]["repository"] == "flow-lab"
+
+
+def test_a_record_identifier_outside_the_pattern_of_a_target_is_left_out() -> None:
+    found = denotes_targets([{**SYSTEM, "id": "System"}, PHENOMENON])
     assert {unit.record for unit in found.units} == {"phen.flow.decay"}
-    assert [(o.record, o.unit) for o in found.omissions] == [("system.flow", "")]
-    assert "repository.yml" in found.omissions[0].describe()
+    assert [(o.record, o.unit) for o in found.omissions] == [("System", "")]
 
 
 def test_a_target_that_two_declarations_carry_is_left_out() -> None:
     repeated = {**SYSTEM, "parameters": [{"symbol": "u", "signature": []}]}
-    found = denotes_targets([("flow-lab", repeated)])
+    found = denotes_targets([repeated])
     assert "u" not in {unit.unit for unit in found.units}
     assert [(o.record, o.unit) for o in found.omissions] == [("system.flow", "u")]
 
 
 def test_a_symbol_outside_the_pattern_of_a_unit_is_left_out() -> None:
     primed = {**SYSTEM, "index_sets": [{"symbol": "x'"}]}
-    found = denotes_targets([("flow-lab", primed)])
+    found = denotes_targets([primed])
     assert [(o.record, o.unit) for o in found.omissions] == [("system.flow", "x'")]
 
 
 def test_the_document_names_its_contract_its_sources_and_its_targets() -> None:
     source = {"repository": "/lab", "commit": "0" * 40, "dirty": False}
-    written = document(denotes_targets([("flow-lab", PHENOMENON)]), [source])
+    written = document(denotes_targets([PHENOMENON]), [source])
     assert list(written) == ["contract", "sources", "targets"]
-    assert written["contract"] == CONTRACT == "onomasia:denotes-targets@2"
+    assert written["contract"] == CONTRACT == "onomasia:denotes-targets@3"
     assert written["sources"] == [source]
 
 
-def test_the_manifest_declares_the_repository_in_its_current_and_its_earlier_form(
-    tmp_path: Path,
-) -> None:
-    forms = {
-        "current": MANIFEST,
-        "earlier": "schema_version: 1\nrepository: {id: flow-lab}\n",
-        "retired": "_schema: anagraphe:repository@1\nrepository: {id: lab, retired: [lab]}\n",
-        "pattern": "_schema: anagraphe:repository@1\nrepository: {id: Flow_Lab}\n",
-        "unknown": "_schema: anagraphe:repository@2\nrepository: {id: flow-lab}\n",
-    }
-    found = {}
-    for name, text in forms.items():
-        (tmp_path / name).mkdir()
-        (tmp_path / name / "repository.yml").write_text(text, encoding="utf-8")
-        found[name] = manifest_identifier(tmp_path / name)
-    assert found == {
-        "current": "flow-lab",
-        "earlier": "flow-lab",
-        "retired": None,
-        "pattern": None,
-        "unknown": None,
-    }
-
-
-def test_a_working_tree_bounds_the_search_for_the_manifest(tmp_path: Path) -> None:
-    (tmp_path / "repository.yml").write_text(MANIFEST, encoding="utf-8")
-    nested = _write(tmp_path / "problems" / "flow", "system.yml", SYSTEM)
+def test_a_nested_working_tree_marks_another_repository(tmp_path: Path) -> None:
+    own = _write(tmp_path / "problems" / "flow", "system.yml", SYSTEM)
     submodule = tmp_path / "projects" / "other"
     (submodule / ".git").mkdir(parents=True)
     held = _write(submodule / "flow", "system.yml", SYSTEM)
-    assert repository_identifier(nested) == "flow-lab"
-    assert repository_identifier(held) is None
+    (tmp_path / ".git").mkdir()
+    assert not in_nested_repository(own, tmp_path)
+    assert in_nested_repository(held, tmp_path)
 
 
-def test_the_command_writes_a_document_named_by_the_manifest(tmp_path: Path) -> None:
-    (tmp_path / "repository.yml").write_text(MANIFEST, encoding="utf-8")
+def test_the_command_writes_targets_without_repository_by_default(tmp_path: Path) -> None:
     _write(tmp_path / "flow", "system.yml", SYSTEM)
     _write(tmp_path / "flow", "operators.yml", OPERATORS)
 
@@ -197,23 +170,44 @@ def test_the_command_writes_a_document_named_by_the_manifest(tmp_path: Path) -> 
     written = yaml.safe_load((tmp_path / "denotes-targets.yml").read_text(encoding="utf-8"))
     assert written["contract"] == CONTRACT
     assert written["sources"] == []
-    assert {"repository": "flow-lab", "id": "system.flow", "unit": "u"} in [
-        item["target"] for item in written["targets"]
-    ]
+    assert {"id": "system.flow", "unit": "u"} in [item["target"] for item in written["targets"]]
     rerun = CliRunner().invoke(app, ["denotes-targets", str(tmp_path)])
     assert rerun.exit_code == 0, rerun.output
 
 
-def test_the_command_reports_a_repository_without_manifest_and_exits_1(tmp_path: Path) -> None:
-    (tmp_path / ".git").mkdir()
+def test_the_command_writes_the_repository_given_by_its_option(tmp_path: Path) -> None:
     _write(tmp_path / "flow", "system.yml", SYSTEM)
+
+    result = CliRunner().invoke(app, ["denotes-targets", str(tmp_path), "--repository", "lab"])
+
+    assert result.exit_code == 0, result.output
+    written = yaml.safe_load((tmp_path / "denotes-targets.yml").read_text(encoding="utf-8"))
+    assert {item["target"]["repository"] for item in written["targets"]} == {"lab"}
+
+
+def test_the_command_rejects_a_repository_outside_the_pattern_and_exits_2(tmp_path: Path) -> None:
+    _write(tmp_path / "flow", "system.yml", SYSTEM)
+
+    result = CliRunner().invoke(app, ["denotes-targets", str(tmp_path), "--repository", "Lab"])
+
+    assert result.exit_code == 2
+    assert not (tmp_path / "denotes-targets.yml").exists()
+
+
+def test_the_command_leaves_out_a_record_of_a_nested_repository_and_exits_1(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path / "flow", "phenomenon.yml", PHENOMENON)
+    (tmp_path / "other" / ".git").mkdir(parents=True)
+    _write(tmp_path / "other" / "flow", "system.yml", SYSTEM)
     target = tmp_path / "out" / "targets.yml"
 
     result = CliRunner().invoke(app, ["denotes-targets", str(tmp_path), "--output", str(target)])
 
     assert result.exit_code == 1
-    assert "system.flow: left out" in result.stderr
-    assert yaml.safe_load(target.read_text(encoding="utf-8"))["targets"] == []
+    assert "system.yml: left out" in result.stderr
+    records = {item["target"]["id"] for item in yaml.safe_load(target.read_text())["targets"]}
+    assert records == {"phen.flow.decay"}
 
 
 def _git(*args: str, cwd: Path) -> str:
