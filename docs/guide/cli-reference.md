@@ -249,6 +249,43 @@ gnomon vocabulary <directory>
 
 **Output:** one line with the number of symbols, the number of operators that the problem declares, and the number of symbols reused across its records. The command exits with an error, before writing any file, when the problem folder does not exist.
 
+## `denotes-targets`
+
+An author of a notation of Onomasia needs the arguments of the macro of each unit that an entry denotes. Onomasia reads those arguments from a document of the contract `onomasia:denotes-targets@2`, specified in the [contracts of Onomasia](https://github.com/esther-poniatowski/onomasia/blob/main/docs/contracts.md#^denotes-targets). The `denotes-targets` command writes this document for the records of a directory tree: ^cli-denotes-targets
+
+```sh
+gnomon denotes-targets <directory> [--output PATH]
+```
+
+| Argument or option | Description                                                                                          |
+| ------------------ | ---------------------------------------------------------------------------------------------------- |
+| `<directory>`      | Directory of records, read recursively, as `gnomon views` reads it.                                  |
+| `--output`, `-o`   | File receiving the document; `denotes-targets.yml` in `<directory>` by default; its missing folders are created. |
+
+The document lists each unit identified by a symbol. A unit is an item of an array whose item schema declares `x-identifier: symbol`, in the contract that the record names under `_schema`. Only the current contracts of Gnomon declare such units, so a record of a retained contract contributes none. Each unit is named by its normalized logical target: the identifier of its repository, the identifier of its record and its symbol.
+
+The identifier of the repository is declared under `repository.id` by the manifest `repository.yml` at the root of the repository holding the record. That root is the nearest folder, from the folder of the record upward, holding a manifest or a `.git` entry.
+
+The arguments of the macro of a unit follow from its declaration:
+
+- a quantity of the blocks `variables`, `parameters` and `observables` takes one argument per entry of its signature, and none when its signature is empty or left open;
+- an operator takes one argument per entry of its signature, or its stated arity when it has no signature;
+- an operator of kind `binder` takes its bound indices as an extra first argument, counted in the arity and marked by `binder: 1`;
+- a variadic operator takes its items in one argument, counted once in the arity and marked by `variadic: true`;
+- every other unit, such as an index set or a law, takes no argument.
+
+An operator has no arity when it states both a signature and an arity, or neither of them. The document omits that operator without reporting it. Onomasia then gives the operator no argument, as it does for any unit absent from the document.
+
+**Output:** the document, opened by a comment naming the command. The block `sources` of the document names the location, the commit and the state of each Git repository holding a record, in the order of the location. The block is empty when no record lies in a repository with a commit. Since `sources` records the commit and the state of the working tree, two runs need not write the same file. The items of `targets` follow the order of the repository, then the record, then the unit, each compared by code point.
+
+Onomasia reads no unit from a document that breaks its schema. Therefore, the command leaves out each record or unit whose target cannot be stated, and names it on standard error:
+
+- a record that declares a unit, in a repository whose manifest is absent or declares no valid identifier;
+- a record or a unit whose identifier is outside the pattern of a logical target;
+- a unit whose target is declared by more than one entry.
+
+The final line names the document, then gives the number of units written and the number of records or units left out. The document is written even when a record or a unit is left out. The command exits with code 1 when the directory does not exist, when a file cannot be read, or when a record or a unit is left out. The command exits with code 2 when the document cannot be written.
+
 ## `itinerary`
 
 An author who has filled the itineraries of a problem needs to know whether each step takes the products that its activity requires. The `itinerary` command checks every itinerary record of one problem folder against the registries of activities and of product types, and against the records that its steps name. The conditions of the check are stated in the [itinerary check](../epistemology/processes/activities/epistemic-activities.md#^itinerary-check), and the checks on the fields of an itinerary in the [itinerary record](../specification/itinerary.md#^record-checks). ^cli-itinerary
