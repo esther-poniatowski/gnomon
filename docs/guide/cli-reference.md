@@ -34,25 +34,6 @@ gnomon info
 
 **Output:** one line containing the package name, version, operating system, and Python version, such as `gnomon 0.0.0 | Platform: Darwin Python 3.12.4`.
 
-## `setup`
-
-Install the complete Gnomon schema closure in an existing Obsidian vault. The command copies the current record contracts, view contracts and referenced base schemas from the installed package. It writes a registry whose paths start from the vault root, so the vault does not need to contain the Gnomon checkout. ^cli-setup
-
-```sh
-gnomon setup <vault> [--registry PATH] [--schema-directory DIRECTORY] [--force]
-```
-
-| Argument or option | Description |
-| ------------------ | ----------- |
-| `<vault>` | Existing Obsidian vault that receives the registry and schema resources. |
-| `--registry` | Vault-relative registry path; `.gnomon/schema-registry.yml` by default. |
-| `--schema-directory` | Vault-relative resource directory; `.gnomon/schemas` by default. |
-| `--force` | Replace a generated target whose current content differs from the installed package. |
-
-The registry and resource directory are independent settings. Neither path may be absolute or leave the vault. A repeated command retains identical files. A changed target stops the operation before any file is written unless `--force` is present.
-
-**Output:** one line counts the schema files, written files and unchanged files. The final line gives the exact vault-relative path to enter under **Schema registry** in the Ekphrasis settings. The command exits with code 1 for a missing vault, an unsafe path, an incomplete installed package, a conflicting target or a write failure.
-
 ## `init`
 
 To start an inquiry, a researcher selects the active problem or question. The `init` command creates that sparse record, a sparse itinerary and an index. A sparse record includes its designation and the fields required at its first operational stage, while optional branches remain absent. A new folder defaults to `problem`; the option `--start-with question` begins the [adoption route](adopting-existing-research.md) from one active question. When the command later adds records to a folder that holds a question but no problem, omission of `--start-with` preserves the question-led route. ^cli-init

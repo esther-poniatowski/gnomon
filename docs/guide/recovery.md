@@ -10,7 +10,7 @@ aliases:
 Recovery preserves authored research records when the Gnomon–Ekphrasis workflow stops. The verified scope covers six failures across the desktop and command-line workflow.
 
 > [!IMPORTANT] Prerequisites
-> Install Gnomon with a dedicated Python interpreter and enable Ekphrasis in the research vault. Run `gnomon setup .` from the vault root to provision the portable registry and schema closure. Then complete the shared [Ekphrasis configuration](first-inquiry.md#^ekphrasis-setup), adapting its inquiry path to the current inquiry. Afterward, the records may follow either the [greenfield route](first-inquiry.md) or the [adoption route](adopting-existing-research.md).
+> Install Gnomon with a dedicated Python interpreter and enable Ekphrasis in the research vault. Select the contracts of Gnomon in the configuration of Kleisis of the vault, and materialize them, as the [installation guide](installation.md#^vault-contracts) states. Then complete the shared [Ekphrasis configuration](first-inquiry.md#^ekphrasis-setup), adapting its inquiry path to the current inquiry. Afterward, the records may follow either the [greenfield route](first-inquiry.md) or the [adoption route](adopting-existing-research.md).
 
 ## Choose the failure
 
@@ -48,20 +48,20 @@ Keep every authored YAML record in place. Repair only the syntax or Gnomon–Ekp
 
 **Preserved state:** The authored record remains on disk, but Ekphrasis cannot derive a form from its logical contract.
 
-**Failure:** The messages *Schema not found* and *Schema not loaded* identify the failed schema dependency. The verified route covers an incorrect registry path in Ekphrasis, a missing portable registry or schema closure, and a hidden generated schema that changed after Ekphrasis loaded it.
+**Failure:** The messages *Schema not found* and *Schema not loaded* identify the failed schema dependency. The verified route covers an incorrect registry path in Ekphrasis, a missing registry or schema closure, and a hidden generated schema that changed after Ekphrasis loaded it.
 
 **Repair and resume:**
 
 1. Run *Diagnose setup* and read the *Next action* of the first failed schema check.
 2. If the registry exists but the Ekphrasis setting points elsewhere, enter the existing registry path under **Settings → Ekphrasis → Schema registry**.
-3. If the documented portable registry or its schema closure is missing, run the setup command from the vault root:
+3. If the registry or its schema closure is missing, or lacks the contract of the record, add the contract to the list `contracts` of the configuration of Kleisis. Then, run Kleisis from the vault root:
 
    ```sh
-   gnomon setup .
+   kleisis materialize --root .
    ```
 
-4. If the setup command reports a differing generated target, stop. Because this result is outside the verified automatic recovery route, preserve the target, inspect the discrepancy and never pass `--force` as a generic repair.
-5. After a successful setup command, enter its printed registry path under **Settings → Ekphrasis → Schema registry**.
+4. If `kleisis materialize` fails, stop, and repair the configuration that its message names. Never edit the files that Kleisis writes.
+5. After `kleisis materialize` succeeds, enter the registry named by `paths.registry` under **Settings → Ekphrasis → Schema registry**.
 6. If the diagnostic states that a hidden generated schema changed after Ekphrasis loaded it, restart Obsidian.
 7. Run *Diagnose setup* again, and reopen the record after the schema checks pass.
 
@@ -171,4 +171,4 @@ Three limits bound the verified recovery routes:
 
 - Five procedures were verified in the desktop app, and the migration procedure was verified through the command-line interface. In the mobile app, forms and built-in checks remain available, but Python project commands do not run.
 - A missing custom-checker package has no verified recovery procedure.
-- A differing generated target stops the schema procedure because no automatic recovery has been verified.
+- The schema procedure was verified with the former command `gnomon setup`. Step 3, which runs Kleisis instead, has not been verified in the desktop app.

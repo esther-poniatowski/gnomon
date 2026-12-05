@@ -20,18 +20,14 @@ The inquiry stops at a first candidate answer stated in words. The records stay 
 
 ## Prepare the vault and inquiry folder
 
-First, install the Gnomon form contracts in the current vault:
+First, select the contracts of Gnomon in the configuration of Kleisis of the vault, and materialize them, as the [installation guide](installation.md#^vault-contracts) states. The records of this tutorial name these contracts:
 
-```sh
-gnomon setup .
-```
-
-```text
-103 schema files available; 104 files written, 0 unchanged
-Set Ekphrasis Schema registry to: .gnomon/schema-registry.yml
-```
-
-The exact counts can increase when Gnomon adds a contract. The final line is the value needed by Ekphrasis. The generated directory defaults to `.gnomon/schemas`; both that directory and the registry path can be changed through the [setup options](cli-reference.md#cli-setup).
+- `gnomon:problem@3`;
+- `gnomon:itinerary@3`;
+- `gnomon:question@3`;
+- `gnomon:target-system@2`;
+- `gnomon:phenomenon@2`;
+- `gnomon:answer@3`.
 
 Then, create the inquiry folder. The option `--with` adds additional records when the inquiry requires them.
 
@@ -60,7 +56,7 @@ The check counts apart, and does not check, a template whose identifier still ho
 
 ## Connect the folder to Ekphrasis
 
-Ekphrasis needs the Gnomon registry and the Python interpreter of the environment that runs Gnomon. Print the absolute interpreter path: ^ekphrasis-setup
+Ekphrasis needs the registry written by Kleisis and the Python interpreter of the environment that runs Gnomon. Print the absolute interpreter path: ^ekphrasis-setup
 
 ```sh
 python -c "import sys; print(sys.executable)"
@@ -68,7 +64,7 @@ python -c "import sys; print(sys.executable)"
 
 In **Settings → Ekphrasis**, set these values:
 
-- **Schema registry:** `.gnomon/schema-registry.yml`
+- **Schema registry:** the registry named by `paths.registry` in the configuration of Kleisis, such as `specs/schema-registry.yml`
 - **Python interpreter:** the absolute path printed by the preceding command
 - **Post-creation command:**
 

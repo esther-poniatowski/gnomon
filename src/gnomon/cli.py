@@ -6,7 +6,6 @@ Defines commands available via `python -m gnomon` or `gnomon` if installed as a 
 Commands
 --------
 info : Display diagnostic information.
-setup : Install Gnomon's schema registry and resources in an Obsidian vault.
 init : Create an inquiry folder, with sparse records in the order of filling.
 register : Add an existing Gnomon record to its inquiry index.
 validate : Validate each record against the schema of its type.
@@ -80,53 +79,6 @@ def _starting_kind(folder: Path, requested: StartKind | None) -> StartKind:
 def cli_info() -> None:
     """Display version and platform diagnostics."""
     typer.echo(pkg_info())
-
-
-@app.command("setup")
-def cli_setup(
-    vault: Annotated[
-        Path,
-        typer.Argument(
-            help="Existing Obsidian vault that will receive the schema registry and resources."
-        ),
-    ],
-    registry: Annotated[
-        str,
-        typer.Option("--registry", help="Vault-relative path of the generated schema registry."),
-    ] = ".gnomon/schema-registry.yml",
-    schema_directory: Annotated[
-        str,
-        typer.Option(
-            "--schema-directory",
-            help="Vault-relative directory that will receive every schema resource.",
-        ),
-    ] = ".gnomon/schemas",
-    force: Annotated[
-        bool,
-        typer.Option(
-            "--force",
-            help="Replace files at the selected generated paths when their content differs.",
-        ),
-    ] = False,
-) -> None:
-    """Install a relocatable schema registry and its complete resources in a vault."""
-    from .provisioning import ProvisioningError, provision_schemas
-
-    try:
-        result = provision_schemas(
-            vault,
-            registry=registry,
-            schema_directory=schema_directory,
-            force=force,
-        )
-    except (OSError, ProvisioningError) as error:
-        typer.echo(f"setup failed: {error}", err=True)
-        raise typer.Exit(code=1) from error
-    typer.echo(
-        f"{result.schema_count} schema files available; {result.written_count} files written, "
-        f"{result.unchanged_count} unchanged"
-    )
-    typer.echo(f"Set Ekphrasis Schema registry to: {result.registry.as_posix()}")
 
 
 @app.command("init")

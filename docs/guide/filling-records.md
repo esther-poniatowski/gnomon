@@ -26,7 +26,7 @@ The option `--with` adds a sparse record kind when required for the current inqu
 
 Inquiry records are the only files that hold authored research. Researchers create inquiry records with `gnomon init` or Ekphrasis. Alternatively, researchers can copy a canonical template. Researchers may edit these records in Ekphrasis or in a source editor. By contrast, every other file belongs to one of three non-editable classes:
 
-- The files under `.gnomon/schemas` and the schema registry are package resources. Leave them unchanged and rerun `gnomon setup` when the installed contracts change.
+- The schemas and the registry materialized by Kleisis in the vault are generated from a commit of Gnomon. Leave them unchanged, and run `kleisis materialize` again after a change of that commit, as the [installation guide](installation.md#^vault-contracts) states.
 - The views written by `gnomon views` or `gnomon vocabulary` are generated results. Ekphrasis presents these views as read-only. Regenerate them after an authored record changes.
 - The canonical templates in the Gnomon package or repository define the copies created by `gnomon init`. The option `--full-template` places an editable copy inside the inquiry folder.
 

@@ -22,13 +22,7 @@ The existing note and data set remain external. Their paths enter the question r
 
 ## Prepare the vault and inquiry slice
 
-Install the portable form contracts in the current vault:
-
-```sh
-gnomon setup .
-```
-
-The final output line gives the registry path for Ekphrasis. The default path is `.gnomon/schema-registry.yml`.
+Select the contracts of Gnomon in the configuration of Kleisis of the vault, and materialize them, as the [installation guide](installation.md#^vault-contracts) states.
 
 Create a question-led inquiry slice without creating a problem record:
 
@@ -55,7 +49,7 @@ python -c "import sys; print(sys.executable)"
 
 Ekphrasis reads four values under **Settings → Ekphrasis**:
 
-- **Schema registry:** `.gnomon/schema-registry.yml`
+- **Schema registry:** the registry named by `paths.registry` in the configuration of Kleisis, such as `specs/schema-registry.yml`
 - **Python interpreter:** the absolute path printed by the preceding command
 - **Post-creation command:**
 
