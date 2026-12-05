@@ -21,7 +21,6 @@ from gnomon.check import check_workspace, load_workspace
 from gnomon.derivations import (
     SCHEMA,
     derivation_problems,
-    internal_fields,
     load_registry,
     unrecorded_descents,
 )
@@ -79,15 +78,17 @@ RECORD_FIELDS = {("serves",), ("runs_on",), ("uses",)}
 
 
 def test_every_field_naming_a_unit_declares_its_lists() -> None:
-    """A label field whose template names a unit of the record declares the lists it admits, so
-    that no such field escapes the resolution of the record."""
-    declared = {path for path, _, _ in internal_fields()}
+    """A label field whose template names a unit of the record declares the lists it admits by
+    `x-units`, so that Anagraphe checks every reference of such a field."""
+    declared: set[tuple[str, ...]] = set()
     schema = yaml.safe_load(SCHEMA.read_text(encoding="utf-8"))
     naming: set[tuple[str, ...]] = set()
 
     def walk(node: dict[str, Any], path: tuple[str, ...]) -> None:
         for key, sub in (node.get("properties") or {}).items():
             here = (*path, key)
+            if sub.get("x-units"):
+                declared.add(here)
             template = str(
                 sub.get("x-template") or (sub.get("items") or {}).get("x-template") or ""
             )
@@ -142,13 +143,6 @@ Change = Callable[[dict[str, Any]], None]
 def _set(name: str, ident: str, key: str, value: Any) -> Change:
     def change(record: dict[str, Any]) -> None:
         unit(record, name, ident)[key] = value
-
-    return change
-
-
-def _warrant(ident: str, key: str, value: Any) -> Change:
-    def change(record: dict[str, Any]) -> None:
-        unit(record, "moves", ident)["warrant"][key] = value
 
     return change
 
@@ -216,10 +210,6 @@ def _act(record: dict[str, Any]) -> None:
     unit(record, "moves", "keep-dependence")["warrant"]["source"] = "act-verdict"
 
 
-def _unbound_upper(record: dict[str, Any]) -> None:
-    unit(record, "moves", "solve-modes")["binds"] = ["B"]
-
-
 def _diagnosis(record: dict[str, Any], grounds: list[str]) -> None:
     """Plant a feature of the calculation and the diagnostic interpretation that reads it."""
     record["features"] = [{"id": "stall", "kind": "divergence", "at": "crossing-time"}]
@@ -245,26 +235,6 @@ PLANTED: dict[str, tuple[Change, str, str]] = {
         _set("objects", "hessian", "id", "diagonalize"),
         "derivation/repeated-unit",
         "diagonalize: the identifier names several units",
-    ),
-    "unknown input": (
-        _set("moves", "crossing", "inputs", ["slowest-mode", "ghost"]),
-        "derivation/unknown-unit",
-        "moves.crossing.inputs: ghost names no unit",
-    ),
-    "unknown license": (
-        _warrant("diagonalize", "applies_because", "ghost"),
-        "derivation/unknown-unit",
-        "moves.diagonalize.warrant.applies_because: ghost names no unit among interpretations",
-    ),
-    "uppercase slot": (
-        _unbound_upper,
-        "derivation/unknown-unit",
-        "moves.solve-modes.binds: B names no unit among slots",
-    ),
-    "unknown tester": (
-        _set("posits", "quality-tracks-slow-mode", "tests", [{"kind": "limit", "by": "ghost"}]),
-        "derivation/unknown-unit",
-        "posits.quality-tracks-slow-mode.tests.0.by: ghost names no unit among moves",
     ),
     "unadmitted pair": (
         _set("interpretations", "hessian-symmetric", "kind", "variation"),

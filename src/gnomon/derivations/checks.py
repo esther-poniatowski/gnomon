@@ -7,8 +7,6 @@ the theory own, and the specification of the derivation record lists them as its
 
 Functions
 ---------
-unknown_units
-    Return the units named inside a derivation that the record does not declare.
 repeated_units
     Return the identifiers that several units of a derivation share.
 restated_facts
@@ -60,7 +58,6 @@ from .graph import (
     downstream,
     enclosing,
     entries,
-    internal_fields,
     kind_of,
     load_registry,
     mapping,
@@ -71,39 +68,6 @@ from .graph import (
     served_unit,
     units,
 )
-
-
-def unknown_units(record: Derivation) -> list[Finding]:
-    """Return the units named inside a derivation that the record does not declare, or declares in
-    a list that the field does not admit.
-
-    A dotted reference names a unit of another record, and a value holding a space is prose, so
-    neither is read here; the placeholder that the template of the field writes is left aside.
-
-    >>> [f.text for f in unknown_units({"moves": [{"id": "m", "inputs": ["x"]}]})]
-    ['moves.m.inputs: x names no unit among objects, posits']
-    >>> record = {"moves": [{"id": "m", "warrant": {"applies_because": "p"}}]}
-    >>> [f.text for f in unknown_units(record)]
-    ['moves.m.warrant.applies_because: p names no unit among interpretations']
-    """
-    kinds = kind_of(record)
-    found = []
-    for path, admitted, placeholder in internal_fields():
-        for locus, value in values_at(record, path):
-            for name in names(value):
-                if "." in name or " " in name.strip() or name == placeholder:
-                    continue
-                if kinds.get(name) in admitted:
-                    continue
-                found.append(
-                    finding(
-                        rules.DERIVATION_UNKNOWN_UNIT,
-                        f"{where(locus)}: {name} names no unit among {', '.join(admitted)}",
-                        *locus,
-                        value=name,
-                    )
-                )
-    return found
 
 
 def repeated_units(record: Derivation) -> list[Finding]:
@@ -768,7 +732,6 @@ def derivation_problems(record: Derivation) -> list[Finding]:
     """Return every finding of the checks of a derivation, in the order of the checks."""
     return [
         *repeated_units(record),
-        *unknown_units(record),
         *restated_facts(record),
         *unadmitted_pairs(record),
         *mistyped_grounds(record),

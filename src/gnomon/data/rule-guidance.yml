@@ -351,7 +351,7 @@ rules:
     repair_condition: Every unit of the derivation has an identifier unique within that derivation.
     documentation_target: docs/specification/derivation.md#^derivation-checks
   derivation/unknown-unit:
-    repair_condition: Every identifier inside the derivation resolves to an admitted unit kind, and every dotted identifier resolves in the workspace.
+    repair_condition: Every identifier named by a field declaring x-units names an admitted unit of the derivation, as anagraphe targets check verifies.
     documentation_target: docs/specification/derivation.md#^derivation-checks
   derivation/unadmitted-pair:
     repair_condition: Every interpretation pairs its item with a kind admitted for that item.

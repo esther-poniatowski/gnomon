@@ -13,7 +13,7 @@ workspace
 """
 
 from .checks import derivation_problems
-from .graph import SCHEMA, internal_fields, load_registry, root_sought, units, upstream
+from .graph import SCHEMA, load_registry, root_sought, units, upstream
 from .workspace import (
     consequence_records,
     misapplied_schemes,
@@ -26,7 +26,6 @@ __all__ = [
     "SCHEMA",
     "consequence_records",
     "derivation_problems",
-    "internal_fields",
     "load_registry",
     "misapplied_schemes",
     "recorded_descents",

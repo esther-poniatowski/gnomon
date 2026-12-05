@@ -4,16 +4,14 @@ through its producers, the moves and the segments.
 
 A derivation names its own units by bare identifiers and the premises held by other records by
 dotted references. The fields that name a unit of the record declare the lists that they admit in
-the schema of the record, under the key ``x-units``, so that no list of fields is kept apart from
-the schema. A producer yields its outputs once all of its inputs are available, so a segment bridges
+the schema of the record, under the key ``x-units`` of Anagraphe, which checks each reference. A
+producer yields its outputs once all of its inputs are available, so a segment bridges
 the routine moves that the record omits.
 
 Functions
 ---------
 load_registry
     Return the registry of the rules of a derivation.
-internal_fields
-    Return the fields of the derivation schema that name units of the record.
 units
     Return the identifiers declared by each list of a derivation.
 root_sought
@@ -58,7 +56,6 @@ REFERENCE = "reference"
 
 Derivation = Mapping[str, Any]
 Producers = dict[str, tuple[set[str], set[str]]]
-Field = tuple[tuple[str, ...], tuple[str, ...], str]
 
 
 @cache
@@ -66,39 +63,6 @@ def load_registry(source: Path | None = None) -> dict[str, Any]:
     """Return the registry of the rules of a derivation, read once."""
     loaded: dict[str, Any] = yaml.safe_load((source or REGISTRY).read_text(encoding="utf-8")) or {}
     return loaded
-
-
-@cache
-def internal_fields(source: Path | None = None) -> tuple[Field, ...]:
-    """Return each field of the derivation schema that names units of the record: its path, the
-    lists that it admits, and the placeholder that its template writes.
-
-    >>> ("moves", "warrant", "applies_because") in {path for path, _, _ in internal_fields()}
-    True
-    """
-    schema = yaml.safe_load((source or SCHEMA).read_text(encoding="utf-8"))
-    found: list[Field] = []
-
-    def walk(node: Mapping[str, Any], path: tuple[str, ...]) -> None:
-        for key, sub in (node.get("properties") or {}).items():
-            if not isinstance(sub, Mapping):
-                continue
-            here = (*path, str(key))
-            if sub.get("x-units"):
-                template = sub.get("x-template") or mapping(sub.get("items")).get("x-template")
-                found.append(
-                    (
-                        here,
-                        tuple(str(u) for u in sub["x-units"]),
-                        str(template or "").strip('"'),
-                    )
-                )
-            walk(sub, here)
-            if isinstance(sub.get("items"), Mapping):
-                walk(sub["items"], here)
-
-    walk(schema, ())
-    return tuple(found)
 
 
 def entries(record: Mapping[str, Any], name: str) -> list[tuple[int, Mapping[str, Any]]]:
