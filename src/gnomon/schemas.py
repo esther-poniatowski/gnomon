@@ -564,39 +564,6 @@ def published_bases() -> dict[str, dict[str, Any]]:
 
 
 @cache
-def identifier_keys() -> dict[str, tuple[str, ...]]:
-    """Return the fields that identify the items of the lists of the record schemas, keyed by the
-    name of a list: each field that the definition of its items declares by ``x-identifier``.
-
-    The keyword belongs to Anagraphe, which reads the item so declared as a unit of its record. The
-    current and the retained base schemas are read in order, so a name held by lists of several
-    schemas takes the field of each, in the order of its first declaration. A list whose items
-    declare no ``x-identifier`` is absent.
-
-    >>> keys = identifier_keys()
-    >>> keys["moves"], keys["variables"], keys["features"], "links" in keys
-    (('id',), ('symbol',), ('id', 'symbol'), False)
-    """
-    found: dict[str, list[str]] = {}
-
-    def walk(node: Mapping[str, Any]) -> None:
-        for name, child in (node.get("properties") or {}).items():
-            if not isinstance(child, Mapping):
-                continue
-            walk(child)
-            items = child.get("items")
-            if isinstance(items, Mapping):
-                key = items.get("x-identifier")
-                if isinstance(key, str) and key not in found.setdefault(str(name), []):
-                    found[str(name)].append(key)
-                walk(items)
-
-    for base in published_bases().values():
-        walk(base)
-    return {name: tuple(keys) for name, keys in found.items() if keys}
-
-
-@cache
 def contract_bases() -> dict[str, dict[str, Any]]:
     """Return the base schema that each current or retained record contract composes, keyed by the
     logical identifier of the contract.

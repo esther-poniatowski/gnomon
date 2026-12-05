@@ -30,7 +30,7 @@ from typing import Any, Iterable, Iterator, Mapping
 from anagraphe_read import to_pointer
 
 from .rule_guidance import load_rule_guidance, validate_guidance_coverage
-from .schemas import identifier_keys
+from .unit_declarations import identifier_keys
 
 #: The levels of a rule: a defect that fails the check, or a warning that does not.
 LEVELS = ("error", "warning")
@@ -979,8 +979,8 @@ def member(name: str | None, entry: Entry) -> Key | int:
     """Return the segment naming ``entry`` of the list called ``name``.
 
     A list is keyed when the record schemas declare the identifier of its items by
-    ``x-identifier``, as :func:`gnomon.schemas.identifier_keys` reads it; the first declared field
-    holding a non-empty string names the entry. Any other entry keeps its index.
+    ``x-identifier``, as :func:`gnomon.unit_declarations.identifier_keys` reads it; the first
+    declared field holding a non-empty string names the entry. Any other entry keeps its index.
 
     >>> member("variables", Entry(4, {"symbol": "u"})), member("moves", Entry(0, {"id": "m"}))
     (Key(identifier='u'), Key(identifier='m'))
