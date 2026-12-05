@@ -30,13 +30,12 @@ Create a question-led inquiry slice without creating a problem record:
 gnomon init ./active-slice --start-with question
 ```
 
-The command creates three files and leaves the rest of the project unchanged:
+The command creates two files and leaves the rest of the project unchanged:
 
 ```text
 active-slice/itinerary.yml: written
 active-slice/question.yml: written
-active-slice/_index.md: written
-Fill active-slice/question.yml first, then record subsequent acts in active-slice/itinerary.yml. Run: gnomon check active-slice
+Fill active-slice/question.yml first, then record subsequent acts in active-slice/itinerary.yml. Run: gnomon check ./active-slice
 ```
 
 ## Connect Ekphrasis
@@ -134,7 +133,7 @@ The worked inquiry therefore applies the [selective-promotion rule](../procedure
 
 ## Promote the selected subject
 
-Run *Create instance* twice. First, choose *Target system record — gnomon:target-system@2* for `active-slice/target-system.yml`. Second, choose *Phenomenon record — gnomon:phenomenon@2* for `active-slice/phenomenon.yml`. The configured post-creation command places both records in the inquiry index.
+Run *Create instance* twice. First, choose *Target system record — gnomon:target-system@2* for `active-slice/target-system.yml`. Second, choose *Phenomenon record — gnomon:phenomenon@2* for `active-slice/phenomenon.yml`. The configured post-creation command adds the block `metadata` of the index entry to both records.
 
 Fill the target-system form:
 

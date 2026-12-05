@@ -68,7 +68,7 @@ The [problem-record fields](../specification/problem.md) state what a solution m
 
 The step `pose` records the act. The step instantiates the activity `problematization`, takes as input the source that reports the delay, and outputs the problem record. Its norm passed on 2026-10-27, with the evidence that each explicandum of the problem points to its source.
 
-A new problem starts from the sparse records written by `gnomon init`. The inquiry cannot show this command, since its folder already holds its records, so the command runs on a new folder. There, the command writes the itinerary, the problem and an index that lists both records in the order of filling:
+A new problem starts from the sparse records written by `gnomon init`. The inquiry cannot show this command, since its folder already holds its records, so the command runs on a new folder. There, the command writes the itinerary and the problem:
 
 ```sh
 gnomon init ../my-problem
@@ -77,8 +77,7 @@ gnomon init ../my-problem
 ```text
 ../my-problem/itinerary.yml: written
 ../my-problem/problem.yml: written
-../my-problem/_index.md: written
-Fill the records in the order of ../my-problem/_index.md, then run: gnomon check ../my-problem
+Fill the records in the order of specification, then run: gnomon check ../my-problem
 ```
 
 The check of the new folder shows the starting point of every inquiry:
@@ -193,12 +192,11 @@ gnomon init ../my-problem --with answer --with assessment
 ```text
 ../my-problem/answer.yml: written
 ../my-problem/assessment.yml: written
-../my-problem/_index.md: updated
 2 existing files kept
-Fill the records in the order of ../my-problem/_index.md, then run: gnomon check ../my-problem
+Fill the records in the order of specification, then run: gnomon check ../my-problem
 ```
 
-The index registers the two new records under the candidate-answer stage. The index leaves the two starting files unchanged.
+The command leaves the two starting files unchanged.
 
 Four steps record these acts:
 

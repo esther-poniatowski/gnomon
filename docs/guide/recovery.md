@@ -22,7 +22,7 @@ Keep every authored YAML record in place. Repair only the syntax or Gnomon–Ekp
 | *Schema not found* or *Schema not loaded*, with a recoverable cause in *Diagnose setup* | Ekphrasis fails to resolve the record contract | The schema checks pass and the form opens |
 | *Python interpreter file: Fail* | Configured Gnomon commands cannot start | Both interpreter checks pass |
 | A warning at *Source state* | The generated view no longer represents the current records | The regenerated view states *Source state: current* |
-| A post-creation failure notice | The inquiry index lacks the new record | The index contains one canonical entry for the existing record |
+| A post-creation failure notice | The new record lacks the block `metadata` of its index entry | The record declares the block `metadata` once |
 
 ## Invalid YAML
 
@@ -104,9 +104,9 @@ Keep every authored YAML record in place. Repair only the syntax or Gnomon–Ekp
 
 **Recovered state:** The regenerated view displays *Source state: current* and no stale-source warning.
 
-## Record missing from inquiry index
+## Record without its entry fields
 
-**Preserved state:** Ekphrasis has already created and opened the record. Only its canonical entry in the inquiry index is missing. ^unindexed-record
+**Preserved state:** Ekphrasis has already created and opened the record. Only its block `metadata`, from which an index lists the record, is missing. ^unindexed-record
 
 **Failure:** The creation notice states that the post-creation command failed and names *Retry failed post-creation action*.
 
@@ -122,17 +122,17 @@ Keep every authored YAML record in place. Repair only the syntax or Gnomon–Ekp
    ```
 
 5. Without restarting Ekphrasis, run *Retry failed post-creation action*.
-6. Inspect the inquiry index and confirm that it contains one entry for the new record.
+6. Open the new record in a source editor and confirm that it ends with one block `metadata`.
 
-Ekphrasis offers the retry command only until the plugin restarts. After a restart, the idempotent registration command can update the index for the existing record:
+Ekphrasis offers the retry command only until the plugin restarts. After a restart, the idempotent registration command can add the block to the existing record:
 
 ```sh
 gnomon register <record>
 ```
 
-The [registration command](cli-reference.md#^cli-register) leaves an existing canonical entry unchanged when repeated.
+The [registration command](cli-reference.md#^cli-register) leaves a record that declares the block unchanged when repeated.
 
-**Recovered state:** The inquiry index contains exactly one canonical entry, and the retry command is no longer available.
+**Recovered state:** The record declares exactly one block `metadata`, and the retry command is no longer available. The next run of the generator of indexes lists the record, as the [installation guide](installation.md#^record-entry-fields) states.
 
 ## Verified boundary
 

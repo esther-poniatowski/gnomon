@@ -36,7 +36,7 @@ gnomon info
 
 ## `init`
 
-To start an inquiry, a researcher selects the active problem or question. The `init` command creates that sparse record, a sparse itinerary and an index. A sparse record includes its designation and the fields required at its first operational stage, while optional branches remain absent. A new folder defaults to `problem`; the option `--start-with question` begins the [adoption route](adopting-existing-research.md) from one active question. When the command later adds records to a folder that holds a question but no problem, omission of `--start-with` preserves the question-led route. ^cli-init
+To start an inquiry, a researcher selects the active problem or question. The `init` command creates that sparse record and a sparse itinerary. A sparse record includes its designation, the fields required at its first operational stage and the empty fields of its index entry, while optional branches remain absent. The command writes no index, as the [installation guide](installation.md#^record-entry-fields) states. A new folder defaults to `problem`; the option `--start-with question` begins the [adoption route](adopting-existing-research.md) from one active question. When the command later adds records to a folder that holds a question but no problem, omission of `--start-with` preserves the question-led route. ^cli-init
 
 ```sh
 gnomon init <directory> [--start-with problem|question] [--with KIND]... [--full-template] [--force] [--dry-run] [--yes]
@@ -48,17 +48,17 @@ gnomon init <directory> [--start-with problem|question] [--with KIND]... [--full
 | `--start-with`     | Starting record kind. A new folder defaults to `problem`; a question-only folder retains `question` when this option is omitted.          |
 | `--with`, `-w`     | A further record kind to scaffold, including `question`, `target-system`, `phenomenon`, `background`, `operators`, `model`, `key`, `binding`, `answer`, `assessment`, `concept`, `design` or `derivation`; repeat it for several. |
 | `--full-template`  | Write the complete commented templates instead of sparse records.                                                                         |
-| `--force`          | Preserve and replace records and the index that already exist.                                                                            |
+| `--force`          | Preserve and replace records that already exist.                                                                                          |
 | `--dry-run`        | List every file that would be written or backed up without changing the folder.                                                           |
 | `--yes`, `-y`      | Proceed without asking before files are backed up and replaced.                                                                           |
 
-In a folder that already holds records, the command writes only the missing records. The command registers each new record in the existing index and keeps every other line of that index. With the force option `--force`, the command copies each existing target under `.gnomon-backup` before replacing it. The command asks before replacing files unless the yes option `--yes` is present. An existing backup stops the command.
+In a folder that already holds records, the command writes only the missing records. With the force option `--force`, the command copies each existing target under `.gnomon-backup` before replacing it. The command asks before replacing files unless the yes option `--yes` is present. An existing backup stops the command.
 
-**Output:** the command reports each file written or backed up. The output also states the index state `written`, `updated` or `kept`, the number of existing files kept and the next step. A dry run reports the complete write set without writing. The command exits with code 1 when a kind has no template or the command cannot create a safe backup.
+**Output:** the command reports each file written or backed up. The output also states the number of existing files kept and the next step. A dry run reports the complete write set without writing. The command exits with code 1 when a kind has no template or the command cannot create a safe backup.
 
 ## `register`
 
-Add an existing Gnomon YAML record to the `_index.md` in its folder. The command reads the record's published `_schema` contract and derives the entry label, purpose and stage from Gnomon's template index. A caller therefore supplies no Gnomon ordering or Markdown rules. ^cli-register
+Add the block `metadata`, which holds the fields of the index entry, to an existing Gnomon YAML record that lacks it. The command reads the published `_schema` contract of the record and takes the block from the template of its kind, with every field empty, for the researcher to fill. The command writes no index. ^cli-register
 
 ```sh
 gnomon register <record>
@@ -66,11 +66,11 @@ gnomon register <record>
 
 | Argument | Description |
 | -------- | ----------- |
-| `<record>` | Existing `.yml` or `.yaml` Gnomon record in an inquiry folder that already contains `_index.md`. |
+| `<record>` | Existing `.yml` or `.yaml` Gnomon record, written in the block style of YAML. |
 
-The command preserves every existing line and inserts the new entry under its canonical stage. It encodes spaces and punctuation in the selected filename. A repeated call keeps the index unchanged. A malformed record, an unpublished or foreign contract, a missing sibling index, or a concurrent change stops the command without replacing the current index.
+The command appends the block after the last line of the record and preserves every existing line, comments included. A record that already declares the block, such as a record written by `init`, stays unchanged, so a repeated call keeps the record unchanged. A malformed record, an unpublished or foreign contract, a record in the flow style of YAML, or a concurrent change stops the command without changing the record.
 
-**Output:** one line names the index and reports `updated` or `kept`. Ekphrasis can use this idempotent command as its configured post-creation command:
+**Output:** one line names the record and reports `updated` or `kept`. Ekphrasis can use this idempotent command as its configured post-creation command:
 
 ```json
 ["-m", "gnomon", "register", "{vault}/{path}"]

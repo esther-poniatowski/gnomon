@@ -38,8 +38,7 @@ gnomon init pendulum
 ```text
 pendulum/itinerary.yml: written
 pendulum/problem.yml: written
-pendulum/_index.md: written
-Fill the records in the order of pendulum/_index.md, then run: gnomon check pendulum
+Fill the records in the order of specification, then run: gnomon check pendulum
 ```
 
 The check of the new folder shows the starting point:
@@ -162,7 +161,7 @@ Run *Open primary view* in Obsidian, enter `problem-posed`, then select *Generat
 
 Create a [question schema](../epistemology/objects/question/question.md#^question-schema) for the answer that the problem demands. At this stage, the [target and phenomenon slots](../specification/question-subject.md#^placeholder-slots) hold typed placeholders for the records awaited.
 
-Run *Create instance* in Obsidian, choose *Question record — gnomon:question@3*, and enter `pendulum/question.yml`. Ekphrasis creates and opens the form. Its post-creation command asks Gnomon to add the question under stage 2 of `pendulum/_index.md`.
+Run *Create instance* in Obsidian, choose *Question record — gnomon:question@3*, and enter `pendulum/question.yml`. Ekphrasis creates and opens the form. Its post-creation command asks Gnomon to add the block `metadata` of the index entry to the question, as the [installation guide](installation.md#^record-entry-fields) states.
 
 Fill the new form so that the saved record asks why the period grows rather than keeps its small-swing value:
 
@@ -262,7 +261,7 @@ Most acts wait for an input. In particular, the activity `abduction`, which prop
 
 Identify the [subject of the question](../epistemology/objects/subject/subject-of-inquiry.md) by replacing its placeholders with records. The target and phenomenon remain at the [commitment `identified`](../epistemology/objects/question/question.md#^commitment-levels), so their descriptions and pointers fix their referents without formal declarations.
 
-Run *Create instance* twice. Choose *Target system record — gnomon:target-system@2* and enter `pendulum/target-system.yml`; then choose *Phenomenon record — gnomon:phenomenon@2* and enter `pendulum/phenomenon.yml`. Gnomon places both entries under stage 3 of the inquiry index.
+Run *Create instance* twice. Choose *Target system record — gnomon:target-system@2* and enter `pendulum/target-system.yml`; then choose *Phenomenon record — gnomon:phenomenon@2* and enter `pendulum/phenomenon.yml`. Gnomon adds the block `metadata` of the index entry to both records.
 
 Fill the form of `target-system.yml` so that it identifies the class of rigid pendulums:
 
@@ -357,7 +356,7 @@ Open the primary view for `subject-identified`. The same `next-act` view now ref
 
 ## Stage 5: propose a first candidate answer
 
-The [specified-subject stage](../epistemology/processes/inquiry/specification-order.md#^specification-stages) is entered only when an open condition requires formal declarations. This tutorial therefore passes over stage 4 and proposes a candidate answer in words. Run *Create instance*, choose *Answer record — gnomon:answer@3*, and enter `pendulum/answer.yml`. Gnomon adds the new record under stage 5 of the inquiry index.
+The [specified-subject stage](../epistemology/processes/inquiry/specification-order.md#^specification-stages) is entered only when an open condition requires formal declarations. This tutorial therefore passes over stage 4 and proposes a candidate answer in words. Run *Create instance*, choose *Answer record — gnomon:answer@3*, and enter `pendulum/answer.yml`. Gnomon adds the block `metadata` of the index entry to the new record.
 
 The candidate answer attributes the growth of the period to the restoring torque of gravity, which grows more slowly than the angle of the swing. Its claim stays unformalized: the field `expression` is empty, and the caveat names the gap. Fill the form with this first draft of the claim, its grounds, its route and its explanatory block:
 
@@ -503,6 +502,6 @@ problem prob.pendulum.period-growth: Growth of the period of a pendulum with its
 
 ## Continue the inquiry
 
-If the Obsidian creation command is unavailable, `gnomon init pendulum --with KIND` remains the CLI fallback. It creates the same current sparse record and updates the same inquiry index before the record is opened in Ekphrasis.
+If the Obsidian creation command is unavailable, `gnomon init pendulum --with KIND` remains the CLI fallback. It creates the same current sparse record, with its block `metadata`, before the record is opened in Ekphrasis.
 
 Keep the `pendulum` folder as a resumable inquiry. The forms reconstruct their state from the saved YAML, and each primary view can be regenerated from the current records. The [guide to filling the records](filling-records.md) states how a record is raised to the commitment `specified`, with its quantities, its laws and its formulas. The tutorial [following one inquiry](tutorial.md) reads a complete inquiry, from its problem to the assessment of its candidate answer.

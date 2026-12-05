@@ -14,13 +14,13 @@ Leads a researcher from a research problem to a folder of records that the check
 
 ## Create the folder of a problem
 
-The records of one research problem share one folder. The following command creates that folder with a sparse problem and itinerary. The command also creates an index that lists both records:
+The records of one research problem share one folder. The following command creates that folder with a sparse problem and itinerary. Each record holds the empty fields of its index entry in its block `metadata`, from which a generator of indexes lists it, as the [installation guide](installation.md#^record-entry-fields) states:
 
 ```sh
 gnomon init ./my-problem
 ```
 
-The option `--with` adds a sparse record kind when required for the current inquiry. For example, the argument `--with question` adds the first question. The arguments `--with answer --with assessment` add the records needed to state and assess a candidate. In an existing folder, the command writes only missing records, and the index registers each one under its stage. Optional branches remain absent, so Ekphrasis places them behind *+ Add a field*. For source-based authoring, `--full-template` writes the [complete commented templates](../../src/gnomon/data/templates/_index.md). A problem may hold one file per target system, phenomenon or candidate answer. To create another record of the same kind, copy its complete template to the problem folder and register it in the index.
+The option `--with` adds a sparse record kind when required for the current inquiry. For example, the argument `--with question` adds the first question. The arguments `--with answer --with assessment` add the records needed to state and assess a candidate. In an existing folder, the command writes only missing records. Optional branches remain absent, so Ekphrasis places them behind *+ Add a field*. For source-based authoring, `--full-template` writes the [complete commented templates](../../src/gnomon/data/templates/_index.md). A problem may hold one file per target system, phenomenon or candidate answer. To create another record of the same kind, copy its complete template to the problem folder.
 
 ## Distinguish editable records
 
@@ -32,7 +32,7 @@ Inquiry records are the only files that hold authored research. Researchers crea
 
 ## Fill the records stage by stage
 
-The records are filled in the five stages of the [order of specification](../epistemology/processes/inquiry/specification-order.md), which the index of the folder lists:
+The records are filled in the five stages of the [order of specification](../epistemology/processes/inquiry/specification-order.md):
 
 1. the problem, with its demand, its constraints and its explicanda;
 2. the question schema: each question that serves the problem, typed before its terms are identified, with a placeholder in place of a target system or a phenomenon not yet recorded;

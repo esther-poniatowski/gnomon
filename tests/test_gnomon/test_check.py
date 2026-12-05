@@ -39,7 +39,6 @@ from gnomon.scaffold import (
     plan_scaffold,
     scaffold,
     scaffold_text,
-    template_entries,
 )
 from gnomon.schemas import TEMPLATES
 
@@ -403,19 +402,19 @@ def test_the_report_is_stable_and_grouped_by_file(planted: Path) -> None:
     assert document["findings"] == len(found) and document["files"][0]["file"].startswith(CASE)
 
 
-def test_the_scaffold_writes_the_templates_in_the_order_of_filling(
+def test_the_scaffold_writes_each_record_with_its_entry_fields_and_no_index(
     tmp_path: Path,
 ) -> None:
+    """Each record holds the empty fields of its index entry, and the folder holds no index."""
     folder = tmp_path / "my-problem"
-    outcome = scaffold(folder, [*CORE_KINDS, "answer"])
-    order = list(template_entries())
-    names = [p.stem for p in outcome.written]
-    assert names == sorted(names, key=order.index) and set(names) == {
-        *CORE_KINDS,
-        "answer",
-    }
-    index = (folder / "_index.md").read_text(encoding="utf-8")
-    assert index.index("(problem.yml)") < index.index("(answer.yml)")
+    outcome = scaffold(folder, [*CORE_KINDS, "answer", "problem"])
+    assert [p.stem for p in outcome.written] == [*CORE_KINDS, "answer"]
+    for path in outcome.written:
+        record = yaml.safe_load(path.read_text(encoding="utf-8"))
+        assert record["metadata"] == {"aliases": [], "index": None, "purpose": None}
+    assert sorted(path.name for path in folder.iterdir()) == sorted(
+        path.name for path in outcome.written
+    )
 
 
 def test_the_default_scaffold_omits_optional_template_branches() -> None:
@@ -432,6 +431,7 @@ def test_the_default_scaffold_omits_optional_template_branches() -> None:
         "demand",
         "result_type",
         "request",
+        "metadata",
     ]
     assert not {
         "associated_question",
@@ -444,7 +444,7 @@ def test_the_default_scaffold_omits_optional_template_branches() -> None:
     } & set(problem)
 
     itinerary = yaml.safe_load(scaffold_text("itinerary"))
-    assert list(itinerary) == ["_schema", "title", "id", "type", "addresses", "steps"]
+    assert list(itinerary) == ["_schema", "title", "id", "type", "addresses", "steps", "metadata"]
     assert itinerary["steps"] == [] and "act_appraisals" not in itinerary
 
 
@@ -504,20 +504,15 @@ def test_init_creates_only_the_greenfield_starting_records(tmp_path: Path) -> No
 
     assert result.exit_code == 0
     assert {path.name for path in folder.iterdir()} == {
-        "_index.md",
         "itinerary.yml",
         "problem.yml",
     }
-    index = (folder / "_index.md").read_text(encoding="utf-8")
-    assert "(problem.yml)" in index and "(itinerary.yml)" in index
-    assert "(question.yml)" not in index
 
     question = CliRunner().invoke(app, ["init", str(folder), "--with", "question"])
 
     assert question.exit_code == 0
     assert (folder / "question.yml").is_file()
-    updated = (folder / "_index.md").read_text(encoding="utf-8")
-    assert updated.index("(problem.yml)") < updated.index("(question.yml)")
+    assert not (folder / "_index.md").exists()
 
 
 def test_init_can_start_from_one_existing_question(tmp_path: Path) -> None:
@@ -528,14 +523,9 @@ def test_init_can_start_from_one_existing_question(tmp_path: Path) -> None:
 
     assert result.exit_code == 0
     assert {path.name for path in folder.iterdir()} == {
-        "_index.md",
         "itinerary.yml",
         "question.yml",
     }
-    index = (folder / "_index.md").read_text(encoding="utf-8")
-    assert "(question.yml)" in index and "(problem.yml)" not in index
-    assert index.index("(question.yml)") < index.index("(itinerary.yml)")
-    assert "Fill the adopted question first" in index
     assert "Fill " + str(folder / "question.yml") + " first" in result.output
 
     question = {
@@ -681,7 +671,6 @@ def test_adoption_promotes_only_source_units_required_by_the_question(
     assert added.exit_code == 0, added.output
     assert question_path.read_bytes() == question_before_promotion
     assert {path.name for path in folder.iterdir()} == {
-        "_index.md",
         "itinerary.yml",
         "phenomenon.yml",
         "question.yml",
@@ -779,17 +768,18 @@ def test_the_scaffold_never_overwrites_a_record_unless_forced(tmp_path: Path) ->
     scaffold(folder, CORE_KINDS)
     (folder / "problem.yml").write_text("filled\n", encoding="utf-8")
     again = scaffold(folder, CORE_KINDS)
-    assert not again.written and again.index_state == "kept" and len(again.kept) == len(CORE_KINDS)
+    assert not again.written and len(again.kept) == len(CORE_KINDS)
     assert (folder / "problem.yml").read_text(encoding="utf-8") == "filled\n"
     forced = scaffold(folder, CORE_KINDS, force=True)
-    assert len(forced.written) == len(CORE_KINDS) and forced.index_state == "written"
+    assert len(forced.written) == len(CORE_KINDS)
     assert (folder / "problem.yml").read_text(encoding="utf-8") != "filled\n"
     with pytest.raises(ValueError):
         scaffold(tmp_path / "other", ["nonsense"])
 
 
 def test_a_forced_scaffold_preserves_each_overwritten_file(tmp_path: Path) -> None:
-    """A forced scaffold keeps the exact authored bytes before replacing them."""
+    """A forced scaffold keeps the exact authored bytes before replacing them, and leaves an index
+    of the folder untouched."""
     folder = tmp_path / "my-problem"
     scaffold(folder, CORE_KINDS)
     problem = folder / "problem.yml"
@@ -799,10 +789,11 @@ def test_a_forced_scaffold_preserves_each_overwritten_file(tmp_path: Path) -> No
 
     outcome = scaffold(folder, CORE_KINDS, force=True)
 
-    assert problem in outcome.overwritten and index in outcome.overwritten
+    assert problem in outcome.overwritten and index not in outcome.overwritten
     backup = folder / ".gnomon-backup"
     assert (backup / "problem.yml.bak").read_bytes() == b"authored problem\n"
-    assert (backup / "_index.md.bak").read_bytes() == b"# Authored index\n"
+    assert not (backup / "_index.md.bak").exists()
+    assert index.read_bytes() == b"# Authored index\n"
     assert problem.read_bytes() != b"authored problem\n"
 
 
@@ -852,7 +843,7 @@ def test_init_force_dry_run_enumerates_changes_without_writing(tmp_path: Path) -
 
     assert first.exit_code == second.exit_code == 0
     assert first.output == second.output
-    for name in [*(f"{kind}.yml" for kind in CORE_KINDS), "_index.md"]:
+    for name in [f"{kind}.yml" for kind in CORE_KINDS]:
         line = next(line for line in first.output.splitlines() if name in line)
         assert "would overwrite" in line
     assert {path: path.read_bytes() for path in folder.iterdir() if path.is_file()} == before
@@ -896,26 +887,18 @@ def test_init_force_confirmation_preserves_then_replaces_files(tmp_path: Path) -
 
 
 def test_a_later_kind_joins_a_folder_that_holds_records(tmp_path: Path) -> None:
-    """The missing templates are written and registered under their stage, and every file and
-    every entry that the researcher wrote stays as it stands."""
+    """The missing templates are written, and every file that the researcher wrote, an index
+    included, stays as it stands."""
     folder = tmp_path / "my-problem"
     scaffold(folder, CORE_KINDS)
     (folder / "problem.yml").write_text("filled\n", encoding="utf-8")
     index = folder / "_index.md"
-    edited = (
-        index.read_text(encoding="utf-8") + "- [Second key](key-b.yml): pairs a second feature\n"
-    )
-    index.write_text(edited, encoding="utf-8")
+    index.write_text("# Authored index\n", encoding="utf-8")
     outcome = scaffold(folder, [*CORE_KINDS, "answer", "binding"])
-    assert [p.name for p in outcome.written] == ["binding.yml", "answer.yml"]
-    assert outcome.index_state == "updated"
+    assert [p.name for p in outcome.written] == ["answer.yml", "binding.yml"]
     assert (folder / "problem.yml").read_text(encoding="utf-8") == "filled\n"
-    text = index.read_text(encoding="utf-8")
-    assert "(key-b.yml)" in text and text.startswith(edited.split("\n## ", 1)[0])
-    stage = template_entries()["answer"].stage
-    assert text.index(f"## {stage}") < text.index("(answer.yml)")
-    assert text.count("(answer.yml)") == 1 and text.count("(binding.yml)") == 1
-    assert scaffold(folder, [*CORE_KINDS, "answer", "binding"]).index_state == "kept"
+    assert index.read_text(encoding="utf-8") == "# Authored index\n"
+    assert not scaffold(folder, [*CORE_KINDS, "answer", "binding"]).written
 
 
 def test_the_commands_exit_with_the_status_of_their_findings(planted: Path, tmp_path: Path) -> None:
@@ -958,25 +941,6 @@ def test_a_template_not_yet_filled_is_listed_apart_and_not_checked(
     found = check_workspace(load_workspace(tmp_path))
     assert found and {x.record for x in found} == {"prob.demo.first"}
     assert not any(x.finding.rule.id == "vocabulary/unknown-record" for x in found)
-
-
-def test_the_scaffold_opens_the_itinerary_and_follows_the_stages(
-    tmp_path: Path,
-) -> None:
-    """The itinerary opens with the problem; a requested question joins the next stage."""
-    entries = template_entries()
-    order = list(entries)
-    assert order[0] == "itinerary" and order.index("question") < order.index("target-system")
-    assert entries["question"].stage.startswith("2.") and entries["answer"].stage.startswith("5.")
-    folder = tmp_path / "my-problem"
-    scaffold(folder, CORE_KINDS)
-    index = (folder / "_index.md").read_text(encoding="utf-8")
-    assert index.index("## Throughout the inquiry") < index.index("## 1. Problem")
-    assert "## 2. Question schema" not in index
-
-    scaffold(folder, [*CORE_KINDS, "question"])
-    updated = (folder / "_index.md").read_text(encoding="utf-8")
-    assert updated.index("## 1. Problem") < updated.index("## 2. Question schema")
 
 
 def test_a_required_block_whose_fields_are_all_empty_fails_its_requirement() -> None:

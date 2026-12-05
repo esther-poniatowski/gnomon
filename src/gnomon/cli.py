@@ -7,7 +7,7 @@ Commands
 --------
 info : Display diagnostic information.
 init : Create an inquiry folder, with sparse records in the order of filling.
-register : Add an existing Gnomon record to its inquiry index.
+register : Add the fields of the index entry to an existing Gnomon record.
 validate : Validate each record against the schema of its type.
 check : Run every check on the records of a directory tree.
 explain : Explain the finding of one rule and the state that repairs it.
@@ -108,7 +108,7 @@ def cli_init(
     force: bool = typer.Option(
         False,
         "--force",
-        help="Preserve and replace the records and index that already exist.",
+        help="Preserve and replace the records that already exist.",
     ),
     dry_run: bool = typer.Option(
         False,
@@ -124,16 +124,16 @@ def cli_init(
 ) -> None:
     """Create an inquiry folder, with sparse records in the order of filling.
 
-    The folder receives the itinerary, the selected problem or question, the further kinds that
-    ``--with`` names, and an index listing them in the order of filling. A new folder defaults to a
-    problem. An existing folder that holds a question but no problem retains that starting kind
-    when ``--start-with`` is omitted. In a folder that already holds records, only the missing
-    records are written, and each is registered in the existing index. The default record omits
-    optional branches; ``--full-template`` writes the complete commented template for source-based
-    authoring. With ``--force``, every existing target is preserved under ``.gnomon-backup`` before
-    its replacement; an existing backup stops the command. ``--dry-run`` lists the complete write
-    set without changing the folder. The command exits with status 1 when a kind has no template
-    or a safe backup cannot be made.
+    The folder receives the itinerary, the selected problem or question, and the further kinds
+    that ``--with`` names. Each record holds the empty fields of its index entry in its block
+    ``metadata``, and the command writes no index. A new folder defaults to a problem. An existing
+    folder that holds a question but no problem retains that starting kind when ``--start-with`` is
+    omitted. In a folder that already holds records, only the missing records are written. The
+    default record omits optional branches; ``--full-template`` writes the complete commented
+    template for source-based authoring. With ``--force``, every existing target is preserved
+    under ``.gnomon-backup`` before its replacement; an existing backup stops the command.
+    ``--dry-run`` lists the complete write set without changing the folder. The command exits with
+    status 1 when a kind has no template or a safe backup cannot be made.
     """
     from .scaffold import STARTING_KINDS, apply_scaffold, plan_scaffold
 
@@ -169,7 +169,6 @@ def cli_init(
         typer.echo(f"{source}: preserved as {backup}")
     for path in outcome.written:
         typer.echo(f"{path}: written")
-    typer.echo(f"{outcome.index}: {outcome.index_state}")
     if outcome.kept:
         typer.echo(f"{len(outcome.kept)} existing files kept")
     written_kinds = {path.stem for path in outcome.written}
@@ -178,8 +177,8 @@ def cli_init(
         "phenomenon",
     }:
         typer.echo(
-            f"Fill the new subject records in the order of {outcome.index}, then update "
-            f"{folder / 'question.yml'} to name them. Run: gnomon check {directory}"
+            f"Fill the new subject records, then update {folder / 'question.yml'} to name "
+            f"them. Run: gnomon check {directory}"
         )
     elif effective_start is StartKind.QUESTION and "question" in written_kinds:
         typer.echo(
@@ -188,13 +187,12 @@ def cli_init(
         )
     elif effective_start is StartKind.QUESTION and outcome.written:
         typer.echo(
-            f"Fill the new records in the order of {outcome.index}, then record subsequent acts "
+            f"Fill the new records in the order of specification, then record subsequent acts "
             f"in {folder / 'itinerary.yml'}. Run: gnomon check {directory}"
         )
     else:
         typer.echo(
-            f"Fill the records in the order of {Path(directory) / '_index.md'}, then run: "
-            f"gnomon check {directory}"
+            f"Fill the records in the order of specification, then run: gnomon check {directory}"
         )
 
 
@@ -202,18 +200,20 @@ def cli_init(
 def cli_register(
     record: Annotated[
         Path,
-        typer.Argument(help="Existing Gnomon YAML record to add to the _index.md of its folder."),
+        typer.Argument(help="Existing Gnomon YAML record that receives the block metadata."),
     ],
 ) -> None:
-    """Add an existing Gnomon record to its inquiry index."""
-    from .indexing import register_record
+    """Add the block ``metadata``, which holds the fields of the index entry, to an existing Gnomon
+    record that lacks it. A record that already declares the block is kept.
+    """
+    from .registration import register_record
 
     try:
         result = register_record(record)
     except (OSError, ValueError) as error:
         typer.echo(f"registration failed: {error}", err=True)
         raise typer.Exit(code=1) from error
-    typer.echo(f"{result.index}: {result.state}")
+    typer.echo(f"{result.record}: {result.state}")
 
 
 @app.command("validate")
