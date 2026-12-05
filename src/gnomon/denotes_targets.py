@@ -1,9 +1,9 @@
 """
 The denotes targets of a set of records: each unit that a notation may denote, as a logical target,
-with the arguments of its macro, in the contract ``onomasia:denotes-targets@3`` of Onomasia.
+with the facts of its arguments, in the contract ``onomasia:denotes-targets@3`` of Onomasia.
 
 A notation of Onomasia names the unit that an entry denotes by a logical target of Anagraphe, and
-Onomasia reads the arguments of the macro of that entry from this document, matching the two by
+Onomasia derives the arguments of the macro of that entry from this document, matching the two by
 their normalized targets. A unit of a YAML record is an item of an array whose schema declares
 ``x-identifier``, as ADR 0006 of Anagraphe states, read from the schema of the contract that the
 record names under ``_schema``. A notation prints symbols, so the units listed are those whose
@@ -12,16 +12,18 @@ the record by its identifier and the unit by its symbol. It omits the repository
 unit of the repository that reads the document; a caller that knows the identifier of the
 repository may supply it, and every target then carries it.
 
-The arguments of a macro follow from the declaration of its unit, as the specification of
-expressions states the arguments of a call:
+The contract states three facts of a unit, none of them typographic: ``arguments``, the number of
+its arguments; ``bound``, the slot, counted from 1, of the argument binding a variable; and
+``list``, the slot of the argument taking a list of items. The facts follow from the signature of
+the unit, as the specification of expressions states the arguments of a call:
 
 - a quantity, declared in the block ``variables``, ``parameters`` or ``observables``, takes one
   argument per entry of its signature, and none when its signature is empty or left open;
 - an operator, declared in the block ``operators``, takes one argument per entry of its signature,
   or the stated arity of an operator without signature. A binder also takes the indices that it
   consumes, written ``#0`` before the arguments in its template, so its binding argument comes
-  first, at position 1. The items of a variadic operator travel in one argument, as the contract
-  of Onomasia requires. An operator whose signature is left open states no arity, so it is not
+  first, at slot 1. The last argument of a variadic operator repeats, so its items travel in the
+  last slot as one list. An operator whose signature is left open states no arity, so it is not
   listed, and Onomasia gives it no argument, as it does for any unit absent from the document;
 - every other unit, such as an index set, a constituent or a law, takes no argument.
 
@@ -33,14 +35,14 @@ reports that defect in ``gnomon check``, and Onomasia reports the conflict on it
 Classes
 -------
 UnitArguments
-    The target of one unit, with the arguments of its macro.
+    The target of one unit, with the facts of its arguments.
 
 Functions
 ---------
 macro_arguments
-    Return the arguments of the macro of a unit, from the block and the entry that declare it.
+    Return the facts of the arguments of a unit, from the block and the entry that declare it.
 record_units
-    Return each unit that a record declares under a symbol, with the arguments of its macro.
+    Return each unit that a record declares under a symbol, with the facts of its arguments.
 denotes_targets
     Return the units that a set of records declares, each with its target and its arguments.
 repeated_targets
@@ -73,14 +75,14 @@ OPERATOR_BLOCK = "operators"
 #: The kind of an operator that consumes the indices that it binds.
 BINDER_KIND = "binder"
 
-#: The arguments of a macro: its arity, the position of its binding argument or None, and whether
-#: its one argument holds a list of items.
-Arguments = tuple[int, int | None, bool]
+#: The facts of the arguments of a unit: their number, the slot of the argument binding a variable
+#: or None, and the slot of the argument taking a list of items or None.
+Arguments = tuple[int, int | None, int | None]
 
 
 @dataclass(frozen=True, order=True)
 class UnitArguments:
-    """The target of one unit, with the arguments of its macro.
+    """The target of one unit, with the facts of its arguments.
 
     Attributes
     ----------
@@ -91,69 +93,75 @@ class UnitArguments:
         The identifier of the record declaring the unit.
     unit : str
         The symbol of the unit.
-    arity : int
-        The number of arguments of the macro.
-    binder : int or None
-        The position, from 1, of the argument binding a variable, or None.
-    variadic : bool
-        Whether the one argument of the macro holds a list of items.
+    arguments : int
+        The number of arguments of the unit.
+    bound : int or None
+        The slot, counted from 1, of the argument binding a variable, or None.
+    list_slot : int or None
+        The slot, counted from 1, of the argument taking a list of items, or None.
     """
 
     repository: str | None
     record: str
     unit: str
-    arity: int
-    binder: int | None = None
-    variadic: bool = False
+    arguments: int
+    bound: int | None = None
+    list_slot: int | None = None
 
     def item(self) -> dict[str, Any]:
-        """Return the item of the document: the target and the arity, with the repository, the
-        binder and the variadic flag only when they hold.
+        """Return the item of the document: the target and the number of arguments, with the
+        repository, the bound slot and the list slot only when they hold.
 
-        >>> UnitArguments("lab", "ops.a", "sum", 2, binder=1).item()
-        {'target': {'repository': 'lab', 'id': 'ops.a', 'unit': 'sum'}, 'arity': 2, 'binder': 1}
+        >>> UnitArguments("lab", "ops.a", "sum", 2, bound=1).item()
+        {'target': {'repository': 'lab', 'id': 'ops.a', 'unit': 'sum'}, 'arguments': 2, 'bound': 1}
         >>> UnitArguments(None, "ops.a", "sum", 2).item()
-        {'target': {'id': 'ops.a', 'unit': 'sum'}, 'arity': 2}
+        {'target': {'id': 'ops.a', 'unit': 'sum'}, 'arguments': 2}
         """
         target = {"id": self.record, "unit": self.unit}
         if self.repository is not None:
             target = {"repository": self.repository, **target}
-        found: dict[str, Any] = {"target": target, "arity": self.arity}
-        if self.binder is not None:
-            found["binder"] = self.binder
-        if self.variadic:
-            found["variadic"] = True
+        found: dict[str, Any] = {"target": target, "arguments": self.arguments}
+        if self.bound is not None:
+            found["bound"] = self.bound
+        if self.list_slot is not None:
+            found["list"] = self.list_slot
         return found
 
 
 def macro_arguments(block: str, entry: Mapping[str, Any]) -> Arguments | None:
-    """Return the arguments of the macro of a unit, from the block and the entry that declare it,
+    """Return the facts of the arguments of a unit, from the block and the entry that declare it,
     or None when the entry states no arity.
 
+    A binder takes its indices at slot 1, before the arguments of its signature. A variadic
+    operator takes the items of its repeated last argument as one list, at its last slot.
+
     >>> macro_arguments("variables", {"symbol": "u", "signature": ["x", "t"]})
-    (2, None, False)
+    (2, None, None)
     >>> macro_arguments("operators", {"symbol": "avg", "kind": "binder", "signature": ["S"]})
-    (2, 1, False)
+    (2, 1, None)
     >>> macro_arguments("operators", {"symbol": "set", "arity": 1, "variadic": True})
-    (1, None, True)
+    (1, None, 1)
+    >>> macro_arguments("operators", {"symbol": "union", "kind": "binder", "arity": 1,
+    ...                               "variadic": True})
+    (2, 1, 2)
     >>> macro_arguments("operators", {"symbol": "flow", "signature": None}) is None
     True
     >>> macro_arguments("laws", {"symbol": "onset", "signature": ["i"]})
-    (0, None, False)
+    (0, None, None)
     """
     if block == OPERATOR_BLOCK:
         stated = operator_arity(entry)
         if stated is None:
             return None
         count, variadic = stated
-        binder = 1 if entry.get("kind") == BINDER_KIND else None
-        arity = (1 if variadic else count) + (1 if binder is not None else 0)
-        return arity, binder, variadic
+        bound = 1 if entry.get("kind") == BINDER_KIND else None
+        arguments = count + (1 if bound is not None else 0)
+        return arguments, bound, arguments if variadic and count > 0 else None
     if block in QUANTITY_BLOCKS:
         signature = entry.get("signature")
         places = [s for s in signature if isinstance(s, str)] if isinstance(signature, list) else []
-        return len(places), None, False
-    return 0, None, False
+        return len(places), None, None
+    return 0, None, None
 
 
 def _symbol_blocks(node: Mapping[str, Any], path: tuple[str, ...]) -> list[tuple[str, ...]]:
@@ -198,11 +206,11 @@ def _entries(record: Mapping[str, Any], path: Sequence[str]) -> list[Mapping[str
 
 def record_units(record: Mapping[str, Any]) -> list[tuple[str, Arguments | None]]:
     """Return each unit that a record declares under a symbol, in the order of its schema, with the
-    arguments of its macro, or None when the record states no arity for it.
+    facts of its arguments, or None when the record states no arity for it.
 
     >>> record_units({"_schema": "gnomon:target-system@2", "index_sets": [{"symbol": "i"}],
     ...               "variables": [{"symbol": "u", "signature": ["i"]}]})
-    [('i', (0, None, False)), ('u', (1, None, False))]
+    [('i', (0, None, None)), ('u', (1, None, None))]
     >>> record_units({"index_sets": [{"symbol": "i"}]})
     []
     """
@@ -218,13 +226,13 @@ def denotes_targets(
     records: Iterable[Mapping[str, Any]], repository: str | None = None
 ) -> tuple[UnitArguments, ...]:
     """Return every unit that a set of records of one repository declares, each with its target and
-    the arguments of its macro, in the order of the record and the unit.
+    the facts of its arguments, in the order of the record and the unit.
 
     Each target carries ``repository`` when it is given, and otherwise names a unit of the
     repository reading the document. A record that declares no unit is passed over, and a unit
     whose record states no arity is not listed. Two declarations of one target are both listed.
 
-    >>> [(unit.record, unit.unit, unit.arity) for unit in denotes_targets([
+    >>> [(unit.record, unit.unit, unit.arguments) for unit in denotes_targets([
     ...     {"_schema": "gnomon:operators@2", "id": "ops.lab",
     ...      "operators": [{"symbol": "avg", "kind": "binder", "signature": ["S"]}]},
     ...     {"_schema": "gnomon:operators@2", "id": "ops.lab",
@@ -276,14 +284,15 @@ def repeated_targets(records: Sequence[Mapping[str, Any]]) -> list[tuple[int, Fi
 def document(
     targets: Sequence[UnitArguments], sources: Sequence[Mapping[str, Any]]
 ) -> dict[str, Any]:
-    """Return the document of the contract ``onomasia:denotes-targets@3``: the contract, the
-    repositories of the records under ``sources``, and the units under ``targets``.
+    """Return the document of the contract ``onomasia:denotes-targets@3``: the contract under
+    ``_schema``, the repositories of the records under ``sources``, and the units under
+    ``targets``.
 
-    >>> document([UnitArguments("lab", "ops.a", "set", 1, variadic=True)], [])["targets"]
-    [{'target': {'repository': 'lab', 'id': 'ops.a', 'unit': 'set'}, 'arity': 1, 'variadic': True}]
+    >>> document([UnitArguments("lab", "ops.a", "set", 1, list_slot=1)], [])["targets"]
+    [{'target': {'repository': 'lab', 'id': 'ops.a', 'unit': 'set'}, 'arguments': 1, 'list': 1}]
     """
     return {
-        "contract": CONTRACT,
+        "_schema": CONTRACT,
         "sources": [dict(source) for source in sources],
         "targets": [unit.item() for unit in targets],
     }

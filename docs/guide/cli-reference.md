@@ -210,7 +210,7 @@ gnomon vocabulary <directory>
 
 ## `denotes-targets`
 
-An author of a notation of Onomasia needs the arguments of the macro of each unit that an entry denotes. Onomasia reads those arguments from a document of the contract `onomasia:denotes-targets@3`, specified in the [contracts of Onomasia](https://github.com/esther-poniatowski/onomasia/blob/main/docs/contracts.md#^denotes-targets). The `denotes-targets` command writes this document for the records of one repository, read from a directory tree: ^cli-denotes-targets
+An author of a notation of Onomasia needs the arguments of the macro of each unit that an entry denotes. Onomasia derives those arguments from the facts of each unit, read from a document of the contract `onomasia:denotes-targets@3`, specified in the [contracts of Onomasia](https://github.com/esther-poniatowski/onomasia/blob/main/docs/contracts.md#^denotes-targets). The `denotes-targets` command writes this document for the records of one repository, read from a directory tree: ^cli-denotes-targets
 
 ```sh
 gnomon denotes-targets <directory> [--output PATH] [--repository ID]
@@ -224,17 +224,17 @@ gnomon denotes-targets <directory> [--output PATH] [--repository ID]
 
 The document lists each unit identified by a symbol. A unit is an item of an array whose item schema declares `x-identifier: symbol`, in the contract that the record names under `_schema`. Only the current contracts of Gnomon declare such units, so a record of a retained contract contributes none. Each unit is named by its logical target: the identifier of its record and its symbol. A target without repository names a unit of the repository that reads the document, so Gnomon needs no identifier of the repository. A reader in another repository needs the identifier, which `--repository` writes in every target. A record lying in a Git repository nested below `<directory>`, such as a submodule, belongs to another repository. The command leaves it out and names it on standard error.
 
-The arguments of the macro of a unit follow from its declaration:
+Each unit carries three facts: `arguments`, the number of its arguments; `bound`, the slot of the argument binding a variable; and `list`, the slot of the argument taking a list of items. A slot is counted from 1, and an item omits `bound` or `list` when the unit has no such argument. The facts follow from the signature of the unit:
 
 - a quantity of the blocks `variables`, `parameters` and `observables` takes one argument per entry of its signature, and none when its signature is empty or left open;
 - an operator takes one argument per entry of its signature, or its stated arity when it has no signature;
-- an operator of kind `binder` takes its bound indices as an extra first argument, counted in the arity and marked by `binder: 1`;
-- a variadic operator takes its items in one argument, counted once in the arity and marked by `variadic: true`;
+- an operator of kind `binder` takes its bound indices as an extra first argument, counted in `arguments` and marked by `bound: 1`;
+- a variadic operator repeats its last argument, so it takes the items of that argument as one list, at the last slot named by `list`;
 - every other unit, such as an index set or a law, takes no argument.
 
 An operator has no arity when it states both a signature and an arity, or neither of them. The document omits that operator without reporting it. Onomasia then gives the operator no argument, as it does for any unit absent from the document.
 
-**Output:** the document, opened by a comment naming the command. The block `sources` of the document names the location, the commit and the state of each Git repository holding a record, in the order of the location. The block is empty when no record lies in a repository with a commit. Since `sources` records the commit and the state of the working tree, two runs need not write the same file. The items of `targets` follow the order of the record, then the unit, each compared by code point.
+**Output:** the document, opened by a comment naming the command. The key `_schema` names the contract. The block `sources` of the document names the location, the commit and the state of each Git repository holding a record, in the order of the location. The block is empty when no record lies in a repository with a commit. Since `sources` records the commit and the state of the working tree, two runs need not write the same file. The items of `targets` follow the order of the record, then the unit, each compared by code point.
 
 Gnomon checks no identifier against the pattern of a logical target. Therefore, the document carries each record identifier, symbol and repository identifier as written. Anagraphe reports an identifier outside the pattern, and Onomasia skips an invalid item with a finding. The document also carries every declaration of a unit, even when two records declare one target. The command `gnomon check` reports that defect under the rule `vocabulary/repeated-target`, and Onomasia reports the conflict on its side.
 

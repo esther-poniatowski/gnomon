@@ -14,7 +14,7 @@ schemas : Write the contract of each record type and its template.
 migrate : Plan the migration of records to the current contracts, for Anagraphe to apply.
 status : List the open conditions of the questions of a workspace.
 vocabulary : Collect the symbols and operators of one problem into a table.
-denotes-targets : Write the units that a notation may denote, with the arguments of their macros.
+denotes-targets : Write the units that a notation may denote, with the facts of their arguments.
 itinerary : Check every itinerary of one problem against the activity and product-type registries.
 tree : Print the question tree of a project, from its problems to the assessments of its answers.
 source-state : Print the identifier of the authored records of a workspace.
@@ -542,7 +542,7 @@ def cli_denotes_targets(
         "omitted by default, so that each target names a unit of the repository reading it.",
     ),
 ) -> None:
-    """Write the units that a notation may denote, with the arguments of their macros, as a
+    """Write the units that a notation may denote, with the facts of their arguments, as a
     document of the contract ``onomasia:denotes-targets@3`` that Onomasia reads.
 
     The records are those of one repository. Each unit is named by a logical target without

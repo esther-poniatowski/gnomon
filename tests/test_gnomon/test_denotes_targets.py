@@ -1,10 +1,11 @@
 """The denotes targets: each unit that a notation may denote, as a logical target, with the
-arguments of its macro, in the contract ``onomasia:denotes-targets@3`` of Onomasia.
+facts of its arguments, in the contract ``onomasia:denotes-targets@3`` of Onomasia.
 
-A quantity takes one argument per place of its signature, a binder takes its indices first, and the
-items of a variadic operator travel in one argument. A target omits the repository unless the
-caller supplies it, and a record lying in a nested Git repository is left out and reported. An
-identifier outside the pattern of a logical target is written as it stands.
+A quantity takes one argument per place of its signature, a binder takes its indices at slot 1,
+and a variadic operator takes the items of its last argument as one list. A target omits the
+repository unless the caller supplies it, and a record lying in a nested Git repository is left
+out and reported. An identifier outside the pattern of a logical target is written as it stands.
+Each document is checked against the schema of Onomasia, which Kleisis materializes.
 """
 
 from __future__ import annotations
@@ -19,6 +20,8 @@ from typer.testing import CliRunner
 from gnomon.cli import app
 from gnomon.denotes_targets import CONTRACT, denotes_targets, document
 from gnomon.history import in_nested_repository, repository_sources
+
+from .resources import contract_validator
 
 SYSTEM: dict[str, Any] = {
     "_schema": "gnomon:target-system@2",
@@ -62,6 +65,12 @@ def _items(records: list[dict[str, Any]], repository: str | None = "flow-lab") -
     return {unit.unit: unit.item() for unit in denotes_targets(records, repository)}
 
 
+def _violations(written: Any) -> list[str]:
+    """Return each violation of the schema of the contract of Onomasia by a document."""
+    validator = contract_validator(CONTRACT)
+    return [f"{list(e.absolute_path)}: {e.message}" for e in validator.iter_errors(written)]
+
+
 def _write(folder: Path, name: str, record: dict[str, Any]) -> Path:
     """Write a record into a folder, created when absent, and return its path."""
     folder.mkdir(parents=True, exist_ok=True)
@@ -78,20 +87,20 @@ def test_a_unit_of_each_denotable_kind_is_listed_with_its_normalized_target() ->
 
 def test_a_quantity_takes_one_argument_per_place_of_its_signature() -> None:
     items = _items([SYSTEM, PHENOMENON])
-    assert (items["u"]["arity"], items["E"]["arity"]) == (2, 1)
-    assert (items["nu"]["arity"], items["L"]["arity"], items["x"]["arity"]) == (0, 0, 0)
-    assert "binder" not in items["u"] and "variadic" not in items["u"]
+    assert (items["u"]["arguments"], items["E"]["arguments"]) == (2, 1)
+    assert (items["nu"]["arguments"], items["L"]["arguments"], items["x"]["arguments"]) == (0, 0, 0)
+    assert "bound" not in items["u"] and "list" not in items["u"]
 
 
-def test_a_binder_takes_its_indices_first_and_a_variadic_operator_one_list() -> None:
+def test_a_binder_takes_its_indices_first_and_a_variadic_operator_a_last_list() -> None:
     items = _items([OPERATORS])
     assert items["avg"] == {
         "target": {"repository": "flow-lab", "id": "ops.flow", "unit": "avg"},
-        "arity": 2,
-        "binder": 1,
+        "arguments": 2,
+        "bound": 1,
     }
-    assert (items["pair"]["arity"], "binder" in items["pair"]) == (2, False)
-    assert (items["set"]["arity"], items["set"]["variadic"]) == (1, True)
+    assert (items["pair"]["arguments"], "bound" in items["pair"]) == (2, False)
+    assert (items["set"]["arguments"], items["set"]["list"]) == (2, 2)
 
 
 def test_an_operator_whose_signature_is_open_and_a_step_are_not_listed() -> None:
@@ -133,15 +142,22 @@ def test_every_declaration_of_one_target_is_written() -> None:
     """Gnomon reports a repeated target in its check, and Onomasia reports the conflict, so the
     document carries each declaration."""
     found = denotes_targets([SYSTEM, {**SYSTEM, "variables": [{"symbol": "u", "signature": []}]}])
-    assert [unit.arity for unit in found if unit.unit == "u"] == [2, 0]
+    assert [unit.arguments for unit in found if unit.unit == "u"] == [2, 0]
 
 
 def test_the_document_names_its_contract_its_sources_and_its_targets() -> None:
     source = {"repository": "/lab", "commit": "0" * 40, "dirty": False}
     written = document(denotes_targets([PHENOMENON]), [source])
-    assert list(written) == ["contract", "sources", "targets"]
-    assert written["contract"] == CONTRACT == "onomasia:denotes-targets@3"
+    assert list(written) == ["_schema", "sources", "targets"]
+    assert written["_schema"] == CONTRACT == "onomasia:denotes-targets@3"
     assert written["sources"] == [source]
+
+
+def test_the_document_follows_the_schema_of_onomasia() -> None:
+    source = {"repository": "/lab", "commit": "0" * 40, "dirty": False}
+    written = document(denotes_targets([SYSTEM, PHENOMENON, OPERATORS], "flow-lab"), [source])
+    assert {"bound", "list"} <= {key for item in written["targets"] for key in item}
+    assert not _violations(written)
 
 
 def test_a_nested_working_tree_marks_another_repository(tmp_path: Path) -> None:
@@ -162,8 +178,9 @@ def test_the_command_writes_targets_without_repository_by_default(tmp_path: Path
 
     assert result.exit_code == 0, result.output
     written = yaml.safe_load((tmp_path / "denotes-targets.yml").read_text(encoding="utf-8"))
-    assert written["contract"] == CONTRACT
+    assert written["_schema"] == CONTRACT
     assert written["sources"] == []
+    assert not _violations(written)
     assert {"id": "system.flow", "unit": "u"} in [item["target"] for item in written["targets"]]
     rerun = CliRunner().invoke(app, ["denotes-targets", str(tmp_path)])
     assert rerun.exit_code == 0, rerun.output
