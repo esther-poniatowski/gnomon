@@ -105,7 +105,8 @@ dependencies:
     contracts:
       - anagraphe:migration-plan@1
   # Ekphrasis declares the keywords of the form of a record that the schemas use, such as x-kind
-  # and x-rules. No contract of Ekphrasis is selected.
+  # and x-rules. Its graph presentation profile defines the field `presentation` of the graph
+  # views, which the registry maps as a resource. No contract of Ekphrasis is selected.
   - id: ekphrasis
     source:
       kind: git

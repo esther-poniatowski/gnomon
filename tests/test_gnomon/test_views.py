@@ -19,6 +19,7 @@ import gnomon.stages
 import gnomon.views
 from gnomon.cli import app
 from gnomon.completeness import validation_scopes
+from gnomon.graph_presentation import PROFILE_SCHEMA
 from gnomon.source_state import source_state
 from gnomon.view_coverage import attach_view_coverage
 from gnomon.view_routes import view_routes
@@ -329,13 +330,17 @@ def test_the_inquiry_graph_schema_declares_every_generic_graph_role() -> None:
     }
 
 
-def test_the_graph_presentation_contract_rejects_executable_icon_text() -> None:
+def test_the_graph_presentation_profile_rejects_executable_icon_text() -> None:
+    """The profile of a graph follows the graph presentation profile of Ekphrasis, which Kleisis
+    materializes, so an icon holding markup breaks it."""
     contract = gnomon.views.inquiry_graph_view(RECORDS)["graph"]["presentation"]
     problem = next(item for item in contract["node_kinds"] if item["id"] == "problem")
     problem["icon"] = "<script>unsafe</script>"
-    schema = _view_component("graph-presentation")
+    registry = Registry().with_resources(registry_resources())
 
-    errors = list(Draft202012Validator(schema).iter_errors(contract))
+    errors = list(
+        Draft202012Validator({"$ref": PROFILE_SCHEMA}, registry=registry).iter_errors(contract)
+    )
 
     assert [error.json_path for error in errors] == ["$.node_kinds[0].icon"]
 
@@ -965,17 +970,6 @@ def _view_schema(name: str, version: int | None = None) -> dict[str, Any]:
         folder / f"{name}.schema.yml"
         if version is None
         else folder / "compatibility" / f"{name}.v{version}.schema.yml"
-    )
-    loaded: dict[str, Any] = yaml.safe_load(path.read_text(encoding="utf-8"))
-    return loaded
-
-
-def _view_component(name: str) -> dict[str, Any]:
-    """Return one shared component of a generated-view schema."""
-    path = (
-        Path(__file__).resolve().parents[2]
-        / "src/gnomon/data/schemas/views/components"
-        / f"{name}.schema.yml"
     )
     loaded: dict[str, Any] = yaml.safe_load(path.read_text(encoding="utf-8"))
     return loaded

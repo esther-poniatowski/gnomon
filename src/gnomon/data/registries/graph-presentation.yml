@@ -1,8 +1,8 @@
 # Presentation defaults for the generic operational graph. The graph generator reads these values;
 # Ekphrasis receives only the resulting generic graph roles and contains no Gnomon identifiers.
 # Category presentation preserves the common form of products, activities, and sources. A node-kind
-# entry may replace the category marker without changing that form. Icon and style values are safe
-# identifiers for a later portable presentation contract; the current renderer uses the marker.
+# entry may replace the category marker without changing that form. Each graph carries these values
+# as a profile of the graph presentation profile of Ekphrasis, which fixes the form of each value.
 
 id: registry.graph-presentation
 type: graph-presentation-registry

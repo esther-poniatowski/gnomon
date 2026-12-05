@@ -144,6 +144,7 @@ exports:
 resources:
   "https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml": ".schema-resources/anagraphe/packages/read-python/src/anagraphe_read/data/schemas/addressing.v1.schema.yml"
   "https://github.com/esther-poniatowski/anagraphe/schemas/migration-plan.v1.schema.yml": ".schema-resources/anagraphe/packages/read-python/src/anagraphe_read/data/schemas/migration-plan.v1.schema.yml"
+  "https://github.com/esther-poniatowski/ekphrasis/specs/schemas/graph-presentation.schema.json": ".schema-resources/ekphrasis/specs/schemas/graph-presentation.schema.json"
   "https://github.com/esther-poniatowski/gnomon/schemas/answer.base.schema.yml": "src/gnomon/data/schemas/answer.base.schema.yml"
   "https://github.com/esther-poniatowski/gnomon/schemas/answer.contract.schema.yml": "src/gnomon/data/schemas/answer.contract.schema.yml"
   "https://github.com/esther-poniatowski/gnomon/schemas/assessment.base.schema.yml": "src/gnomon/data/schemas/assessment.base.schema.yml"
@@ -239,7 +240,6 @@ resources:
   "https://github.com/esther-poniatowski/gnomon/schemas/views/compatibility/question-tree.v2.schema.yml": "src/gnomon/data/schemas/views/compatibility/question-tree.v2.schema.yml"
   "https://github.com/esther-poniatowski/gnomon/schemas/views/compatibility/vocabulary.v2.schema.yml": "src/gnomon/data/schemas/views/compatibility/vocabulary.v2.schema.yml"
   "https://github.com/esther-poniatowski/gnomon/schemas/views/components/coverage.schema.yml": "src/gnomon/data/schemas/views/components/coverage.schema.yml"
-  "https://github.com/esther-poniatowski/gnomon/schemas/views/components/graph-presentation.schema.yml": "src/gnomon/data/schemas/views/components/graph-presentation.schema.yml"
   "https://github.com/esther-poniatowski/gnomon/schemas/views/exposure.schema.yml": "src/gnomon/data/schemas/views/exposure.schema.yml"
   "https://github.com/esther-poniatowski/gnomon/schemas/views/expressions.schema.yml": "src/gnomon/data/schemas/views/expressions.schema.yml"
   "https://github.com/esther-poniatowski/gnomon/schemas/views/inquiry-graph.schema.yml": "src/gnomon/data/schemas/views/inquiry-graph.schema.yml"

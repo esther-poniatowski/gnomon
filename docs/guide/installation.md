@@ -79,6 +79,20 @@ Ekphrasis builds the form of a record from the contract that the record names un
            - specs/schema-registry.yml
        registry: specs/schema-registry.yml
    ```
+
+   The field `presentation` of the same graph views holds a profile defined by the graph presentation profile of Ekphrasis, which Ekphrasis publishes under the `$id` of its schema. Therefore, a vault that selects a graph view also declares Ekphrasis as a dependency that supplies resources only: ^presentation-resource
+
+   ```yaml
+     - id: ekphrasis
+       source:
+         kind: git
+         repository: https://github.com/esther-poniatowski/ekphrasis.git
+         commit: 0123456789abcdef0123456789abcdef01234567
+         archive_roots:
+           - specs/schema-registry.yml
+           - specs/schemas
+       registry: specs/schema-registry.yml
+   ```
 3. Create the folder named by `owned_schemas`. Kleisis requires this folder, even when the vault owns no schema.
 4. From the root of the vault, materialize the contracts:
 

@@ -1,13 +1,20 @@
-"""Validated presentation defaults for graphs published by Gnomon."""
+"""Presentation defaults for the graphs published by Gnomon.
+
+Gnomon keeps its defaults in the registry ``data/registries/graph-presentation.yml``, and writes
+them into each graph as a profile of the graph presentation profile of Ekphrasis. Ekphrasis owns
+that profile and publishes it as a schema under the absolute ``$id`` held by
+:data:`PROFILE_SCHEMA`. Kleisis materializes that schema from the dependency of Gnomon on
+Ekphrasis, and maps it in the schema registry. The loader validates the profile against that
+schema when its caller supplies the resources of a registry, as the tests do.
+"""
 
 from __future__ import annotations
 
-import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
-from typing import TypedDict
+from typing import Any, TypedDict
 
 import yaml
 
@@ -15,7 +22,11 @@ GRAPH_PRESENTATION_REGISTRY = (
     Path(__file__).parent / "data" / "registries" / "graph-presentation.yml"
 )
 
-_TOKEN = re.compile(r"^[a-z][a-z0-9-]*$")
+#: The graph presentation profile of Ekphrasis, named by the absolute ``$id`` of its schema.
+PROFILE_SCHEMA = (
+    "https://github.com/esther-poniatowski/ekphrasis/specs/schemas/graph-presentation.schema.json"
+)
+
 _REQUIRED_CATEGORIES = frozenset({"product", "activity", "source"})
 
 
@@ -216,25 +227,58 @@ class GraphPresentation:
         }
 
 
-def load_graph_presentation(source: Path | None = None) -> GraphPresentation:
-    """Load and validate the graph-presentation registry from package data or ``source``.
+def profile_violations(contract: Mapping[str, Any], resources: Any) -> list[str]:
+    """Return each violation of the graph presentation profile of Ekphrasis by a profile, as the
+    JSON Pointer of the value followed by the message of the validator.
+
+    Parameters
+    ----------
+    contract
+        A profile, as :meth:`GraphPresentation.contract` writes it.
+    resources
+        A ``referencing.Registry`` holding the schema named by :data:`PROFILE_SCHEMA`, such as the
+        resources of the schema registry that Kleisis writes.
+    """
+    # pylint: disable=import-outside-toplevel  # jsonschema loads only when a profile is validated
+    from jsonschema import Draft202012Validator
+
+    validator = Draft202012Validator({"$ref": PROFILE_SCHEMA}, registry=resources)
+    errors = sorted(validator.iter_errors(contract), key=lambda e: [str(p) for p in e.path])
+    return [
+        "/" + "/".join(str(part) for part in error.absolute_path) + f": {error.message}"
+        for error in errors
+    ]
+
+
+def load_graph_presentation(
+    source: Path | None = None, resources: Any | None = None
+) -> GraphPresentation:
+    """Load the graph-presentation registry from package data or ``source``.
+
+    The loader reads the registry of Gnomon and checks its own rules: the three categories that the
+    graphs use, and the category of each node kind among them. The form of each value belongs to
+    the graph presentation profile of Ekphrasis, so the profile is validated against that schema
+    when ``resources`` is given.
 
     Parameters
     ----------
     source
         Registry path. Package data is read when omitted.
+    resources
+        A ``referencing.Registry`` holding the schema named by :data:`PROFILE_SCHEMA`. The profile
+        is not validated when omitted.
 
     Returns
     -------
     GraphPresentation
-        Immutable mappings of the validated presentation entries.
+        Immutable mappings of the presentation entries.
 
     Raises
     ------
     TypeError
         If the registry or one of its entries is not a mapping.
     ValueError
-        If the registry has an invalid structure or unsafe identifier.
+        If the registry breaks a rule of Gnomon, or the profile breaks the profile of Ekphrasis.
     """
     path = source or GRAPH_PRESENTATION_REGISTRY
     document = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -245,9 +289,9 @@ def load_graph_presentation(source: Path | None = None) -> GraphPresentation:
         "categories",
         lambda name, entry: CategoryPresentation(
             title=_text(entry, "title", name),
-            shape=_token(entry, "shape", name),
+            shape=_text(entry, "shape", name),
             marker=_text(entry, "marker", name),
-            style=_token(entry, "style", name),
+            style=_text(entry, "style", name),
         ),
     )
     missing = sorted(_REQUIRED_CATEGORIES - categories.keys())
@@ -257,11 +301,11 @@ def load_graph_presentation(source: Path | None = None) -> GraphPresentation:
         root,
         "node_kinds",
         lambda name, entry: KindPresentation(
-            category=_token(entry, "category", name),
+            category=_text(entry, "category", name),
             title=_text(entry, "title", name),
-            icon=_token(entry, "icon", name),
+            icon=_text(entry, "icon", name),
             marker=_text(entry, "marker", name),
-            style=_token(entry, "style", name),
+            style=_text(entry, "style", name),
         ),
     )
     for name, entry in node_kinds.items():
@@ -274,11 +318,11 @@ def load_graph_presentation(source: Path | None = None) -> GraphPresentation:
         "edge_kinds",
         lambda name, entry: EdgePresentation(
             title=_text(entry, "title", name),
-            layer=_token(entry, "layer", name),
-            style=_token(entry, "style", name),
+            layer=_text(entry, "layer", name),
+            style=_text(entry, "style", name),
         ),
     )
-    return GraphPresentation(
+    presentation = GraphPresentation(
         metadata.identifier,
         metadata.version,
         metadata.recommended_layout,
@@ -287,19 +331,27 @@ def load_graph_presentation(source: Path | None = None) -> GraphPresentation:
         MappingProxyType(node_kinds),
         MappingProxyType(edge_kinds),
     )
+    if resources is not None:
+        violations = profile_violations(presentation.contract(), resources)
+        if violations:
+            raise ValueError(
+                f"{path.name} breaks the graph presentation profile of Ekphrasis: "
+                + "; ".join(violations)
+            )
+    return presentation
 
 
 def _profile_metadata(root: Mapping[object, object]) -> ProfileMetadata:
     """Return the validated identity and layouts of one profile."""
     profile = _mapping(root.get("profile"), "profile")
     layouts = _mapping(root.get("layouts"), "layouts")
-    recommended = _safe_text(layouts, "recommended", "layouts")
-    compatible = _token_sequence(layouts, "compatible", "layouts")
+    recommended = _text(layouts, "recommended", "layouts")
+    compatible = _text_sequence(layouts, "compatible", "layouts")
     if recommended not in compatible:
         raise ValueError("layouts.recommended must occur in layouts.compatible")
     return ProfileMetadata(
-        identifier=_safe_text(profile, "id", "profile"),
-        version=_positive_integer(profile, "version", "profile"),
+        identifier=_text(profile, "id", "profile"),
+        version=_integer(profile, "version", "profile"),
         recommended_layout=recommended,
         compatible_layouts=compatible,
     )
@@ -314,8 +366,8 @@ def _entries[Entry](
     raw = _mapping(root.get(key), key)
     entries: dict[str, Entry] = {}
     for untyped_name, untyped_entry in raw.items():
-        if not isinstance(untyped_name, str) or _TOKEN.fullmatch(untyped_name) is None:
-            raise ValueError(f"{key} contains an unsafe identifier: {untyped_name!r}")
+        if not isinstance(untyped_name, str):
+            raise ValueError(f"{key} contains an identifier that is not text: {untyped_name!r}")
         entries[untyped_name] = build(
             untyped_name, _mapping(untyped_entry, f"{key}.{untyped_name}")
         )
@@ -330,44 +382,24 @@ def _mapping(value: object, place: str) -> Mapping[object, object]:
 
 
 def _text(entry: Mapping[object, object], key: str, name: str) -> str:
-    """Return one required non-empty text value of an entry."""
+    """Return one required text value of an entry."""
     value = entry.get(key)
-    if not isinstance(value, str) or not value.strip():
-        raise ValueError(f"{name}.{key} must be non-empty text")
+    if not isinstance(value, str):
+        raise ValueError(f"{name}.{key} must be text")
     return value
 
 
-def _token(entry: Mapping[object, object], key: str, name: str) -> str:
-    """Return one safe presentation token of an entry."""
-    value = _text(entry, key, name)
-    if _TOKEN.fullmatch(value) is None:
-        raise ValueError(f"{name}.{key} is not a safe presentation token: {value!r}")
+def _integer(entry: Mapping[object, object], key: str, name: str) -> int:
+    """Return one required integer value of an entry."""
+    value = entry.get(key)
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError(f"{name}.{key} must be an integer")
     return value
 
 
-def _safe_text(entry: Mapping[object, object], key: str, name: str) -> str:
-    """Return one required text value constrained to a safe identifier."""
-    return _token(entry, key, name)
-
-
-def _positive_integer(entry: Mapping[object, object], key: str, name: str) -> int:
-    """Return one required positive integer value of an entry."""
+def _text_sequence(entry: Mapping[object, object], key: str, name: str) -> tuple[str, ...]:
+    """Return one required list of text values of an entry."""
     value = entry.get(key)
-    if not isinstance(value, int) or isinstance(value, bool) or value < 1:
-        raise ValueError(f"{name}.{key} must be a positive integer")
-    return value
-
-
-def _token_sequence(entry: Mapping[object, object], key: str, name: str) -> tuple[str, ...]:
-    """Return one non-empty sequence of distinct safe presentation tokens."""
-    value = entry.get(key)
-    if not isinstance(value, list) or not value:
-        raise ValueError(f"{name}.{key} must be a non-empty list")
-    tokens: list[str] = []
-    for item in value:
-        if not isinstance(item, str) or _TOKEN.fullmatch(item) is None:
-            raise ValueError(f"{name}.{key} contains an unsafe presentation token: {item!r}")
-        if item in tokens:
-            raise ValueError(f"{name}.{key} contains a duplicate token: {item}")
-        tokens.append(item)
-    return tuple(tokens)
+    if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+        raise ValueError(f"{name}.{key} must be a list of text values")
+    return tuple(value)

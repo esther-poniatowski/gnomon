@@ -54,7 +54,7 @@ properties:
     required: [presentation, nodes, edges]
     properties:
       presentation:
-        $ref: https://github.com/esther-poniatowski/gnomon/schemas/views/components/graph-presentation.schema.yml
+        $ref: https://github.com/esther-poniatowski/ekphrasis/specs/schemas/graph-presentation.schema.json
         x-graph-role: presentation
         title: Presentation profile
       nodes:

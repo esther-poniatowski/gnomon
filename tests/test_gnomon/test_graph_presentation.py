@@ -1,10 +1,19 @@
-"""Presentation defaults of the operational graph."""
+"""Presentation defaults of the operational graph, written in the graph presentation profile of
+Ekphrasis, against whose schema, materialized by Kleisis, each profile is validated."""
 
 from pathlib import Path
 
 import pytest
+from referencing import Registry
 
 from gnomon.graph_presentation import load_graph_presentation
+
+from .resources import registry_resources
+
+
+def _resources() -> Registry:
+    """Return the schemas that the registry of the repository maps, the profile included."""
+    return Registry().with_resources(registry_resources())
 
 
 def test_categories_keep_the_common_form_while_product_kinds_use_distinct_markers() -> None:
@@ -45,6 +54,10 @@ def test_edge_kinds_declare_readable_titles_and_filter_layers() -> None:
     assert registry.edge("takes").layer == "provenance"
     assert registry.edge("assembly-citation").title == "citation"
     assert registry.edge("assembly-citation").layer == "citation"
+
+
+def test_the_profile_of_the_package_follows_the_profile_of_ekphrasis() -> None:
+    assert load_graph_presentation(resources=_resources()).contract()["categories"]
 
 
 def test_the_portable_contract_is_versioned_and_declares_compatible_layouts() -> None:
@@ -93,9 +106,10 @@ edge_kinds: {}
 
     with pytest.raises(
         ValueError,
-        match=r"problem\.style is not a safe presentation token: 'bad style'",
+        match=r"breaks the graph presentation profile of Ekphrasis: /node_kinds/0/style: "
+        r"'bad style' does not match",
     ):
-        load_graph_presentation(registry)
+        load_graph_presentation(registry, resources=_resources())
 
 
 def test_the_recommended_layout_must_be_compatible(tmp_path: Path) -> None:
