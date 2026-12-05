@@ -126,5 +126,18 @@ dependencies:
       archive_roots:
         - specs/schema-registry.yml
     registry: specs/schema-registry.yml
+  # Onomasia publishes the contract of the denoted targets that `gnomon denotes-targets` writes,
+  # against which the tests check each document.
+  - id: onomasia
+    source:
+      kind: git
+      repository: https://github.com/esther-poniatowski/onomasia.git
+      commit: 76b343118ff64f96e6f35c50d279e9699e570995
+      archive_roots:
+        - specs/schema-registry.yml
+        - src/onomasia/data/schemas
+    registry: specs/schema-registry.yml
+    contracts:
+      - onomasia:denotes-targets@3
 
 projects: []

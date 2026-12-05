@@ -71,6 +71,7 @@ schemas:
   "gnomon:view.question-tree@3": "src/gnomon/data/schemas/views/compatibility/question-tree.v3.schema.yml"
   "gnomon:view.vocabulary@2": "src/gnomon/data/schemas/views/compatibility/vocabulary.v2.schema.yml"
   "gnomon:view.vocabulary@3": "src/gnomon/data/schemas/views/vocabulary.schema.yml"
+  "onomasia:denotes-targets@3": ".schema-resources/onomasia/src/onomasia/data/schemas/denotes-targets.schema.yml"
 exports:
   - "gnomon:answer@1"
   - "gnomon:answer@2"

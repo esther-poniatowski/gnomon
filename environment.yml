@@ -36,7 +36,7 @@ dependencies:
   - pip:
       - anagraphe-read @ git+https://github.com/esther-poniatowski/anagraphe.git@d83532af6dcfb74a92564611a6abec6ea07c919c#subdirectory=packages/read-python
       - hodegos @ git+https://github.com/esther-poniatowski/hodegos.git@a151a28010058fda08a652aea345422037ff0d3c
-      - onomasia @ git+https://github.com/esther-poniatowski/onomasia.git@fbbc7f305ffdfbf34fb71f11ff439af85872b49f
+      - onomasia @ git+https://github.com/esther-poniatowski/onomasia.git@76b343118ff64f96e6f35c50d279e9699e570995
       # Kleisis materializes the schema dependencies and generates the registry.
       - kleisis @ git+https://github.com/esther-poniatowski/kleisis.git@b098f5e4bbabf7a872784fb6974471ad32205269
       # The profile interface of Elenchos writes the keyed loci of the findings logs, and the
