@@ -247,3 +247,10 @@ resources:
   "https://github.com/esther-poniatowski/gnomon/schemas/views/question-statements.schema.yml": "src/gnomon/data/schemas/views/question-statements.schema.yml"
   "https://github.com/esther-poniatowski/gnomon/schemas/views/question-tree.schema.yml": "src/gnomon/data/schemas/views/compatibility/question-tree.v3.schema.yml"
   "https://github.com/esther-poniatowski/gnomon/schemas/views/vocabulary.schema.yml": "src/gnomon/data/schemas/views/vocabulary.schema.yml"
+keywords:
+  "x-blank": "whether a blank line precedes the field in the template of a record"
+  "x-comment": "the guidance written in the comment of the line of a field in the template of a record"
+  "x-header": "the comment lines that open the template of a record, at the root of its base schema"
+  "x-template": "the placeholder written after the key of a field in the template of a record"
+  "x-template-key": "the placeholder key of a mapping whose keys are free, in the template of a record"
+  "x-vocabulary": "the key of the vocabulary registry that declares the closed values of a field"

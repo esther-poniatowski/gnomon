@@ -75,7 +75,7 @@ Three checks read the decomposition of a question: ^decomposition-checks
 
 ## Consequences
 
-- The view `gnomon:view.assembly@3` joins the views of `gnomon views`, and its schema joins the exports of the [schema resources](../../specs/schema-resources.yml). The retained contract `@2` preserves the table-only view.
+- The view `gnomon:view.assembly@3` joins the views of `gnomon views`, and its schema joins the exports of the [configuration of Kleisis](../../config/kleisis.yml). The retained contract `@2` preserves the table-only view.
 - The question schema gained the optional field `excludes` while the contract remained at version 1 under the rule then in force. That rule considered only whether old documents remained valid. This expansion predates the prospective [schema compatibility decision](schema-contract-compatibility.md) and remains compatibility debt; changing the question contract requires its own transition.
 - The demand met, the obstacles and the answers of a problem read only the questions of the problem, so an answer to a subquestion that also names the problem no longer meets its demand.
 - The [global revisions of a question](../epistemology/processes/inquiry/question-decomposition.md#^global-revision) include the removal of a part.

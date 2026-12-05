@@ -13,22 +13,24 @@ x-header:
 - 'name a quantity of another record by source identifier and symbol: `system.TOPIC.SYMBOL`'
 - replace every UPPERCASE placeholder; leave a field empty while it is not filled
 - fix the question before evaluating any candidate answer
-x-subject-placeholder-properties: &subject-placeholder-properties
-  placeholder:
-    x-vocabulary: subject.placeholder
-    type:
-    - string
-    - 'null'
-    title: Placeholder
-    description: 'in a question schema, the kind of record that the slot awaits: a system or a phenomenon'
-  description:
-    type:
-    - string
-    - 'null'
-    x-template: '"THE ITEM AWAITED BY THE SLOT"'
-    x-kind: markdown-line
-    title: Description
-    description: in a question schema, the item awaited by the slot
+$defs:
+  subject-placeholder:
+    properties: &subject-placeholder-properties
+      placeholder:
+        x-vocabulary: subject.placeholder
+        type:
+        - string
+        - 'null'
+        title: Placeholder
+        description: 'in a question schema, the kind of record that the slot awaits: a system or a phenomenon'
+      description:
+        type:
+        - string
+        - 'null'
+        x-template: '"THE ITEM AWAITED BY THE SLOT"'
+        x-kind: markdown-line
+        title: Description
+        description: in a question schema, the item awaited by the slot
 properties:
   title:
     type:

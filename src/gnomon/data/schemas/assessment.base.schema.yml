@@ -5,27 +5,29 @@ description: The fields of an assessment record, as the specification of the rec
 type: object
 x-identifier: id
 x-version: 2
-x-assessment-test-properties: &assessment-test-properties
-  verdict:
-    type: [string, 'null']
-    x-template: pending
-    x-vocabulary: tests.verdict
-    x-rules:
-    - {check: unresolved-value, value: pending}
-    title: Verdict
-    description: The result of applying the criterion to the assessed claim.
-  evidence:
-    type: [string, 'null']
-    x-template: '""'
-    x-kind: markdown-line
-    title: Evidence
-    description: The derivation, simulation, measurement or comparison that settles the verdict.
-  holds_on:
-    type: [string, 'null']
-    x-template: '"EXPRESSION OVER DECLARED SYMBOLS"'
-    x-kind: latex
-    title: Holds on
-    description: The subdomain over which the evidence still supports the claim after a failed test.
+$defs:
+  assessment-test:
+    properties: &assessment-test-properties
+      verdict:
+        type: [string, 'null']
+        x-template: pending
+        x-vocabulary: tests.verdict
+        x-rules:
+        - {check: unresolved-value, value: pending}
+        title: Verdict
+        description: The result of applying the criterion to the assessed claim.
+      evidence:
+        type: [string, 'null']
+        x-template: '""'
+        x-kind: markdown-line
+        title: Evidence
+        description: The derivation, simulation, measurement or comparison that settles the verdict.
+      holds_on:
+        type: [string, 'null']
+        x-template: '"EXPRESSION OVER DECLARED SYMBOLS"'
+        x-kind: latex
+        title: Holds on
+        description: The subdomain over which the evidence still supports the claim after a failed test.
 x-header:
 - 'specification: `docs/specification/assessment.md`; one file per assessed candidate answer or demanded
   construct'
