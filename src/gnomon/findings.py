@@ -600,10 +600,6 @@ COMPLETENESS_INADMISSIBLE_VALUE = _rule(
 DERIVATION_REPEATED_UNIT = _rule(
     "derivation/repeated-unit", "Several units of a derivation share one identifier."
 )
-DERIVATION_UNKNOWN_UNIT = _rule(
-    "derivation/unknown-unit",
-    "An identifier names no unit of the derivation of the expected kind.",
-)
 DERIVATION_UNADMITTED_PAIR = _rule(
     "derivation/unadmitted-pair",
     "An interpretation assigns a kind of meaning that its item does not admit.",

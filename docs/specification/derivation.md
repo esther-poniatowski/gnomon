@@ -117,7 +117,7 @@ Three properties are read from other fields, so that no field restates them:
 
 The checks of a derivation read these fields as follows. This list is the one statement of the checks, and each rule carries the identifier that a finding reports: ^derivation-checks
 
-- every identifier named by a field that declares the key `x-units` names a unit of a list that the field admits; `anagraphe targets check` reports any other identifier as `unknown-unit-reference`, so no check of Gnomon reports the rule `derivation/unknown-unit`. Every dotted reference names a unit of a record of the workspace (`vocabulary/unknown-record`, `vocabulary/unknown-unit`); no two units share an identifier (`derivation/repeated-unit`);
+- every identifier named by a field that declares the key `x-units` names a unit of a list that the field admits; `anagraphe targets check` reports any other identifier as `unknown-unit-reference`, so Gnomon has no rule for it. Every dotted reference names a unit of a record of the workspace (`vocabulary/unknown-record`, `vocabulary/unknown-unit`); no two units share an identifier (`derivation/repeated-unit`);
 - a derivation that serves a record neither declares a root sought nor names the record served as the record of a consequence (`derivation/restated-fact`);
 - each interpretation pairs its item with an admitted kind, a unit of another record being an object or an expression (`derivation/unadmitted-pair`);
 - a warrant cites a structural or magnitude interpretation, an impasse a diagnostic one, and a consequence a variation one as its principle, and the grounds of each interpretation cite a reference of the type that its kind requires (`derivation/mistyped-ground`);
