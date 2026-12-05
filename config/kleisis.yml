@@ -97,7 +97,7 @@ dependencies:
     source:
       kind: git
       repository: https://github.com/esther-poniatowski/anagraphe.git
-      commit: b5f8be07da280336a816741a33dbb3816377df36
+      commit: d83532af6dcfb74a92564611a6abec6ea07c919c
       archive_roots:
         - packages/read-python/src/anagraphe_read/data/schemas
         - specs/schema-registry.yml
