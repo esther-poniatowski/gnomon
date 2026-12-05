@@ -516,6 +516,16 @@ properties:
           - model-based
           - non-inferential
           - null
+  metadata:
+    propertyNames:
+      enum:
+      - aliases
+      - index
+      - purpose
+    properties:
+      aliases:
+        examples:
+        - []
 x-identifier: id
 propertyNames:
   enum:
@@ -526,3 +536,4 @@ propertyNames:
   - addresses
   - act_appraisals
   - steps
+  - metadata

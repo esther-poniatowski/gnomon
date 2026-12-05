@@ -19,6 +19,7 @@ from gnomon.schemas import (
     vocabulary_options,
 )
 from gnomon.specnotes import (
+    ENTRY_BLOCK,
     RECORD_FIELDS,
     documentation_notes,
     documentation_target,
@@ -33,7 +34,9 @@ def test_only_the_fields_that_identify_a_record_have_no_documentation() -> None:
         for field in fields
         if field.note is None
     }
-    assert undocumented and all(path in RECORD_FIELDS for _, path in undocumented), undocumented
+    assert undocumented and all(
+        path in RECORD_FIELDS or path.split(".")[0] == ENTRY_BLOCK for _, path in undocumented
+    ), undocumented
 
 
 def test_schema_targets_follow_the_field_index_association() -> None:

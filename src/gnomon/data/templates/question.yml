@@ -113,3 +113,8 @@ answerability:                   # one entry per condition whose state the inqui
 
 maturity:                        # optional; one maturity per field: open | provisional | stabilized; a field left out is provisional
   FIELD.PATH: open               # open (not fixed and still expected from the inquiry or the author) | provisional (written and still under revision) | stabilized (no further revision expected in the current state)
+
+metadata:                        # optional; the entry that lists the record in an index
+  aliases: []                    # the title of the entry first
+  index:                         # the link to the index that lists the record, from the root of the repository
+  purpose:                       # one clause stating what a reader does with the record

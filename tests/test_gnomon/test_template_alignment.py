@@ -24,6 +24,7 @@ from gnomon.completeness import requirements_by_scope, validation_scopes
 from gnomon.schemas import load_base, vocabulary_options, vocabulary_paths
 from gnomon.specnotes import (
     DOCS,
+    ENTRY_BLOCK,
     PAIRS,
     RECORD_FIELDS,
     Header,
@@ -95,6 +96,7 @@ def test_no_key_of_the_template_is_undocumented(pair: Pair) -> None:
         and not any(key.startswith(path + ".") for key in keys)
         and not any(path == e or path.startswith(e + ".") for e in elsewhere)
         and path.split(".")[-1] not in RECORD_FIELDS
+        and path.split(".")[0] != ENTRY_BLOCK
     ]
     assert not undocumented, f"{tpl}: {undocumented} appear in no row of {note}"
 

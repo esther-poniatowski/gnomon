@@ -1370,6 +1370,16 @@ properties:
       - provisional
       - stabilized
       - null
+  metadata:
+    propertyNames:
+      enum:
+      - aliases
+      - index
+      - purpose
+    properties:
+      aliases:
+        examples:
+        - []
 x-identifier: id
 propertyNames:
   enum:
@@ -1388,3 +1398,4 @@ propertyNames:
   - appraisal
   - credence
   - maturity
+  - metadata

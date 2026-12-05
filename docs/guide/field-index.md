@@ -120,6 +120,10 @@ Looks up each field of each record by its path, with its title, its description 
 | `grounds[].version` | Version | datum only: the version of the data | [Grounds](../specification/answer.md) |
 | `id` | Identifier | The identifier of the record, in the dotted form whose prefix names the record type. | — |
 | `maturity` | Maturity | optional; one maturity per specification: open \| provisional \| stabilized; a specification left out is provisional | [Maturity of a field](../specification/maturity.md) |
+| `metadata` | Metadata | The fields of the entry that lists the record in an index of its repository. | — |
+| `metadata.aliases` | Aliases | The names of the record in an index, the first of which titles its entry. | — |
+| `metadata.index` | Index | The link to the index that lists the record, from the root of the repository. | — |
+| `metadata.purpose` | Purpose | One clause stating what a reader does with the record, opening on a verb. | — |
 | `modal_strength` | Modal strength | the strength that the answer claims: actual · possible · necessary | [Modal strength](../specification/answer.md) |
 | `relations` | Relations | the relations to other answers, as the relation registry declares them: `supports` · `presupposes` · `tests` · `defeats` · `revises` · `incompatible-with` · `contrasts-with` | [Relations](../specification/answer.md) |
 | `relations[].members` | Members | for a relation of a set, such as an incompatibility, the other members; omit otherwise | [Relations](../specification/answer.md) |
@@ -176,6 +180,10 @@ Looks up each field of each record by its path, with its title, its description 
 | `grounds[].verdict` | Verdict | the verdict on the ground: pending, pass, fail, inconclusive or not-applicable | [Grounds](../specification/assessment.md) |
 | `id` | Identifier | The identifier of the record, in the dotted form whose prefix names the record type. | — |
 | `maturity` | Maturity | optional; one maturity per specification: open \| provisional \| stabilized; the record status applies to every specification left out | [Maturity of a field](../specification/maturity.md) |
+| `metadata` | Metadata | The fields of the entry that lists the record in an index of its repository. | — |
+| `metadata.aliases` | Aliases | The names of the record in an index, the first of which titles its entry. | — |
+| `metadata.index` | Index | The link to the index that lists the record, from the root of the repository. | — |
+| `metadata.purpose` | Purpose | One clause stating what a reader does with the record, opening on a verb. | — |
 | `obligations` | Obligations | per obligation, its identifier, and a verdict with the derivation or the counterexample that settles it | [Obligations](../specification/assessment.md) |
 | `obligations[].derivation` | Derivation | The identifier of the derivation record that settles the obligation. | [Obligations](../specification/assessment.md) |
 | `obligations[].evidence` | Evidence | the derivation or the counterexample that settles the implication | [Obligations](../specification/assessment.md) |
@@ -306,6 +314,10 @@ Looks up each field of each record by its path, with its title, its description 
 | `laws[].variant` | Variant | variant of the target governed by the law; omit when the law governs every member | [Laws](../specification/background.md) |
 | `laws[].warrant` | Warrant | the provenance of the law: derived from other admitted laws, posited, fitted or measured | [Laws](../specification/background.md) |
 | `maturity` | Maturity | optional; one maturity per specification: open \| provisional \| stabilized; the record status applies to every specification left out | [Maturity of a field](../specification/maturity.md) |
+| `metadata` | Metadata | The fields of the entry that lists the record in an index of its repository. | — |
+| `metadata.aliases` | Aliases | The names of the record in an index, the first of which titles its entry. | — |
+| `metadata.index` | Index | The link to the index that lists the record, from the root of the repository. | — |
+| `metadata.purpose` | Purpose | One clause stating what a reader does with the record, opening on a verb. | — |
 | `organization` | Organization | per relation, its tuples and its laws. The tuples take the form `prod(source, reach)` or `subset(prod(source, reach), adjacency)`. A directed relation puts the reach last, and a joint one has three or more components. When the ends are laws, the relation names the laws that it orders, with the reach last | [Organization](../specification/background.md) |
 | `organization[].among` | Among | for a relation among laws: the laws, reach last; fill exactly one of `relates` and `among` | [Organization](../specification/background.md) |
 | `organization[].name` | Name | the words that designate the relation | [Organization](../specification/background.md) |
@@ -350,6 +362,10 @@ Looks up each field of each record by its path, with its title, its description 
 | `grain` | Grain | `quantitative`, when the pairs are compared by a metric · `qualitative`, when they are compared by a match of patterns or regimes | [Grain](../specification/binding.md) |
 | `id` | Identifier | The identifier of the record, in the dotted form whose prefix names the record type. | — |
 | `maturity` | Maturity | optional; one maturity per specification: open \| provisional \| stabilized; the record status applies to every specification left out | [Maturity of a field](../specification/maturity.md) |
+| `metadata` | Metadata | The fields of the entry that lists the record in an index of its repository. | — |
+| `metadata.aliases` | Aliases | The names of the record in an index, the first of which titles its entry. | — |
+| `metadata.index` | Index | The link to the index that lists the record, from the root of the repository. | — |
+| `metadata.purpose` | Purpose | One clause stating what a reader does with the record, opening on a verb. | — |
 | `model` | Model | the model in use: the identifier of one model record | [Model](../specification/binding.md) |
 | `rival` | Rival | required for a Bayesian calibration; the binding against which the comparison reports the ratio of marginal likelihoods, another binding of the same target, or `complement` | [Rival](../specification/binding.md) |
 | `status` | Status | the maturity of the binding record, taken by every field that the block `maturity` leaves unmarked | — |
@@ -384,6 +400,10 @@ Looks up each field of each record by its path, with its title, its description 
 | `id` | Identifier | The identifier of the record, in the dotted form whose prefix names the record type. | — |
 | `kind` | Kind | The kind of entity that the concept represents: a system, a class, a kind or a subclass included, a property, or a process. | [Kind](../specification/concept.md) |
 | `maturity` | Maturity | optional; one maturity per specification: open \| provisional \| stabilized; the record status applies to every specification left out | [Maturity of a field](../specification/maturity.md) |
+| `metadata` | Metadata | The fields of the entry that lists the record in an index of its repository. | — |
+| `metadata.aliases` | Aliases | The names of the record in an index, the first of which titles its entry. | — |
+| `metadata.index` | Index | The link to the index that lists the record, from the root of the repository. | — |
+| `metadata.purpose` | Purpose | One clause stating what a reader does with the record, opening on a verb. | — |
 | `relations` | Relations | the relations to other concepts: `co-defined-with`, for a set of concepts whose definitions depend on one another | [Relations](../specification/concept.md) |
 | `relations[].members` | Members | the other concepts of the set | [Relations](../specification/concept.md) |
 | `relations[].relation` | Relation | how this concept stands to the others, one relation of the relation registry | [Relations](../specification/concept.md) |
@@ -420,6 +440,10 @@ Looks up each field of each record by its path, with its title, its description 
 | `interpretations[].reading` | Reading | The meaning assigned, in one sentence. | [Interpretations: reading](../specification/derivation.md) |
 | `kernel` | Kernel | The identifier of the move declared as the kernel of the derivation. | [Kernel](../specification/derivation.md) |
 | `maturity` | Maturity | optional; one maturity per specification: open \| provisional \| stabilized; the record status applies to every specification left out | [Maturity of a field](../specification/maturity.md) |
+| `metadata` | Metadata | The fields of the entry that lists the record in an index of its repository. | — |
+| `metadata.aliases` | Aliases | The names of the record in an index, the first of which titles its entry. | — |
+| `metadata.index` | Index | The link to the index that lists the record, from the root of the repository. | — |
+| `metadata.purpose` | Purpose | One clause stating what a reader does with the record, opening on a verb. | — |
 | `moves` | Moves | The steps that the record states: every non-routine move, and the routine moves that no segment bridges. | [Moves](../specification/derivation.md) |
 | `moves[].binds` | Binds | The slots that the move binds, by symbol. | [Moves: binds](../specification/derivation.md) |
 | `moves[].id` | Identifier | A descriptive identifier of the move, unique within the record. | [Moves: id](../specification/derivation.md) |
@@ -511,6 +535,10 @@ Looks up each field of each record by its path, with its title, its description 
 | `inputs[].name` | Name | The name of the input. | [Inputs: name](../specification/design.md) |
 | `kind` | Kind | Whether the design plans an experiment on the target, a run of a simulation of a model, a method that solves a task, or a scheme that derivations apply. | [Kind](../specification/design.md) |
 | `maturity` | Maturity | optional; one maturity per specification: open \| provisional \| stabilized; the record status applies to every specification left out | [Maturity of a field](../specification/maturity.md) |
+| `metadata` | Metadata | The fields of the entry that lists the record in an index of its repository. | — |
+| `metadata.aliases` | Aliases | The names of the record in an index, the first of which titles its entry. | — |
+| `metadata.index` | Index | The link to the index that lists the record, from the root of the repository. | — |
+| `metadata.purpose` | Purpose | One clause stating what a reader does with the record, opening on a verb. | — |
 | `output` | Output | What an execution yields, such as data or consequences. | [Output](../specification/design.md) |
 | `posits` | Posits | The posits that the scheme prescribes, each stated as the form or the relation assumed. | [Posits](../specification/design.md) |
 | `posits[].id` | Id | A descriptive identifier of the posit, unique within the record. | [Posits: id](../specification/design.md) |
@@ -557,6 +585,10 @@ Looks up each field of each record by its path, with its title, its description 
 | `act_appraisals[].rule` | Comparison rule | the declared rule that compares the judgments without supplying a weight or another researcher judgment | [Act appraisals](../specification/itinerary.md) |
 | `addresses` | Addresses | the identifier of one problem record or of one question record | [Addresses](../specification/itinerary.md) |
 | `id` | Identifier | The identifier of the record, in the dotted form whose prefix names the record type. | — |
+| `metadata` | Metadata | The fields of the entry that lists the record in an index of its repository. | — |
+| `metadata.aliases` | Aliases | The names of the record in an index, the first of which titles its entry. | — |
+| `metadata.index` | Index | The link to the index that lists the record, from the root of the repository. | — |
+| `metadata.purpose` | Purpose | One clause stating what a reader does with the record, opening on a verb. | — |
 | `steps` | Steps | one entry per activity instance, listed in any order | [Steps](../specification/itinerary.md) |
 | `steps[].activity` | activity | the identifier of one activity of the registry | [Steps: activity](../specification/itinerary.md) |
 | `steps[].branch` | branch | the condition under which the step is taken, and the step of the same output type taken otherwise | [Steps: branch](../specification/itinerary.md) |
@@ -603,6 +635,10 @@ Looks up each field of each record by its path, with its title, its description 
 | `id` | Identifier | The identifier of the record, in the dotted form whose prefix names the record type. | — |
 | `kind` | Kind | `observation-operator` · `unit-map` · `aggregation-map` · `qualitative-abstraction` | [Kind](../specification/key.md) |
 | `maturity` | Maturity | optional; one maturity per specification: open \| provisional \| stabilized; the record status applies to every specification left out | [Maturity of a field](../specification/maturity.md) |
+| `metadata` | Metadata | The fields of the entry that lists the record in an index of its repository. | — |
+| `metadata.aliases` | Aliases | The names of the record in an index, the first of which titles its entry. | — |
+| `metadata.index` | Index | The link to the index that lists the record, from the root of the repository. | — |
+| `metadata.purpose` | Purpose | One clause stating what a reader does with the record, opening on a verb. | — |
 | `status` | Status | the maturity of the key record, taken by every field that the block `maturity` leaves unmarked | — |
 | `title` | Title | A short name of the record, as a label. | — |
 | `type` | Record type | The record type, which fixes the contract that the record follows. | — |
@@ -650,6 +686,10 @@ Looks up each field of each record by its path, with its title, its description 
 | `laws[].variant` | Variant | symbol of the target variant that the entry models; omit when the model stands for every member of the class | [Laws or structural relations](../specification/model.md) |
 | `laws[].warrant` | Warrant | the provenance of the law: derived from other laws, posited, fitted or measured | [Laws or structural relations](../specification/model.md) |
 | `maturity` | Maturity | optional; one maturity per specification: open \| provisional \| stabilized; the record status applies to every specification left out | [Maturity of a field](../specification/maturity.md) |
+| `metadata` | Metadata | The fields of the entry that lists the record in an index of its repository. | — |
+| `metadata.aliases` | Aliases | The names of the record in an index, the first of which titles its entry. | — |
+| `metadata.index` | Index | The link to the index that lists the record, from the root of the repository. | — |
+| `metadata.purpose` | Purpose | One clause stating what a reader does with the record, opening on a verb. | — |
 | `operations` | Operations | The typed operations that derive this model from its parents, in the order in which they are applied. | [Operations](../specification/model.md) |
 | `operations[].acts_on` | Acts on | The symbols of a parent on which the operation acts. | [Operations: acts on](../specification/model.md) |
 | `operations[].bound` | Bound | The bound on the error, for a controlled operation. | [Operations: bound](../specification/model.md) |
@@ -715,6 +755,10 @@ Looks up each field of each record by its path, with its title, its description 
 | `base_scales[].symbol` | symbol | The symbol of the base scale, unique among the base dimensions. | [Base scales: symbol](../specification/operators.md) |
 | `id` | Identifier | The identifier of the record, in the dotted form whose prefix names the record type. | — |
 | `maturity` | Maturity | optional; one maturity per specification: open \| provisional \| stabilized; the record status applies to every specification left out | [Maturity of a field](../specification/maturity.md) |
+| `metadata` | Metadata | The fields of the entry that lists the record in an index of its repository. | — |
+| `metadata.aliases` | Aliases | The names of the record in an index, the first of which titles its entry. | — |
+| `metadata.index` | Index | The link to the index that lists the record, from the root of the repository. | — |
+| `metadata.purpose` | Purpose | One clause stating what a reader does with the record, opening on a verb. | — |
 | `operators` | Operators | the operators that the formulas of the problem use beyond the canonical set, one entry per operator | [Operators](../specification/operators.md) |
 | `operators[].dimension` | dimension | How the operator combines the dimensional formulas of its arguments; an operator that states no rule leaves the formula of its result undecided. | [Operators: dimension](../specification/operators.md) |
 | `operators[].for_any` | for any (type variables of the operator) | type variables the operator is general over, usable in `signature` and `values`; omit when the operator acts on declared sets alone | [Operators: for any (type variables of the operator)](../specification/operators.md) |
@@ -816,6 +860,10 @@ Looks up each field of each record by its path, with its title, its description 
 | `manifestations[].symbol` | Symbol | the symbol of the manifestation, unique within the record | [Manifestations](../specification/phenomenon.md) |
 | `manifestations[].variant` | Variant | symbol of the target variant carrying the entry; omit when every member of the class carries it | [Manifestations](../specification/phenomenon.md) |
 | `maturity` | Maturity | optional; one maturity per specification: open \| provisional \| stabilized; the record status applies to every specification left out | [Maturity of a field](../specification/maturity.md) |
+| `metadata` | Metadata | The fields of the entry that lists the record in an index of its repository. | — |
+| `metadata.aliases` | Aliases | The names of the record in an index, the first of which titles its entry. | — |
+| `metadata.index` | Index | The link to the index that lists the record, from the root of the repository. | — |
+| `metadata.purpose` | Purpose | One clause stating what a reader does with the record, opening on a verb. | — |
 | `observables` | Observables | a reference to a quantity that the target declares, or "[symbol] ∈ [set expression]" with a reading naming it in words | [Observables](../specification/phenomenon.md) |
 | `observables[].condition` | Condition | give when no map builds the quantity | [Observables](../specification/phenomenon.md) |
 | `observables[].dimensional_formula` | dimensional formula | optional; a monomial over the base dimensions and the base scales of the problem, such as M L T^-2, or 1 for a pure number | [Observables: dimensional formula](../specification/phenomenon.md) |
@@ -893,6 +941,10 @@ Looks up each field of each record by its path, with its title, its description 
 | `knowledge_obstacles[].obstacle` | Obstacle | the state of the knowledge about the associated question that keeps the demand unmet: an open gap, unassessed candidates, a conflict, an unwarranted claim, ill-defined terms or an unsound presupposition | [Knowledge obstacles](../specification/problem.md) |
 | `knowledge_obstacles[].pointers` | Pointers | the records or the publications that establish the obstacle | [Knowledge obstacles](../specification/problem.md) |
 | `maturity` | Maturity | optional; one maturity per field: open \| provisional \| stabilized; a field left out is provisional | [Maturity of a field](../specification/maturity.md) |
+| `metadata` | Metadata | The fields of the entry that lists the record in an index of its repository. | — |
+| `metadata.aliases` | Aliases | The names of the record in an index, the first of which titles its entry. | — |
+| `metadata.index` | Index | The link to the index that lists the record, from the root of the repository. | — |
+| `metadata.purpose` | Purpose | One clause stating what a reader does with the record, opening on a verb. | — |
 | `request` | Request | one · all · over-a-parameter · decision, as the request of a demand defines them | [Request](../specification/problem.md) |
 | `result_type` | Result type | the type of result of the demand, one of the rows of the demand table: phenomenon · consequence · target-claim · model · explanation · classification · concept · measurement-procedure · design · knowledge-state-change · inter-theory-relation | [Result type](../specification/problem.md) |
 | `significance` | Significance | the consequences of a solution for other work | [Significance](../specification/problem.md) |
@@ -930,6 +982,10 @@ Looks up each field of each record by its path, with its title, its description 
 | `links[].relation` | relation | subquestion-of · explanans-from · presupposes · enables | [Links: relation](../specification/question.md) |
 | `links[].via` | via | the identifier of the shared record, such as a phenomenon | [Links: via](../specification/question.md) |
 | `maturity` | Maturity | optional; one maturity per field: open \| provisional \| stabilized; a field left out is provisional | [Maturity of a field](../specification/maturity.md) |
+| `metadata` | Metadata | The fields of the entry that lists the record in an index of its repository. | — |
+| `metadata.aliases` | Aliases | The names of the record in an index, the first of which titles its entry. | — |
+| `metadata.index` | Index | The link to the index that lists the record, from the root of the repository. | — |
+| `metadata.purpose` | Purpose | One clause stating what a reader does with the record, opening on a verb. | — |
 | `presuppositions` | Presuppositions | per presupposition, its part of soundness (existence · topic), its reading and, once formalized, its expression | [Presuppositions](../specification/question.md) |
 | `presuppositions[].expression` | Expression | optional; empty while the presupposition is not formalized | [Presuppositions](../specification/question.md) |
 | `presuppositions[].id` | Id | a name unique within the question | [Presuppositions](../specification/question.md) |
@@ -1041,6 +1097,10 @@ Looks up each field of each record by its path, with its title, its description 
 | `index_sets[].symbol` | Symbol | the symbol of the index set, unique within the record | [Index sets](../specification/target-system.md) |
 | `index_sets[].variant` | Variant | variant carrying the entry; omit when every member of the class carries it | [Index sets](../specification/target-system.md) |
 | `maturity` | Maturity | optional; one maturity per specification: open \| provisional \| stabilized; the record status applies to every specification left out | [Maturity of a field](../specification/maturity.md) |
+| `metadata` | Metadata | The fields of the entry that lists the record in an index of its repository. | — |
+| `metadata.aliases` | Aliases | The names of the record in an index, the first of which titles its entry. | — |
+| `metadata.index` | Index | The link to the index that lists the record, from the root of the repository. | — |
+| `metadata.purpose` | Purpose | One clause stating what a reader does with the record, opening on a verb. | — |
 | `parameters` | Parameters | "[symbol] ∈ [set expression]", with its reading and the signature that it takes, one entry per place. A flag states whether one value is shared by every tuple. The set is written without restriction, because a restriction of it belongs to $D$ | [Parameters](../specification/target-system.md) |
 | `parameters[].condition` | Condition | give when no map builds the quantity | [Parameters](../specification/target-system.md) |
 | `parameters[].dimensional_formula` | dimensional formula | optional; a monomial over the base dimensions and the base scales of the problem, such as M L T^-2, or 1 for a pure number | [Parameters](../specification/target-system.md) |

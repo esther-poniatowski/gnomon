@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 - The command `gnomon itinerary` resolves its root through Hodegos: the option `--root`, else the variable `GNOMON_ROOT`, else the nearest folder holding `gnomon.yml` at the root, in `.config/` or in `config/`, else the current folder. The option `--config` names a configuration file kept elsewhere. The configuration file is optional, and its format `gnomon:configuration@1` declares no setting.
 - The command `gnomon denotes-targets` writes a document of the contract `onomasia:denotes-targets@3` for Onomasia. The document lists each unit identified by a symbol in the records of one repository, with its logical target and the arguments of its macro. A target omits the repository, unless the option `--repository` supplies its identifier.
+- Each record contract admits an optional block `metadata`, which holds the fields of the index entry of the record: `aliases`, `index` and `purpose`. A generator of indexes, such as Anagraphe, lists the record from that block. The contracts keep their versions, since no release published them. The installation guide states how a vault configures Anagraphe to list the records and to group them by stage.
 - The rule `vocabulary/repeated-target` of `gnomon check` reports each record declaring a unit whose target another record also declares: the same record identifier and the same symbol. The check also reads a record that a later file of its folder replaces.
 
 ### Removed
