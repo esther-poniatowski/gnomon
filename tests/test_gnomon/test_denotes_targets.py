@@ -3,7 +3,8 @@ arguments of its macro, in the contract ``onomasia:denotes-targets@3`` of Onomas
 
 A quantity takes one argument per place of its signature, a binder takes its indices first, and the
 items of a variadic operator travel in one argument. A target omits the repository unless the
-caller supplies it, and a record lying in a nested Git repository is left out and reported.
+caller supplies it, and a record lying in a nested Git repository is left out and reported. An
+identifier outside the pattern of a logical target is written as it stands.
 """
 
 from __future__ import annotations
@@ -123,10 +124,12 @@ def test_a_target_omits_the_repository_unless_the_caller_supplies_it() -> None:
     assert _items([PHENOMENON])["E"]["target"]["repository"] == "flow-lab"
 
 
-def test_a_record_identifier_outside_the_pattern_of_a_target_is_left_out() -> None:
-    found = denotes_targets([{**SYSTEM, "id": "System"}, PHENOMENON])
-    assert {unit.record for unit in found.units} == {"phen.flow.decay"}
-    assert [(o.record, o.unit) for o in found.omissions] == [("System", "")]
+def test_an_identifier_outside_the_pattern_of_a_target_is_written() -> None:
+    """Anagraphe checks the identifiers and Onomasia skips an invalid item, so Gnomon writes the
+    record and the symbol as they stand."""
+    found = denotes_targets([{**SYSTEM, "id": "System", "index_sets": [{"symbol": "x'"}]}])
+    assert ("System", "x'") in {(unit.record, unit.unit) for unit in found.units}
+    assert not found.omissions
 
 
 def test_a_target_that_two_declarations_carry_is_left_out() -> None:
@@ -134,12 +137,6 @@ def test_a_target_that_two_declarations_carry_is_left_out() -> None:
     found = denotes_targets([repeated])
     assert "u" not in {unit.unit for unit in found.units}
     assert [(o.record, o.unit) for o in found.omissions] == [("system.flow", "u")]
-
-
-def test_a_symbol_outside_the_pattern_of_a_unit_is_left_out() -> None:
-    primed = {**SYSTEM, "index_sets": [{"symbol": "x'"}]}
-    found = denotes_targets([primed])
-    assert [(o.record, o.unit) for o in found.omissions] == [("system.flow", "x'")]
 
 
 def test_the_document_names_its_contract_its_sources_and_its_targets() -> None:
@@ -185,13 +182,14 @@ def test_the_command_writes_the_repository_given_by_its_option(tmp_path: Path) -
     assert {item["target"]["repository"] for item in written["targets"]} == {"lab"}
 
 
-def test_the_command_rejects_a_repository_outside_the_pattern_and_exits_2(tmp_path: Path) -> None:
+def test_the_command_writes_a_repository_outside_the_pattern_as_given(tmp_path: Path) -> None:
     _write(tmp_path / "flow", "system.yml", SYSTEM)
 
     result = CliRunner().invoke(app, ["denotes-targets", str(tmp_path), "--repository", "Lab"])
 
-    assert result.exit_code == 2
-    assert not (tmp_path / "denotes-targets.yml").exists()
+    assert result.exit_code == 0, result.output
+    written = yaml.safe_load((tmp_path / "denotes-targets.yml").read_text(encoding="utf-8"))
+    assert {item["target"]["repository"] for item in written["targets"]} == {"Lab"}
 
 
 def test_the_command_leaves_out_a_record_of_a_nested_repository_and_exits_1(

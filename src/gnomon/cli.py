@@ -572,21 +572,15 @@ def cli_denotes_targets(
     writes the given identifier in every target instead. A record lying in a Git repository nested
     below the directory, such as a submodule, belongs to another repository, so it is left out.
     The block ``sources`` names the commit and the state of each Git repository holding a record.
-    Every record or unit whose target cannot be stated is left out and named on standard error.
-    The command exits with status 1 when a file cannot be read or a record or unit is left out,
-    and 2 when the identifier of the repository or the document is invalid.
+    A unit whose target two declarations carry is left out and named on standard error.
+    Gnomon checks no identifier: Anagraphe reports an identifier outside the pattern of a logical
+    target, and Onomasia skips an invalid item. The command exits with status 1 when a file cannot
+    be read or a record or unit is left out, and 2 when the document cannot be written.
     """
     from .check import load_workspace
     from .denotes_targets import denotes_targets, document
     from .history import in_nested_repository, repository_sources
-    from .identifiers import REPOSITORY_ID
 
-    if repository is not None and not REPOSITORY_ID.fullmatch(repository):
-        typer.echo(
-            f"error: {repository!r} is outside the pattern of the identifier of a repository",
-            err=True,
-        )
-        raise typer.Exit(code=2)
     source = _directory(directory)
     workspace = load_workspace(source)
     for line in workspace.failures:

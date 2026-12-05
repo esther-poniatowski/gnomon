@@ -264,13 +264,9 @@ An operator has no arity when it states both a signature and an arity, or neithe
 
 **Output:** the document, opened by a comment naming the command. The block `sources` of the document names the location, the commit and the state of each Git repository holding a record, in the order of the location. The block is empty when no record lies in a repository with a commit. Since `sources` records the commit and the state of the working tree, two runs need not write the same file. The items of `targets` follow the order of the record, then the unit, each compared by code point.
 
-Onomasia reads no unit from a document that breaks its schema. Therefore, the command leaves out each record or unit whose target cannot be stated, and names it on standard error:
+Gnomon checks no identifier against the pattern of a logical target. Therefore, the document carries each record identifier, symbol and repository identifier as written. Anagraphe reports an identifier outside the pattern, and Onomasia skips an invalid item with a finding. The command leaves out a unit whose target is declared by more than one entry, and names it on standard error.
 
-- a record that declares a unit, in a repository whose manifest is absent or declares no valid identifier;
-- a record or a unit whose identifier is outside the pattern of a logical target;
-- a unit whose target is declared by more than one entry.
-
-The final line names the document, then gives the number of units written and the number of records or units left out. The document is written even when a record or a unit is left out. The command exits with code 1 when the directory does not exist, when a file cannot be read, or when a record or a unit is left out. The command exits with code 2 when the identifier given to `--repository` is outside the pattern of a repository identifier, or when the document cannot be written.
+The final line names the document, then gives the number of units written and the number of records or units left out. The document is written even when a record or a unit is left out. The command exits with code 1 when the directory does not exist, when a file cannot be read, or when a record or a unit is left out. The command exits with code 2 when the document cannot be written.
 
 ## `itinerary`
 

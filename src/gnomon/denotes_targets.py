@@ -25,9 +25,9 @@ expressions states the arguments of a call:
   listed, and Onomasia gives it no argument, as it does for any unit absent from the document;
 - every other unit, such as an index set, a constituent or a law, takes no argument.
 
-A unit whose target the document could not state is left out and reported: an identifier outside
-the pattern of a logical target, and a target that two declarations carry. One invalid item would
-make Onomasia discard the whole document, so no such item is written.
+Gnomon checks no identifier against the pattern of a logical target: Anagraphe reports an
+identifier outside the pattern, and Onomasia skips an invalid item with a finding. A unit whose
+target two declarations carry is left out and reported.
 
 Classes
 -------
@@ -58,7 +58,6 @@ from functools import cache
 from typing import Any
 
 from .dimensions import QUANTITY_BLOCKS
-from .identifiers import RECORD_ID, UNIT_ID
 from .schemas import contract_bases
 from .vocabulary.operators import operator_arity
 
@@ -267,12 +266,12 @@ def denotes_targets(
     >>> found = denotes_targets([
     ...     {"_schema": "gnomon:operators@2", "id": "ops.lab",
     ...      "operators": [{"symbol": "avg", "kind": "binder", "signature": ["S"]}]},
-    ...     {"_schema": "gnomon:operators@2", "id": "Ops",
+    ...     {"_schema": "gnomon:operators@2", "id": "ops.lab",
     ...      "operators": [{"symbol": "avg", "signature": ["S"]}]}])
-    >>> [unit.item() for unit in found.units]
-    [{'target': {'id': 'ops.lab', 'unit': 'avg'}, 'arity': 2, 'binder': 1}]
-    >>> [omission.record for omission in found.omissions]
-    ['Ops']
+    >>> found.units
+    ()
+    >>> [omission.unit for omission in found.omissions]
+    ['avg']
     """
     stated: dict[tuple[str, str], list[Arguments | None]] = {}
     omissions: list[Omission] = []
@@ -281,16 +280,8 @@ def denotes_targets(
         units = record_units(record)
         if not units:
             continue
-        if not RECORD_ID.fullmatch(identifier):
-            reason = "the identifier of the record is outside the pattern of a logical target"
-            omissions.append(Omission(identifier, "", reason))
-            continue
         for unit, arguments in units:
-            if UNIT_ID.fullmatch(unit):
-                stated.setdefault((identifier, unit), []).append(arguments)
-            else:
-                reason = "the symbol is outside the pattern of the unit of a logical target"
-                omissions.append(Omission(identifier, unit, reason))
+            stated.setdefault((identifier, unit), []).append(arguments)
     listed: list[UnitArguments] = []
     for (identifier, unit), declared in sorted(stated.items()):
         if len(declared) > 1:

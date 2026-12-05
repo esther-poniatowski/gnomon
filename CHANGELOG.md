@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Removed
 
+- **Breaking.** The patterns `REPOSITORY_ID`, `RECORD_ID` and `UNIT_ID` of `gnomon.identifiers`, copied from the addressing schema of Anagraphe, are deleted, with the filters of `gnomon denotes-targets` that read them. The document now carries a record identifier, a symbol or a repository identifier outside the pattern of a logical target, and `--repository` no longer stops the command with status 2. Anagraphe reports such an identifier, and Onomasia skips an invalid item with a finding.
 - **Breaking.** The command `gnomon setup` and the module `gnomon.provisioning` are retired, with the Ekphrasis setting printed by the command. A vault selects the contracts of Gnomon in its own configuration of Kleisis. Then, `kleisis materialize` copies their closure and writes the registry read by Ekphrasis, as the installation guide states.
 
 ### Changed
