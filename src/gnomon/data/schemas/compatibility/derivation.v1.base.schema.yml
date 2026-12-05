@@ -150,6 +150,8 @@ properties:
     title: Subordinate soughts
     description: The soughts that the derivation sets for itself, each answered by a lemma or left at
       an impasse.
+    # The property whose value keys each entry in the locus of a finding.
+    x-entry-key: id
     items:
       # The identifier of each item, a unit of the record that a logical target names.
       x-identifier: id
@@ -222,6 +224,8 @@ properties:
     x-comment: optional; one entry per unknown introduced while the derivation proceeds
     title: Slots
     description: The symbols introduced by a move or a posit, and bound later by a move.
+    # The property whose value keys each entry in the locus of a finding.
+    x-entry-key: symbol
     items:
       # The identifier of each item, a unit of the record that a logical target names.
       x-identifier: symbol
@@ -266,6 +270,8 @@ properties:
     x-comment: one entry per object that a move takes or yields
     title: Intermediate objects
     description: The intermediate objects that the moves take and yield, cited by no other record.
+    # The property whose value keys each entry in the locus of a finding.
+    x-entry-key: id
     items:
       # The identifier of each item, a unit of the record that a logical target names.
       x-identifier: id
@@ -321,6 +327,8 @@ properties:
     x-comment: optional; one entry per premise introduced on trial
     title: Posits
     description: The premises that the derivation introduces on trial, each with its origin and its tests.
+    # The property whose value keys each entry in the locus of a finding.
+    x-entry-key: id
     items:
       # The identifier of each item, a unit of the record that a logical target names.
       x-identifier: id
@@ -441,6 +449,8 @@ properties:
     title: Moves
     description: 'The steps that the record states: every non-routine move, and the routine moves that
       no segment bridges.'
+    # The property whose value keys each entry in the locus of a finding.
+    x-entry-key: id
     items:
       # The identifier of each item, a unit of the record that a logical target names.
       x-identifier: id
@@ -593,6 +603,8 @@ properties:
     x-comment: one entry per non-routine move and per segment
     title: Orientations
     description: The prospective rationale of each non-routine move and of each segment.
+    # The property whose value keys each entry in the locus of a finding.
+    x-entry-key: id
     items:
       type: object
       properties:
@@ -729,6 +741,8 @@ properties:
     x-comment: one entry per meaning that the record states
     title: Interpretations
     description: The meanings assigned to the items of the derivation, each with its ground.
+    # The property whose value keys each entry in the locus of a finding.
+    x-entry-key: id
     items:
       # The identifier of each item, a unit of the record that a logical target names.
       x-identifier: id
@@ -800,6 +814,8 @@ properties:
     x-comment: optional; one entry per event of the calculation
     title: Features of the calculation
     description: The events that the calculation exhibits, which only a diagnostic interpretation reads.
+    # The property whose value keys each entry in the locus of a finding.
+    x-entry-key: id
     items:
       # The identifier of each item, a unit of the record that a logical target names.
       x-identifier: id
@@ -844,6 +860,8 @@ properties:
     title: Segments
     description: The groups of contiguous moves that serve one sought under one idea, each bridging the
       moves that it omits.
+    # The property whose value keys each entry in the locus of a finding.
+    x-entry-key: id
     items:
       # The identifier of each item, a unit of the record that a logical target names.
       x-identifier: id
@@ -933,6 +951,8 @@ properties:
     title: Consequences
     description: The statements that the derivation establishes; a consequence answering a subordinate
       sought is a lemma.
+    # The property whose value keys each entry in the locus of a finding.
+    x-entry-key: id
     items:
       # The identifier of each item, a unit of the record that a logical target names.
       x-identifier: id

@@ -176,6 +176,8 @@ properties:
     type:
     - array
     - 'null'
+    # The property whose value keys each entry in the locus of a finding.
+    x-entry-key: id
     items:
       type: object
       properties:
@@ -280,6 +282,8 @@ properties:
             type:
             - array
             - 'null'
+            # The property whose value keys each entry in the locus of a finding.
+            x-entry-key: symbol
             items:
               # The identifier of each item, a unit of the record that a logical target names.
               x-identifier: symbol
@@ -357,6 +361,8 @@ properties:
             type:
             - array
             - 'null'
+            # The property whose value keys each entry in the locus of a finding.
+            x-entry-key: id
             items:
               # The identifier of each item, a unit of the record that a logical target names.
               x-identifier: id
@@ -661,6 +667,8 @@ properties:
         type:
         - array
         - 'null'
+        # The property whose value keys each entry in the locus of a finding.
+        x-entry-key: id
         items:
           # The identifier of each item, a unit of the record that a logical target names.
           x-identifier: id
@@ -748,6 +756,8 @@ properties:
     type:
     - array
     - 'null'
+    # The property whose value keys each entry in the locus of a finding.
+    x-entry-key: id
     items:
       type: object
       properties:

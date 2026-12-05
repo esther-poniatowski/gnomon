@@ -109,6 +109,8 @@ properties:
     type:
     - array
     - 'null'
+    # The property whose value keys each entry in the locus of a finding.
+    x-entry-key: name
     items:
       type: object
       properties:

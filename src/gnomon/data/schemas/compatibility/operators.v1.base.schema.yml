@@ -63,6 +63,8 @@ properties:
       dimensional formulas of its quantities may name.
     examples:
     - the scale of the parameters and the scale of the loss of a learning system
+    # The property whose value keys each entry in the locus of a finding.
+    x-entry-key: symbol
     items:
       type: object
       properties:
@@ -91,6 +93,8 @@ properties:
     type:
     - array
     - 'null'
+    # The property whose value keys each entry in the locus of a finding.
+    x-entry-key: symbol
     items:
       type: object
       properties:

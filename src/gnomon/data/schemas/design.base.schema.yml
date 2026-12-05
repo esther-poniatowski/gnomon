@@ -73,6 +73,8 @@ properties:
     x-comment: scheme only; one entry per posit that the scheme prescribes, such as an ansatz or a slow scale
     title: Posits
     description: The posits that the scheme prescribes, each stated as the form or the relation assumed.
+    # The property whose value keys each entry in the locus of a finding.
+    x-entry-key: id
     items:
       type: object
       properties:
@@ -96,6 +98,8 @@ properties:
     x-comment: one entry per object that an execution takes
     title: Inputs
     description: The objects that an execution takes, such as systems, a sample, initial states or data.
+    # The property whose value keys each entry in the locus of a finding.
+    x-entry-key: name
     items:
       type: object
       properties:
@@ -119,6 +123,8 @@ properties:
     x-comment: one entry per act, in the order of execution
     title: Steps
     description: The acts of an execution, in their order.
+    # The property whose value keys each entry in the locus of a finding.
+    x-entry-key: id
     items:
       # The identifier of each item, a unit of the record that a logical target names.
       x-identifier: id
@@ -144,6 +150,8 @@ properties:
     x-comment: one entry per admissible move or decision; empty when none
     title: Rules
     description: The rules that state the admissible moves or decisions of an execution.
+    # The property whose value keys each entry in the locus of a finding.
+    x-entry-key: id
     items:
       type: object
       properties:

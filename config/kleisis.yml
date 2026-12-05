@@ -115,5 +115,15 @@ dependencies:
         - specs/schema-registry.yml
         - specs/schemas
     registry: specs/schema-registry.yml
+  # Elenchos declares the keyword x-entry-key that the schemas use, which names the property keying
+  # each entry of a list in the locus of a finding. No contract of Elenchos is selected.
+  - id: elenchos
+    source:
+      kind: git
+      repository: https://github.com/esther-poniatowski/elenchos.git
+      commit: 234500269b47a55ada151d7e064d878d3267fee7
+      archive_roots:
+        - specs/schema-registry.yml
+    registry: specs/schema-registry.yml
 
 projects: []
