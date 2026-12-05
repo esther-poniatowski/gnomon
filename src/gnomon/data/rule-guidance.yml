@@ -527,6 +527,9 @@ rules:
   vocabulary/repeated-symbol:
     repair_condition: Each symbol is declared at most once within a record.
     documentation_target: docs/specification/expressions.md
+  vocabulary/repeated-target:
+    repair_condition: Each unit target, a record identifier with a symbol, is declared by one record of the workspace.
+    documentation_target: docs/adr/one-source-per-unit.md#^non-redundancy-scope
   vocabulary/unused-declaration:
     repair_condition: Each declared quantity is referenced by another grammatical field of its problem, or is removed when it carries no required typed content.
     documentation_target: docs/adr/shared-field-grounds.md

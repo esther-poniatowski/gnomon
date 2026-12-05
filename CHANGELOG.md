@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 - The command `gnomon itinerary` resolves its root through Hodegos: the option `--root`, else the variable `GNOMON_ROOT`, else the nearest folder holding `gnomon.yml` at the root, in `.config/` or in `config/`, else the current folder. The option `--config` names a configuration file kept elsewhere. The configuration file is optional, and its format `gnomon:configuration@1` declares no setting.
 - The command `gnomon denotes-targets` writes a document of the contract `onomasia:denotes-targets@3` for Onomasia. The document lists each unit identified by a symbol in the records of one repository, with its logical target and the arguments of its macro. A target omits the repository, unless the option `--repository` supplies its identifier.
+- The rule `vocabulary/repeated-target` of `gnomon check` reports each record declaring a unit whose target another record also declares: the same record identifier and the same symbol. The check also reads a record that a later file of its folder replaces.
 
 ### Removed
 
@@ -18,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Changed
 
+- **Breaking.** The command `gnomon denotes-targets` writes every declaration of a unit, even when two records declare one target, instead of leaving the target out. The command no longer exits with status 1 for such a target. Instead, `gnomon check` reports the defect, and Onomasia reports the conflict.
 - The schemas declare their sibling tools through Kleisis: the record `specs/schema-resources.yml` moves to `config/kleisis.yml`, of format `kleisis:configuration@1`, which declares the keywords that render the templates and names Anagraphe and Ekphrasis as the owners of the other keywords. The holders of shared properties in the base schemas of an assessment and of a question move under `$defs`.
 - The package declares Hodegos, `anagraphe-read` and Onomasia as dependencies, pinned in `environment.yml` with Kleisis and Elenchos.
 - **Breaking.** Each property of a result of a SARIF log opens on the driver name, as the findings profile of Elenchos requires: `resultClass`, `repairCondition` and `documentationTarget` become `gnomon/resultClass`, `gnomon/repairCondition` and `gnomon/documentationTarget`. A reader of the former names finds none of them.

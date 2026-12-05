@@ -26,17 +26,14 @@ expressions states the arguments of a call:
 - every other unit, such as an index set, a constituent or a law, takes no argument.
 
 Gnomon checks no identifier against the pattern of a logical target: Anagraphe reports an
-identifier outside the pattern, and Onomasia skips an invalid item with a finding. A unit whose
-target two declarations carry is left out and reported.
+identifier outside the pattern, and Onomasia skips an invalid item with a finding. The document
+carries every declaration, even when two records declare one target. The check of repeated targets
+reports that defect in ``gnomon check``, and Onomasia reports the conflict on its side.
 
 Classes
 -------
 UnitArguments
     The target of one unit, with the arguments of its macro.
-Omission
-    A record or a unit left out of the document, with the reason.
-DenotesTargets
-    The units listed in the document, and those left out.
 
 Functions
 ---------
@@ -46,6 +43,8 @@ record_units
     Return each unit that a record declares under a symbol, with the arguments of its macro.
 denotes_targets
     Return the units that a set of records declares, each with its target and its arguments.
+repeated_targets
+    Return a finding for each record declaring a unit whose target another record also declares.
 document
     Return the document of the contract ``onomasia:denotes-targets@3``.
 """
@@ -58,6 +57,7 @@ from functools import cache
 from typing import Any
 
 from .dimensions import QUANTITY_BLOCKS
+from .findings import VOCABULARY_REPEATED_TARGET, Finding, finding
 from .schemas import contract_bases
 from .vocabulary.operators import operator_arity
 
@@ -124,46 +124,6 @@ class UnitArguments:
         if self.variadic:
             found["variadic"] = True
         return found
-
-
-@dataclass(frozen=True, order=True)
-class Omission:
-    """A record or a unit left out of the document, with the reason.
-
-    Attributes
-    ----------
-    record : str
-        The identifier of the record.
-    unit : str
-        The symbol of the unit, empty when every unit of the record is left out.
-    reason : str
-        Why the target of the unit cannot be stated.
-    """
-
-    record: str
-    unit: str
-    reason: str
-
-    def describe(self) -> str:
-        """Return the line that reports the omission, naming the unit by its dotted reference."""
-        where = f"{self.record}.{self.unit}" if self.unit else self.record
-        return f"{where}: left out: {self.reason}"
-
-
-@dataclass(frozen=True)
-class DenotesTargets:
-    """The units listed in the document, and those left out.
-
-    Attributes
-    ----------
-    units : tuple of UnitArguments
-        The units listed, in the order of the record and the unit.
-    omissions : tuple of Omission
-        The records and the units left out, in the order of the record and the unit.
-    """
-
-    units: tuple[UnitArguments, ...]
-    omissions: tuple[Omission, ...]
 
 
 def macro_arguments(block: str, entry: Mapping[str, Any]) -> Arguments | None:
@@ -256,52 +216,74 @@ def record_units(record: Mapping[str, Any]) -> list[tuple[str, Arguments | None]
 
 def denotes_targets(
     records: Iterable[Mapping[str, Any]], repository: str | None = None
-) -> DenotesTargets:
-    """Return the units that a set of records of one repository declares, each with its target and
-    the arguments of its macro, and the records and units left out.
+) -> tuple[UnitArguments, ...]:
+    """Return every unit that a set of records of one repository declares, each with its target and
+    the arguments of its macro, in the order of the record and the unit.
 
     Each target carries ``repository`` when it is given, and otherwise names a unit of the
-    repository reading the document. A record that declares no unit is passed over.
+    repository reading the document. A record that declares no unit is passed over, and a unit
+    whose record states no arity is not listed. Two declarations of one target are both listed.
 
-    >>> found = denotes_targets([
+    >>> [(unit.record, unit.unit, unit.arity) for unit in denotes_targets([
     ...     {"_schema": "gnomon:operators@2", "id": "ops.lab",
     ...      "operators": [{"symbol": "avg", "kind": "binder", "signature": ["S"]}]},
     ...     {"_schema": "gnomon:operators@2", "id": "ops.lab",
-    ...      "operators": [{"symbol": "avg", "signature": ["S"]}]}])
-    >>> found.units
-    ()
-    >>> [omission.unit for omission in found.omissions]
-    ['avg']
+    ...      "operators": [{"symbol": "avg", "signature": ["S"]}]}])]
+    [('ops.lab', 'avg', 2), ('ops.lab', 'avg', 1)]
     """
-    stated: dict[tuple[str, str], list[Arguments | None]] = {}
-    omissions: list[Omission] = []
-    for record in records:
+    listed = [
+        UnitArguments(repository, str(record.get("id", "")), unit, *arguments)
+        for record in records
+        for unit, arguments in record_units(record)
+        if arguments is not None
+    ]
+    return tuple(sorted(listed, key=lambda unit: (unit.record, unit.unit)))
+
+
+def repeated_targets(records: Sequence[Mapping[str, Any]]) -> list[tuple[int, Finding]]:
+    """Return a finding for each record declaring a unit whose target another record also declares,
+    with the position of the record in ``records``.
+
+    A target names a unit by the identifier of its record and its symbol, so two records sharing an
+    identifier and a symbol denote one target. A symbol declared twice by one record is the finding
+    ``vocabulary/repeated-symbol`` of that record, and is not counted here.
+
+    >>> system = {"_schema": "gnomon:target-system@2", "id": "system.flow",
+    ...           "index_sets": [{"symbol": "x"}]}
+    >>> [(position, f.text) for position, f in repeated_targets([system, system])]
+    [(0, 'system.flow.x: declared by 2 records'), (1, 'system.flow.x: declared by 2 records')]
+    """
+    holders: dict[tuple[str, str], list[int]] = {}
+    for position, record in enumerate(records):
         identifier = str(record.get("id", ""))
-        units = record_units(record)
-        if not units:
-            continue
-        for unit, arguments in units:
-            stated.setdefault((identifier, unit), []).append(arguments)
-    listed: list[UnitArguments] = []
-    for (identifier, unit), declared in sorted(stated.items()):
-        if len(declared) > 1:
-            reason = f"{len(declared)} declarations carry the target, so it names no one unit"
-            omissions.append(Omission(identifier, unit, reason))
-        elif declared[0] is not None:
-            listed.append(UnitArguments(repository, identifier, unit, *declared[0]))
-    return DenotesTargets(tuple(listed), tuple(sorted(omissions)))
+        for unit in dict.fromkeys(symbol for symbol, _ in record_units(record)):
+            holders.setdefault((identifier, unit), []).append(position)
+    return [
+        (
+            position,
+            finding(
+                VOCABULARY_REPEATED_TARGET,
+                f"{identifier}.{unit}: declared by {len(positions)} records",
+                value=f"{identifier}.{unit}",
+            ),
+        )
+        for (identifier, unit), positions in sorted(holders.items())
+        if len(positions) > 1
+        for position in positions
+    ]
 
 
-def document(targets: DenotesTargets, sources: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+def document(
+    targets: Sequence[UnitArguments], sources: Sequence[Mapping[str, Any]]
+) -> dict[str, Any]:
     """Return the document of the contract ``onomasia:denotes-targets@3``: the contract, the
     repositories of the records under ``sources``, and the units under ``targets``.
 
-    >>> document(DenotesTargets((UnitArguments("lab", "ops.a", "set", 1, variadic=True),), ()),
-    ...          [])["targets"]
+    >>> document([UnitArguments("lab", "ops.a", "set", 1, variadic=True)], [])["targets"]
     [{'target': {'repository': 'lab', 'id': 'ops.a', 'unit': 'set'}, 'arity': 1, 'variadic': True}]
     """
     return {
         "contract": CONTRACT,
         "sources": [dict(source) for source in sources],
-        "targets": [unit.item() for unit in targets.units],
+        "targets": [unit.item() for unit in targets],
     }

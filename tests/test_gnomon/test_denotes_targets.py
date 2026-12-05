@@ -59,8 +59,7 @@ ITINERARY: dict[str, Any] = {
 
 def _items(records: list[dict[str, Any]], repository: str | None = "flow-lab") -> dict[str, Any]:
     """Return the item of each unit listed for records of one repository, keyed by its unit."""
-    found = denotes_targets(records, repository)
-    return {unit.unit: unit.item() for unit in found.units}
+    return {unit.unit: unit.item() for unit in denotes_targets(records, repository)}
 
 
 def _write(folder: Path, name: str, record: dict[str, Any]) -> Path:
@@ -97,9 +96,8 @@ def test_a_binder_takes_its_indices_first_and_a_variadic_operator_one_list() -> 
 
 def test_an_operator_whose_signature_is_open_and_a_step_are_not_listed() -> None:
     found = denotes_targets([OPERATORS, ITINERARY])
-    assert "flow" not in {unit.unit for unit in found.units}
-    assert not [unit for unit in found.units if unit.record == ITINERARY["id"]]
-    assert not found.omissions
+    assert "flow" not in {unit.unit for unit in found}
+    assert not [unit for unit in found if unit.record == ITINERARY["id"]]
 
 
 def test_a_record_without_a_current_contract_declares_no_unit() -> None:
@@ -107,13 +105,13 @@ def test_a_record_without_a_current_contract_declares_no_unit() -> None:
     unit that a logical target can name."""
     unbound = {key: value for key, value in SYSTEM.items() if key != "_schema"}
     retained = {**SYSTEM, "_schema": "gnomon:target-system@1"}
-    assert denotes_targets([SYSTEM]).units
-    assert not denotes_targets([unbound, retained]).units
+    assert denotes_targets([SYSTEM])
+    assert not denotes_targets([unbound, retained])
 
 
 def test_the_items_follow_the_record_and_the_unit() -> None:
     found = denotes_targets([PHENOMENON, OPERATORS, SYSTEM])
-    keys = [(unit.record, unit.unit) for unit in found.units]
+    keys = [(unit.record, unit.unit) for unit in found]
     assert keys == sorted(keys)
     assert keys[0] == ("ops.flow", "avg")
     assert keys[-1] == ("system.flow", "x")
@@ -128,15 +126,14 @@ def test_an_identifier_outside_the_pattern_of_a_target_is_written() -> None:
     """Anagraphe checks the identifiers and Onomasia skips an invalid item, so Gnomon writes the
     record and the symbol as they stand."""
     found = denotes_targets([{**SYSTEM, "id": "System", "index_sets": [{"symbol": "x'"}]}])
-    assert ("System", "x'") in {(unit.record, unit.unit) for unit in found.units}
-    assert not found.omissions
+    assert ("System", "x'") in {(unit.record, unit.unit) for unit in found}
 
 
-def test_a_target_that_two_declarations_carry_is_left_out() -> None:
-    repeated = {**SYSTEM, "parameters": [{"symbol": "u", "signature": []}]}
-    found = denotes_targets([repeated])
-    assert "u" not in {unit.unit for unit in found.units}
-    assert [(o.record, o.unit) for o in found.omissions] == [("system.flow", "u")]
+def test_every_declaration_of_one_target_is_written() -> None:
+    """Gnomon reports a repeated target in its check, and Onomasia reports the conflict, so the
+    document carries each declaration."""
+    found = denotes_targets([SYSTEM, {**SYSTEM, "variables": [{"symbol": "u", "signature": []}]}])
+    assert [unit.arity for unit in found if unit.unit == "u"] == [2, 0]
 
 
 def test_the_document_names_its_contract_its_sources_and_its_targets() -> None:

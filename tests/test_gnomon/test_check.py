@@ -993,3 +993,56 @@ def test_a_required_block_whose_fields_are_all_empty_fails_its_requirement() -> 
         )
         == []
     )
+
+
+#: A target system declaring one unit under a symbol, for the checks of repeated targets.
+FLOW_SYSTEM: dict[str, Any] = {
+    "_schema": "gnomon:target-system@2",
+    "id": "system.flow",
+    "type": "target-system",
+    "index_sets": [{"symbol": "x"}],
+}
+
+
+def _repeated_targets(root: Path) -> list[tuple[str, str]]:
+    """Return the file and the message of each finding of repeated targets below ``root``."""
+    return sorted(
+        (str(located.file), located.finding.text)
+        for located in check_workspace(load_workspace(root))
+        if located.finding.rule.id == "vocabulary/repeated-target"
+    )
+
+
+def _write_record(path: Path, record: Mapping[str, Any]) -> None:
+    """Write one record, creating its folder."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(yaml.safe_dump(dict(record), sort_keys=False), encoding="utf-8")
+
+
+def test_two_records_of_two_folders_denoting_one_unit_are_both_reported(tmp_path: Path) -> None:
+    _write_record(tmp_path / "a" / "system.yml", FLOW_SYSTEM)
+    _write_record(tmp_path / "b" / "system.yml", FLOW_SYSTEM)
+
+    assert _repeated_targets(tmp_path) == [
+        ("a/system.yml", "system.flow.x: declared by 2 records"),
+        ("b/system.yml", "system.flow.x: declared by 2 records"),
+    ]
+
+
+def test_a_record_replaced_in_its_folder_still_denotes_its_units(tmp_path: Path) -> None:
+    """The workspace keeps the later of two records sharing an identifier in one folder, and the
+    check still reads the earlier one."""
+    _write_record(tmp_path / "flow" / "system.yml", FLOW_SYSTEM)
+    _write_record(tmp_path / "flow" / "system-copy.yml", FLOW_SYSTEM)
+
+    assert [file for file, _ in _repeated_targets(tmp_path)] == [
+        "flow/system-copy.yml",
+        "flow/system.yml",
+    ]
+
+
+def test_a_symbol_repeated_inside_one_record_is_no_repeated_target(tmp_path: Path) -> None:
+    twice = {**FLOW_SYSTEM, "index_sets": [{"symbol": "x"}, {"symbol": "x"}]}
+    _write_record(tmp_path / "flow" / "system.yml", twice)
+
+    assert not _repeated_targets(tmp_path)

@@ -47,6 +47,7 @@ import yaml
 from . import completeness as c
 from . import vocabulary as v
 from .answerability import malformed_answerability
+from .denotes_targets import repeated_targets
 from .derivations import (
     derivation_problems,
     misapplied_schemes,
@@ -141,6 +142,9 @@ class Workspace:
     leftovers : dict
         Per started record, the findings of the values that it still holds from its template; the
         records of the problems are read without these values.
+    replaced : tuple of tuple of Path and mapping
+        Each record whose identifier a later file of the same folder carries, with its file; the
+        problem keeps the later record, and the check of repeated targets reads both.
     """
 
     root: Path
@@ -148,6 +152,16 @@ class Workspace:
     failures: tuple[str, ...] = ()
     unfilled: tuple[Path, ...] = ()
     leftovers: Mapping[str, tuple[Finding, ...]] = field(default_factory=dict)
+    replaced: tuple[tuple[Path, Mapping[str, Any]], ...] = ()
+
+    def held(self) -> list[tuple[Path, Mapping[str, Any]]]:
+        """Return every record read, with its file: the records of the problems, in the order of
+        the folders and the identifiers, then the replaced records."""
+        return [
+            (problem.files[ident], problem.records[ident])
+            for problem in self.problems
+            for ident in sorted(problem.records)
+        ] + list(self.replaced)
 
     @cached_property
     def by_id(self) -> dict[str, Mapping[str, Any]]:
@@ -184,9 +198,11 @@ def load_workspace(root: Path) -> Workspace:
     A file that does not parse is reported and skipped, so the other records are still checked. A
     file that holds no mapping with an identifier and a type is not a record, and a generated
     record is left out. A started record is read without the values that it still holds from its
-    template, which the workspace keeps as findings.
+    template, which the workspace keeps as findings. A later file carrying an identifier already
+    read in its folder replaces the earlier record, which the workspace keeps apart.
     """
     folders: dict[Path, Problem] = {}
+    replaced: list[tuple[Path, Mapping[str, Any]]] = []
     failures: list[str] = []
     unfilled: list[Path] = []
     leftovers: dict[str, tuple[Finding, ...]] = {}
@@ -206,6 +222,8 @@ def load_workspace(root: Path) -> Workspace:
             continue
         cleaned, found = strip_leftovers(record)
         problem = folders.setdefault(path.parent, Problem(path.parent, {}, {}))
+        if str(record["id"]) in problem.records:
+            replaced.append((problem.files[str(record["id"])], problem.records[str(record["id"])]))
         problem.records[str(record["id"])] = cleaned
         problem.files[str(record["id"])] = path
         leftovers[str(record["id"])] = tuple(found)
@@ -215,6 +233,7 @@ def load_workspace(root: Path) -> Workspace:
         tuple(failures),
         tuple(unfilled),
         leftovers,
+        tuple(replaced),
     )
 
 
@@ -794,4 +813,16 @@ def _run_checks(workspace: Workspace, registries: _Registries, scope: str | None
                         ident,
                     )
                 )
+    return found + _repeated_targets(workspace)
+
+
+def _repeated_targets(workspace: Workspace) -> list[Located]:
+    """Return a finding on each record declaring a unit whose target another record of the
+    workspace also declares, the records replaced in their folder included."""
+    held = workspace.held()
+    found: list[Located] = []
+    for position, f in repeated_targets([record for _, record in held]):
+        path, record = held[position]
+        file = PurePosixPath(path.relative_to(workspace.root).as_posix())
+        found.append(Located(f, file, str(record.get("id", ""))))
     return found

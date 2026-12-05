@@ -849,6 +849,10 @@ VOCABULARY_UNKNOWN_UNIT = _rule(
 VOCABULARY_REPEATED_SYMBOL = _rule(
     "vocabulary/repeated-symbol", "A record declares one symbol more than once."
 )
+VOCABULARY_REPEATED_TARGET = _rule(
+    "vocabulary/repeated-target",
+    "Two records declare a unit under one target: the same record identifier and the same symbol.",
+)
 VOCABULARY_UNUSED_DECLARATION = _rule(
     "vocabulary/unused-declaration",
     "A declared quantity is mentioned by no other field of its problem.",
