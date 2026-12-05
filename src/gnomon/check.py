@@ -43,6 +43,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any, Callable, Iterable, Mapping
 
 import yaml
+from anagraphe_read import print_field_path
 
 from . import completeness as c
 from . import vocabulary as v
@@ -83,7 +84,7 @@ from .itineraries import (
 from .leftovers import strip_leftovers
 from .relations import relation_findings, workspace_relation_findings
 from .sarif import Located
-from .schemas import contract_violations, field_path, identifier_prefixes
+from .schemas import contract_violations, identifier_prefixes
 from .scope_classification import (
     CheckResult,
     FutureWork,
@@ -678,7 +679,7 @@ def _contract(record: Mapping[str, Any], _ctx: _Context) -> list[Finding]:
     return [
         finding(
             CONTRACT_VIOLATION,
-            f"{field_path(v.path) or '(record)'}: {v.message}",
+            f"{print_field_path(v.path) or '(record)'}: {v.message}",
             *v.path,
             value=v.keyword,
         )

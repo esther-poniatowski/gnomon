@@ -603,6 +603,18 @@ def test_a_record_that_breaks_its_contract_is_reported() -> None:
     ]
 
 
+def test_a_message_prints_the_field_path_of_anagraphe() -> None:
+    """A key holding a dot is quoted, as the field-path specification of Anagraphe prints it, so
+    that the printed path names one field."""
+    record = {"_schema": "gnomon:problem@3", "type": "problem", "id": "prob.a.b", "status": "posed"}
+    assert schemas.record_errors({**record, "maturity": {"task.aim": "settled"}}) == [
+        (
+            'maturity["task.aim"]: settled is not admitted; the admitted values are open,'
+            " provisional, stabilized"
+        )
+    ]
+
+
 def test_a_question_can_point_to_sources_without_an_artificial_problem() -> None:
     """Question-led adoption records external provenance without a problem record."""
     question = {

@@ -27,6 +27,8 @@ import re
 from dataclasses import dataclass
 from typing import Any, Iterable, Iterator, Mapping
 
+from anagraphe_read import to_pointer
+
 from .rule_guidance import load_rule_guidance, validate_guidance_coverage
 from .schemas import identifier_keys
 
@@ -901,29 +903,16 @@ class Finding:
         return pointer(self.path)
 
 
-def token(segment: Segment) -> str:
-    """Return the JSON Pointer token of one segment (RFC 6901).
-
-    An index takes its decimal form. In a key, ``~`` becomes ``~0`` before ``/`` becomes ``~1``,
-    since the reverse order would turn ``/`` into ``~01``.
-
-    >>> token("a/b"), token("c~1d"), token(3)
-    ('a~1b', 'c~01d', '3')
-    """
-    if isinstance(segment, int):
-        return str(segment)
-    return segment.replace("~", "~0").replace("/", "~1")
-
-
 def pointer(path: Iterable[Segment]) -> str:
-    """Return the JSON Pointer of a field path; the empty path yields the empty string.
+    """Return the JSON Pointer of a field path, converted by ``to_pointer`` of ``anagraphe-read``
+    as the field-path specification of Anagraphe states; the empty path yields the empty string.
 
-    >>> pointer(("relations", 2, "target"))
-    '/relations/2/target'
+    >>> pointer(("relations", 2, "target")), pointer(("a/b", "c~1d"))
+    ('/relations/2/target', '/a~1b/c~01d')
     >>> pointer(("",)), pointer(())
     ('/', '')
     """
-    return "".join("/" + token(segment) for segment in path)
+    return to_pointer(tuple(path))
 
 
 @dataclass(frozen=True)
@@ -1062,7 +1051,7 @@ def finding(
         rule,
         tuple(path),
         text,
-        "/".join(token(part) for part in parts),
+        pointer(parts).removeprefix("/"),
         controlled_by,
     )
 

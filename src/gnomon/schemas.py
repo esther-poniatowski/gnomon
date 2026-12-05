@@ -25,13 +25,14 @@ gnomon.cli : the command ``schemas``, which writes or checks the generated files
 from __future__ import annotations
 
 import datetime
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 from typing import Any
 
 import yaml
+from anagraphe_read import print_field_path
 
 from .identifiers import RECORD_SEGMENTS, identifier_pattern
 from .relation_registry import relation_vocabularies
@@ -664,19 +665,6 @@ class Violation:
     message: str
 
 
-def field_path(path: Sequence[Any]) -> str:
-    """Return the path of a field as the messages print it: keys joined by dots, positions in
-    brackets.
-
-    >>> field_path(("steps", 0, "norm", "judged"))
-    'steps[0].norm.judged'
-    """
-    text = ""
-    for part in path:
-        text += f"[{part}]" if isinstance(part, int) else (f".{part}" if text else str(part))
-    return text
-
-
 def _found_type(value: Any) -> str:
     """Return the name of the type of a value, as a message prints it."""
     if isinstance(value, bool):
@@ -759,7 +747,7 @@ def contract_violations(record: Mapping[str, Any]) -> list[Violation]:
     >>> import datetime
     >>> for v in contract_violations({"_schema": "gnomon:itinerary@1", "type": "itinerary",
     ...     "steps": [{"norm": {"judged": datetime.date(2026, 11, 5)}}], "extra": 1}):
-    ...     print(field_path(v.path) or "(record)", v.keyword)
+    ...     print(print_field_path(v.path) or "(record)", v.keyword)
     (record) unknown-key
     steps[0].norm.judged type
     """
@@ -800,4 +788,7 @@ def contract_violations(record: Mapping[str, Any]) -> list[Violation]:
 def record_errors(record: Mapping[str, Any]) -> list[str]:
     """Return every violation of the contract that a record names, each as one line: the path of
     the field, then the violation and its repair."""
-    return [f"{field_path(v.path) or '(record)'}: {v.message}" for v in contract_violations(record)]
+    return [
+        f"{print_field_path(v.path) or '(record)'}: {v.message}"
+        for v in contract_violations(record)
+    ]
