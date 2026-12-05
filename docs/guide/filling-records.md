@@ -14,7 +14,7 @@ Leads a researcher from a research problem to a folder of records that the check
 
 ## Create the folder of a problem
 
-The records of one research problem share one folder. The following command creates that folder with a sparse problem and itinerary. Each record holds the empty fields of its index entry in its block `metadata`, from which a generator of indexes lists it, as the [installation guide](installation.md#^record-entry-fields) states:
+The records of one research problem share one folder. The following command creates that folder with a sparse problem and itinerary. The command writes no index; the [installation guide](installation.md#^record-entry-fields) states how a vault lists its records:
 
 ```sh
 gnomon init ./my-problem

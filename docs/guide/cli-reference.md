@@ -36,7 +36,7 @@ gnomon info
 
 ## `init`
 
-To start an inquiry, a researcher selects the active problem or question. The `init` command creates that sparse record and a sparse itinerary. A sparse record includes its designation, the fields required at its first operational stage and the empty fields of its index entry, while optional branches remain absent. The command writes no index, as the [installation guide](installation.md#^record-entry-fields) states. A new folder defaults to `problem`; the option `--start-with question` begins the [adoption route](adopting-existing-research.md) from one active question. When the command later adds records to a folder that holds a question but no problem, omission of `--start-with` preserves the question-led route. ^cli-init
+To start an inquiry, a researcher selects the active problem or question. The `init` command creates that sparse record and a sparse itinerary. A sparse record includes its designation and the fields required at its first operational stage, while optional branches remain absent. The command writes no index; the [installation guide](installation.md#^record-entry-fields) states how a vault lists its records. A new folder defaults to `problem`; the option `--start-with question` begins the [adoption route](adopting-existing-research.md) from one active question. When the command later adds records to a folder that holds a question but no problem, omission of `--start-with` preserves the question-led route. ^cli-init
 
 ```sh
 gnomon init <directory> [--start-with problem|question] [--with KIND]... [--full-template] [--force] [--dry-run] [--yes]

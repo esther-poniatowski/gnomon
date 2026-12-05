@@ -17,6 +17,9 @@ Besides the standard keywords, a base schema carries the keywords that render it
 - ``x-template-key``: the placeholder key of a mapping whose keys are free, such as ``maturity``;
 - ``x-header``, at the root: the comment lines that open the template.
 
+A record may also hold an open block: an object that declares no field, which holds the fields of
+the consumer of the record. Gnomon does not read the block, so the template does not write it.
+
 See Also
 --------
 gnomon.cli : the command ``schemas``, which writes or checks the generated files.
@@ -166,6 +169,20 @@ def line(text: str, comment: str) -> str:
     return f"{text}{' ' * gap}# {comment}"
 
 
+def is_open_block(field: Mapping[str, Any]) -> bool:
+    """Return whether a field is an open block: an object that declares no field, no entry and no
+    free key. The block holds the fields of the consumer of the record, which Gnomon does not read.
+
+    >>> is_open_block({"type": "object", "description": "The fields of the consumer."})
+    True
+    >>> is_open_block({"type": "object", "properties": {"kind": {"type": "string"}}})
+    False
+    """
+    return field.get("type") == "object" and not any(
+        key in field for key in ("properties", "items", "additionalProperties", "patternProperties")
+    )
+
+
 def head(key: str, field: Mapping[str, Any]) -> str:
     """Return the key of a field followed by its placeholder."""
     raw = field.get("x-template")
@@ -180,7 +197,10 @@ class _TemplateLines:
         self.out: list[str] = []
 
     def add_field(self, key: str, spec: Mapping[str, Any], indent: int, dash: bool = False) -> None:
-        """Append the lines of one field, and of the fields that it holds."""
+        """Append the lines of one field, and of the fields that it holds. An open block has no
+        line, since its consumer writes it."""
+        if is_open_block(spec):
+            return
         if spec.get("x-blank"):
             self.out.append("")
         prefix = " " * indent + ("- " if dash else "")

@@ -33,10 +33,6 @@ DOCS = Path(__file__).resolve().parents[2] / "docs"
 DOCUMENTATION_BASE_URI = "https://github.com/esther-poniatowski/gnomon/blob/main/docs"
 
 
-#: The block of a record that holds the fields of its index entry. The block lists the record rather
-#: than specifying an inquiry, so no note documents its fields.
-ENTRY_BLOCK = "metadata"
-
 # Fields that identify a record rather than specify an inquiry, so no note documents them.
 RECORD_FIELDS = frozenset(
     {

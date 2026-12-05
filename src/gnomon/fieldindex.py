@@ -5,8 +5,9 @@ description and the row of the specification note that documents it.
 The fields, their titles and their descriptions are read from the base schemas, and the row that
 documents a field is found by the association of :mod:`gnomon.specnotes`. A field of a list entry,
 or a nested field without a row of its own, takes the row of its nearest documented parent. A field
-that identifies the record rather than specifies the inquiry, such as ``id``, has no row. A table
-row carries no anchor in Markdown, so an entry links to the note and names the row.
+that identifies the record rather than specifies the inquiry, such as ``id``, has no row. An open
+block, which holds the fields of the consumer of the record, is not indexed, since Gnomon does not
+read it. A table row carries no anchor in Markdown, so an entry links to the note and names the row.
 
 Functions
 ---------
@@ -27,7 +28,7 @@ from typing import Any, Mapping
 
 import yaml
 
-from .schemas import kinds, load_base, render_template, vocabulary_options
+from .schemas import is_open_block, kinds, load_base, render_template, vocabulary_options
 from .specnotes import (
     DOCS,
     documented_fields,
@@ -103,6 +104,8 @@ def index_fields(docs: Path = DOCS) -> dict[str, list[Field]]:
         documented = _documented(kind, paths, docs)
         fields = []
         for path, node in _schema_fields(base):
+            if is_open_block(node):
+                continue
             note, row = _documentation(path, documented)
             fields.append(
                 Field(

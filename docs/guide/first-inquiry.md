@@ -496,6 +496,6 @@ problem prob.pendulum.period-growth: Growth of the period of a pendulum with its
 
 ## Continue the inquiry
 
-If the Obsidian creation command is unavailable, `gnomon init pendulum --with KIND` remains the CLI fallback. It creates the same current sparse record, with its block `metadata`, before the record is opened in Ekphrasis.
+If the Obsidian creation command is unavailable, `gnomon init pendulum --with KIND` remains the CLI fallback. It creates the same current sparse record before the record is opened in Ekphrasis.
 
 Keep the `pendulum` folder as a resumable inquiry. The forms reconstruct their state from the saved YAML, and each primary view can be regenerated from the current records. The [guide to filling the records](filling-records.md) states how a record is raised to the commitment `specified`, with its quantities, its laws and its formulas. The tutorial [following one inquiry](tutorial.md) reads a complete inquiry, from its problem to the assessment of its candidate answer.

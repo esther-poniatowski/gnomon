@@ -124,15 +124,14 @@ def cli_init(
     """Create an inquiry folder, with sparse records in the order of filling.
 
     The folder receives the itinerary, the selected problem or question, and the further kinds
-    that ``--with`` names. Each record holds the empty fields of its index entry in its block
-    ``metadata``, and the command writes no index. A new folder defaults to a problem. An existing
-    folder that holds a question but no problem retains that starting kind when ``--start-with`` is
-    omitted. In a folder that already holds records, only the missing records are written. The
-    default record omits optional branches; ``--full-template`` writes the complete commented
-    template for source-based authoring. With ``--force``, every existing target is preserved
-    under ``.gnomon-backup`` before its replacement; an existing backup stops the command.
-    ``--dry-run`` lists the complete write set without changing the folder. The command exits with
-    status 1 when a kind has no template or a safe backup cannot be made.
+    that ``--with`` names. The command writes no index. A new folder defaults to a problem. An
+    existing folder that holds a question but no problem retains that starting kind when
+    ``--start-with`` is omitted. In a folder that already holds records, only the missing records
+    are written. The default record omits optional branches; ``--full-template`` writes the
+    complete commented template for source-based authoring. With ``--force``, every existing target
+    is preserved under ``.gnomon-backup`` before its replacement; an existing backup stops the
+    command. ``--dry-run`` lists the complete write set without changing the folder. The command
+    exits with status 1 when a kind has no template or a safe backup cannot be made.
     """
     from .scaffold import STARTING_KINDS, apply_scaffold, plan_scaffold
 

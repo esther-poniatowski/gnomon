@@ -905,35 +905,6 @@ properties:
     description: 'optional; one maturity per field: open | provisional | stabilized; a field left out
       is provisional'
   metadata:
-    type:
-    - object
-    - 'null'
-    x-blank: true
-    x-comment: optional; the entry that lists the record in an index
+    type: object
     title: Metadata
-    description: The fields of the entry that lists the record in an index of its repository.
-    properties:
-      aliases:
-        type:
-        - array
-        - 'null'
-        items:
-          type: string
-        x-template: '[]'
-        x-comment: the title of the entry first
-        title: Aliases
-        description: The names of the record in an index, the first of which titles its entry.
-      index:
-        type:
-        - string
-        - 'null'
-        x-comment: the link to the index that lists the record, from the root of the repository
-        title: Index
-        description: The link to the index that lists the record, from the root of the repository.
-      purpose:
-        type:
-        - string
-        - 'null'
-        x-comment: one clause stating what a reader does with the record
-        title: Purpose
-        description: One clause stating what a reader does with the record, opening on a verb.
+    description: The fields of the consumer of the record. Gnomon does not read them.

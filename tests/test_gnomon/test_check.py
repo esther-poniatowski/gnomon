@@ -402,16 +402,15 @@ def test_the_report_is_stable_and_grouped_by_file(planted: Path) -> None:
     assert document["findings"] == len(found) and document["files"][0]["file"].startswith(CASE)
 
 
-def test_the_scaffold_writes_each_record_with_its_entry_fields_and_no_index(
-    tmp_path: Path,
-) -> None:
-    """Each record holds the empty fields of its index entry, and the folder holds no index."""
+def test_the_scaffold_writes_no_block_metadata_and_no_index(tmp_path: Path) -> None:
+    """The block ``metadata`` belongs to the consumer, so no record holds it and no index is
+    written."""
     folder = tmp_path / "my-problem"
     outcome = scaffold(folder, [*CORE_KINDS, "answer", "problem"])
     assert [p.stem for p in outcome.written] == [*CORE_KINDS, "answer"]
     for path in outcome.written:
         record = yaml.safe_load(path.read_text(encoding="utf-8"))
-        assert record["metadata"] == {"aliases": [], "index": None, "purpose": None}
+        assert "metadata" not in record
     assert sorted(path.name for path in folder.iterdir()) == sorted(
         path.name for path in outcome.written
     )
@@ -431,7 +430,6 @@ def test_the_default_scaffold_omits_optional_template_branches() -> None:
         "demand",
         "result_type",
         "request",
-        "metadata",
     ]
     assert not {
         "associated_question",
@@ -444,7 +442,7 @@ def test_the_default_scaffold_omits_optional_template_branches() -> None:
     } & set(problem)
 
     itinerary = yaml.safe_load(scaffold_text("itinerary"))
-    assert list(itinerary) == ["_schema", "title", "id", "type", "addresses", "steps", "metadata"]
+    assert list(itinerary) == ["_schema", "title", "id", "type", "addresses", "steps"]
     assert itinerary["steps"] == [] and "act_appraisals" not in itinerary
 
 

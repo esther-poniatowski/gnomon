@@ -83,7 +83,7 @@ The [capability-status guide](docs/guide/capabilities.md) is the canonical inven
 
 To specify a research problem, a researcher fills one record per concern in a folder of its own. The [guide to filling the records of an inquiry](docs/guide/filling-records.md) leads through the records in order, the [record templates](src/gnomon/data/templates/_index.md) provide the complete source-authoring form, and completed records can be consulted in the [worked inquiries](examples/_index.md).
 
-The initialization command creates the folder with a sparse starting problem and a sparse itinerary, each holding the empty fields of its index entry in its block `metadata`. Optional branches stay absent for progressive disclosure in a form. The option `--with` adds another sparse record when the inquiry requires it, while `--full-template` writes the complete commented templates for source-based authoring. Then, the check command tests the filled records. The vocabulary command also collects their declared symbols and operators:
+The initialization command creates the folder with a sparse starting problem and a sparse itinerary. Optional branches stay absent for progressive disclosure in a form. The option `--with` adds another sparse record when the inquiry requires it, while `--full-template` writes the complete commented templates for source-based authoring. Then, the check command tests the filled records. The vocabulary command also collects their declared symbols and operators:
 
 ```sh
 gnomon init ./my-problem

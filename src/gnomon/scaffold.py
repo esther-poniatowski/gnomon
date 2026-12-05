@@ -2,12 +2,9 @@
 Creation of an inquiry folder, with sparse records in the order of filling.
 
 The record contents are projected from the generated templates through the requirement registry.
-Therefore, a sparse record contains the fields that identify it, the fields required at its first
-operational stage and the empty fields of its index entry, while optional branches remain absent.
-The complete generated template remains available for source-based authoring.
-
-A record holds the fields of its index entry in its block ``metadata``, from which a generator of
-indexes lists it. The scaffold writes that block with every field empty, and writes no index.
+Therefore, a sparse record contains the fields that identify it and the fields required at its
+first operational stage, while optional branches remain absent. The complete generated template
+remains available for source-based authoring. The scaffold writes no index.
 
 A scaffold never overwrites a filled record by default. In a folder that already holds records, it
 writes only the missing templates. A forced scaffold first preserves every replaced file under
@@ -24,8 +21,6 @@ Functions
 ---------
 template_kinds
     Return the record kinds that have a template.
-entry_fields
-    Return the empty fields of the index entry that the template of a kind declares.
 plan_scaffold
     Return the files and backups of a scaffold without writing them.
 apply_scaffold
@@ -52,7 +47,6 @@ from .completeness.requirements import (
     requirements_by_scope,
 )
 from .schemas import TEMPLATES
-from .specnotes import ENTRY_BLOCK
 
 #: The starting record is the only difference between the two initialization routes.
 STARTING_KINDS: dict[str, tuple[str, ...]] = {
@@ -82,26 +76,6 @@ def _template(kind: str) -> Mapping[str, Any]:
     if not isinstance(template, Mapping):
         raise TypeError(f"template for {kind} is not a YAML mapping")
     return template
-
-
-def _entry_paths(template: Mapping[str, Any]) -> list[str]:
-    """Return the path of each field of the index entry that a template declares."""
-    block = template.get(ENTRY_BLOCK)
-    return [f"{ENTRY_BLOCK}.{name}" for name in block] if isinstance(block, Mapping) else []
-
-
-def entry_fields(kind: str) -> dict[str, Any]:
-    """Return the fields of the index entry that the template of ``kind`` declares, each empty.
-
-    >>> entry_fields("problem")
-    {'aliases': [], 'index': None, 'purpose': None}
-    """
-    template = _template(kind)
-    projected: dict[str, Any] = {}
-    for path in _entry_paths(template):
-        _project_path(projected, template, path)
-    block: dict[str, Any] = projected.get(ENTRY_BLOCK, {})
-    return block
 
 
 @dataclass(frozen=True)
@@ -210,15 +184,14 @@ def _project_path(target: dict[str, Any], template: Mapping[str, Any], path: str
 def scaffold_text(kind: str, full_template: bool = False) -> str:
     """Return the initial YAML of ``kind``.
 
-    The default is a sparse authored record whose optional branches are absent, and whose block
-    ``metadata`` holds the empty fields of its index entry. When ``full_template`` is true, return
-    the canonical commented template byte-for-byte.
+    The default is a sparse authored record whose optional branches are absent. When
+    ``full_template`` is true, return the canonical commented template byte-for-byte.
     """
     if full_template:
         return (TEMPLATES / f"{kind}.yml").read_text(encoding="utf-8")
     template = _template(kind)
     projected: dict[str, Any] = {"_schema": template["_schema"]}
-    paths = (*_scaffold_paths(kind), *_entry_paths(template))
+    paths = _scaffold_paths(kind)
     for name in template:
         for path in paths:
             if path.partition("[].")[0].split(".", 1)[0] == name:
