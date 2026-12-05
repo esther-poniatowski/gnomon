@@ -831,6 +831,8 @@ def cli_migrate(
 
 
 @app.command("itinerary")
+# The command keeps its options, the root of the log and the problems found in one boundary.
+# pylint: disable-next=too-many-locals
 def cli_itinerary(
     directory: str = typer.Argument(
         ..., help="Directory holding the filled records of one problem."
@@ -849,25 +851,33 @@ def cli_itinerary(
         help="With --format sarif, write the log to this path instead of standard output; "
         "missing folders are created.",
     ),
-    root: Path = typer.Option(
-        Path("."),
+    root: Path | None = typer.Option(
+        None,
         "--root",
         "-r",
-        help="With --format sarif, the repository root from which the log states every path.",
+        help="With --format sarif, the repository root from which the log states every path; "
+        "else GNOMON_ROOT, else the nearest folder holding gnomon.yml, else the current folder.",
+    ),
+    config: Path | None = typer.Option(
+        None,
+        "--config",
+        "-c",
+        help="Configuration file of Gnomon kept outside the places of the root.",
     ),
 ) -> None:
     """Check every itinerary of one problem against the registries and the records it names.
 
     The text output prints one line per problem with its rule identifier, followed by a count. With
     ``--format sarif`` and no ``--output``, the log takes standard output and those lines go to
-    standard error. The command exits with status 1 when a problem is found or a record cannot be
-    read, and with status 2 when the log cannot be written.
+    standard error. The root is resolved through Hodegos, as ``gnomon.configuration`` states. The
+    command exits with status 1 when a problem is found or a record cannot be read, and with status
+    2 when the root or the configuration is invalid or the log cannot be written.
     """
     source = _directory(directory)
     sarif = output_format is OutputFormat.SARIF
     if output is not None and not sarif:
         raise typer.BadParameter("requires --format sarif", param_hint="--output")
-    folder = _log_folder(source, root) if sarif else PurePosixPath(".")
+    folder = _log_folder(source, _root(root, config)) if sarif else PurePosixPath(".")
     records, files, unreadable = _read_records(source, tolerant=sarif)
     checked, found, stopped = _check_itineraries(records, files, sarif)
     if unreadable and stopped is None:
@@ -899,6 +909,18 @@ def _echo_itineraries(
     for identifier, problem in found:
         typer.echo(_finding_line(identifier, problem), err=to_stderr)
     typer.echo(f"{checked} itineraries checked, {len(found)} problems found", err=to_stderr)
+
+
+def _root(root: Path | None, config: Path | None) -> Path:
+    """Return the root of a command, resolved through Hodegos, or exit with status 2 when the root
+    or the configuration is invalid."""
+    from .configuration import ConfigurationError, resolve_configuration
+
+    try:
+        return resolve_configuration(root, config).root
+    except ConfigurationError as error:
+        typer.echo(f"error: {error}", err=True)
+        raise typer.Exit(code=2) from None
 
 
 def _log_folder(source: Path, root: Path) -> PurePosixPath:

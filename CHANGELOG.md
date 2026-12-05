@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Added
 
+- The command `gnomon itinerary` resolves its root through Hodegos: the option `--root`, else the variable `GNOMON_ROOT`, else the nearest folder holding `gnomon.yml` at the root, in `.config/` or in `config/`, else the current folder. The option `--config` names a configuration file kept elsewhere. The configuration file is optional, and its format `gnomon:configuration@1` declares no setting.
 - The command `gnomon denotes-targets` writes a document of the contract `onomasia:denotes-targets@3` for Onomasia. The document lists each unit identified by a symbol in the records of one repository, with its logical target and the arguments of its macro. A target omits the repository, unless the option `--repository` supplies its identifier.
 
 ### Changed

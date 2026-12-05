@@ -16,6 +16,12 @@ All commands are invoked through the `gnomon` entry point. Validation, checks, d
 | `--version`, `-v` | Print the package version and exit.  |
 | `--help`          | Print the help message and exit.     |
 
+## Root and configuration
+
+A command that states paths from a root resolves that root through [Hodegos](https://github.com/esther-poniatowski/hodegos). The root is the folder given by `--root`, else by the environment variable `GNOMON_ROOT`, else the nearest folder, from the current folder upwards, that holds the configuration file `gnomon.yml` at one of its places, else the current folder. The places of the file are `gnomon.yml`, `.config/gnomon.yml` and `config/gnomon.yml` below the folder, and two places holding a file stop the command with status 2. A file kept in another folder is named by `--config`.
+
+The configuration file is optional. The file names its format under its first key, `_schema: gnomon:configuration@1`, and this format declares no setting. A file that names another format or holds another key stops the command with status 2. ^cli-root
+
 ## `info`
 
 Print version and platform diagnostics. ^cli-info
@@ -290,7 +296,7 @@ The final line names the document, then gives the number of units written and th
 An author who has filled the itineraries of a problem needs to know whether each step takes the products that its activity requires. The `itinerary` command checks every itinerary record of one problem folder against the registries of activities and of product types, and against the records that its steps name. The conditions of the check are stated in the [itinerary check](../epistemology/processes/activities/epistemic-activities.md#^itinerary-check), and the checks on the fields of an itinerary in the [itinerary record](../specification/itinerary.md#^record-checks). ^cli-itinerary
 
 ```sh
-gnomon itinerary <directory> [--format text|sarif] [--output PATH] [--root PATH]
+gnomon itinerary <directory> [--format text|sarif] [--output PATH] [--root PATH] [--config PATH]
 ```
 
 | Argument or option | Description                                                                                       |
@@ -298,9 +304,10 @@ gnomon itinerary <directory> [--format text|sarif] [--output PATH] [--root PATH]
 | `<directory>`      | Folder holding the filled records of one problem.                                                 |
 | `--format`, `-f`   | `text` (default) or `sarif`, a log in the findings profile of the gate Elenchos.                  |
 | `--output`, `-o`   | With `sarif`, file receiving the log instead of standard output; its missing folders are created. |
-| `--root`, `-r`     | With `sarif`, root against which the log states every path; the current folder by default.        |
+| `--root`, `-r`     | With `sarif`, root against which the log states every path, resolved as [the root](#^cli-root) states. |
+| `--config`, `-c`   | Configuration file kept outside the places of the root.                                           |
 
-**Output:** each defect occupies one line. The line states the itinerary identifier, rule identifier and message. A warning inserts the mark `warning:` before the rule identifier. The rule identifier can be passed to the `explain` command. The final line gives the number of itineraries checked and defects found. The command exits with code 1 when it finds a defect, or when the folder does not exist.
+**Output:** each defect occupies one line. The line states the itinerary identifier, rule identifier and message. A warning inserts the mark `warning:` before the rule identifier. The rule identifier can be passed to the `explain` command. The final line gives the number of itineraries checked and defects found. The command exits with code 1 when it finds a defect, or when the folder does not exist, and with code 2 when the root or the configuration is invalid.
 
 With `--format sarif`, the [findings output](../adr/findings-output.md#^command-output) states the content of the log and the exit statuses. When the log takes standard output, the text lines go to standard error.
 
