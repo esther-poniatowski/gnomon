@@ -7,10 +7,9 @@ a JSON Pointer, the locus; the discriminator separates two findings of one rule 
 record that holds the defect is supplied by the caller, which knows the file it read, so a check
 never names a file.
 
-An entry of a list keyed by an identifier is located by the pointer of the list, and its identifier
-opens the discriminator; whatever lies below the entry follows in the discriminator. Reordering the
-list therefore keeps the identity of each finding. An entry of an unkeyed list, or an entry that
-carries no identifier, keeps its index in the pointer.
+A path names each entry of a list by its index. The writer of a log keys an entry of a list whose
+schema declares ``x-entry-key``, as :mod:`gnomon.sarif` states, so that reordering the list keeps
+the identity of each finding below the entry. The discriminator holds only the offending content.
 
 See Also
 --------
@@ -30,7 +29,6 @@ from typing import Any, Iterable, Iterator, Mapping
 from anagraphe_read import to_pointer
 
 from .rule_guidance import load_rule_guidance, validate_guidance_coverage
-from .unit_declarations import identifier_keys
 
 #: The levels of a rule: a defect that fails the check, or a warning that does not.
 LEVELS = ("error", "warning")
@@ -895,7 +893,9 @@ class Finding:
 
     @property
     def locus(self) -> str:
-        """The JSON Pointer of :attr:`path`, empty for the whole record."""
+        """The JSON Pointer of :attr:`path`, each entry of a list named by its index; empty for the
+        whole record. A log keys the entries of a keyed list, as :class:`gnomon.sarif.Loci`
+        writes them."""
         return pointer(self.path)
 
 
@@ -911,19 +911,11 @@ def pointer(path: Iterable[Segment]) -> str:
     return to_pointer(tuple(path))
 
 
-@dataclass(frozen=True)
-class Key:
-    """An entry of a keyed list, named by its identifier rather than by its position."""
-
-    identifier: str
-
-
 @dataclass(frozen=True, eq=False)
 class Entry:
     """An entry of a list, given by its index and its content.
 
-    :func:`finding` names it by its identifier when its list is keyed and it carries one, and by
-    its index otherwise.
+    :func:`finding` writes its index in the path; :func:`where` names it by its identifier.
     """
 
     index: int
@@ -951,10 +943,8 @@ def values_at(
         yield from values_at(node.get(path[0]), path[1:], (*locus, path[0]))
 
 
-def _segment_name(part: Segment | Key | Entry) -> str:
+def _segment_name(part: Segment | Entry) -> str:
     """Return the readable name of one step of a locus."""
-    if isinstance(part, Key):
-        return part.identifier
     if isinstance(part, Entry):
         if isinstance(part.item, Mapping):
             return str(part.item.get("id") or part.item.get("symbol") or part.index)
@@ -962,36 +952,13 @@ def _segment_name(part: Segment | Key | Entry) -> str:
     return str(part)
 
 
-def where(locus: Iterable[Segment | Key | Entry]) -> str:
+def where(locus: Iterable[Segment | Entry]) -> str:
     """Return the readable place of a locus, naming each entry by its identifier."""
     return ".".join(_segment_name(part) for part in locus)
 
 
 #: A field path whose list entries are still given with their content, as :func:`finding` takes it.
-Place = tuple[Segment | Key | Entry, ...]
-
-
-def member(name: str | None, entry: Entry) -> Key | int:
-    """Return the segment naming ``entry`` of the list called ``name``.
-
-    A list is keyed when the record schemas declare the identifier of its items by
-    ``x-identifier``, as :func:`gnomon.unit_declarations.identifier_keys` reads it; the first
-    declared field holding a non-empty string names the entry. Any other entry keeps its index.
-
-    >>> member("variables", Entry(4, {"symbol": "u"})), member("moves", Entry(0, {"id": "m"}))
-    (Key(identifier='u'), Key(identifier='m'))
-    >>> member("virtues", Entry(1, {"virtue": "economy"})), member("laws", Entry(2, {"role": "x"}))
-    (1, 2)
-    """
-    if name is None or not isinstance(entry.item, Mapping):
-        return entry.index
-    for key in identifier_keys().get(name, ()):
-        value: Any = entry.item
-        for part in key.split("."):
-            value = value.get(part) if isinstance(value, Mapping) else None
-        if isinstance(value, str) and value.strip():
-            return Key(value)
-    return entry.index
+Place = tuple[Segment | Entry, ...]
 
 
 #: The similarity above which a known name is suggested for a name that resolves to nothing.
@@ -1011,45 +978,25 @@ def close_match_hint(name: str, candidates: Iterable[str]) -> str:
 def finding(
     rule: Rule,
     text: str,
-    *segments: Segment | Key | Entry,
+    *segments: Segment | Entry,
     value: str | None = None,
     controlled_by: tuple[Segment, ...] | None = None,
 ) -> Finding:
     """Return the finding of ``rule`` at the field path ``segments``.
 
-    The segments run from the root of the record. Up to the first keyed entry they form the locus;
-    from that entry on, its identifier and every later segment form the discriminator, followed by
-    ``value``, the offending content when several findings may share the place. The parts of the
-    discriminator are joined by ``/``, each escaped as a pointer token.
+    The segments run from the root of the record: keys, and indices of list entries; an entry given
+    with its content takes its index. ``value``, the offending content when several findings may
+    share the place, forms the discriminator, written as it stands.
 
     >>> found = finding(VOCABULARY_UNRESOLVED, "t", "variables", Entry(0, {"symbol": "u"}),
     ...                 "signature", 1)
-    >>> found.locus, found.discriminator
-    ('/variables', 'u/signature/1')
+    >>> found.path, found.locus, found.discriminator
+    (('variables', 0, 'signature', 1), '/variables/0/signature/1', '')
     >>> finding(ITINERARY_CYCLE, "t", "steps", value="a -> b -> a").discriminator
     'a -> b -> a'
     """
-    path: list[Segment] = []
-    parts: list[str] = []
-    name: str | None = None
-    for segment in segments:
-        resolved = member(name, segment) if isinstance(segment, Entry) else segment
-        if isinstance(resolved, Key):
-            parts.append(resolved.identifier)
-        elif parts:
-            parts.append(str(resolved))
-        else:
-            path.append(resolved)
-        name = resolved if isinstance(resolved, str) else None
-    if value is not None:
-        parts.append(value)
-    return Finding(
-        rule,
-        tuple(path),
-        text,
-        pointer(parts).removeprefix("/"),
-        controlled_by,
-    )
+    path = tuple(segment.index if isinstance(segment, Entry) else segment for segment in segments)
+    return Finding(rule, path, text, value if value is not None else "", controlled_by)
 
 
 def texts(findings: Iterable[Finding]) -> list[str]:

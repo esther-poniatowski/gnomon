@@ -344,8 +344,7 @@ class _ScopeClassifier:
             if discriminator in self.registries.scopes:
                 return True, discriminator
         if rule == "completeness/unmet-aim":
-            full_path = located.finding.discriminator.split("/", 1)[0]
-            target_kind, _, path = full_path.partition(".")
+            target_kind, _, path = located.finding.discriminator.partition(".")
             return True, self.path_scopes.get((target_kind, path), activation)
         if rule == "completeness/unmet-commitment":
             return True, activation

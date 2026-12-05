@@ -751,7 +751,7 @@ def cli_itinerary(
         )
     _echo_itineraries(unreadable, found, checked, sarif and output is None)
     if sarif:
-        located = [Located(p, folder / files[i].name, i) for i, p in found]
+        located = [Located(p, folder / files[i].name, i, records[i]) for i, p in found]
         log = json.dumps(sarif_log(located, __version__, stopped), indent=2, ensure_ascii=False)
         _emit(log + "\n", output, "log")
     if found or stopped:

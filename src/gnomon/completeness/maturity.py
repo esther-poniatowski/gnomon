@@ -21,7 +21,7 @@ from __future__ import annotations
 from typing import Any, Mapping, Sequence
 
 from .. import findings as rules
-from ..findings import Finding, Key, finding
+from ..findings import Finding, finding
 from ..schemas import load_base, record_kinds
 
 
@@ -83,7 +83,7 @@ def misplaced_maturity(record: Mapping[str, Any]) -> list[Finding]:
             rules.COMPLETENESS_MISPLACED_MATURITY,
             f"maturity.{key}: names no field of the record",
             "maturity",
-            Key(str(key)),
+            str(key),
         )
         for key in marked
         if not names_field(base, [record], str(key).split("."))

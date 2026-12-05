@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING, Any, Sequence
 import yaml
 
 from .findings import COMPUTED_INQUIRY_DIAGNOSIS
-from .sarif import Located, issue_contract
+from .sarif import Located, Loci, issue_contract
 
 if TYPE_CHECKING:
     from .check import FutureWork
@@ -71,6 +71,7 @@ def render_yaml_report(
     files: []
     """
     files: list[dict[str, Any]] = []
+    loci = Loci()
     for file, group in _by_file(found).items():
         files.append(
             {
@@ -80,7 +81,7 @@ def render_yaml_report(
                         "record": x.record,
                         "rule": x.finding.rule.id,
                         "level": x.finding.rule.level,
-                        "locus": x.finding.locus or "/",
+                        "locus": loci(x) or "/",
                         "result_class": x.finding.rule.result_class,
                         **(
                             {"discriminator": x.finding.discriminator}
@@ -90,7 +91,7 @@ def render_yaml_report(
                         "message": x.finding.text,
                         "repair_condition": x.finding.rule.repair_condition,
                         "documentation_target": x.finding.rule.documentation_target,
-                        **issue_contract(x),
+                        **issue_contract(x, loci(x)),
                     }
                     for x in group
                 ],

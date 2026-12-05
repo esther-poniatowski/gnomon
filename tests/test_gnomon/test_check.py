@@ -19,7 +19,7 @@ from typing import Any
 
 import pytest
 import yaml
-from elenchos.profile import violations
+from elenchos.profile import resolve_locus, violations
 from typer.testing import CliRunner
 
 from gnomon import check as check_module
@@ -332,6 +332,48 @@ def test_the_scoped_command_serializes_future_work_without_failing(
     assert sarif_run["properties"]["gnomon/validationScope"][0]["value"] == "question-typed"
     assert due.exit_code == 1
     assert "completeness/unmet-requirement" in due.stdout
+
+
+def test_a_finding_in_a_keyed_list_lies_at_the_keyed_token_of_its_entry(tmp_path: Path) -> None:
+    """The log and the report name the entry of a factor by its `id`, which the schema of the list
+    declares by `x-entry-key`; the locus resolves against the record to the offending field."""
+    folder = tmp_path / CASE
+    shutil.copytree(EXAMPLES / CASE, folder)
+    answer = folder / "answer.yml"
+    answer.write_text(
+        answer.read_text(encoding="utf-8").replace(
+            'holds: "0 < lambda3 * eta_rep"', 'holds: "0 < lambda3 * eta_zzz"'
+        ),
+        encoding="utf-8",
+    )
+    sarif = CliRunner().invoke(app, ["check", str(folder), "--format", "sarif"])
+    log = json.loads(sarif.stdout)
+    assert violations(log) == []
+    (name,) = [
+        result["locations"][0]["logicalLocations"][0]["name"]
+        for result in log["runs"][0]["results"]
+        if "eta_zzz" in result["message"]["text"]
+    ]
+    resource, _, locus = name.partition("#")
+    assert resource == "id:ans.grokking.slow-structured-representation"
+    assert "/factors/id=slow-relaxation/holds" in locus
+    record = yaml.safe_load(answer.read_text(encoding="utf-8"))
+    resolved = resolve_locus(record, locus)
+    assert resolved is not None and not resolved.unresolved
+    node: Any = record
+    for step in resolved.path:
+        node = node[step]
+    assert "eta_zzz" in node
+    report = yaml.safe_load(
+        CliRunner().invoke(app, ["check", str(folder), "--format", "yaml"]).stdout
+    )
+    loci = {
+        found["locus"]
+        for group in report["files"]
+        for found in group["findings"]
+        if "eta_zzz" in found["message"]
+    }
+    assert loci == {locus}
 
 
 def test_the_scoped_command_rejects_an_unknown_scope() -> None:

@@ -39,7 +39,7 @@ dependencies:
       - onomasia @ git+https://github.com/esther-poniatowski/onomasia.git@fbbc7f305ffdfbf34fb71f11ff439af85872b49f
       # Kleisis materializes the schema dependencies and generates the registry.
       - kleisis @ git+https://github.com/esther-poniatowski/kleisis.git@b098f5e4bbabf7a872784fb6974471ad32205269
-      # The tests check the findings logs with the profile interface of Elenchos, installed
-      # without its extra `validate`.
+      # The profile interface of Elenchos writes the keyed loci of the findings logs, and the
+      # tests check the logs with it; Elenchos is installed without its extra `validate`.
       - elenchos @ git+https://github.com/esther-poniatowski/elenchos.git@234500269b47a55ada151d7e064d878d3267fee7
 variables:

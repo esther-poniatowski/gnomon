@@ -35,7 +35,7 @@ import yaml
 
 from . import findings as rules
 from .act_comparisons import appraisal_findings
-from .findings import Entry, Finding, Key, finding
+from .findings import Entry, Finding, finding
 
 DATA = Path(__file__).parent / "data"
 
@@ -337,7 +337,7 @@ def _closed(name: str, source: Path | None = None, kind: str = "itinerary") -> f
 
 
 def _unknown_output_values(
-    act: Activity, types: Mapping[str, Any], entry: tuple[str, Key]
+    act: Activity, types: Mapping[str, Any], entry: tuple[str, int]
 ) -> list[Finding]:
     """Return each output value of an activity that the kinds holding its output do not admit."""
     holders = type_holders(types).get(act.output, frozenset())
@@ -360,10 +360,15 @@ def _unknown_output_values(
 
 
 def _malformed_activity(
-    act: Activity, types: Mapping[str, Any], admitted: set[str], held_as: set[str]
+    act: Activity,
+    position: int,
+    types: Mapping[str, Any],
+    admitted: set[str],
+    held_as: set[str],
 ) -> list[Finding]:
-    """Return what one activity of the registry names that the other registries do not admit."""
-    entry = ("activities", Key(act.id))
+    """Return what one activity of the registry names that the other registries do not admit; the
+    activity lies at ``position`` in the list ``activities`` of the registry."""
+    entry = ("activities", position)
     named = [(t, (*entry, "inputs", index)) for index, s in enumerate(act.inputs) for t in s.types]
     found = [
         finding(
@@ -409,11 +414,17 @@ def malformed_registry(
     The itinerary check trusts the activity registry, so the registry is itself checked: every input
     and output names a product type, every attitude that qualifies an input is an attitude of an
     answer, every mode is admitted, and every norm is the named test of its own activity. Each
-    finding concerns the registry file, under its list ``activities`` keyed by activity.
+    finding concerns the registry file, under the entry of its activity in the list ``activities``,
+    named by its index: ``acts`` holds the activities in the order of the registry. No schema keys
+    the list, so the locus keeps the index.
     """
     admitted = set(modes)
     held_as = set(_closed(".status", kind=ATTITUDE_HOLDER) if attitudes is None else attitudes)
-    return [f for act in acts.values() for f in _malformed_activity(act, types, admitted, held_as)]
+    return [
+        f
+        for position, act in enumerate(acts.values())
+        for f in _malformed_activity(act, position, types, admitted, held_as)
+    ]
 
 
 @dataclass(frozen=True)

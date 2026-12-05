@@ -3,7 +3,7 @@ tags:
   - decision
 status: accepted
 created: 2026-11-01
-revised: 2026-11-10
+revised: 2026-12-05
 index: "[Architecture decisions](docs/adr/_index.md)"
 aliases:
   - Findings output
@@ -74,13 +74,13 @@ The resource of a finding on a record is `id:<identifier>`, the field `id` that 
 
 The locus is the JSON Pointer of the path, converted as section 4.5 of the profile states: each `~` of a key becomes `~0` before each `/` becomes `~1`, and an index takes its decimal form. Gnomon converts the path by `to_pointer` of `anagraphe-read`, which implements the field-path specification of Anagraphe, and prints the path of a message by `print_field_path`. The path names the field that the check read, which follows the code where the code and a template differ. For instance, `unrealized_link` reads the list `realizations` at the top of the answer. Three rules place an entry of a list: ^locus
 
-- **Keyed list.** An entry of a list keyed by an identifier takes the pointer of the list, and its identifier opens the discriminator. A list is keyed when the record schemas declare the identifier of its items by `x-identifier`, the keyword of Anagraphe that makes each item a unit of its record: a step or a move is keyed by `id`, and a variable or a law by `symbol`. A list name used in several schemas takes the field of each, in the order of the schemas, and an entry takes the first field that it fills. An activity of the registry, which no record schema declares, is keyed by `id` by the check of the registry. Every segment below the entry follows the identifier in the discriminator, each part escaped as a pointer token and the parts joined by `/`. For instance, an unresolved identifier `f` in the expression of the law `g` lies at `/laws` with the discriminator `g/expression/f`. Reordering the list therefore keeps every identity. ^keyed-lists
-- **Unkeyed list.** An entry of a list whose items declare no `x-identifier`, such as `links` or a list of conditions named in words, keeps its index as a segment of its path, as do an entry of a keyed list that carries no identifier and an item of a list of strings. The index enters the pointer, or the discriminator when a keyed entry lies above it. ^unkeyed-lists
+- **Keyed list.** The schema of a list declares the property that keys its entries by `x-entry-key`, the keyword of Elenchos. In the locus, an entry of such a list takes its keyed token `<property>=<value>` instead of its index, as section 4.5 of the profile states: a step or a move is keyed by `id`, a variable or a law by `symbol`, and a condition of a phenomenon by `name`. The path of a finding holds the index of the entry, since a key needs the whole list: the profile requires the value to be unique in its list. Therefore, the locus is computed when the log is written, from the record and the contract that it names, by `entry_keys` of `elenchos.profile`. For instance, an unresolved identifier `f` in the expression of the law `g` lies at `/laws/symbol=g/expression`, with the discriminator `f`. Reordering the list therefore keeps every identity. ^keyed-lists
+- **Unkeyed list.** An entry of a list whose schema declares no `x-entry-key`, such as `links`, keeps its index. So does an entry that holds no value of the key, or a value that another entry of its list also holds, and an item of a list of strings. An activity of the registry keeps its index too, since no schema keys the list of the registry. ^unkeyed-lists
 - **Recovered path.** A format whose message drops levels keeps its message, and its path holds every level: a closed field lies at its full path in `inadmissible_values`, a variant mark at its own position in `misnamed_variant`, and a restriction under `subject.domain.restrictions`. ^recovered-paths
 
 A finding whose message omits a locus prefix still lies at the field concerned: `task.required_accuracy.<key>` for `contradictory_accuracy`, `realizations` for `unrealized_link`, and `task.admissible_explanans.justification` for `unjustified_explanans_bound`. When an aim requires another field of the question, the finding lies at the missing field. This locus lets an editor reveal the repair target. When the aim requires a field of another record, the finding lies at `task.epistemic_aim` of the question. The required cross-record path becomes its discriminator because the caller of `unmet_by_aim` holds the question as its resource.
 
-The discriminator is derived from the finding alone: the identifier of its entry, the segments below it, and the offending content, such as an unresolved identifier, a repeated step or the steps of a cycle. It never depends on another finding, and it is empty when the locus suffices. Two steps sharing one identifier yield findings of one identity, which the gate numbers as identical occurrences. ^discriminator
+The discriminator is derived from the finding alone: the offending content, such as an unresolved identifier, a repeated step or the steps of a cycle, written as it stands. It never depends on another finding, and it is empty when the locus suffices. Two steps sharing one identifier keep their indices, so their findings keep two identities. ^discriminator
 
 ### Completeness of a run
 
@@ -98,7 +98,7 @@ The log holds no `suppressions`, no `fingerprints` and no `baselineState`. The p
 
 - **The identity depends on the field path.** The profile builds the locus from the segments of a path, not from its printed form, since a printed form need not quote a key holding `.` or `[`.
 - **The text output leads to the rule catalogue.** Every human-readable finding names its rule identifier, so a researcher can pass that identifier to `gnomon explain`. Readers and tests compare the messages, so a typed finding carries the message unchanged after the identifier.
-- **A producer imports no package of Elenchos at run time.** The tests check each log with `elenchos.profile`, the implementation published by the owner of the profile.
+- **The owner of the profile writes the keyed loci.** Gnomon writes each locus through `entry_keys` of `elenchos.profile`, and the tests check each log with the same module, so Gnomon copies no rule of the profile. Elenchos is therefore a dependency of the package, installed without its extra `validate`.
 - **An entry of a record moves.** An author reorders the steps of an itinerary or the declarations of a block without changing their content, and a baseline entry of the gate must keep matching.
 
 ## Options weighed
@@ -108,13 +108,14 @@ The log holds no `suppressions`, no `fingerprints` and no `baselineState`. The p
 | Parse the existing strings into a rule and a path | No check changes | The segments cannot be recovered: several formats drop levels, and a message such as `restrictions.<name>` prints a name in words where the record holds a list |
 | Locate every entry of a list by its index | One rule for every list, and the pointer names the exact node | Reordering a keyed list changes the identity of every finding below the moved entries, so a tolerated finding reappears as new |
 | Locate a keyed entry by the pointer of its list, and leave the segments below it out of the discriminator | A shorter discriminator | Two findings of one rule in two fields of one entry share an identity, such as an unresolved `f` in the expression and in the signature of one law |
-| Locate a keyed entry by the pointer of its list, with its identifier and the segments below it in the discriminator | Identities survive reordering, and every field below the entry stays distinct | Selected. Its cost: a discriminator holds part of the path, so a reader learns the exact field from the message or the discriminator rather than from the pointer alone |
+| Locate a keyed entry by the pointer of its list, with its identifier and the segments below it in the discriminator | Identities survive reordering, and every field below the entry stays distinct | A reader must guess which entry holds the key, and another producer gives the same node another locus, as the decision on the findings profile of Elenchos states |
+| Write a keyed token in the locus, its property declared by `x-entry-key` in the schema of the list | Identities survive reordering; the locus names the exact node, which a reader resolves without the schema; every producer gives one node one locus | Selected. Its cost: the writer of the log reads the record and its contract, since a key must be unique in its list |
 
-The selected option would lose to index pointers if the gate located a finding by its pointer alone, for instance to highlight a node in an editor. The profile uses the discriminator only in the identity.
+The selected option would lose to index pointers if an author often renamed the key of an entry, since a renamed key changes the locus as a moved entry changes an index.
 
 ## Consequences
 
 - A new message format takes a new rule in `src/gnomon/findings.py`. Renaming a rule changes the identity of its findings, so it requires a rename map in the gate.
-- A list that gains an identifier key, or loses one, gains or loses the declaration `x-identifier` on its items, in its base schema. Every finding below its entries then changes identity once.
+- A list that gains a key, or loses one, gains or loses the declaration `x-entry-key` in its base schema. Every finding below its entries then changes identity once. The declaration is independent of `x-identifier`, the keyword of Anagraphe that makes each item a unit of its record, although a list of units is keyed by the same property.
 - The tests of `tests/test_gnomon/test_findings.py` check the loci and the discriminators, and those of `tests/test_gnomon/test_sarif.py` check the log and the command.
 - The command `itinerary` does not check the activity registry, so no finding of the rules `registry/*` reaches its log. The writer supports the resource `path:` that such findings take.

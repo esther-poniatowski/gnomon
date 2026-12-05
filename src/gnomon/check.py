@@ -799,7 +799,7 @@ def _run_checks(workspace: Workspace, registries: _Registries, scope: str | None
                             value=run.__name__,
                         )
                     ]
-                found += [Located(f, file, ident) for f in results]
+                found += [Located(f, file, ident, record) for f in results]
         unused = (
             v.unused_declarations(problem.folder)
             + v.foreign_topics(problem.records)
@@ -812,6 +812,7 @@ def _run_checks(workspace: Workspace, registries: _Registries, scope: str | None
                         f,
                         PurePosixPath(problem.files[ident].relative_to(workspace.root).as_posix()),
                         ident,
+                        problem.records[ident],
                     )
                 )
     return found + _repeated_targets(workspace)
@@ -825,5 +826,5 @@ def _repeated_targets(workspace: Workspace) -> list[Located]:
     for position, f in repeated_targets([record for _, record in held]):
         path, record = held[position]
         file = PurePosixPath(path.relative_to(workspace.root).as_posix())
-        found.append(Located(f, file, str(record.get("id", ""))))
+        found.append(Located(f, file, str(record.get("id", "")), record))
     return found

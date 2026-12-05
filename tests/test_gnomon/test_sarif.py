@@ -232,6 +232,7 @@ RECORDS: dict[str, dict[str, Any]] = {
     "problem.yml": {"id": "prob.demo", "type": "problem"},
     "model.yml": {"id": "mod.demo", "type": "model"},
     "itinerary.yml": {
+        "_schema": "gnomon:itinerary@3",
         "id": "itin.demo",
         "type": "itinerary",
         "addresses": "prob.demo",
@@ -309,8 +310,8 @@ def test_the_command_writes_a_log_and_keeps_its_text_output(problem: Path, tmp_p
         "uri": "problems/demo/itinerary.yml",
         "uriBaseId": "SRCROOT",
     }
-    assert location["logicalLocations"] == [{"name": "id:itin.demo#/steps"}]
-    assert found["partialFingerprints"] == {"discriminator/v1": "guess/activity"}
+    assert location["logicalLocations"] == [{"name": "id:itin.demo#/steps/id=guess/activity"}]
+    assert "partialFingerprints" not in found
 
 
 def test_without_output_the_log_takes_standard_output(problem: Path, tmp_path: Path) -> None:

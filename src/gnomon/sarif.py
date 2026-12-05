@@ -5,6 +5,12 @@ The log holds one run of the driver ``gnomon``, whose driver lists every rule of
 Each result names its rule, its level and its message, the file holding the record as a physical
 location relative to ``SRCROOT``, and one logical location ``<resource>#<locus>``. The checks know
 no line or column, so no result holds a region, and a physical location denotes the whole file.
+
+The locus is computed when the log is written, with the record and the contract that it names:
+an entry of a list whose schema declares ``x-entry-key`` takes its keyed token
+``<property>=<value>``, as ``entry_keys`` of ``elenchos.profile`` writes it, and any other entry
+keeps its index. A key needs the whole list, since the profile requires it to be unique in its
+list, so a check cannot write it from one entry.
 Each property of a result opens on the driver name and ``/``, as the profile requires. The gate
 builds the identity of each result and writes its suppressions; a producer writes neither.
 
@@ -19,12 +25,13 @@ gnomon.findings : the findings and the catalogue of their rules.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import PurePosixPath
-from typing import Any, Sequence
+from typing import Any, Mapping, Sequence
 from urllib.parse import quote
 
 from .findings import COMPUTED_INQUIRY_DIAGNOSIS, RULES, Finding, pointer
+from .schemas import entry_keys_of
 
 SARIF_VERSION = "2.1.0"
 SARIF_SCHEMA = (
@@ -58,15 +65,53 @@ class Located:
         The path of the file, relative to the root of the repository.
     record : str or None
         The identifier of the record, or None for a file that holds no record, such as a registry.
+    document : mapping or None
+        The record as the checks read it, from which the locus keys the entries of its keyed lists;
+        None when the finding concerns no record content.
     """
 
     finding: Finding
     file: PurePosixPath
     record: str | None = None
+    document: Mapping[str, Any] | None = field(default=None, compare=False, repr=False)
 
     def __post_init__(self) -> None:
         if self.file.is_absolute() or ".." in self.file.parts or not self.file.parts:
             raise ValueError(f"not a repository-relative path: {self.file}")
+
+
+# pylint: disable-next=too-few-public-methods  # a callable that keeps the keys read per record
+class Loci:
+    """The locus of each located finding, each record read once.
+
+    The keyed lists of a record are read from the record and the contract that it names under
+    ``_schema``, by :func:`gnomon.schemas.entry_keys_of`. A finding without document, or on a record
+    that names no published contract, keeps the pointer of its path.
+
+    >>> from gnomon.findings import ITINERARY_CYCLE, Finding
+    >>> record = {"_schema": "gnomon:itinerary@3", "steps": [{"id": "a"}, {"id": "b"}]}
+    >>> found = Finding(ITINERARY_CYCLE, ("steps", 1, "after"), "")
+    >>> Loci()(Located(found, PurePosixPath("i.yml"), "itin.a", record))
+    '/steps/id=b/after'
+    >>> Loci()(Located(found, PurePosixPath("i.yml"), "itin.a"))
+    '/steps/1/after'
+    """
+
+    def __init__(self) -> None:
+        self._read: dict[int, tuple[Mapping[str, Any], Any]] = {}
+
+    def __call__(self, located: Located) -> str:
+        """Return the locus of one located finding."""
+        document = located.document
+        path = located.finding.path
+        if document is None:
+            return pointer(path)
+        held = self._read.get(id(document))
+        if held is None or held[0] is not document:
+            held = (document, entry_keys_of(document))
+            self._read[id(document)] = held
+        keys = held[1]
+        return pointer(path) if keys is None else str(keys.locus(path))
 
 
 def _escape(name: str) -> str:
@@ -81,16 +126,15 @@ def resource(located: Located) -> str:
     return f"path:{located.file.as_posix()}"
 
 
-def logical_name(located: Located) -> str:
+def logical_name(located: Located, locus: str) -> str:
     """Return the escaped resource, followed by ``#<locus>`` when the locus is not empty.
 
     >>> from gnomon.findings import ITINERARY_CYCLE, Finding
     >>> found = Finding(ITINERARY_CYCLE, ("steps",), "steps: a -> a forms a cycle")
-    >>> logical_name(Located(found, PurePosixPath("p/itinerary.yml"), "itin.50%#a"))
+    >>> logical_name(Located(found, PurePosixPath("p/itinerary.yml"), "itin.50%#a"), "/steps")
     'id:itin.50%25%23a#/steps'
     """
     name = _escape(resource(located))
-    locus = located.finding.locus
     return f"{name}#{locus}" if locus else name
 
 
@@ -104,8 +148,8 @@ def artifact_uri(located: Located) -> str:
     return quote(located.file.as_posix(), safe=_URI_SAFE)
 
 
-def issue_contract(located: Located) -> dict[str, Any]:
-    """Return the format-independent interface fields of one located finding.
+def issue_contract(located: Located, locus: str) -> dict[str, Any]:
+    """Return the format-independent interface fields of one located finding, at its ``locus``.
 
     Optional catalogue guidance remains explicit as ``None`` so a consumer can distinguish a rule
     without authored guidance from a transport that omitted the fields.
@@ -114,7 +158,7 @@ def issue_contract(located: Located) -> dict[str, Any]:
     return {
         "source_file": str(located.file),
         "record_identifier": located.record,
-        "field_path": found.locus or "/",
+        "field_path": locus or "/",
         "result_class": found.rule.result_class,
         "rule": found.rule.id,
         "severity": found.rule.level,
@@ -129,10 +173,10 @@ def issue_contract(located: Located) -> dict[str, Any]:
     }
 
 
-def _result(located: Located) -> dict[str, Any]:
+def _result(located: Located, locus: str) -> dict[str, Any]:
     """Return the SARIF result of one finding, placed in its file and its record."""
     found = located.finding
-    issue = issue_contract(located)
+    issue = issue_contract(located, locus)
     properties = {RESULT_CLASS_PROPERTY: issue["result_class"]}
     if issue["repair_condition"] is not None:
         properties[REPAIR_CONDITION_PROPERTY] = issue["repair_condition"]
@@ -152,7 +196,7 @@ def _result(located: Located) -> dict[str, Any]:
                         "uriBaseId": URI_BASE_ID,
                     }
                 },
-                "logicalLocations": [{"name": logical_name(located)}],
+                "logicalLocations": [{"name": logical_name(located, locus)}],
             }
         ],
         "properties": properties,
@@ -227,11 +271,12 @@ def sarif_log(
         }
         for rule in RULES
     ]
+    loci = Loci()
     run: dict[str, Any] = {
         "tool": {"driver": {"name": TOOL_NAME, "version": version, "rules": rules}},
         "invocations": [invocation(stopped)],
         "columnKind": "unicodeCodePoints",
-        "results": [_result(located) for located in findings],
+        "results": [_result(located, loci(located)) for located in findings],
     }
     contexts = _validation_context(findings, stopped, scope)
     if contexts:

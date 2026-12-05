@@ -619,6 +619,56 @@ def contract_validator(contract_id: str) -> Any:
     )
 
 
+@cache
+def _keyed_registry() -> Any:
+    """Return the base schemas as the resources of the references of a contract, as
+    ``elenchos.profile.entry_keys`` reads them to find the keyed lists of a record.
+
+    Each resource is registered without its key ``$schema``, under the draft 2020-12 that every
+    base declares. A resource naming its dialect is validated by the standard validator of that
+    dialect, which ignores ``x-entry-key``, so its keyed lists would be lost. The patterns stay as
+    written: they compile as Python patterns, as :func:`contract_validator` requires, and their
+    errors do not change the keys.
+    """
+    # pylint: disable=import-outside-toplevel  # referencing loads only when a log is written
+    from referencing import Registry, Resource
+    from referencing.jsonschema import DRAFT202012
+
+    return Registry().with_resources(
+        (
+            uri,
+            Resource.from_contents(
+                {key: value for key, value in base.items() if key != "$schema"},
+                default_specification=DRAFT202012,
+            ),
+        )
+        for uri, base in published_bases().items()
+    )
+
+
+def entry_keys_of(record: Mapping[str, Any]) -> Any:
+    """Return the keyed lists of a record, read from the contract that it names under ``_schema``,
+    or None for a record that names no published contract.
+
+    A list is keyed when its schema declares ``x-entry-key``, the keyword of Elenchos. The result is
+    the ``EntryKeys`` of ``elenchos.profile``, whose method ``locus`` writes the locus of a node of
+    the record, each entry of a keyed list named by its token ``<property>=<value>``.
+
+    >>> keys = entry_keys_of({"_schema": "gnomon:model@3", "variables": [{"symbol": "u"}]})
+    >>> keys.locus(["variables", 0, "signature", 1])
+    '/variables/symbol=u/signature/1'
+    >>> entry_keys_of({"_schema": "other:model@1"}) is None
+    True
+    """
+    # pylint: disable-next=import-outside-toplevel  # Elenchos loads only when a log is written
+    from elenchos.profile import entry_keys
+
+    named = published_contracts().get(str(record.get("_schema")))
+    if named is None:
+        return None
+    return entry_keys(dict(record), named, _keyed_registry())
+
+
 #: The words that name the types of JSON Schema in a message.
 TYPE_NAMES: Mapping[str, str] = {
     "string": "text",

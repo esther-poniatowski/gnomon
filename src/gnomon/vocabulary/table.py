@@ -14,7 +14,7 @@ from typing import Any
 import yaml
 
 from .. import findings as rules
-from ..findings import Finding, Key, finding
+from ..findings import Finding, Segment, finding
 from ..identifiers import PLACEHOLDER_SEGMENT, split_reference
 from ..latex import declared_notations, symbol_form
 from ..leftovers import strip_leftovers
@@ -27,6 +27,7 @@ from .layout import (
     cited,
     formulas,
     identifiers,
+    indexed,
     items_of,
     reach,
     upstream_of,
@@ -162,15 +163,16 @@ def unused_declarations(directory: Path, registry: Path | None = None) -> list[t
     Only the blocks of :data:`REACHED` are reported. A manifestation or an observable is terminal
     by design, since a question reaches it from outside the problem or nothing reaches it at all.
     """
-    bare, dotted = symbol_uses(problem_records(directory))
+    records = problem_records(directory)
+    by_id = {str(record.get("id", "")): record for record in records}
+    bare, dotted = symbol_uses(records)
     return [
         (
             declaration.record,
             finding(
                 rules.VOCABULARY_UNUSED_DECLARATION,
                 f"{declaration.block}.{declaration.symbol}: declared and never used",
-                declaration.block,
-                Key(declaration.symbol),
+                *_declared_at(by_id.get(declaration.record, {}), declaration),
             ),
         )
         for declaration in load_problem(directory, registry).declarations
@@ -178,6 +180,20 @@ def unused_declarations(directory: Path, registry: Path | None = None) -> list[t
         and declaration.symbol not in bare
         and (declaration.record, declaration.symbol) not in dotted
     ]
+
+
+def _declared_at(record: Mapping[str, Any], declaration: Declaration) -> tuple[Segment, ...]:
+    """Return the path of the first entry of its block that declares the symbol of
+    ``declaration``, or the path of the block when no entry declares it.
+
+    >>> record = {"variables": [{"symbol": "u"}, {"symbol": "v"}]}
+    >>> _declared_at(record, Declaration("v", "", "variables", "system.a.b"))
+    ('variables', 1)
+    """
+    for index, entry in indexed(record, declaration.block):
+        if entry.get("symbol") == declaration.symbol:
+            return (declaration.block, index)
+    return (declaration.block,)
 
 
 def load_problem(directory: Path, registry: Path | None = None) -> Problem:
