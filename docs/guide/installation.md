@@ -75,8 +75,8 @@ Ekphrasis builds the form of a record from the contract that the record names un
          repository: https://github.com/esther-poniatowski/anagraphe.git
          commit: 0123456789abcdef0123456789abcdef01234567
          archive_roots:
-           - specs/schema-registry.yml
            - packages/read-python/src/anagraphe_read/data/schemas
+           - specs/schema-registry.yml
        registry: specs/schema-registry.yml
    ```
 3. Create the folder named by `owned_schemas`. Kleisis requires this folder, even when the vault owns no schema.
