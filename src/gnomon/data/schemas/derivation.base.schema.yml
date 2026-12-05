@@ -89,6 +89,8 @@ properties:
       x-template: derivation.TOPIC.NAME
       x-kind: label
   sought:
+    # The identifier of the root sought, a single unit of the record that a logical target names.
+    x-identifier: id
     type:
       - object
       - 'null'
@@ -149,6 +151,8 @@ properties:
     description: The soughts that the derivation sets for itself, each answered by a lemma or left at
       an impasse.
     items:
+      # The identifier of each item, a unit of the record that a logical target names.
+      x-identifier: id
       type: object
       properties:
         id:
@@ -263,6 +267,8 @@ properties:
     title: Intermediate objects
     description: The intermediate objects that the moves take and yield, cited by no other record.
     items:
+      # The identifier of each item, a unit of the record that a logical target names.
+      x-identifier: id
       type: object
       properties:
         id:
@@ -316,6 +322,8 @@ properties:
     title: Posits
     description: The premises that the derivation introduces on trial, each with its origin and its tests.
     items:
+      # The identifier of each item, a unit of the record that a logical target names.
+      x-identifier: id
       type: object
       properties:
         id:
@@ -434,6 +442,8 @@ properties:
     description: 'The steps that the record states: every non-routine move, and the routine moves that
       no segment bridges.'
     items:
+      # The identifier of each item, a unit of the record that a logical target names.
+      x-identifier: id
       type: object
       properties:
         id:
@@ -720,6 +730,8 @@ properties:
     title: Interpretations
     description: The meanings assigned to the items of the derivation, each with its ground.
     items:
+      # The identifier of each item, a unit of the record that a logical target names.
+      x-identifier: id
       type: object
       properties:
         id:
@@ -789,6 +801,8 @@ properties:
     title: Features of the calculation
     description: The events that the calculation exhibits, which only a diagnostic interpretation reads.
     items:
+      # The identifier of each item, a unit of the record that a logical target names.
+      x-identifier: id
       type: object
       properties:
         id:
@@ -831,6 +845,8 @@ properties:
     description: The groups of contiguous moves that serve one sought under one idea, each bridging the
       moves that it omits.
     items:
+      # The identifier of each item, a unit of the record that a logical target names.
+      x-identifier: id
       type: object
       properties:
         id:
@@ -918,6 +934,8 @@ properties:
     description: The statements that the derivation establishes; a consequence answering a subordinate
       sought is a lemma.
     items:
+      # The identifier of each item, a unit of the record that a logical target names.
+      x-identifier: id
       type: object
       properties:
         id:
