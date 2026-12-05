@@ -164,37 +164,29 @@ gnomon schemas [--check]
 
 ## `migrate`
 
-To update authored records without losing their prior bytes, select one explicit migration mode. The check mode previews the complete plan without writing. The apply mode displays the same plan before asking the researcher to approve it. ^cli-migrate
+A researcher needs a migration plan to move the records of an inquiry to the current contracts of Gnomon. The `migrate` command writes this plan in the contract `anagraphe:migration-plan@1` published by Anagraphe, and writes no record: ^cli-migrate
 
 ```sh
-gnomon migrate <directory> --check
-gnomon migrate <directory> --apply
+gnomon migrate <directory> [--output PATH]
+anagraphe records migrate --plan PATH
 ```
 
-| Input | Description |
-| ----- | ----------- |
+| Argument or option | Description |
+| ------------------ | ----------- |
 | `<directory>` | Directory of authored records, read recursively. |
-| `--check` | Preview every proposed change without writing. |
-| `--apply` | Display every safe change, preserve the sources and apply the approved plan. |
-| `--yes`, `-y` | With apply mode, confirm the displayed changes without prompting. |
+| `--output`, `-o` | File receiving the plan, instead of standard output; its missing folders are created. |
 
-First, the command checks each record against the newest contract of its type. A passing record needs only a new value for the field `_schema`. Then, the plan shows the old and new field values in a unified diff. By contrast, the plan lists every blocking field of a failing record. Missing research values block the complete plan. The researcher must supply them. Each view command regenerates its own views. Therefore, the command ignores generated views, hidden directories and foreign YAML files.
+The command plans per contract. First, it checks each record naming a retained contract of Gnomon against the current contract of its record type. A record that passes needs only a new value of its field `_schema`. A record that fails is blocked, and the command lists each failing field, since the researcher supplies the research content. When no record is blocked and every file is read, the plan maps each retained contract to its current contract:
 
-Apply mode accepts only plans with zero blocked and zero unreadable records. For a clean plan, the command prints every diff. Then, the researcher approves or declines the plan.
+```yaml
+_schema: anagraphe:migration-plan@1
+contracts:
+  - {from: 'gnomon:problem@1', to: 'gnomon:problem@3'}
+```
 
-An approved plan runs in this order:
+Next, `anagraphe records migrate --plan PATH` rewrites the field `_schema` of each record naming a `from`, as the [guide to the targets of Anagraphe](https://github.com/esther-poniatowski/anagraphe/blob/main/docs/guide/targets.md#migrate-the-contracts-of-the-records) states. Each record keeps every other byte. Anagraphe writes no file when one record cannot be rewritten. Anagraphe also rejects a plan whose `to` is absent from the schema registry of the records. In a vault, the registry written by Kleisis can serve as that registry, when the configuration of Kleisis selects the current contracts, as the [installation guide](installation.md#^vault-contracts) states. The command ignores hidden directories, foreign YAML files and generated views. Each view command regenerates its own views.
 
-1. The command copies the exact source bytes to `.gnomon-backup/migrations/<former-contract>/<relative-record-path>`.
-2. The command verifies every source against the reviewed bytes.
-3. The command writes the new value of `_schema` only to matching sources.
-
-Two unsafe states stop the command: an existing recovery file and altered source bytes.
-
-**Output:**
-
-- Exit code `0` reports that every applicable record is current or that every approved change was applied. After the command changes the records, it names each source and its recovery file.
-- Exit code `1` in check mode reports pending work and confirms that zero files were written. In apply mode, this code reports that the researcher declined or that the command could not complete the reviewed write safely. If the command changes some records before failing, the output names every recovery file and changed record.
-- Exit code `2` reports a missing or ambiguous mode. The yes option `--yes` also produces this code outside apply mode.
+**Output:** one line per record to migrate, of the form `<record>: would update <former> -> <current>`. A final line counts the contracts, the records, the blocked records and the unreadable files, and states whether the plan was written. Standard error names each blocked record with its failing fields, and each unreadable file. When the plan takes standard output, the other lines also go to standard error. The command exits with code 0 when it writes the plan, or when no record needs a migration. It exits with code 1 when the directory does not exist, or when a record is blocked or cannot be read. It exits with code 2 when the plan cannot be written.
 
 ## `status`
 

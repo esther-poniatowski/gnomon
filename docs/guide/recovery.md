@@ -7,7 +7,7 @@ aliases:
 ---
 # Recovering the integrated workflow
 
-Recovery preserves authored research records when the Gnomon–Ekphrasis workflow stops. The verified scope covers six failures across the desktop and command-line workflow.
+Recovery preserves authored research records when the Gnomon–Ekphrasis workflow stops. The verified scope covers five failures across the desktop and command-line workflow. Gnomon writes no record during a migration. When one write of `anagraphe records migrate` fails, Anagraphe restores every file changed by the command.
 
 > [!IMPORTANT] Prerequisites
 > Install Gnomon with a dedicated Python interpreter and enable Ekphrasis in the research vault. Select the contracts of Gnomon in the configuration of Kleisis of the vault, and materialize them, as the [installation guide](installation.md#^vault-contracts) states. Then complete the shared [Ekphrasis configuration](first-inquiry.md#^ekphrasis-setup), adapting its inquiry path to the current inquiry. Afterward, the records may follow either the [greenfield route](first-inquiry.md) or the [adoption route](adopting-existing-research.md).
@@ -23,7 +23,6 @@ Keep every authored YAML record in place. Repair only the syntax or Gnomon–Ekp
 | *Python interpreter file: Fail* | Configured Gnomon commands cannot start | Both interpreter checks pass |
 | A warning at *Source state* | The generated view no longer represents the current records | The regenerated view states *Source state: current* |
 | A post-creation failure notice | The inquiry index lacks the new record | The index contains one canonical entry for the existing record |
-| The contracts named by backups must be restored, or apply mode reports recovery files | Some sources may carry newer contracts or incomplete writes | Every source in the recovery set matches its exact backup and validates under its restored contract |
 
 ## Invalid YAML
 
@@ -135,40 +134,10 @@ The [registration command](cli-reference.md#^cli-register) leaves an existing ca
 
 **Recovered state:** The inquiry index contains exactly one canonical entry, and the retry command is no longer available.
 
-## Record migration
-
-**Preserved state:** Apply mode first copies every approved record. The directory `.gnomon-backup/migrations` retains the exact source bytes. Then, apply mode changes the contracts. A write can still change source bytes. Gnomon counts the source as migrated only after the write succeeds. Therefore, a failed write may leave changed bytes without a `migrated` output line. ^migration-recovery
-
-**Failure:** Apply mode changed contracts that must return to their prior state. Alternatively, apply mode stopped after creating recovery files. Each output line of the form `<source>: preserved as <backup>` identifies one recovery pair.
-
-**Repair and resume:**
-
-1. Stop editing every source named by a recovery pair.
-2. Select the complete recovery set. After a successful apply, select every pair from that run. After a failed apply, select every reported recovery pair, including sources not reported as migrated before failure.
-3. Copy every selected source into a separate folder outside the inquiry. Preserve the relative paths so that this copy can restore the newer sources.
-4. Copy each backup onto its paired source. Keep the backup itself unchanged and in place.
-5. Validate the restored contracts with this command:
-
-   ```sh
-   gnomon validate <inquiry>
-   ```
-
-6. Preview the restored migration state without writing:
-
-   ```sh
-   gnomon migrate <inquiry> --check
-   ```
-
-7. Confirm that each restored record would update to its current contract. The preview must report zero blocked records, zero unreadable records and zero files written. The write-free preview exits with status `1` because work remains.
-8. If `gnomon validate` fails or the preview reports a blocker, restore the newer sources from the separate copy and keep the recovery files unchanged.
-9. After accepting the restored state, regenerate the views of the inquiry.
-
-**Recovered state:** Each selected source exactly matches its backup. The separate folder preserves the sources that existed before recovery. Apply mode cannot overwrite the unchanged backup.
-
 ## Verified boundary
 
 Three limits bound the verified recovery routes:
 
-- Five procedures were verified in the desktop app, and the migration procedure was verified through the command-line interface. In the mobile app, forms and built-in checks remain available, but Python project commands do not run.
+- Five procedures were verified in the desktop app. In the mobile app, forms and built-in checks remain available, but Python project commands do not run.
 - A missing custom-checker package has no verified recovery procedure.
 - The schema procedure was verified with the former command `gnomon setup`. Step 3, which runs Kleisis instead, has not been verified in the desktop app.

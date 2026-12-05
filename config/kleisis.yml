@@ -89,8 +89,9 @@ keywords:
   x-header: the comment lines that open the template of a record, at the root of its base schema
 
 dependencies:
-  # Anagraphe declares the keywords x-identifier and x-units that the schemas use. No contract of
-  # Anagraphe is selected.
+  # Anagraphe declares the keywords x-identifier and x-units that the schemas use, and publishes
+  # the contract of the migration plan that `gnomon migrate` writes, against which the tests check
+  # each plan.
   - id: anagraphe
     source:
       kind: git
@@ -100,6 +101,8 @@ dependencies:
         - packages/read-python/src/anagraphe_read/data/schemas
         - specs/schema-registry.yml
     registry: specs/schema-registry.yml
+    contracts:
+      - anagraphe:migration-plan@1
   # Ekphrasis declares the keywords of the form of a record that the schemas use, such as x-kind
   # and x-rules. No contract of Ekphrasis is selected.
   - id: ekphrasis
