@@ -11,7 +11,9 @@ the check reports each leftover once, with its repair.
 A leftover is a string that some template writes as a placeholder, or a mapping, such as an entry
 of a list, that equals the template at its place and still holds a placeholder: a block left as
 the template wrote it. A placeholder is recognized by exact equality with a string of a template,
-so a symbol in capitals, such as ``DGMT``, is never taken for one.
+so a symbol in capitals, such as ``DGMT``, is never taken for one. An open block of the record,
+such as ``metadata``, holds the fields of a consumer, which Gnomon does not read: it is kept as it
+stands, and none of its values is reported.
 
 Functions
 ---------
@@ -31,7 +33,7 @@ import yaml
 
 from . import findings as rules
 from .findings import Entry, Finding, finding
-from .schemas import TEMPLATES, record_kinds
+from .schemas import TEMPLATES, is_open_block, load_base, record_kinds
 
 #: An uppercase word, which marks a string of a template as a placeholder.
 UPPERCASE_WORD = re.compile(r"[A-Z]{2,}")
@@ -146,8 +148,9 @@ def strip_leftovers(record: Mapping[str, Any]) -> tuple[dict[str, Any], list[Fin
     """Return a record without its leftovers, and one finding per leftover.
 
     A block of the template left untouched is removed whole and reported once; a placeholder left
-    in a filled block becomes an empty value. A record of a kind without a template is returned as
-    it stands.
+    in a filled block becomes an empty value. An open block, which the base schema of the record
+    declares as an object without fields, is kept as it stands. A record of a kind without a
+    template is returned as it stands.
 
     >>> record = {"type": "background", "id": "bg.a.b",
     ...           "laws": [{"name": "decay", "symbol": "SYMBOL"}]}
@@ -161,9 +164,13 @@ def strip_leftovers(record: Mapping[str, Any]) -> tuple[dict[str, Any], list[Fin
     if kind is None:
         return dict(record), []
     template = _template(kind)
+    fields = load_base(kind).get("properties") or {}
     walk = _Stripper()
     cleaned: dict[str, Any] = {}
     for key, value in record.items():
+        if isinstance(fields.get(key), Mapping) and is_open_block(fields[key]):
+            cleaned[key] = value
+            continue
         given = template.get(key) if isinstance(template, Mapping) else None
         if walk.untouched(value, given):
             walk.report(

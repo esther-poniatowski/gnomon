@@ -35,6 +35,23 @@ def test_an_untouched_block_is_removed_and_reported_once() -> None:
     )
 
 
+def test_the_open_block_is_kept_and_never_reported() -> None:
+    """The block `metadata` holds the fields of a consumer, which Gnomon does not read, so a value
+    equal to a placeholder stays in it unreported; the same value elsewhere is a leftover."""
+    metadata = {"title": "SYMBOL", "tags": ["quest.TOPIC.NAME"], "aliases": {"FIELD.PATH": "x"}}
+    record = {
+        "type": "model",
+        "id": "mod.a.b",
+        "metadata": metadata,
+        "laws": [{"name": "decay", "symbol": "SYMBOL"}],
+    }
+    cleaned, found = strip_leftovers(record)
+    assert cleaned["metadata"] == metadata
+    assert [f.text for f in found] == [
+        "laws[0].symbol: still holds the template value SYMBOL; fill it or delete it"
+    ]
+
+
 def test_a_placeholder_in_a_filled_entry_becomes_empty() -> None:
     record = {
         "type": "model",
