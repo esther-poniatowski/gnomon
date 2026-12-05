@@ -19,7 +19,7 @@ from gnomon.completeness import (
     malformed_restrictions,
     unstated_standing,
 )
-from gnomon.findings import RULE_ID, RULES, Rule, pointer
+from gnomon.findings import RULE_ID, RULES, Entry, Key, Rule, member, pointer
 from gnomon.itineraries import (
     activities,
     itinerary_problems,
@@ -186,23 +186,41 @@ def test_a_closed_field_lies_at_its_full_path() -> None:
 
 
 def test_a_restriction_lies_under_the_domain_of_the_subject() -> None:
+    """A restriction is keyed by the field `id` that the schema declares by `x-identifier`; one
+    named by its `name` alone keeps its index, since a name is prose."""
     question = {
         "subject": {
             "domain": {
                 "restrictions": [
-                    {"name": "clamped flux", "values": "x", "expression": "y"},
+                    {
+                        "id": "clamped-flux",
+                        "name": "clamped flux",
+                        "values": "x",
+                        "expression": "y",
+                    },
                     {"restriction": "clamped"},
+                    {"name": "held rate", "values": "x", "expression": "y"},
                 ]
             }
         }
     }
     found = malformed_restrictions(question, set())
     assert places(found) == [
-        ("/subject/domain/restrictions", "clamped flux"),
+        ("/subject/domain/restrictions", "clamped-flux"),
         ("/subject/domain/restrictions/1", ""),
         ("/subject/domain/restrictions/1", ""),
         ("/subject/domain/restrictions/1/restriction", ""),
+        ("/subject/domain/restrictions/2", ""),
     ]
+
+
+def test_the_keys_of_a_list_are_the_fields_declared_by_x_identifier() -> None:
+    """The identifier keys follow the declarations of the schemas: a list of one name in several
+    schemas takes the field of each, and a list without the keyword is unkeyed."""
+    assert member("features", Entry(0, {"id": "kink"})) == Key("kink")
+    assert member("features", Entry(1, {"symbol": "T_c"})) == Key("T_c")
+    assert member("detection_criterion", Entry(2, {"name": "stationary solution"})) == 2
+    assert member("variables", Entry(3, {"name": "the rate"})) == 3
 
 
 def test_a_parameter_listed_as_varying_can_be_held() -> None:

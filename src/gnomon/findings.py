@@ -28,6 +28,7 @@ from dataclasses import dataclass
 from typing import Any, Iterable, Iterator, Mapping
 
 from .rule_guidance import load_rule_guidance, validate_guidance_coverage
+from .schemas import identifier_keys
 
 #: The levels of a rule: a defect that fails the check, or a warning that does not.
 LEVELS = ("error", "warning")
@@ -985,41 +986,24 @@ def where(locus: Iterable[Segment | Key | Entry]) -> str:
 Place = tuple[Segment | Key | Entry, ...]
 
 
-#: The keys that identify the entries of a keyed list, by name of the list; the first key holding a
-#: non-empty string identifies the entry.
-IDENTIFIER_KEYS: Mapping[str, tuple[str, ...]] = {
-    "steps": ("id",),
-    "activities": ("id",),
-    "subordinate": ("id",),
-    "objects": ("id",),
-    "posits": ("id",),
-    "moves": ("id",),
-    "orientations": ("id",),
-    "interpretations": ("id",),
-    "segments": ("id",),
-    "consequences": ("id",),
-    "restrictions": ("name", "of"),
-}
-
-#: The keys identifying the entries of every other keyed list.
-DEFAULT_IDENTIFIER_KEYS: tuple[str, ...] = ("symbol", "name")
-
-#: The lists whose entries carry no identifier, so that each keeps its index.
-UNKEYED: frozenset[str] = frozenset({"links", "realizations", "virtues"})
-
-
 def member(name: str | None, entry: Entry) -> Key | int:
     """Return the segment naming ``entry`` of the list called ``name``.
 
-    >>> member("variables", Entry(4, {"symbol": "u"}))
-    Key(identifier='u')
+    A list is keyed when the record schemas declare the identifier of its items by
+    ``x-identifier``, as :func:`gnomon.schemas.identifier_keys` reads it; the first declared field
+    holding a non-empty string names the entry. Any other entry keeps its index.
+
+    >>> member("variables", Entry(4, {"symbol": "u"})), member("moves", Entry(0, {"id": "m"}))
+    (Key(identifier='u'), Key(identifier='m'))
     >>> member("virtues", Entry(1, {"virtue": "economy"})), member("laws", Entry(2, {"role": "x"}))
     (1, 2)
     """
-    if name is None or name in UNKEYED or not isinstance(entry.item, Mapping):
+    if name is None or not isinstance(entry.item, Mapping):
         return entry.index
-    for key in IDENTIFIER_KEYS.get(name, DEFAULT_IDENTIFIER_KEYS):
-        value = entry.item.get(key)
+    for key in identifier_keys().get(name, ()):
+        value: Any = entry.item
+        for part in key.split("."):
+            value = value.get(part) if isinstance(value, Mapping) else None
         if isinstance(value, str) and value.strip():
             return Key(value)
     return entry.index
