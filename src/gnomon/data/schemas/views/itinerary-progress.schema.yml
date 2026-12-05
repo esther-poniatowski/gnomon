@@ -146,11 +146,13 @@ properties:
               x-graph-role: node-label
               title: Outcome
             link:
-              type: string
-              x-kind: label
+              type: [string, object]
+              anyOf:
+                - {const: ''}
+                - $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
               x-graph-role: node-link
               title: Link
-              description: output record opened from the node title; empty when no record is named
+              description: the logical target of the output record opened from the node title; empty when no record is named
             status_axis:
               type: string
               x-kind: text

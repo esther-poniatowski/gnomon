@@ -11,7 +11,7 @@ from .graph_presentation import (
     NodePresentation,
     load_graph_presentation,
 )
-from .graph_records import GraphEdge, GraphNode, card_title, product_node, record_link
+from .graph_records import GraphEdge, GraphNode, card_title, product_node, record_target
 
 Records = Mapping[str, Mapping[str, Any]]
 
@@ -112,7 +112,7 @@ def _node(
             kind,
             "exposure",
             label,
-            record_link(record) if record else "",
+            record_target(record) if record else "",
             "Exposure role",
             status,
             False,

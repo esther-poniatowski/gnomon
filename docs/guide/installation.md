@@ -65,6 +65,20 @@ Ekphrasis builds the form of a record from the contract that the record names un
    ```
 
    The list `exports` of the [configuration of Kleisis of Gnomon](../../config/kleisis.yml) names every contract published by Gnomon.
+
+   The field `link` of a node of a graph view, such as `gnomon:view.inquiry-graph@1`, holds a logical target defined by the addressing schema of Anagraphe. Kleisis takes that schema from a dependency of the vault, since the archive of Gnomon holds no schema of Anagraphe. Therefore, a vault that selects a graph view also declares Anagraphe as a dependency that supplies resources only: ^addressing-resource
+
+   ```yaml
+     - id: anagraphe
+       source:
+         kind: git
+         repository: https://github.com/esther-poniatowski/anagraphe.git
+         commit: 0123456789abcdef0123456789abcdef01234567
+         archive_roots:
+           - specs/schema-registry.yml
+           - packages/read-python/src/anagraphe_read/data/schemas
+       registry: specs/schema-registry.yml
+   ```
 3. Create the folder named by `owned_schemas`. Kleisis requires this folder, even when the vault owns no schema.
 4. From the root of the vault, materialize the contracts:
 

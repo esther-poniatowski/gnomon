@@ -115,11 +115,13 @@ properties:
               x-graph-role: node-label
               title: Label
             link:
-              type: string
-              x-kind: label
+              type: [string, object]
+              anyOf:
+                - {type: string}
+                - $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
               x-graph-role: node-link
               title: Link
-              description: URI or vault link opened from the node label; empty when the node has no target
+              description: the logical target of the record opened from the node label, or the web address of a source; empty when the node has no target
             status:
               type: string
               x-kind: label

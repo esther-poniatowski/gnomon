@@ -59,9 +59,9 @@ def test_shared_exposure_is_one_linked_node_reached_by_both_answers() -> None:
         "mod.example.system.response-law",
     }
     assert nodes["ans.example.first"]["label"] == "The first account explains the effect"
-    assert nodes["ans.example.first"]["link"].endswith("ans.example.first")
+    assert nodes["ans.example.first"]["link"] == {"id": "ans.example.first"}
     assert nodes["mod.example.system.response-law"]["label"] == "Response law"
-    assert nodes["mod.example.system.response-law"]["link"].endswith("mod.example.system")
+    assert nodes["mod.example.system.response-law"]["link"] == {"id": "mod.example.system"}
     assert nodes["mod.example.system.response-law"]["kind"] == "law"
     assert {(edge["source"], edge["target"]) for edge in graph["edges"]} == {
         ("ans.example.first", "mod.example.system.response-law"),

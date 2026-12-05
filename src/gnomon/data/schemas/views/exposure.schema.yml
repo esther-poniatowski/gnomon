@@ -127,11 +127,13 @@ properties:
               x-graph-role: node-label
               title: Label
             link:
-              type: string
-              x-kind: label
+              type: [string, object]
+              anyOf:
+                - {const: ''}
+                - $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
               x-graph-role: node-link
               title: Link
-              description: authored record opened from the node title
+              description: the logical target of the authored record opened from the node title; empty when no record is named
             status_axis:
               const: Exposure role
               x-kind: text

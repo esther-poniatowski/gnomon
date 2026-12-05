@@ -6,14 +6,13 @@ from collections import defaultdict
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, TypedDict
-from urllib.parse import quote
 
 from .graph_presentation import (
     GraphPresentation,
     GraphPresentationContract,
     load_graph_presentation,
 )
-from .graph_records import GraphEdge, GraphNode
+from .graph_records import GraphEdge, GraphNode, record_target
 from .itineraries import activities
 
 Records = Mapping[str, Mapping[str, Any]]
@@ -255,7 +254,7 @@ def _step_node(step: _Step, context: _NodeContext) -> ProgressNode:
         "kind": step.activity,
         "family": activity_type.family if activity_type is not None else "",
         "label": _output_label(step, context.records),
-        "link": _record_link(target) if target in context.records else "",
+        "link": record_target(target) if target in context.records else "",
         "status_axis": "Output usability",
         "status": _visible_status(state, origins, external, step.identifier),
         "root": False,
@@ -414,11 +413,6 @@ def _output_label(step: _Step, records: Records) -> str:
 def _output_target(step: _Step) -> str:
     """Return the authored record opened from one produced output, if one exists."""
     return step.output.reference or step.output.realization
-
-
-def _record_link(identifier: str) -> str:
-    """Return the Ekphrasis URI that opens one authored output record."""
-    return f"obsidian://ekphrasis?id={quote(identifier, safe='')}"
 
 
 def _edge(

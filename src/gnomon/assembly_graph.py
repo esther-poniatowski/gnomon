@@ -16,8 +16,8 @@ from .graph_records import (
     GraphNode,
     card_title,
     product_node,
-    record_link,
     record_statement,
+    record_target,
     status_axis,
 )
 
@@ -81,7 +81,7 @@ class _AssemblyGraphBuilder:
                     kind,
                     "assembly",
                     card_title(record_statement(record, identifier, self.records)),
-                    record_link(identifier) if record else "",
+                    record_target(identifier) if record else "",
                     status_axis(kind),
                     str(record.get("status") or ""),
                     False,

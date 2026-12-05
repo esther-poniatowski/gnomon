@@ -6,11 +6,12 @@ from typing import Any
 
 import yaml
 from jsonschema import Draft202012Validator
-from referencing import Registry, Resource
+from referencing import Registry
 
 import gnomon.views
 
 from .paths import ROOT
+from .resources import registry_resources
 
 
 def _step(
@@ -149,7 +150,7 @@ def test_progress_graph_links_an_unrecorded_schema_to_its_realized_question() ->
 
     assert schema["state"] == "sound"
     assert schema["label"] == "Produces Mechanism of the observed change"
-    assert schema["link"] == "obsidian://ekphrasis?id=quest.a"
+    assert schema["link"] == {"id": "quest.a"}
 
 
 def test_current_contract_validates_the_graph_and_retains_the_tabular_predecessor() -> None:
@@ -162,10 +163,7 @@ def test_current_contract_validates_the_graph_and_retains_the_tabular_predecesso
             encoding="utf-8"
         )
     )
-    presentation = yaml.safe_load(
-        (schema_root / "components" / "graph-presentation.schema.yml").read_text(encoding="utf-8")
-    )
-    registry = Registry().with_resource(presentation["$id"], Resource.from_contents(presentation))
+    registry = Registry().with_resources(registry_resources())
     view = gnomon.views.itinerary_progress(
         {
             "itin.a": {

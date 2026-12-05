@@ -91,7 +91,8 @@ keywords:
 dependencies:
   # Anagraphe declares the keywords x-identifier and x-units that the schemas use, and publishes
   # the contract of the migration plan that `gnomon migrate` writes, against which the tests check
-  # each plan.
+  # each plan. Its addressing schema defines the logical target of the field `link` of the graph
+  # views, which the registry maps as a resource.
   - id: anagraphe
     source:
       kind: git

@@ -142,6 +142,7 @@ exports:
   - "gnomon:view.vocabulary@2"
   - "gnomon:view.vocabulary@3"
 resources:
+  "https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml": ".schema-resources/anagraphe/packages/read-python/src/anagraphe_read/data/schemas/addressing.v1.schema.yml"
   "https://github.com/esther-poniatowski/anagraphe/schemas/migration-plan.v1.schema.yml": ".schema-resources/anagraphe/packages/read-python/src/anagraphe_read/data/schemas/migration-plan.v1.schema.yml"
   "https://github.com/esther-poniatowski/gnomon/schemas/answer.base.schema.yml": "src/gnomon/data/schemas/answer.base.schema.yml"
   "https://github.com/esther-poniatowski/gnomon/schemas/answer.contract.schema.yml": "src/gnomon/data/schemas/answer.contract.schema.yml"

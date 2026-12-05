@@ -25,6 +25,7 @@ from gnomon.view_routes import view_routes
 from gnomon.views import question_tree, render_tree
 
 from .paths import EXAMPLES
+from .resources import registry_resources
 
 RECORDS: dict[str, dict[str, Any]] = {
     "prob.geometry.readout": {
@@ -281,9 +282,7 @@ def test_the_inquiry_graph_connects_products_through_typed_activities() -> None:
     assert nodes["assess.geometry.kernel"]["label"] == (
         "The assessment records 1 failed test and 1 passed test for ans.geometry.kernel"
     )
-    assert nodes["prob.geometry.readout"]["link"] == (
-        "obsidian://ekphrasis?id=prob.geometry.readout"
-    )
+    assert nodes["prob.geometry.readout"]["link"] == {"id": "prob.geometry.readout"}
     assert not [edge for edge in graph["edges"] if edge["label"] == "served by activity"]
     assert (
         "prob.geometry.readout",
@@ -291,10 +290,7 @@ def test_the_inquiry_graph_connects_products_through_typed_activities() -> None:
         "addresses",
         "addressed by",
     ) in edges
-    presentation_schema = _view_component("graph-presentation")
-    registry = Registry().with_resource(
-        presentation_schema["$id"], Resource.from_contents(presentation_schema)
-    )
+    registry = Registry().with_resources(registry_resources())
     assert not list(
         Draft202012Validator(_view_schema("inquiry-graph"), registry=registry).iter_errors(view)
     )
@@ -396,7 +392,7 @@ def test_a_question_schema_uses_its_realized_question_as_its_title_and_link() ->
 
     assert schema["kind"] == "question-schema"
     assert schema["label"] == "How does the system change?"
-    assert schema["link"] == "obsidian://ekphrasis?id=quest.a"
+    assert schema["link"] == {"id": "quest.a"}
     assert nodes["itin.a.formulate"]["label"] == "Produces a question schema"
     assert not [node["id"] for node in graph["nodes"] if node["label"].endswith(".")]
 
@@ -518,10 +514,7 @@ def test_a_named_scope_writes_only_its_primary_view(tmp_path: Path, scope: str, 
         coverage_schema["$id"], Resource.from_contents(coverage_schema)
     )
     if view == "exposure":
-        presentation_schema = _view_component("graph-presentation")
-        registry = registry.with_resource(
-            presentation_schema["$id"], Resource.from_contents(presentation_schema)
-        )
+        registry = registry.with_resources(registry_resources())
     assert not list(Draft202012Validator(schema, registry=registry).iter_errors(document))
     if view == "problem-state":
         retained_schema = yaml.safe_load(
@@ -889,7 +882,7 @@ def test_every_view_of_the_worked_inquiries_follows_its_schema_and_is_stable(
     for path in (schemas / "components").glob("*.schema.yml"):
         component = yaml.safe_load(path.read_text(encoding="utf-8"))
         component_resources.append((component["$id"], Resource.from_contents(component)))
-    resource_registry = Registry().with_resources(component_resources)
+    resource_registry = Registry().with_resources([*component_resources, *registry_resources()])
     runner = CliRunner()
     first, second = tmp_path / "a", tmp_path / "b"
     assert runner.invoke(app, ["views", str(EXAMPLES), "--output", str(first)]).exit_code == 0
@@ -1085,10 +1078,7 @@ def test_the_exposure_contract_admits_a_commitment_emitted_by_the_generator() ->
     view = gnomon.views.exposure(records)
 
     assert view["exposures"][0]["kind"] == "commitment"
-    presentation_schema = _view_component("graph-presentation")
-    registry = Registry().with_resource(
-        presentation_schema["$id"], Resource.from_contents(presentation_schema)
-    )
+    registry = Registry().with_resources(registry_resources())
     assert not list(
         Draft202012Validator(_view_schema("exposure"), registry=registry).iter_errors(view)
     )

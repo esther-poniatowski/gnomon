@@ -304,6 +304,8 @@ A researcher who proceeds by local increments needs the global state of the rese
 - the statement of each question, authored and composed from its subject and its aim in the [statement frame](../epistemology/objects/subject/subject-of-inquiry.md#^question-statement), with the slots left unfilled by its fields;
 - the LaTeX form of each expression of each record, composed from the notations of its symbols and of the operators of its target system.
 
+The graphs of the exposure, the assembly, the itinerary progress and the inquiry graph name the record opened from a node by a logical target of Anagraphe in the field `link`, such as `{id: prob.topic.name}`. The renderer resolves the target to the file of the record. A source node of the inquiry graph holds a web address instead, and a node without a record holds an empty string. The schema of each of these views takes the definition of the target from the addressing schema of Anagraphe, which a vault maps as the [installation guide](installation.md#^addressing-resource) states.
+
 ```sh
 gnomon views <directory> [--scope SCOPE] [--output DIR] [--result text|json]
 ```

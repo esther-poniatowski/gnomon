@@ -1,4 +1,9 @@
-"""Reusable record labels and links for generated graph views."""
+"""Reusable record labels and links for generated graph views.
+
+A node opens the record that it represents through a logical target of Anagraphe, which names the
+record by its identifier. The reader of the view resolves the target, so the view names no
+renderer.
+"""
 
 from __future__ import annotations
 
@@ -6,11 +11,18 @@ import re
 from collections import Counter
 from collections.abc import Mapping
 from typing import Any, TypedDict
-from urllib.parse import quote
 
 from .graph_presentation import NodePresentation
 
 Records = Mapping[str, Mapping[str, Any]]
+
+
+class RecordTarget(TypedDict):
+    """A logical target of Anagraphe naming one record of the repository that holds the view."""
+
+    # The addressing schema of Anagraphe names this field ``id``.
+    # pylint: disable-next=disallowed-name
+    id: str
 
 
 class GraphNode(TypedDict):
@@ -26,7 +38,7 @@ class GraphNode(TypedDict):
     kind: str
     family: str
     label: str
-    link: str
+    link: str | RecordTarget
     status_axis: str
     status: str
     root: bool
@@ -49,7 +61,7 @@ def product_node(
     kind: str,
     family: str,
     label: str,
-    link: str,
+    link: str | RecordTarget,
     axis: str,
     status: str,
     root: bool,
@@ -100,9 +112,16 @@ def card_title(label: str) -> str:
     return label.rstrip().rstrip(".").rstrip()
 
 
-def record_link(identifier: str) -> str:
-    """Return the Ekphrasis URI that opens one authored record by identifier."""
-    return f"obsidian://ekphrasis?id={quote(identifier, safe='')}"
+def record_target(identifier: str) -> RecordTarget:
+    """Return the logical target that names one authored record by its identifier.
+
+    The target omits the repository, which names the repository holding the view, and the unit,
+    which names the whole record.
+
+    >>> record_target("prob.topic.name")
+    {'id': 'prob.topic.name'}
+    """
+    return {"id": identifier}
 
 
 def status_axis(kind: str) -> str:

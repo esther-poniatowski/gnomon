@@ -21,8 +21,8 @@ from .graph_records import (
     GraphNode,
     card_title,
     product_node,
-    record_link,
     record_statement,
+    record_target,
     status_axis,
 )
 from .itineraries import activities
@@ -86,7 +86,7 @@ def inquiry_graph(
                         if realized_record is not None
                         else identifier
                     ),
-                    record_link(realization) if realized_record is not None else "",
+                    record_target(realization) if realized_record is not None else "",
                     "Record state",
                     "unrecorded",
                     False,
@@ -103,7 +103,7 @@ def inquiry_graph(
                 kind,
                 "",
                 record_statement(record, identifier, records),
-                record_link(identifier),
+                record_target(identifier),
                 status_axis(kind),
                 str(record.get("status") or ""),
                 kind == "problem",
@@ -265,7 +265,7 @@ def _input_node(
                 kind,
                 "",
                 record_statement(record, reference, records),
-                record_link(reference),
+                record_target(reference),
                 status_axis(kind),
                 str(record.get("status") or ""),
                 record.get("type") == "problem",
