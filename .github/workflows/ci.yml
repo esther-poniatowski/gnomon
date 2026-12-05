@@ -19,13 +19,15 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install dependencies
+        # The sibling tools are published on no index that pip reads, so pyproject.toml declares a
+        # range for each, and environment.yml pins the exact Git commits that the tests use.
         run: |
           python -m pip install --upgrade pip
+          pip install $(grep -oE 'git\+https://[^ ]+' environment.yml)
           pip install -e .
           pip install black pylint ruff mypy pytest pytest-cov types-PyYAML types-jsonschema
       - name: Materialize the schema dependencies (kleisis)
         run: |
-          pip install "kleisis @ git+https://github.com/esther-poniatowski/kleisis.git@7e388f0e2360b51de5b497e57d028c246c5069b8"
           python -m kleisis materialize --root .
           python -m kleisis check --root .
       - name: Check formatting (black)

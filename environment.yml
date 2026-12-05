@@ -30,4 +30,16 @@ dependencies:
   # CLI
   - typer                  # command line interface
   - rich                   # terminal output formatting
+  # Sibling tools, in the ranges of pyproject.toml, pinned at exact commits; pip installs a Git
+  # reference, which a conda dependency cannot name.
+  - pip
+  - pip:
+      - anagraphe-read @ git+https://github.com/esther-poniatowski/anagraphe.git@b5f8be07da280336a816741a33dbb3816377df36#subdirectory=packages/read-python
+      - hodegos @ git+https://github.com/esther-poniatowski/hodegos.git@a151a28010058fda08a652aea345422037ff0d3c
+      - onomasia @ git+https://github.com/esther-poniatowski/onomasia.git@fbbc7f305ffdfbf34fb71f11ff439af85872b49f
+      # Kleisis materializes the schema dependencies and generates the registry.
+      - kleisis @ git+https://github.com/esther-poniatowski/kleisis.git@b098f5e4bbabf7a872784fb6974471ad32205269
+      # The tests check the findings logs with the profile interface of Elenchos, installed
+      # without its extra `validate`.
+      - elenchos @ git+https://github.com/esther-poniatowski/elenchos.git@234500269b47a55ada151d7e064d878d3267fee7
 variables:
