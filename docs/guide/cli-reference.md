@@ -56,26 +56,6 @@ In a folder that already holds records, the command writes only the missing reco
 
 **Output:** the command reports each file written or backed up. The output also states the number of existing files kept and the next step. A dry run reports the complete write set without writing. The command exits with code 1 when a kind has no template or the command cannot create a safe backup.
 
-## `register`
-
-Add the block `metadata`, which holds the fields of the index entry, to an existing Gnomon YAML record that lacks it. The command reads the published `_schema` contract of the record and takes the block from the template of its kind, with every field empty, for the researcher to fill. The command writes no index. ^cli-register
-
-```sh
-gnomon register <record>
-```
-
-| Argument | Description |
-| -------- | ----------- |
-| `<record>` | Existing `.yml` or `.yaml` Gnomon record, written in the block style of YAML. |
-
-The command appends the block after the last line of the record and preserves every existing line, comments included. A record that already declares the block, such as a record written by `init`, stays unchanged, so a repeated call keeps the record unchanged. A malformed record, an unpublished or foreign contract, a record in the flow style of YAML, or a concurrent change stops the command without changing the record.
-
-**Output:** one line names the record and reports `updated` or `kept`. Ekphrasis can use this idempotent command as its configured post-creation command:
-
-```json
-["-m", "gnomon", "register", "{vault}/{path}"]
-```
-
 ## `validate`
 
 Validate each record against the contract that its field `_schema` names, such as `gnomon:answer@3`. A record whose type has no schema, such as a generated vocabulary, is skipped, and a template not yet started, whose identifier still holds its placeholder, is counted apart. The command prints each violation with the path of its field, then one line counting the records checked, the errors found and the templates not yet filled. The command exits with a nonzero code when any record breaks its contract. ^cli-validate

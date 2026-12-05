@@ -46,16 +46,10 @@ Ekphrasis needs the registry and the Python interpreter that runs Gnomon. Print 
 python -c "import sys; print(sys.executable)"
 ```
 
-Ekphrasis reads four values under **Settings → Ekphrasis**:
+Ekphrasis reads three values under **Settings → Ekphrasis**:
 
 - **Schema registry:** the registry named by `paths.registry` in the configuration of Kleisis, such as `specs/schema-registry.yml`
 - **Python interpreter:** the absolute path printed by the preceding command
-- **Post-creation command:**
-
-  ```json
-  ["-m", "gnomon", "register", "{vault}/{path}"]
-  ```
-
 - **Primary-view command:**
 
   ```json
@@ -133,7 +127,7 @@ The worked inquiry therefore applies the [selective-promotion rule](../procedure
 
 ## Promote the selected subject
 
-Run *Create instance* twice. First, choose *Target system record — gnomon:target-system@2* for `active-slice/target-system.yml`. Second, choose *Phenomenon record — gnomon:phenomenon@2* for `active-slice/phenomenon.yml`. The configured post-creation command adds the block `metadata` of the index entry to both records.
+Run *Create instance* twice. First, choose *Target system record — gnomon:target-system@2* for `active-slice/target-system.yml`. Second, choose *Phenomenon record — gnomon:phenomenon@2* for `active-slice/phenomenon.yml`.
 
 Fill the target-system form:
 

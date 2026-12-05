@@ -39,7 +39,7 @@ Place the classified unit according to whether its Gnomon home already exists:
 | Selected source unit | Gnomon home | Operation |
 | --- | --- | --- |
 | a unit classified as a standalone record kind not yet present | the first record of that kind | run *Create instance*, or add its sparse record with the CLI option `--with` |
-| a unit classified as a record kind already present | another record of that kind | run *Create instance* with a distinct filename; the post-creation command registers it in the inquiry index |
+| a unit classified as a record kind already present | another record of that kind | run *Create instance* with a distinct filename |
 | a law admitted before the inquiry or proposed by a model | the `laws` block of its background or model record | add the owning record only when it does not yet exist |
 | content used as a datum, warrant, condition, assumption, idealization or criterion | the record or nested unit that owns the content | reference that owner from the answer field `grounds` instead of copying the content into the ground |
 | a unit already held by a Gnomon record | the existing record | reference its identifier instead of creating a copy |

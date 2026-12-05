@@ -7,7 +7,6 @@ Commands
 --------
 info : Display diagnostic information.
 init : Create an inquiry folder, with sparse records in the order of filling.
-register : Add the fields of the index entry to an existing Gnomon record.
 validate : Validate each record against the schema of its type.
 check : Run every check on the records of a directory tree.
 explain : Explain the finding of one rule and the state that repairs it.
@@ -31,7 +30,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path, PurePosixPath
-from typing import TYPE_CHECKING, Annotated, Any
+from typing import TYPE_CHECKING, Any
 
 import typer
 import yaml
@@ -194,26 +193,6 @@ def cli_init(
         typer.echo(
             f"Fill the records in the order of specification, then run: gnomon check {directory}"
         )
-
-
-@app.command("register")
-def cli_register(
-    record: Annotated[
-        Path,
-        typer.Argument(help="Existing Gnomon YAML record that receives the block metadata."),
-    ],
-) -> None:
-    """Add the block ``metadata``, which holds the fields of the index entry, to an existing Gnomon
-    record that lacks it. A record that already declares the block is kept.
-    """
-    from .registration import register_record
-
-    try:
-        result = register_record(record)
-    except (OSError, ValueError) as error:
-        typer.echo(f"registration failed: {error}", err=True)
-        raise typer.Exit(code=1) from error
-    typer.echo(f"{result.record}: {result.state}")
 
 
 @app.command("validate")
