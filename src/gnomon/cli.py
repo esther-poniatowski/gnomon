@@ -24,7 +24,7 @@ views : Write the views of the state of an inquiry as YAML records.
 
 # Each command imports what it runs, so --help stays fast. This module is the Typer command
 # registry.
-# pylint: disable=import-outside-toplevel,too-many-lines
+# pylint: disable=import-outside-toplevel
 
 import json
 from collections.abc import Mapping
