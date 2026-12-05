@@ -593,6 +593,8 @@ def cli_vocabulary(
 
 
 @app.command("denotes-targets")
+# The command keeps its options, the records left out and the emitted document in one boundary.
+# pylint: disable-next=too-many-locals
 def cli_denotes_targets(
     directory: str = typer.Argument(
         ..., help="Directory of records, read recursively; each folder is one problem."
