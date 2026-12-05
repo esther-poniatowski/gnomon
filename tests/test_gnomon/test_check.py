@@ -19,6 +19,7 @@ from typing import Any
 
 import pytest
 import yaml
+from elenchos.profile import violations
 from typer.testing import CliRunner
 
 from gnomon import check as check_module
@@ -325,7 +326,9 @@ def test_the_scoped_command_serializes_future_work_without_failing(
         }
     ]
     assert sarif.exit_code == 0, sarif.output
-    sarif_run = json.loads(sarif.stdout)["runs"][0]
+    sarif_log = json.loads(sarif.stdout)
+    assert violations(sarif_log) == []
+    sarif_run = sarif_log["runs"][0]
     assert sarif_run["results"] == []
     assert sarif_run["properties"]["gnomon/validationScope"][0]["value"] == "question-typed"
     assert due.exit_code == 1

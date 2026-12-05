@@ -92,13 +92,13 @@ The command `gnomon itinerary` accepts `--format text|sarif`, `--output PATH` an
 
 With the format `sarif`, the command writes one log on standard output or at the selected output path. The command creates missing parent folders. Every path of the log is relative to the selected root, which defaults to the current directory. The command refuses a folder outside that root. When the log takes standard output, the text lines go to standard error. The exit status is 1 for a defect or an unreadable record, and 2 when the log cannot be written. ^command-output
 
-The log holds no `suppressions`, no `fingerprints` and no `baselineState`. The profile reserves the first two for the gate, and excludes the third from version 1. No result holds a region, since the checks track no line, so each physical location denotes the whole record file.
+The log holds no `suppressions`, no `fingerprints` and no `baselineState`. The profile reserves the first two for the gate, and excludes the third from version 1. No result holds a region, since the checks track no line, so each physical location denotes the whole record file. Each property of a result opens on the driver name: `gnomon/resultClass`, `gnomon/repairCondition`, `gnomon/documentationTarget` and `gnomon/controllingDecision`. The tests check every log with `elenchos.profile`, the profile interface of Elenchos, and copy no rule of the profile.
 
 ## Constraints that decide the form
 
 - **The identity depends on the field path.** The profile builds the locus from the segments of a path, not from its printed form, since a printed form need not quote a key holding `.` or `[`.
 - **The text output leads to the rule catalogue.** Every human-readable finding names its rule identifier, so a researcher can pass that identifier to `gnomon explain`. Readers and tests compare the messages, so a typed finding carries the message unchanged after the identifier.
-- **A producer imports no package of Elenchos.** The profile and the conversion of a path to a pointer are implemented again in `gnomon`, after the writer of Kleisis.
+- **A producer imports no package of Elenchos at run time.** The tests check each log with `elenchos.profile`, the implementation published by the owner of the profile.
 - **An entry of a record moves.** An author reorders the steps of an itinerary or the declarations of a block without changing their content, and a baseline entry of the gate must keep matching.
 
 ## Options weighed

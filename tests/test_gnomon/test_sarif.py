@@ -1,9 +1,11 @@
 """The SARIF log of the checks, in the findings profile of Elenchos.
 
-The first tests build a log from findings and check each object that the profile requires or
-excludes: one run of the driver ``gnomon`` listing every rule, one invocation, and per result its
-rule, its level, its message, one physical location and one logical location. The last tests run
-the command ``gnomon itinerary`` on a problem written in a temporary folder.
+Every log is checked with the profile interface of Elenchos, ``elenchos.profile``, which holds the
+rules of the profile; the tests copy none of them. The first tests build a log from findings and
+check what Gnomon writes in it: one run of the driver ``gnomon`` listing every rule, one
+invocation, and per result its rule, its level, its message, one physical location and one logical
+location. The last tests run the command ``gnomon itinerary`` on a problem written in a temporary
+folder.
 """
 
 from __future__ import annotations
@@ -14,6 +16,7 @@ from typing import Any
 
 import pytest
 import yaml
+from elenchos.profile import violations
 from typer.testing import CliRunner
 
 from gnomon import __version__
@@ -21,13 +24,13 @@ from gnomon.cli import app
 from gnomon.findings import (
     COMPUTED_INQUIRY_DIAGNOSIS,
     CONTRACT_VALIDATION,
+    CONTRACT_VIOLATION,
     ITINERARY_CYCLE,
     ITINERARY_UNADDRESSED,
     METHOD_CONFORMANCE_FINDING,
     REGISTRY_FOREIGN_NORM,
     RULES,
     Finding,
-    Rule,
 )
 from gnomon.sarif import Located, sarif_log
 
@@ -41,7 +44,9 @@ FILE = PurePosixPath("problems/demo/itinerary.yml")
 
 
 def run_of(log: dict[str, Any]) -> dict[str, Any]:
-    assert log["version"] == "2.1.0" and len(log["runs"]) == 1
+    """Return the run of a log, once the profile interface of Elenchos finds no violation."""
+    assert violations(log) == []
+    assert len(log["runs"]) == 1
     run: dict[str, Any] = log["runs"][0]
     return run
 
@@ -153,9 +158,11 @@ def test_a_result_holds_its_rule_message_and_two_locations() -> None:
         ],
         "partialFingerprints": {"discriminator/v1": "a -> b -> a"},
         "properties": {
-            "resultClass": METHOD_CONFORMANCE_FINDING,
-            "repairCondition": "The input references between steps form a directed acyclic graph.",
-            "documentationTarget": (
+            "gnomon/resultClass": METHOD_CONFORMANCE_FINDING,
+            "gnomon/repairCondition": (
+                "The input references between steps form a directed acyclic graph."
+            ),
+            "gnomon/documentationTarget": (
                 "docs/epistemology/processes/activities/epistemic-activities.md#^itinerary-check"
             ),
         },
@@ -163,24 +170,16 @@ def test_a_result_holds_its_rule_message_and_two_locations() -> None:
     assert "partialFingerprints" not in unaddressed
     assert unaddressed["locations"][0]["logicalLocations"] == [{"name": "id:itin.demo#/addresses"}]
     for result in run["results"]:
-        assert not {"suppressions", "fingerprints", "baselineState"} & set(result)
         assert "region" not in result["locations"][0]["physicalLocation"]
 
 
 def test_a_result_carries_optional_repair_and_documentation_metadata() -> None:
-    rule = Rule(
-        "test/broken-value",
-        "A value is broken.",
-        result_class=CONTRACT_VALIDATION,
-        repair_condition="The value satisfies its declared type.",
-        documentation_target="docs/specification/value.md",
-    )
-    found = Finding(rule, ("value",), "value: expected an integer")
+    found = Finding(CONTRACT_VIOLATION, ("value",), "value: expected an integer")
     result = run_of(sarif_log([Located(found, FILE, "itin.demo")], "1"))["results"][0]
     assert result["properties"] == {
-        "resultClass": CONTRACT_VALIDATION,
-        "repairCondition": "The value satisfies its declared type.",
-        "documentationTarget": "docs/specification/value.md",
+        "gnomon/resultClass": CONTRACT_VALIDATION,
+        "gnomon/repairCondition": CONTRACT_VIOLATION.repair_condition,
+        "gnomon/documentationTarget": "docs/adr/record-schemas.md",
     }
 
 

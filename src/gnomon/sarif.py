@@ -5,8 +5,8 @@ The log holds one run of the driver ``gnomon``, whose driver lists every rule of
 Each result names its rule, its level and its message, the file holding the record as a physical
 location relative to ``SRCROOT``, and one logical location ``<resource>#<locus>``. The checks know
 no line or column, so no result holds a region, and a physical location denotes the whole file.
-The gate builds the identity of each result and writes its suppressions; a producer writes
-neither.
+Each property of a result opens on the driver name and ``/``, as the profile requires. The gate
+builds the identity of each result and writes its suppressions; a producer writes neither.
 
 The run holds one invocation, which states whether the analysis ran to its end. A run that could
 not read every record, or stopped on an error, declares a failed invocation with one notification
@@ -35,6 +35,9 @@ URI_BASE_ID = "SRCROOT"
 DISCRIMINATOR_KEY = "discriminator/v1"
 VALIDATION_SCOPE_PROPERTY = "gnomon/validationScope"
 CONTROLLING_DECISION_PROPERTY = "gnomon/controllingDecision"
+RESULT_CLASS_PROPERTY = "gnomon/resultClass"
+REPAIR_CONDITION_PROPERTY = "gnomon/repairCondition"
+DOCUMENTATION_TARGET_PROPERTY = "gnomon/documentationTarget"
 LEVEL = "error"
 """The level of a run that stopped early; a rule and its results carry the level of the rule."""
 
@@ -130,11 +133,11 @@ def _result(located: Located) -> dict[str, Any]:
     """Return the SARIF result of one finding, placed in its file and its record."""
     found = located.finding
     issue = issue_contract(located)
-    properties = {"resultClass": issue["result_class"]}
+    properties = {RESULT_CLASS_PROPERTY: issue["result_class"]}
     if issue["repair_condition"] is not None:
-        properties["repairCondition"] = issue["repair_condition"]
+        properties[REPAIR_CONDITION_PROPERTY] = issue["repair_condition"]
     if issue["documentation_target"] is not None:
-        properties["documentationTarget"] = issue["documentation_target"]
+        properties[DOCUMENTATION_TARGET_PROPERTY] = issue["documentation_target"]
     if found.controlled_by is not None:
         properties[CONTROLLING_DECISION_PROPERTY] = pointer(found.controlled_by)
     result: dict[str, Any] = {

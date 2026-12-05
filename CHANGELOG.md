@@ -15,3 +15,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 - The schemas declare their sibling tools through Kleisis: the record `specs/schema-resources.yml` moves to `config/kleisis.yml`, of format `kleisis:configuration@1`, which declares the keywords that render the templates and names Anagraphe and Ekphrasis as the owners of the other keywords. The holders of shared properties in the base schemas of an assessment and of a question move under `$defs`.
 - The package declares Hodegos, `anagraphe-read` and Onomasia as dependencies, pinned in `environment.yml` with Kleisis and Elenchos.
+- **Breaking.** Each property of a result of a SARIF log opens on the driver name, as the findings profile of Elenchos requires: `resultClass`, `repairCondition` and `documentationTarget` become `gnomon/resultClass`, `gnomon/repairCondition` and `gnomon/documentationTarget`. A reader of the former names finds none of them.
+- The tests check every SARIF log with `elenchos.profile`, the profile interface of Elenchos, instead of rules of the profile written again in the tests.
