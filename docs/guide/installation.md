@@ -92,15 +92,14 @@ Run `kleisis materialize` again after each change of the commit or of the list `
 
 ## Indexes of the records
 
-Gnomon writes no index. Instead, each record holds the fields of its index entry in its block `metadata`:
+Gnomon writes no index and names no field of an index entry. Each record contract admits one optional block `metadata`, which holds the fields of the consumers of the record. Gnomon does not read this block and does not describe its fields. Therefore, the templates and the command `gnomon init` write no block `metadata`, and a consumer adds it. ^record-entry-fields
 
-- `aliases`, whose first item titles the entry;
-- `index`, the link to the index that lists the record, from the root of the repository;
-- `purpose`, one clause stating what a reader does with the record.
+A vault declares the fields that the block holds, and the tools that read them, in the configuration of each of those tools:
 
-The command `gnomon init` writes the block with every field empty. The command `gnomon register` adds the block to a record that lacks it. ^record-entry-fields
+- [Anagraphe](https://github.com/esther-poniatowski/anagraphe) generates the indexes of the vault from the fields of an index entry, as its configuration of indexes states;
+- [Ekphrasis](https://github.com/esther-poniatowski/ekphrasis) displays the block as a panel of properties above the form of a record, when its setting *Metadata field* names `metadata`.
 
-[Anagraphe](https://github.com/esther-poniatowski/anagraphe) generates the indexes of a vault from these fields. The second rule of `indexes.members` below lists a YAML file only when the file declares the block `metadata`. Therefore, a YAML file holding no record, such as the configuration of a tool, stays out of every index:
+The following configuration of Anagraphe illustrates the policy of a vault. The second rule of `indexes.members` lists a YAML file only when the file declares the block `metadata`. Therefore, a YAML file holding no record, such as the configuration of a tool, stays out of every index:
 
 ```yaml
 indexes:
@@ -109,7 +108,7 @@ indexes:
     - {types: [yml, yaml], keys: [metadata]}
 ```
 
-The index of an inquiry folder groups its records by the stages of the [order of specification](../epistemology/processes/inquiry/specification-order.md). The type of a record fixes its stage. Anagraphe reads the fields of a YAML record at its top level as well as in its block `metadata`. Therefore, each group selects the records of its stage by their field `type`, and the frontmatter of the index declares one group per stage:
+In this vault, the index of an inquiry folder groups its records by the stages of the [order of specification](../epistemology/processes/inquiry/specification-order.md). The type of a record fixes its stage. Anagraphe reads the fields of a YAML record at its top level as well as in its block `metadata`. Therefore, each group selects the records of its stage by their field `type`, and the frontmatter of the index declares one group per stage:
 
 ```yaml
 groups:
