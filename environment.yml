@@ -41,5 +41,5 @@ dependencies:
       - kleisis @ git+https://github.com/esther-poniatowski/kleisis.git@b098f5e4bbabf7a872784fb6974471ad32205269
       # The profile interface of Elenchos writes the keyed loci of the findings logs, and the
       # tests check the logs with it; Elenchos is installed without its extra `validate`.
-      - elenchos @ git+https://github.com/esther-poniatowski/elenchos.git@234500269b47a55ada151d7e064d878d3267fee7
+      - elenchos @ git+https://github.com/esther-poniatowski/elenchos.git@3f9fad9f820a208cc9db595612c3757f8aaf586a
 variables:

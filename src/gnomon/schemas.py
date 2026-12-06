@@ -635,44 +635,29 @@ def contract_validator(contract_id: str) -> Any:
     """Return a validator for a current kind or a published logical contract identifier."""
     # pylint: disable=import-outside-toplevel  # jsonschema loads only when a record is validated
     from jsonschema import Draft202012Validator
-    from referencing import Registry, Resource
 
     named = (
         contract_id
         if contract_id.startswith(f"{NAMESPACE}:")
         else identifier(contract_id, int(load_base(contract_id).get("x-version", 1)))
     )
-    resources = [(uri, Resource.from_contents(base)) for uri, base in published_bases().items()]
-    return Draft202012Validator(
-        published_contracts()[named],
-        registry=Registry().with_resources(resources),
-    )
+    return Draft202012Validator(published_contracts()[named], registry=_base_registry())
 
 
 @cache
-def _keyed_registry() -> Any:
-    """Return the base schemas as the resources of the references of a contract, as
-    ``elenchos.profile.entry_keys`` reads them to find the keyed lists of a record.
+def _base_registry() -> Any:
+    """Return the current and the retained base schemas as the resources of the references of a
+    contract, each registered as written, with the dialect that its key ``$schema`` names.
 
-    Each resource is registered without its key ``$schema``, under the draft 2020-12 that every
-    base declares. A resource naming its dialect is validated by the standard validator of that
-    dialect, which ignores ``x-entry-key``, so its keyed lists would be lost. The patterns stay as
-    written: they compile as Python patterns, as :func:`contract_validator` requires, and their
-    errors do not change the keys.
+    The validator of a contract resolves its references in this registry, and so does
+    ``elenchos.profile.entry_keys``, which reads ``x-entry-key`` in a referenced resource under any
+    dialect to find the keyed lists of a record.
     """
-    # pylint: disable=import-outside-toplevel  # referencing loads only when a log is written
+    # pylint: disable=import-outside-toplevel  # referencing loads only when a registry is used
     from referencing import Registry, Resource
-    from referencing.jsonschema import DRAFT202012
 
     return Registry().with_resources(
-        (
-            uri,
-            Resource.from_contents(
-                {key: value for key, value in base.items() if key != "$schema"},
-                default_specification=DRAFT202012,
-            ),
-        )
-        for uri, base in published_bases().items()
+        (uri, Resource.from_contents(base)) for uri, base in published_bases().items()
     )
 
 
@@ -696,7 +681,7 @@ def entry_keys_of(record: Mapping[str, Any]) -> Any:
     named = published_contracts().get(str(record.get("_schema")))
     if named is None:
         return None
-    return entry_keys(dict(record), named, _keyed_registry())
+    return entry_keys(dict(record), named, _base_registry())
 
 
 #: The words that name the types of JSON Schema in a message.

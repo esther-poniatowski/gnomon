@@ -122,7 +122,7 @@ dependencies:
     source:
       kind: git
       repository: https://github.com/esther-poniatowski/elenchos.git
-      commit: 234500269b47a55ada151d7e064d878d3267fee7
+      commit: 3f9fad9f820a208cc9db595612c3757f8aaf586a
       archive_roots:
         - specs/schema-registry.yml
     registry: specs/schema-registry.yml
