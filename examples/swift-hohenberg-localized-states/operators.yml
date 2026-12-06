@@ -8,12 +8,10 @@ target_system: system.swift-hohenberg-localized-states
 operators:
   - name: "the common value approached by a scalar field at both spatial infinities"
     symbol: far_field
-    notation: '\lim_{x \to \infty} #1'
     signature: ["maps(reals, reals)"]
     values: reals
   - name: "the set of all subsets of a declared set"
     symbol: powerset
-    notation: '\mathcal{P}( #1 )'
     for_any: [S]
     signature: [S]
     values:

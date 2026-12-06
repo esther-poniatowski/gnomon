@@ -207,15 +207,6 @@ properties:
           x-kind: label
           title: Symbol
           description: the symbol of the index set, unique within the record
-        notation:
-          type:
-          - string
-          - 'null'
-          x-template: '''LATEX FORM OF THE SYMBOL'''
-          x-kind: label
-          x-comment: only when the LaTeX form differs from the symbol
-          title: Notation
-          description: only when the LaTeX form differs from the symbol
         variant:
           type:
           - string
@@ -297,15 +288,6 @@ properties:
           x-kind: label
           title: Symbol
           description: the symbol of the observable, unique within the record
-        notation:
-          type:
-          - string
-          - 'null'
-          x-template: '''LATEX FORM OF THE SYMBOL'''
-          x-kind: label
-          x-comment: only when the LaTeX form differs from the symbol
-          title: Notation
-          description: only when the LaTeX form differs from the symbol
         variant:
           type:
           - string

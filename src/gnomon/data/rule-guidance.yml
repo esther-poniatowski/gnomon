@@ -437,9 +437,6 @@ rules:
   vocabulary/split-expression:
     repair_condition: Every compound expression inside a list is quoted so that the serializer preserves it as one string.
     documentation_target: docs/specification/expressions.md#^quote-compound-values
-  vocabulary/corrupted-notation:
-    repair_condition: Every notation preserves its intended LaTeX text without control characters, using single quotes when it contains backslashes.
-    documentation_target: docs/specification/expressions.md#^notation-renders-in-latex
   vocabulary/misplaced-sharing:
     repair_condition: Each external system shares only a variable or parameter declared by the record.
     documentation_target: docs/specification/target-system.md#^external-parameters

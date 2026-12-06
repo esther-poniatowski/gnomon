@@ -158,7 +158,6 @@ CHECKERS: dict[ModuleType, tuple[str, ...]] = {
         "unselected_conditions",
         "malformed_relations",
         "split_expressions",
-        "corrupted_notation",
         "contradicted_signatures",
         "unordered_relations",
         "overreaching_declarations",

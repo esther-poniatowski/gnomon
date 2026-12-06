@@ -442,7 +442,6 @@ def _structure(record: Mapping[str, Any], _ctx: _Context) -> list[Finding]:
         + v.unselected_conditions(record)
         + v.malformed_relations(record)
         + v.split_expressions(record)
-        + v.corrupted_notation(record)
     )
 
 

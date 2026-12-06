@@ -68,7 +68,6 @@ properties:
         - name
         - symbol
         - kind
-        - notation
         - for_any
         - signature
         - values
@@ -96,11 +95,6 @@ properties:
           - set
           - constant
           - null
-        notation:
-          description: 'write #0 for the bound indices and #1 for each argument
-
-
-            [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/operators.md).'
         for_any:
           description: 'type variables the operator is general over, usable in `signature` and `values`;
             omit when the operator acts on declared sets alone

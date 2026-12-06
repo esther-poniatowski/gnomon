@@ -726,10 +726,6 @@ VOCABULARY_SPLIT_EXPRESSION = _rule(
     "vocabulary/split-expression",
     "An expression was split into fragments by the serializer.",
 )
-VOCABULARY_CORRUPTED_NOTATION = _rule(
-    "vocabulary/corrupted-notation",
-    "A notation holds a control character left by an escape.",
-)
 VOCABULARY_MISPLACED_SHARING = _rule(
     "vocabulary/misplaced-sharing",
     "An external system shares something other than a declared quantity.",

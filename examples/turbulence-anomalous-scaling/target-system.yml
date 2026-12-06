@@ -67,7 +67,6 @@ variables:
 parameters:
   - name: "mean rate of energy injection by the forcing"
     symbol: eps
-    notation: '\varepsilon'
     of: forcing
     signature: []
     values: "pos(reals)"
@@ -75,7 +74,6 @@ parameters:
     expression: null
   - name: "kinematic viscosity"
     symbol: nu
-    notation: '\nu'
     signature: []
     values: "pos(reals)"
     dimensional_formula: "L^2 T^-1"
@@ -88,7 +86,6 @@ parameters:
     expression: null
   - name: "characteristic length scale"
     symbol: Lc
-    notation: 'L_c'
     signature: []
     values: "pos(reals)"
     dimensional_formula: "L"
@@ -102,7 +99,6 @@ parameters:
     reading: "The Reynolds number gives the ratio of inertial to viscous transport at the characteristic scales."
   - name: "Kolmogorov dissipation scale"
     symbol: etaK
-    notation: '\eta_K'
     signature: []
     values: pos(reals)
     dimensional_formula: "L"
@@ -110,7 +106,6 @@ parameters:
     reading: "At this scale, viscous dissipation balances the energy transferred down the cascade."
   - name: "flow domain"
     symbol: Om
-    notation: '\Omega'
     signature: []
     values: "regions(vectors(reals, 3))"
     expression: null

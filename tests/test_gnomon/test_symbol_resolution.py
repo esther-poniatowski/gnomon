@@ -43,7 +43,6 @@ from gnomon.vocabulary import (
     RECORD_KINDS,
     arities,
     canonical_operators,
-    corrupted_notation,
     declarations,
     doubly_defined,
     load_problem,
@@ -1027,18 +1026,6 @@ def test_an_expression_split_on_its_commas_is_reported() -> None:
         "operators.signature: 'b)' is a fragment of a split expression",
         "operators.signature: 'reals)' is a fragment of a split expression",
     ]
-
-
-def test_a_latex_form_in_double_quotes_is_reported() -> None:
-    """A double-quoted scalar reads the backslash of a LaTeX command as an escape."""
-    damaged = yaml.safe_load('parameters:\n  - symbol: nu\n    notation: "\\nu"\n')
-    damaged["type"] = "target-system"
-    assert texts(corrupted_notation(damaged)) == [
-        "parameters.nu: the notation holds a control character"
-    ]
-    intact = yaml.safe_load("parameters:\n  - symbol: nu\n    notation: '\\nu'\n")
-    intact["type"] = "target-system"
-    assert corrupted_notation(intact) == []
 
 
 def test_a_condition_of_the_phenomenon_is_checked() -> None:

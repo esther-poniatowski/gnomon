@@ -72,7 +72,6 @@ parameters:
     expression: null
   - name: "rate of resource supply"
     symbol: rho
-    notation: '\rho'
     variant: resource_explicit
     signature: [res]
     values: "nonneg(reals)"
@@ -80,7 +79,6 @@ parameters:
     shared: false
   - name: "mortality rate of each consumer"
     symbol: mu
-    notation: '\mu'
     signature: [pop]
     values: "nonneg(reals)"
     expression: null
@@ -115,14 +113,12 @@ parameters:
     shared: false
   - name: "specification of the interaction laws: the admissible functional forms and coefficients of one member model"
     symbol: theta
-    notation: '\theta'
     signature: []
     values:
     expression: null
     reading: "One member specification fixes a variant and its functional forms. The specification therefore supplies only the coefficient families that the variant declares."
   - name: "per-capita growth law with explicit resources"
     symbol: Fr
-    notation: 'F_{\mathrm{res}}'
     variant: resource_explicit
     signature: [pop]
     values: "maps(prod(vectors(nonneg(reals), S), vectors(nonneg(reals), M)), reals)"
@@ -131,7 +127,6 @@ parameters:
     shared: false
   - name: "per-capita growth law with direct interactions"
     symbol: Fd
-    notation: 'F_{\mathrm{dir}}'
     variant: direct
     signature: [pop]
     values: "maps(vectors(nonneg(reals), S), reals)"

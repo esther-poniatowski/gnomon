@@ -25,13 +25,11 @@ index_sets:
   - name: "magnitude of the separation"
     symbol: rmag
     dimensional_formula: "L"
-    notation: '\lvert r \rvert'
     extent: "pos(reals)"
     structure: continuum
   - name: "direction of the separation, a unit vector"
     symbol: rdir
     dimensional_formula: "1"
-    notation: '\hat{r}'
     extent: "subset(vectors(reals, 3), norm_one)"
     structure: continuum
   - name: "order of the structure function"
@@ -44,7 +42,6 @@ observables:
   - name: "velocity increment across a separation"
     symbol: du
     dimensional_formula: "L T^-1"
-    notation: '\delta u'
     signature: [x, t, rmag, rdir]
     values: "vectors(reals, 3)"
     expression: "u(x + rmag * rdir, t) - u(x, t)"
@@ -52,7 +49,6 @@ observables:
   - name: "longitudinal increment"
     symbol: duL
     dimensional_formula: "L T^-1"
-    notation: '\delta u_L'
     signature: [x, t, rmag, rdir]
     values: reals
     expression: "dot(du, rdir)"
@@ -60,7 +56,6 @@ observables:
   - name: "transverse increment"
     symbol: duT
     dimensional_formula: "L T^-1"
-    notation: '\delta u_T'
     signature: [x, t, rmag, rdir]
     values: "nonneg(reals)"
     expression: "abs(du - duL * rdir)"
@@ -79,7 +74,6 @@ observables:
     reading: "The value is the moment of order p of the longitudinal increment, averaged over positions and times."
   - name: "transverse structure function"
     symbol: ST
-    notation: 'S_T'
     signature: [p, rmag, rdir]
     values: "nonneg(reals)"
     expression: "mean_{x, t}( duT^p )"

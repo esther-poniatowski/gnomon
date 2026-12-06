@@ -573,6 +573,24 @@ def test_every_worked_record_follows_its_contract(path: Any, record: dict[str, A
     assert schemas.record_errors(record) == []
 
 
+@pytest.mark.parametrize(
+    ("contract", "block"),
+    [
+        ("gnomon:target-system@2", "parameters"),
+        ("gnomon:model@3", "variables"),
+        ("gnomon:phenomenon@2", "observables"),
+        ("gnomon:operators@2", "operators"),
+    ],
+)
+def test_a_record_states_no_printed_form_of_a_symbol(contract: str, block: str) -> None:
+    """A notation of Onomasia prints a symbol, so no entry of a record holds a field
+    ``notation``."""
+    kind = contract.split(":")[1].split("@")[0]
+    record = {"_schema": contract, "type": kind, block: [{"symbol": "nu", "notation": "\\nu"}]}
+    errors = [error for error in schemas.record_errors(record) if "notation" in error]
+    assert len(errors) == 1 and errors[0].startswith(f"{block}[0]"), errors
+
+
 def test_a_record_that_breaks_its_contract_is_reported() -> None:
     record = {
         "_schema": "gnomon:problem@3",

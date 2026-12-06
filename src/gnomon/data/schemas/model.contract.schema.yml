@@ -166,7 +166,6 @@ properties:
         enum:
         - name
         - symbol
-        - notation
         - variant
         - extent
         - map
@@ -185,13 +184,6 @@ properties:
             [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/model.md).'
           examples:
           - SYMBOL
-        notation:
-          description: 'only when the LaTeX form differs from the symbol
-
-
-            [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/model.md).'
-          examples:
-          - LATEX FORM OF THE SYMBOL
         variant:
           description: 'symbol of the target variant that the entry models; omit when the model stands
             for every member of the class
@@ -226,7 +218,6 @@ properties:
         enum:
         - name
         - symbol
-        - notation
         - variant
         - extent
         - structure
@@ -246,13 +237,6 @@ properties:
             [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/model.md).'
           examples:
           - SYMBOL
-        notation:
-          description: 'only when the LaTeX form differs from the symbol
-
-
-            [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/model.md).'
-          examples:
-          - LATEX FORM OF THE SYMBOL
         variant:
           description: 'symbol of the target variant that the entry models; omit when the model stands
             for every member of the class
@@ -298,7 +282,6 @@ properties:
         enum:
         - name
         - symbol
-        - notation
         - variant
         - determined
         - signature
@@ -326,13 +309,6 @@ properties:
             [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/model.md).'
           examples:
           - SYMBOL
-        notation:
-          description: 'only when the LaTeX form differs from the symbol
-
-
-            [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/model.md).'
-          examples:
-          - LATEX FORM OF THE SYMBOL
         variant:
           description: 'symbol of the target variant that the entry models; omit when the model stands
             for every member of the class
@@ -447,7 +423,6 @@ properties:
         enum:
         - name
         - symbol
-        - notation
         - variant
         - signature
         - values
@@ -474,13 +449,6 @@ properties:
             [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/model.md).'
           examples:
           - SYMBOL
-        notation:
-          description: 'only when the LaTeX form differs from the symbol
-
-
-            [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/model.md).'
-          examples:
-          - LATEX FORM OF THE SYMBOL
         variant:
           description: 'symbol of the target variant that the entry models; omit when the model stands
             for every member of the class

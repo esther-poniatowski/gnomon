@@ -544,14 +544,12 @@ model:
   constituents: specification/model.md
   constituents[].name: specification/model.md
   constituents[].symbol: specification/model.md
-  constituents[].notation: specification/model.md
   constituents[].variant: specification/model.md
   constituents[].extent: specification/model.md
   constituents[].map: specification/model.md
   index_sets: specification/model.md
   index_sets[].name: specification/model.md
   index_sets[].symbol: specification/model.md
-  index_sets[].notation: specification/model.md
   index_sets[].variant: specification/model.md
   index_sets[].extent: specification/model.md
   index_sets[].structure: specification/model.md
@@ -559,7 +557,6 @@ model:
   variables: specification/model.md
   variables[].name: specification/model.md
   variables[].symbol: specification/model.md
-  variables[].notation: specification/model.md
   variables[].variant: specification/model.md
   variables[].determined: specification/model.md
   variables[].signature: specification/model.md
@@ -575,7 +572,6 @@ model:
   parameters: specification/model.md
   parameters[].name: specification/model.md
   parameters[].symbol: specification/model.md
-  parameters[].notation: specification/model.md
   parameters[].variant: specification/model.md
   parameters[].signature: specification/model.md
   parameters[].values: specification/model.md
@@ -623,7 +619,6 @@ operators:
   operators[].name: specification/operators.md
   operators[].symbol: specification/operators.md
   operators[].kind: specification/operators.md
-  operators[].notation: specification/operators.md
   operators[].for_any: specification/operators.md
   operators[].signature: specification/operators.md
   operators[].values: specification/operators.md
@@ -644,7 +639,6 @@ phenomenon:
   index_sets: specification/phenomenon.md
   index_sets[].name: specification/phenomenon.md
   index_sets[].symbol: specification/phenomenon.md
-  index_sets[].notation: specification/phenomenon.md
   index_sets[].variant: specification/phenomenon.md
   index_sets[].extent: specification/phenomenon.md
   index_sets[].structure: specification/phenomenon.md
@@ -653,7 +647,6 @@ phenomenon:
   observables[].reference: specification/phenomenon.md
   observables[].name: specification/phenomenon.md
   observables[].symbol: specification/phenomenon.md
-  observables[].notation: specification/phenomenon.md
   observables[].variant: specification/phenomenon.md
   observables[].signature: specification/phenomenon.md
   observables[].values: specification/phenomenon.md
@@ -905,13 +898,11 @@ target-system:
   constituents: specification/target-system.md
   constituents[].name: specification/target-system.md
   constituents[].symbol: specification/target-system.md
-  constituents[].notation: specification/target-system.md
   constituents[].variant: specification/target-system.md
   constituents[].extent: specification/target-system.md
   index_sets: specification/target-system.md
   index_sets[].name: specification/target-system.md
   index_sets[].symbol: specification/target-system.md
-  index_sets[].notation: specification/target-system.md
   index_sets[].variant: specification/target-system.md
   index_sets[].extent: specification/target-system.md
   index_sets[].structure: specification/target-system.md
@@ -919,7 +910,6 @@ target-system:
   variables: specification/target-system.md
   variables[].name: specification/target-system.md
   variables[].symbol: specification/target-system.md
-  variables[].notation: specification/target-system.md
   variables[].of: specification/target-system.md
   variables[].variant: specification/target-system.md
   variables[].determined: specification/target-system.md
@@ -936,7 +926,6 @@ target-system:
   parameters: specification/target-system.md
   parameters[].name: specification/target-system.md
   parameters[].symbol: specification/target-system.md
-  parameters[].notation: specification/target-system.md
   parameters[].of: specification/target-system.md
   parameters[].variant: specification/target-system.md
   parameters[].signature: specification/target-system.md

@@ -129,16 +129,6 @@ def test_every_canonical_operator_has_one_source_of_arity() -> None:
     assert not binders, f"binders without a body: {binders}"
 
 
-def test_no_operator_notation_doubles_a_backslash() -> None:
-    """A single-quoted YAML scalar keeps every backslash, so a doubled one reaches LaTeX as a line
-    break."""
-    operators = yaml.safe_load((REGISTRY / "operators.yml").read_text())["operators"]
-    doubled = [
-        e["symbol"] for e in operators if re.search(r"\\\\[A-Za-z]", e.get("notation") or "")
-    ]
-    assert not doubled, f"notations that double a backslash before a command: {doubled}"
-
-
 def test_the_validation_scope_note_lists_the_requirement_registry_in_order() -> None:
     """The registry supplies the identifiers; the note states the completion points they name."""
     note = (DOCS / "specification/validation-scopes.md").read_text(encoding="utf-8")

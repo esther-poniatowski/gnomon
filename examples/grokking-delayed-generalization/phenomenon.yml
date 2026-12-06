@@ -27,7 +27,6 @@ observables:           # reference the loss trajectories: the target declares th
   - reference: system.delayed-generalization-networks.Ltest
   - name: "first crossing time of the training criterion"
     symbol: tfit
-    notation: 't_{\text{fit}}'
     signature: []
     values: step
     expression: "min_{step}( Ltrain <= eps_fit )"
@@ -39,7 +38,6 @@ observables:           # reference the loss trajectories: the target declares th
       reading: "The event occurs when the training loss first reaches its threshold, and a run that never fits by the horizon is recorded as censored."
   - name: "first crossing time of the generalization criterion"
     symbol: tgen
-    notation: 't_{\text{gen}}'
     signature: []
     values: step
     expression: "min_{step}( Ltest <= eps_gen )"
@@ -51,7 +49,6 @@ observables:           # reference the loss trajectories: the target declares th
       reading: "The event occurs when the test loss first reaches its threshold. A run that never reaches the threshold is recorded as exceeding the horizon. The record does not read such a run as a large delay."
   - name: "duration of the delay"
     symbol: delay
-    notation: '\Delta t'
     signature: []
     values: "nonneg(ints)"
     expression: "tgen - tfit"
@@ -63,7 +60,6 @@ observables:           # reference the loss trajectories: the target declares th
       reading: "When generalization has not occurred by the observation horizon, the delay is right-censored at the time left after fitting."
   - name: "distribution of the delay across initialization draws"
     symbol: Pdelay
-    notation: 'P_{\Delta t}'
     signature: []
     values: "measures(nonneg(ints))"
     expression: "dist_{init}( delay )"

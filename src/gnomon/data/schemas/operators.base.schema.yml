@@ -130,17 +130,6 @@ properties:
           x-comment: binder when the operator is written op_{indices} before its arguments
           title: kind
           description: the kind of the operator; binder when it consumes the indices that it binds
-        notation:
-          type:
-          - string
-          - 'null'
-          x-template: '''LATEX TEMPLATE'''
-          x-kind: label
-          x-comment: 'write #0 for the bound indices and #1 for each argument'
-          title: notation
-          description: 'write #0 for the bound indices and #1 for each argument'
-          examples:
-          - '`''\nabla \cdot #1''`; `''\operatorname{spec}( #1 )''`'
         for_any:
           type:
           - array

@@ -34,7 +34,6 @@ operations:                      # fill for a derived model; one entry per opera
 constituents:                    # C: the units that the model treats as bearers
   - name: "KIND OF UNIT"
     symbol: SYMBOL
-    notation: 'LATEX FORM OF THE SYMBOL'   # only when the LaTeX form differs from the symbol
     variant: SYMBOL              # symbol of the target variant that the entry models; omit when the model stands for every member of the class
     extent: "SET EXPRESSION OVER DECLARED SYMBOLS"
     map: "EXPRESSION OVER THE CONSTITUENTS DECLARED FOR THE TARGET"   # give for a unit defined from the target, such as a coarse-graining, a mode decomposition, an aggregation or a quotient by a symmetry; omit for a unit of the model alone
@@ -42,7 +41,6 @@ constituents:                    # C: the units that the model treats as bearers
 index_sets:                      # only sets that the target does not declare
   - name: "NAME OF THE SET"
     symbol: SYMBOL
-    notation: 'LATEX FORM OF THE SYMBOL'   # only when the LaTeX form differs from the symbol
     variant: SYMBOL              # symbol of the target variant that the entry models; omit when the model stands for every member of the class
     extent: "SET EXPRESSION OVER DECLARED SYMBOLS"
     structure:                   # evolution (the index along which the state evolves, such as time or a training step) | continuum (any other continuous index, such as space, a lag or a horizon) | discrete-set (any other countable index, such as samples, sites or members)
@@ -51,7 +49,6 @@ index_sets:                      # only sets that the target does not declare
 variables:                       # part of V: quantities that vary in the model
   - name: "NAME OF THE VARIABLE"
     symbol: SYMBOL
-    notation: 'LATEX FORM OF THE SYMBOL'   # only when the LaTeX form differs from the symbol
     variant: SYMBOL              # symbol of the target variant that the entry models; omit when the model stands for every member of the class
     determined:                  # within (its value is fixed inside the model) | outside (its value varies but is set beyond the model)
     signature: [SYMBOL]          # one constituent kind or index set per place; empty for the model as a whole
@@ -68,7 +65,6 @@ variables:                       # part of V: quantities that vary in the model
 parameters:                      # part of V: quantities that the model holds fixed while the phenomenon unfolds; a binding marks those it calibrates
   - name: "NAME OF THE PARAMETER"
     symbol: SYMBOL
-    notation: 'LATEX FORM OF THE SYMBOL'   # only when the LaTeX form differs from the symbol
     variant: SYMBOL              # symbol of the target variant that the entry models; omit when the model stands for every member of the class
     signature: [SYMBOL]
     values: "SET EXPRESSION OVER DECLARED SYMBOLS"

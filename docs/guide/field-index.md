@@ -623,7 +623,6 @@ Looks up each field of each record by its path, with its title, its description 
 | `constituents[].extent` | Extent | a set expression over declared symbols naming the members that the constituent collects | [Constituents](../specification/model.md) |
 | `constituents[].map` | Map | give for a unit defined from the target, such as a coarse-graining, a mode decomposition, an aggregation or a quotient by a symmetry; omit for a unit of the model alone | [Constituents](../specification/model.md) |
 | `constituents[].name` | Name | the kind of unit that the constituent collects | [Constituents](../specification/model.md) |
-| `constituents[].notation` | Notation | only when the LaTeX form differs from the symbol | [Constituents](../specification/model.md) |
 | `constituents[].symbol` | Symbol | the symbol of the constituent, unique within the record | [Constituents](../specification/model.md) |
 | `constituents[].variant` | Variant | symbol of the target variant that the entry models; omit when the model stands for every member of the class | [Constituents](../specification/model.md) |
 | `derives_from` | Derives from | The parent models, such as a target system or another model, from which the operations derive this model. | [Derives from](../specification/model.md) |
@@ -632,7 +631,6 @@ Looks up each field of each record by its path, with its title, its description 
 | `index_sets[].dimensional_formula` | dimensional formula | optional; the dimensional formula of the coordinate that the index set collects, such as L for a spatial domain or T for a time axis, so that a derivative along the index is checked | [Index sets: dimensional formula](../specification/model.md) |
 | `index_sets[].extent` | Extent | a set expression over declared symbols naming the members of the index set | [Index sets](../specification/model.md) |
 | `index_sets[].name` | Name | the words that designate the index set | [Index sets](../specification/model.md) |
-| `index_sets[].notation` | Notation | only when the LaTeX form differs from the symbol | [Index sets](../specification/model.md) |
 | `index_sets[].structure` | Structure | the role of the index set: the index along which the state evolves, or another index, continuous or countable | [Index sets](../specification/model.md) |
 | `index_sets[].symbol` | Symbol | the symbol of the index set, unique within the record | [Index sets](../specification/model.md) |
 | `index_sets[].variant` | Variant | symbol of the target variant that the entry models; omit when the model stands for every member of the class | [Index sets](../specification/model.md) |
@@ -676,7 +674,6 @@ Looks up each field of each record by its path, with its title, its description 
 | `parameters[].expression` | Expression | give for a derived parameter | [Parameters](../specification/model.md) |
 | `parameters[].held_by` | Held by | The law of a background or of a model, or the consequence of a derivation, that establishes a value satisfying the condition; empty while the existence that the condition presupposes is undischarged. | [Parameters](../specification/model.md) |
 | `parameters[].name` | Name | the words that designate the parameter | [Parameters](../specification/model.md) |
-| `parameters[].notation` | Notation | only when the LaTeX form differs from the symbol | [Parameters](../specification/model.md) |
 | `parameters[].reading` | Reading | the expression of the parameter in words | [Parameters](../specification/model.md) |
 | `parameters[].scale` | Scale | the scale of measurement of the parameter: nominal, ordinal, interval, ratio or absolute, or not applicable when the values form no scale | [Parameters](../specification/model.md) |
 | `parameters[].selects` | Selects | the reading of a quantity fixed by a condition that several values may satisfy: the unique value, any value, or all of them | [Parameters](../specification/model.md) |
@@ -696,7 +693,6 @@ Looks up each field of each record by its path, with its title, its description 
 | `variables[].expression` | Expression | an expression over the symbols of the model, or a map other than the identity from quantities of the target | [Variables](../specification/model.md) |
 | `variables[].held_by` | Held by | The law of a background or of a model, or the consequence of a derivation, that establishes a value satisfying the condition; empty while the existence that the condition presupposes is undischarged. | [Variables](../specification/model.md) |
 | `variables[].name` | Name | the words that designate the variable | [Variables](../specification/model.md) |
-| `variables[].notation` | Notation | only when the LaTeX form differs from the symbol | [Variables](../specification/model.md) |
 | `variables[].reading` | Reading | the expression of the variable in words | [Variables](../specification/model.md) |
 | `variables[].scale` | Scale | the scale of measurement of the variable: nominal, ordinal, interval, ratio or absolute, or not applicable when the values form no scale | [Variables](../specification/model.md) |
 | `variables[].selects` | Selects | the reading of a quantity fixed by a condition that several values may satisfy: the unique value, any value, or all of them | [Variables](../specification/model.md) |
@@ -720,7 +716,6 @@ Looks up each field of each record by its path, with its title, its description 
 | `operators[].for_any` | for any (type variables of the operator) | type variables the operator is general over, usable in `signature` and `values`; omit when the operator acts on declared sets alone | [Operators: for any (type variables of the operator)](../specification/operators.md) |
 | `operators[].kind` | kind | the kind of the operator; binder when it consumes the indices that it binds | [Operators: kind](../specification/operators.md) |
 | `operators[].name` | name | the quantity that the operator computes | [Operators: name](../specification/operators.md) |
-| `operators[].notation` | notation | write #0 for the bound indices and #1 for each argument | [Operators: notation](../specification/operators.md) |
 | `operators[].signature` | signature | the set of each argument of the operator, as a set expression over declared symbols or a type variable | [Operators: signature](../specification/operators.md) |
 | `operators[].symbol` | symbol | the symbol of the operator, unique within the record | [Operators: symbol](../specification/operators.md) |
 | `operators[].values` | values | the set of the values of the operator, as a set expression over declared symbols or a type variable | [Operators: values](../specification/operators.md) |
@@ -793,7 +788,6 @@ Looks up each field of each record by its path, with its title, its description 
 | `index_sets[].dimensional_formula` | dimensional formula | optional; the dimensional formula of the coordinate that the index set collects, such as L for a spatial domain or T for a time axis, so that a derivative along the index is checked | [Index sets: dimensional formula](../specification/phenomenon.md) |
 | `index_sets[].extent` | Extent | a set expression over declared symbols naming the members of the index set | [Index sets](../specification/phenomenon.md) |
 | `index_sets[].name` | Name | the words that designate the index set | [Index sets](../specification/phenomenon.md) |
-| `index_sets[].notation` | Notation | only when the LaTeX form differs from the symbol | [Index sets](../specification/phenomenon.md) |
 | `index_sets[].structure` | Structure | the role of the index set: the index along which the state evolves, or another index, continuous or countable | [Index sets](../specification/phenomenon.md) |
 | `index_sets[].symbol` | Symbol | the symbol of the index set, unique within the record | [Index sets](../specification/phenomenon.md) |
 | `index_sets[].variant` | Variant | variant carrying the entry; omit when every member of the class carries it | [Index sets](../specification/phenomenon.md) |
@@ -832,7 +826,6 @@ Looks up each field of each record by its path, with its title, its description 
 | `observables[].expression` | expression | "[expression over declared symbols]", whose binders consume the indices that it aggregates | [Observables: expression](../specification/phenomenon.md) |
 | `observables[].held_by` | Held by | The law of a background or of a model, or the consequence of a derivation, that establishes a value satisfying the condition; empty while the existence that the condition presupposes is undischarged. | [Observables](../specification/phenomenon.md) |
 | `observables[].name` | Name | the words that designate the observable | [Observables](../specification/phenomenon.md) |
-| `observables[].notation` | Notation | only when the LaTeX form differs from the symbol | [Observables](../specification/phenomenon.md) |
 | `observables[].reading` | Reading | the expression of the observable in words | [Observables](../specification/phenomenon.md) |
 | `observables[].reference` | Reference | for an observable the target already declares as a quantity, give only this reference | [Observables](../specification/phenomenon.md) |
 | `observables[].scale` | scale | nominal · ordinal · interval · ratio · absolute · not-applicable | [Observables: scale](../specification/phenomenon.md) |
@@ -1012,7 +1005,6 @@ Looks up each field of each record by its path, with its title, its description 
 | `constituents` | Constituents | "[symbol]", with its reading and the set expression that it collects | [Constituents](../specification/target-system.md) |
 | `constituents[].extent` | Extent | a set expression over declared symbols naming the members that the constituent collects | [Constituents](../specification/target-system.md) |
 | `constituents[].name` | Name | the kind of unit that the constituent collects | [Constituents](../specification/target-system.md) |
-| `constituents[].notation` | Notation | only when the LaTeX form differs from the symbol | [Constituents](../specification/target-system.md) |
 | `constituents[].symbol` | Symbol | the symbol of the constituent, unique within the record | [Constituents](../specification/target-system.md) |
 | `constituents[].variant` | Variant | variant carrying the entry; omit when every member of the class carries it | [Constituents](../specification/target-system.md) |
 | `external_systems` | External systems | per external system, its symbol, its class, the variables that it shares and its constraints. A constraint restricts the shared variables beyond their declared value sets. Each constraint takes the fields of a law: its name, the places that its claim ranges over, its role among the six of a law, its expression and a reading. The field is never left empty: the list `[]` states that the external system imposes no constraint | [External systems](../specification/target-system.md) |
@@ -1036,7 +1028,6 @@ Looks up each field of each record by its path, with its title, its description 
 | `index_sets[].dimensional_formula` | dimensional formula | optional; the dimensional formula of the coordinate that the index set collects, such as L for a spatial domain or T for a time axis, so that a derivative along the index is checked | [Index sets: dimensional formula](../specification/target-system.md) |
 | `index_sets[].extent` | Extent | a set expression over declared symbols naming the members of the index set | [Index sets](../specification/target-system.md) |
 | `index_sets[].name` | Name | the words that designate the index set | [Index sets](../specification/target-system.md) |
-| `index_sets[].notation` | Notation | only when the LaTeX form differs from the symbol | [Index sets](../specification/target-system.md) |
 | `index_sets[].structure` | Structure | the role of the index set: the index along which the state evolves, or another index, continuous or countable | [Index sets](../specification/target-system.md) |
 | `index_sets[].symbol` | Symbol | the symbol of the index set, unique within the record | [Index sets](../specification/target-system.md) |
 | `index_sets[].variant` | Variant | variant carrying the entry; omit when every member of the class carries it | [Index sets](../specification/target-system.md) |
@@ -1047,7 +1038,6 @@ Looks up each field of each record by its path, with its title, its description 
 | `parameters[].expression` | Expression | give for a derived parameter | [Parameters](../specification/target-system.md) |
 | `parameters[].held_by` | Held by | The law of a background or of a model, or the consequence of a derivation, that establishes a value satisfying the condition; empty while the existence that the condition presupposes is undischarged. | [Parameters](../specification/target-system.md) |
 | `parameters[].name` | Name | the words that designate the parameter | [Parameters](../specification/target-system.md) |
-| `parameters[].notation` | Notation | only when the LaTeX form differs from the symbol | [Parameters](../specification/target-system.md) |
 | `parameters[].of` | Of | external system the entry characterizes; omit when the entry belongs to the target | [Parameters](../specification/target-system.md) |
 | `parameters[].reading` | Reading | the expression of the parameter in words | [Parameters](../specification/target-system.md) |
 | `parameters[].scale` | Scale | the scale of measurement of the parameter: nominal, ordinal, interval, ratio or absolute, or not applicable when the values form no scale | [Parameters](../specification/target-system.md) |
@@ -1077,7 +1067,6 @@ Looks up each field of each record by its path, with its title, its description 
 | `variables[].expression` | Expression | give when a map builds the quantity from declared symbols | [Variables](../specification/target-system.md) |
 | `variables[].held_by` | Held by | The law of a background or of a model, or the consequence of a derivation, that establishes a value satisfying the condition; empty while the existence that the condition presupposes is undischarged. | [Variables](../specification/target-system.md) |
 | `variables[].name` | Name | the words that designate the variable | [Variables](../specification/target-system.md) |
-| `variables[].notation` | Notation | only when the LaTeX form differs from the symbol | [Variables](../specification/target-system.md) |
 | `variables[].of` | Of | external system the entry characterizes; omit when the entry belongs to the target | [Variables](../specification/target-system.md) |
 | `variables[].reading` | Reading | the expression of the variable in words | [Variables](../specification/target-system.md) |
 | `variables[].scale` | scale | the comparisons between values that carry meaning: nominal · ordinal · interval · ratio · absolute · not-applicable, for a variable and for a parameter alike | [Variables: scale](../specification/target-system.md) |

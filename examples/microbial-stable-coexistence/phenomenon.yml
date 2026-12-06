@@ -24,7 +24,6 @@ occurrence: not-applicable
 observables:           # restate feasibility and local stability separately
   - name: "complete equilibrium state"
     symbol: Xstar
-    notation: 'X^{*}'
     signature: []
     values:
     condition: "equilibrium(theta, Xstar)"
@@ -32,7 +31,6 @@ observables:           # restate feasibility and local stability separately
     reading: "For a member with direct interactions, the selected equilibrium contains population abundances alone. For a member whose resources are explicit, the equilibrium also contains their concentrations."
   - name: "abundance of each population at equilibrium"
     symbol: Nstar
-    notation: 'N^{*}'
     signature: [pop]
     values: "nonneg(reals)"
     expression: "population_component(theta, Xstar, pop)"
@@ -45,14 +43,12 @@ observables:           # restate feasibility and local stability separately
     reading: "The Jacobian linearizes every dynamical variable of the member model about the selected equilibrium."
   - name: "minimum population abundance at equilibrium"
     symbol: mN
-    notation: 'm_N'
     signature: []
     values: reals
     expression: "min_{pop}( Nstar )"
     reading: "The smallest equilibrium abundance is positive exactly when every population persists."
   - name: "spectral abscissa at the equilibrium"
     symbol: alpha
-    notation: '\alpha'
     signature: []
     values: reals
     expression: "max( re( spectrum(J) ) )"

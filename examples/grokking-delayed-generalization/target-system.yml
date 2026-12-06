@@ -41,7 +41,6 @@ index_sets:
 variables:
   - name: "coordinate of the network parameters"
     symbol: theta
-    notation: '\theta'
     determined: within
     signature: [coord, step]
     values: reals
@@ -63,7 +62,6 @@ variables:
     shared: false
   - name: "training loss"
     symbol: Ltrain
-    notation: 'L_{\text{train}}'
     determined: within
     signature: [step]
     values: "nonneg(reals)"
@@ -72,7 +70,6 @@ variables:
     shared: false
   - name: "test loss"
     symbol: Ltest
-    notation: 'L_{\text{test}}'
     determined: within
     signature: [step]
     values: "nonneg(reals)"
@@ -113,7 +110,6 @@ parameters:
     expression: null
   - name: "initial parameter vector"
     symbol: theta0
-    notation: '\theta_0'
     signature: [coord]
     values: reals
     expression: null
@@ -130,13 +126,11 @@ parameters:
     expression: null
   - name: "near-zero threshold on the training loss"
     symbol: eps_fit
-    notation: '\varepsilon_{\text{fit}}'
     signature: []
     values: "pos(reals)"
     expression: null
   - name: "generalization threshold on the test loss"
     symbol: eps_gen
-    notation: '\varepsilon_{\text{gen}}'
     signature: []
     values: "pos(reals)"
     expression: null

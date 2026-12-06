@@ -27,7 +27,6 @@ index_sets: []                   # the target already declares every index used 
 observables:
   - name: "set of localized stationary profiles"
     symbol: Uloc
-    notation: 'U_{\text{loc}}'
     signature: [r, b]
     values: "powerset(maps(reals, reals))"
     condition: "diff(u, t) = 0"

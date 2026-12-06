@@ -117,7 +117,6 @@ from .signatures import (
     misapplied_quantities,
 )
 from .structure import (
-    corrupted_notation,
     doubly_defined,
     misplaced_sharing,
     mistyped_symbols,
@@ -177,7 +176,6 @@ __all__ = [
     "calls",
     "canonical_operators",
     "contradicted_signatures",
-    "corrupted_notation",
     "dangling_references",
     "declarations",
     "declared_variants",

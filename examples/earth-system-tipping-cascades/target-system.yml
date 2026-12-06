@@ -60,13 +60,11 @@ variables:
     shared: false
   - name: "internal climate variability left unresolved"
     symbol: eta
-    notation: '\eta'
     determined: within
     signature: [sub, t]
     values:
   - name: "prescribed trajectory of global mean surface temperature"
     symbol: DGMT
-    notation: '\Delta T_{\text{GMT}}'
     of: scenario_source
     determined: outside
     signature: [t]
@@ -83,21 +81,18 @@ variables:
 parameters:
   - name: "critical threshold of the forcing"
     symbol: Theta
-    notation: '\Theta'
     signature: [sub]
     values: reals
     expression: null
     shared: false
   - name: "intrinsic timescale of the transition"
     symbol: tau
-    notation: '\tau'
     signature: [sub]
     values: "pos(reals)"
     expression: null
     shared: false
   - name: "directed architecture of the interactions"
     symbol: Aij
-    notation: 'A_{ij}'
     signature: [sub, sub]
     values: bools
     expression: null

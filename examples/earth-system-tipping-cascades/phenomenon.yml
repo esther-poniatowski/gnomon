@@ -30,7 +30,6 @@ index_sets:
 observables:
   - name: "transition time of a subsystem"
     symbol: Tev
-    notation: 'T'
     signature: [sub]
     values: "nonneg(reals)"
     expression: "min_{t}( r != baseline )"
@@ -48,21 +47,18 @@ observables:
     reading: "The sequence lists the subsystems that transition, ordered by their event times."
   - name: "joint law of the marked sequence of transitions"
     symbol: PZ
-    notation: 'P_Z'
     signature: [H]
     values: "measures(Z)"
     expression: "dist_{realization, param, struct}( Z )"
     reading: "The joint law describes the whole ordered sequence and is taken over every declared source of spread."
   - name: "probability that a subsystem transitions by the horizon"
     symbol: pi
-    notation: 'p_i'
     signature: [sub, H]
     values: "interval(0, 1)"
     expression: "dist_{realization, param, struct}( Tev <= H )"
     reading: "The probability equals the fraction of the ensemble in which the transition has already occurred. The number therefore characterizes the *scenario and the model class*. The number is not a property of any single trajectory."
   - name: "censored distribution of the transition time"
     symbol: Fi
-    notation: 'F_i'
     signature: [sub, H]
     values: "maps(t, interval(0, 1))"
     expression: "dist_{realization, param, struct}( Tev <= t )"

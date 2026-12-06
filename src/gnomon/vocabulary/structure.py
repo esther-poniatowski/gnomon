@@ -63,38 +63,6 @@ def split_expressions(record: Mapping[str, Any]) -> list[Finding]:
     return found
 
 
-def corrupted_notation(record: Mapping[str, Any]) -> list[Finding]:
-    """Return every notation a serializer damaged by reading a backslash as an escape.
-
-    A double-quoted YAML scalar processes ``\\n``, ``\\t`` and their kin, so a LaTeX form such as
-    ``\\nu`` arrives as a newline followed by a letter. A control character in a notation is the
-    trace of that reading.
-    """
-    found = []
-    for block in (
-        "constituents",
-        "index_sets",
-        "variables",
-        "parameters",
-        "observables",
-        "operators",
-        "terms",
-    ):
-        for index, entry in indexed(record, block):
-            form = entry.get("notation")
-            if isinstance(form, str) and any(c in form for c in "\n\t\r\x0b\x0c\x08\x07"):
-                found.append(
-                    finding(
-                        rules.VOCABULARY_CORRUPTED_NOTATION,
-                        f"{block}.{entry.get('symbol')}: the notation holds a control character",
-                        block,
-                        Entry(index, entry),
-                        "notation",
-                    )
-                )
-    return found
-
-
 def misplaced_sharing(record: Mapping[str, Any]) -> list[Finding]:
     """Return every shared variable that names something other than a quantity.
 

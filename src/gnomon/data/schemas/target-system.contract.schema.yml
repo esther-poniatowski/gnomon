@@ -214,7 +214,6 @@ properties:
         enum:
         - name
         - symbol
-        - notation
         - variant
         - extent
       properties:
@@ -232,13 +231,6 @@ properties:
             [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/target-system.md).'
           examples:
           - SYMBOL
-        notation:
-          description: 'only when the LaTeX form differs from the symbol
-
-
-            [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/target-system.md).'
-          examples:
-          - LATEX FORM OF THE SYMBOL
         variant:
           description: 'variant carrying the entry; omit when every member of the class carries it
 
@@ -265,7 +257,6 @@ properties:
         enum:
         - name
         - symbol
-        - notation
         - variant
         - extent
         - structure
@@ -285,13 +276,6 @@ properties:
             [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/target-system.md).'
           examples:
           - SYMBOL
-        notation:
-          description: 'only when the LaTeX form differs from the symbol
-
-
-            [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/target-system.md).'
-          examples:
-          - LATEX FORM OF THE SYMBOL
         variant:
           description: 'variant carrying the entry; omit when every member of the class carries it
 
@@ -336,7 +320,6 @@ properties:
         enum:
         - name
         - symbol
-        - notation
         - of
         - variant
         - determined
@@ -365,13 +348,6 @@ properties:
             [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/target-system.md).'
           examples:
           - SYMBOL
-        notation:
-          description: 'only when the LaTeX form differs from the symbol
-
-
-            [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/target-system.md).'
-          examples:
-          - LATEX FORM OF THE SYMBOL
         of:
           description: 'external system the entry characterizes; omit when the entry belongs to the target
 
@@ -493,7 +469,6 @@ properties:
         enum:
         - name
         - symbol
-        - notation
         - of
         - variant
         - signature
@@ -521,13 +496,6 @@ properties:
             [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/target-system.md).'
           examples:
           - SYMBOL
-        notation:
-          description: 'only when the LaTeX form differs from the symbol
-
-
-            [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/target-system.md).'
-          examples:
-          - LATEX FORM OF THE SYMBOL
         of:
           description: 'external system the entry characterizes; omit when the entry belongs to the target
 

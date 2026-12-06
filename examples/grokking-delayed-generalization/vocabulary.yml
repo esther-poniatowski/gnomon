@@ -6,7 +6,7 @@ type: vocabulary
 title: Vocabulary of grokking-delayed-generalization
 problem: grokking-delayed-generalization
 generated_by: gnomon vocabulary
-source_state: sha256:a87dfc35e83f08ab06ae372abbba061595995c646c9a3d349e399441a053fbbc
+source_state: sha256:8a298ca7088eb9771bfa7c2b5560c6d63f00bebf100db4fc3a5783f8bf11747f
 symbols:
 - symbol: forward
   declared_in: bg.delayed-generalization-networks.training-specification

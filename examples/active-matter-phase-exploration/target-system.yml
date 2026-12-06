@@ -71,7 +71,6 @@ variables:
     shared: false
   - name: "stochastic increment at a lattice site"
     symbol: Xi
-    notation: '\Xi'
     variant: lattice
     determined: within
     signature: [sp, q, t]
@@ -96,7 +95,6 @@ parameters:
     expression: null
   - name: "periodic geometry of the boundary"
     symbol: bgeom
-    notation: '\partial\Omega'
     signature: []
     values: "enum(\"periodic\")"
     expression: null
@@ -130,7 +128,6 @@ parameters:
     shared: false
   - name: "operator of the lattice self-dynamics"
     symbol: Fl
-    notation: 'F_{\mathrm{lat}}'
     variant: lattice
     signature: [sp]
     values: "maps(U(sp), U(sp))"
@@ -138,7 +135,6 @@ parameters:
     shared: false
   - name: "linear operator of the lattice cross-coupling"
     symbol: Gl
-    notation: 'G_{\mathrm{lat}}'
     variant: lattice
     signature: [sp, sp]
     values: "maps(U(sp), U(sp))"
@@ -146,7 +142,6 @@ parameters:
     shared: false
   - name: "diffusion coefficient on the lattice"
     symbol: Dl
-    notation: 'D_{\mathrm{lat}}'
     variant: lattice
     signature: [sp]
     values: "pos(reals)"
@@ -154,7 +149,6 @@ parameters:
     shared: false
   - name: "noise law on the lattice"
     symbol: Ql
-    notation: 'Q_{\mathrm{lat}}'
     variant: lattice
     signature: [sp]
     values: "measures(U(sp))"

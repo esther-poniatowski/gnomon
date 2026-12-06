@@ -33,7 +33,6 @@ index_sets:
 variables:
   - name: "trainable parameter vector"
     symbol: theta
-    notation: '\theta'
     determined: within
     signature: [t]
     values: "vectors(reals, p)"
@@ -57,7 +56,6 @@ variables:
     shared: false
   - name: "outputs of the model linearized at initialization"
     symbol: flin
-    notation: 'f_{\text{lin}}'
     determined: within
     signature: [a, t]
     values: reals
@@ -95,7 +93,6 @@ parameters:
     reading: "The architecture fixes the dimension of the parameter vector."
   - name: "rate of gradient flow"
     symbol: eta
-    notation: '\eta'
     signature: []
     values: "pos(reals)"
     expression: null
@@ -113,25 +110,21 @@ parameters:
     shared: false
   - name: "activation function"
     symbol: sigma
-    notation: '\sigma'
     signature: []
     values: "maps(reals, reals)"
     expression: null
   - name: "initialization distribution"
     symbol: rho0
-    notation: '\rho_0'
     signature: []
     values: "measures(vectors(reals, p))"
     expression: null
   - name: "initial parameter vector"
     symbol: theta0
-    notation: '\theta_0'
     signature: []
     values: "vectors(reals, p)"
     expression: null
   - name: "empirical neural tangent kernel at initialization"
     symbol: K0
-    notation: 'K_0'
     signature: [a, a]
     values: reals
     expression: "ntk(theta0, X, L, m, sigma)"
@@ -139,7 +132,6 @@ parameters:
     shared: false
   - name: "deterministic neural tangent kernel at infinite width"
     symbol: Kinf
-    notation: 'K_\infty'
     signature: [a, a]
     values: reals
     expression: "limiting_ntk(X, L, sigma)"

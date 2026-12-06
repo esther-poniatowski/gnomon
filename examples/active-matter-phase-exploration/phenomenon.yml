@@ -24,7 +24,6 @@ occurrence:
 index_sets:
   - name: "spatial separation"
     symbol: rsep
-    notation: 'r'
     extent: "vectors(reals, d)"
     structure: continuum
   - name: "temporal lag"
@@ -37,7 +36,6 @@ index_sets:
     structure: continuum
   - name: "frequency"
     symbol: omega
-    notation: '\omega'
     extent: reals
     structure: continuum
   - name: "lattice displacement"
@@ -68,7 +66,6 @@ observables:           # candidate observables for an open search for phases
     reading: "The spectral matrix expresses the same correlation in wavevector and frequency."
   - name: "empirical distribution of the local field state of each species"
     symbol: rho_emp
-    notation: '\hat{\rho}'
     variant: continuum
     signature: [sp]
     values: "measures(U(sp))"
@@ -76,7 +73,6 @@ observables:           # candidate observables for an open search for phases
     reading: "The variable gives the distribution of the local state of each species after positions and times are pooled."
   - name: "correlation matrix between species on the lattice"
     symbol: Cl
-    notation: 'C_{\mathrm{lat}}'
     variant: lattice
     signature: [sp, sp, rsite, lag]
     values: reals
@@ -84,7 +80,6 @@ observables:           # candidate observables for an open search for phases
     reading: "The matrix correlates the two lattice species at a site displacement and a temporal lag."
   - name: "spectral matrix between species on the lattice"
     symbol: Sl
-    notation: 'S_{\mathrm{lat}}'
     variant: lattice
     signature: [sp, sp, klat, omega]
     values: complex
@@ -92,7 +87,6 @@ observables:           # candidate observables for an open search for phases
     reading: "The spectrum expresses the lattice correlation in wavevector and frequency."
   - name: "empirical distribution of the lattice state of each species"
     symbol: rho_lat
-    notation: '\hat{\rho}_{\mathrm{lat}}'
     variant: lattice
     signature: [sp]
     values: "measures(U(sp))"
