@@ -115,6 +115,8 @@ properties:
             anyOf:
             - type: string
             - $ref: '#/$defs/unit-target'
+            x-target-contract: ['gnomon:target-system@1', 'gnomon:target-system@2',
+              'gnomon:model@1', 'gnomon:model@2', 'gnomon:model@3']
           x-template: '[SYMBOL]'
           x-comment: 'symbols of a parent, each by its logical target `{id: RECORD, unit: SYMBOL}`'
           title: Acts on
@@ -133,6 +135,8 @@ properties:
             anyOf:
             - type: string
             - $ref: '#/$defs/unit-target'
+            x-target-contract: ['gnomon:target-system@1', 'gnomon:target-system@2',
+              'gnomon:model@1', 'gnomon:model@2', 'gnomon:model@3']
           x-template: '[SYMBOL]'
           x-comment: symbols of a parent that this model no longer carries; empty when every symbol stays visible
           title: Retires
@@ -373,6 +377,9 @@ properties:
             anyOf:
             - type: string
             - $ref: '#/$defs/unit-target'
+            x-target-contract: ['gnomon:target-system@1', 'gnomon:target-system@2',
+              'gnomon:phenomenon@1', 'gnomon:phenomenon@2', 'gnomon:model@1', 'gnomon:model@2',
+              'gnomon:model@3']
           x-template: '[SYMBOL]'
           x-comment: one constituent kind or index set per place; empty for the model as a whole
           title: Signature
@@ -437,6 +444,8 @@ properties:
           anyOf:
           - type: 'null'
           - $ref: '#/$defs/unit-target'
+          x-target-contract: ['gnomon:background@1', 'gnomon:background@2', 'gnomon:model@1',
+            'gnomon:model@2', 'gnomon:model@3', 'gnomon:derivation@1', 'gnomon:derivation@2']
           x-template: '{id: RECORD.ID, unit: UNIT}'
           x-comment: optional, with a condition; the law or the consequence of a derivation that establishes a value satisfying the condition
           title: Held by
@@ -511,6 +520,9 @@ properties:
             anyOf:
             - type: string
             - $ref: '#/$defs/unit-target'
+            x-target-contract: ['gnomon:target-system@1', 'gnomon:target-system@2',
+              'gnomon:phenomenon@1', 'gnomon:phenomenon@2', 'gnomon:model@1', 'gnomon:model@2',
+              'gnomon:model@3']
           x-template: '[SYMBOL]'
           title: Signature
           description: the indices that the parameter takes
@@ -572,6 +584,8 @@ properties:
           anyOf:
           - type: 'null'
           - $ref: '#/$defs/unit-target'
+          x-target-contract: ['gnomon:background@1', 'gnomon:background@2', 'gnomon:model@1',
+            'gnomon:model@2', 'gnomon:model@3', 'gnomon:derivation@1', 'gnomon:derivation@2']
           x-template: '{id: RECORD.ID, unit: UNIT}'
           x-comment: optional, with a condition; the law or the consequence of a derivation that establishes a value satisfying the condition
           title: Held by
@@ -646,6 +660,9 @@ properties:
             anyOf:
             - type: string
             - $ref: '#/$defs/unit-target'
+            x-target-contract: ['gnomon:target-system@1', 'gnomon:target-system@2',
+              'gnomon:phenomenon@1', 'gnomon:phenomenon@2', 'gnomon:model@1', 'gnomon:model@2',
+              'gnomon:model@3']
           x-template: '[SYMBOL]'
           x-comment: places the claim ranges over; empty for a claim about the model as a whole
           title: Signature
@@ -693,6 +710,9 @@ properties:
             anyOf:
             - type: 'null'
             - $ref: '#/$defs/unit-target'
+            x-target-contract: ['gnomon:model@1', 'gnomon:model@2', 'gnomon:model@3',
+              'gnomon:background@1', 'gnomon:background@2', 'gnomon:derivation@1',
+              'gnomon:derivation@2']
             x-template: '{id: RECORD.ID, unit: UNIT}'
         rests_on:
           type:
@@ -792,6 +812,8 @@ properties:
             anyOf:
             - type: string
             - $ref: '#/$defs/unit-target'
+            x-target-contract: ['gnomon:background@1', 'gnomon:background@2', 'gnomon:model@1',
+              'gnomon:model@2', 'gnomon:model@3']
           x-template: '[SYMBOL]'
           x-comment: 'for a relation among laws: the laws, reach last; fill exactly one of `relates` and
             `among`'
@@ -806,6 +828,8 @@ properties:
             anyOf:
             - type: string
             - $ref: '#/$defs/unit-target'
+            x-target-contract: ['gnomon:background@1', 'gnomon:background@2', 'gnomon:model@1',
+              'gnomon:model@2', 'gnomon:model@3']
           x-template: '[SYMBOL]'
           x-comment: laws stating a relation among parts; the parts are read from their expressions
           title: Realized by

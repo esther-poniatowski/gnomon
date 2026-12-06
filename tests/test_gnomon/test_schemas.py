@@ -818,3 +818,72 @@ def test_a_dotted_reference_to_a_unit_of_another_record_fails_its_contract() -> 
     assert schemas.record_errors(record) == []
     record["grounds"][0]["record"] = {"repository": "other", "id": "mod.a.b", "unit": "c"}
     assert schemas.record_errors(record)
+
+
+#: The logical targets that Gnomon reads by no kind: it reads neither the kind nor a field of the
+#: record named, so no contract is declared.
+UNREAD_TARGETS = {("problem", "explicanda[].pointer"), ("itinerary", "steps[].revises.record")}
+
+#: The logical targets read by kind whose record Gnomon reads no field of, so that no version is
+#: pinned.
+UNPINNED_TARGETS = {("derivation", "posits[].tests[].record")}
+
+#: The reference of a field to the definition of a logical target, directly or through a local
+#: definition of a target.
+TARGET_REF = re.compile(
+    r"addressing\.v1\.schema\.yml#/\$defs/target$|^#/\$defs/(unit|record)-target$"
+)
+
+
+def _target_fields(base: Mapping[str, Any]) -> dict[str, Mapping[str, Any]]:
+    """Return each node of a base schema that holds a logical target, keyed by its field path."""
+    found: dict[str, Mapping[str, Any]] = {}
+
+    def walk(node: Any, path: str) -> None:
+        if not isinstance(node, Mapping):
+            return
+        branches = [b for b in node.get("anyOf") or [] if isinstance(b, Mapping)]
+        if any(TARGET_REF.search(str(b.get("$ref", ""))) for b in branches):
+            found[path] = node
+        for key, value in (node.get("properties") or {}).items():
+            walk(value, f"{path}.{key}" if path else str(key))
+        walk(node.get("items"), f"{path}[]")
+
+    walk(base, "")
+    return found
+
+
+def _base_schemas() -> list[tuple[str, Path]]:
+    """Return the current and the retained base schemas, each with its record type."""
+    folder = Path(schemas.SCHEMAS)
+    paths = [
+        *folder.glob("*.base.schema.yml"),
+        *(folder / "compatibility").glob("*.base.schema.yml"),
+    ]
+    return sorted((path.name.split(".")[0], path) for path in paths)
+
+
+def test_every_target_read_by_kind_names_every_version_of_the_contracts_that_it_admits() -> None:
+    """Anagraphe checks the kind of the record that a target names by `x-target-contract`; Gnomon
+    reads each version that it publishes, so a pinned list names each version of each kind."""
+    published = set(schemas.published_contracts())
+    checked = 0
+    for kind, path in _base_schemas():
+        base = yaml.safe_load(path.read_text(encoding="utf-8"))
+        for field, node in _target_fields(base).items():
+            declared = node.get("x-target-contract")
+            where = f"{path.name}: {field}"
+            if (kind, field) in UNREAD_TARGETS:
+                assert declared is None, where
+                continue
+            assert declared, where
+            families = {entry.split("@")[0] for entry in declared}
+            if (kind, field) in UNPINNED_TARGETS:
+                assert families == set(declared) and families <= {
+                    c.split("@")[0] for c in published
+                }, where
+                continue
+            expected = {c for c in published if c.split("@")[0] in families}
+            assert sorted(declared) == sorted(expected), where
+            checked += 1
+    assert checked > 100

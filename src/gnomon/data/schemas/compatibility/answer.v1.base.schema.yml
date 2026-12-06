@@ -97,6 +97,7 @@ properties:
               anyOf:
               - type: [string, 'null']
               - $ref: '#/$defs/unit-target'
+              x-target-contract: ['gnomon:model@1', 'gnomon:model@2', 'gnomon:model@3']
               x-template: SYMBOL
               x-kind: label
               x-comment: a role, declared by the model independently of any substrate
@@ -167,6 +168,9 @@ properties:
               anyOf:
               - type: 'null'
               - $ref: '#/$defs/unit-target'
+              x-target-contract: ['gnomon:background@1', 'gnomon:background@2', 'gnomon:model@1',
+                'gnomon:model@2', 'gnomon:model@3', 'gnomon:derivation@1', 'gnomon:derivation@2',
+                'gnomon:answer@1', 'gnomon:answer@2', 'gnomon:answer@3']
               x-template: '{id: RECORD.ID, unit: UNIT}'
               x-comment: empty while undischarged; a law of a background or a model, or a consequence
                 of a derivation
@@ -191,6 +195,8 @@ properties:
           anyOf:
           - type: 'null'
           - $ref: '#/$defs/record-target'
+          x-target-contract: ['gnomon:design@1', 'gnomon:design@2', 'gnomon:model@1',
+            'gnomon:model@2', 'gnomon:model@3']
           x-template: REFERENCE
         x-comment: for a counterfactual claim, which naming them marks; one entry per intervention
           admitted
@@ -246,6 +252,12 @@ properties:
           anyOf:
           - type: 'null'
           - $ref: '#/$defs/record-target'
+          x-target-contract: ['gnomon:model@1', 'gnomon:model@2', 'gnomon:model@3',
+            'gnomon:background@1', 'gnomon:background@2', 'gnomon:binding@1', 'gnomon:binding@2',
+            'gnomon:phenomenon@1', 'gnomon:phenomenon@2', 'gnomon:answer@1', 'gnomon:answer@2',
+            'gnomon:answer@3', 'gnomon:target-system@1', 'gnomon:target-system@2',
+            'gnomon:derivation@1', 'gnomon:derivation@2', 'gnomon:question@1', 'gnomon:question@2',
+            'gnomon:question@3']
           x-template: '{id: RECORD.ID, unit: UNIT}'
           x-comment: 'the record or the unit that holds the ground: a law of the model or of the background,
             or an argued pair of a binding, for a warrant; a restriction of the domain; a criterion of the question;
@@ -507,6 +519,9 @@ properties:
           anyOf:
           - type: [string, 'null']
           - $ref: '#/$defs/unit-target'
+          x-target-contract: ['gnomon:target-system@1', 'gnomon:target-system@2',
+            'gnomon:phenomenon@1', 'gnomon:phenomenon@2', 'gnomon:model@1', 'gnomon:model@2',
+            'gnomon:model@3']
           x-template: SYMBOL
           x-kind: label
           title: Of
@@ -658,6 +673,7 @@ properties:
                   anyOf:
                   - type: 'null'
                   - $ref: '#/$defs/unit-target'
+                  x-target-contract: ['gnomon:phenomenon@1', 'gnomon:phenomenon@2']
                   x-template: '{id: phen.TOPIC.NAME, unit: SYMBOL}'
                   title: Of
                   description: the observable or the feature whose value the entry states
@@ -724,6 +740,7 @@ properties:
                   anyOf:
                   - type: string
                   - $ref: '#/$defs/unit-target'
+                  x-target-contract: ['gnomon:phenomenon@1', 'gnomon:phenomenon@2']
                 x-template: '[SYMBOL]'
                 x-comment: of the phenomenon
                 title: Observables
@@ -739,6 +756,9 @@ properties:
                       anyOf:
                       - type: [string, 'null']
                       - $ref: '#/$defs/unit-target'
+                      x-target-contract: ['gnomon:target-system@1', 'gnomon:target-system@2',
+                        'gnomon:phenomenon@1', 'gnomon:phenomenon@2', 'gnomon:model@1',
+                        'gnomon:model@2', 'gnomon:model@3']
                       x-template: SYMBOL
                       x-kind: label
                       title: Factor
@@ -852,6 +872,7 @@ properties:
                   anyOf:
                   - type: 'null'
                   - $ref: '#/$defs/unit-target'
+                  x-target-contract: ['gnomon:phenomenon@1', 'gnomon:phenomenon@2']
                   x-template: '{id: phen.TOPIC.NAME, unit: SYMBOL}'
                   x-comment: one of the outputs to match that the required accuracy of the question names
                   title: Target
@@ -1007,6 +1028,9 @@ properties:
                     anyOf:
                     - type: string
                     - $ref: '#/$defs/unit-target'
+                    x-target-contract: ['gnomon:target-system@1', 'gnomon:target-system@2',
+                      'gnomon:phenomenon@1', 'gnomon:phenomenon@2', 'gnomon:model@1',
+                      'gnomon:model@2', 'gnomon:model@3']
                   x-template: '[SYMBOL]'
                   x-comment: elements the factor applies to as a property or condition; one entry per
                     element, so a family spans several entries
@@ -1021,6 +1045,8 @@ properties:
                     anyOf:
                     - type: string
                     - $ref: '#/$defs/unit-target'
+                    x-target-contract: ['gnomon:background@1', 'gnomon:background@2',
+                      'gnomon:model@1', 'gnomon:model@2', 'gnomon:model@3']
                   x-template: '[SYMBOL]'
                   x-comment: laws and relations carrying the effect from `bears_on` to the explanandum
                   title: Through
@@ -1029,6 +1055,9 @@ properties:
                   anyOf:
                   - type: [string, 'null']
                   - $ref: '#/$defs/unit-target'
+                  x-target-contract: ['gnomon:phenomenon@1', 'gnomon:phenomenon@2',
+                    'gnomon:target-system@1', 'gnomon:target-system@2', 'gnomon:model@1',
+                    'gnomon:model@2', 'gnomon:model@3']
                   x-template: SYMBOL
                   x-kind: label
                   x-comment: explanandum variable or manifestation the factor accounts for
@@ -1042,6 +1071,8 @@ properties:
                     anyOf:
                     - type: string
                     - $ref: '#/$defs/unit-target'
+                    x-target-contract: ['gnomon:question@1', 'gnomon:question@2',
+                      'gnomon:question@3']
                   x-template: '[SYMBOL]'
                   x-comment: foils ruled out, by their symbols in the foil set; empty where the contrast
                     has no locus
@@ -1056,6 +1087,7 @@ properties:
                     anyOf:
                     - type: string
                     - $ref: '#/$defs/unit-target'
+                    x-target-contract: ['gnomon:target-system@1', 'gnomon:target-system@2']
                   x-template: '[SYMBOL]'
                   x-comment: external systems drawn on, by declared symbol; empty when none
                   title: Appeals to
@@ -1092,6 +1124,7 @@ properties:
                   anyOf:
                   - type: 'null'
                   - $ref: '#/$defs/unit-target'
+                  x-target-contract: ['gnomon:binding@1', 'gnomon:binding@2']
                   x-template: '{id: bind.TOPIC.NAME, unit: PAIR}'
                   x-comment: the feature pair of the binding that carries the status; omit when the route
                     runs on the target
@@ -1212,6 +1245,8 @@ properties:
           anyOf:
           - type: 'null'
           - $ref: '#/$defs/record-target'
+          x-target-contract: ['gnomon:answer@1', 'gnomon:answer@2', 'gnomon:answer@3',
+            'gnomon:concept@1', 'gnomon:concept@2']
           x-template: '{id: ans.TOPIC.NAME}'
           x-comment: the other answer, or one of its grounds by its logical target; omit for a relation
             of a set

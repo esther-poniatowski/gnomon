@@ -497,6 +497,7 @@ properties:
           anyOf:
           - type: 'null'
           - $ref: '#/$defs/unit-target'
+          x-target-contract: ['gnomon:itinerary@1', 'gnomon:itinerary@2', 'gnomon:itinerary@3']
           x-template: '{id: itin.TOPIC.NAME, unit: STEP}'
           x-comment: the step of an itinerary whose act supplies the evidence; required for a law marked `computed`
           title: Step

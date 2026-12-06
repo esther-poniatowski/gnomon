@@ -452,6 +452,9 @@ properties:
             anyOf:
             - type: string
             - $ref: '#/$defs/unit-target'
+            x-target-contract: ['gnomon:target-system@1', 'gnomon:target-system@2',
+              'gnomon:phenomenon@1', 'gnomon:phenomenon@2', 'gnomon:model@1', 'gnomon:model@2',
+              'gnomon:model@3']
           x-template: '[SYMBOL]'
           x-comment: one constituent kind or index set per place; empty for the system as a whole
           title: Signature
@@ -517,6 +520,8 @@ properties:
           anyOf:
           - type: 'null'
           - $ref: '#/$defs/unit-target'
+          x-target-contract: ['gnomon:background@1', 'gnomon:background@2', 'gnomon:model@1',
+            'gnomon:model@2', 'gnomon:model@3', 'gnomon:derivation@1', 'gnomon:derivation@2']
           x-template: '{id: RECORD.ID, unit: UNIT}'
           x-comment: optional, with a condition; the law or the consequence of a derivation that establishes a value satisfying the condition
           title: Held by
@@ -604,6 +609,9 @@ properties:
             anyOf:
             - type: string
             - $ref: '#/$defs/unit-target'
+            x-target-contract: ['gnomon:target-system@1', 'gnomon:target-system@2',
+              'gnomon:phenomenon@1', 'gnomon:phenomenon@2', 'gnomon:model@1', 'gnomon:model@2',
+              'gnomon:model@3']
           x-template: '[SYMBOL, SYMBOL]'
           x-comment: one entry per place, e.g. two neurons for a connectivity weight
           title: Signature
@@ -666,6 +674,8 @@ properties:
           anyOf:
           - type: 'null'
           - $ref: '#/$defs/unit-target'
+          x-target-contract: ['gnomon:background@1', 'gnomon:background@2', 'gnomon:model@1',
+            'gnomon:model@2', 'gnomon:model@3', 'gnomon:derivation@1', 'gnomon:derivation@2']
           x-template: '{id: RECORD.ID, unit: UNIT}'
           x-comment: optional, with a condition; the law or the consequence of a derivation that establishes a value satisfying the condition
           title: Held by
@@ -748,6 +758,7 @@ properties:
             anyOf:
             - type: string
             - $ref: '#/$defs/unit-target'
+            x-target-contract: ['gnomon:target-system@1', 'gnomon:target-system@2']
           x-template: '[SYMBOL]'
           title: Shares
           description: the variables that the external system shares with the target
@@ -776,6 +787,9 @@ properties:
                   anyOf:
                   - type: string
                   - $ref: '#/$defs/unit-target'
+                  x-target-contract: ['gnomon:target-system@1', 'gnomon:target-system@2',
+                    'gnomon:phenomenon@1', 'gnomon:phenomenon@2', 'gnomon:model@1',
+                    'gnomon:model@2', 'gnomon:model@3']
                 x-template: '[SYMBOL]'
                 x-comment: places the claim ranges over; empty for a claim about the system as a whole
                 title: Signature

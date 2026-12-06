@@ -47,6 +47,9 @@ properties:
     anyOf:
       - type: 'null'
       - $ref: '#/$defs/record-target'
+    x-target-contract: ['gnomon:question@1', 'gnomon:question@2', 'gnomon:question@3',
+      'gnomon:model@1', 'gnomon:model@2', 'gnomon:model@3', 'gnomon:background@1',
+      'gnomon:background@2']
     x-blank: true
     x-template: '{id: quest.TOPIC.NAME}'
     x-comment: optional; empty for a derivation that constructs its result
@@ -528,6 +531,10 @@ properties:
             anyOf:
               - type: [string, 'null']
               - $ref: '#/$defs/unit-target'
+            x-target-contract: ['gnomon:target-system@1', 'gnomon:target-system@2',
+              'gnomon:phenomenon@1', 'gnomon:phenomenon@2', 'gnomon:model@1', 'gnomon:model@2',
+              'gnomon:model@3', 'gnomon:background@1', 'gnomon:background@2', 'gnomon:derivation@1',
+              'gnomon:derivation@2']
             x-template: OBJECT-OR-PREMISE
             x-kind: label
         outputs:
@@ -803,6 +810,10 @@ properties:
           anyOf:
             - type: [string, 'null']
             - $ref: '#/$defs/unit-target'
+          x-target-contract: ['gnomon:target-system@1', 'gnomon:target-system@2',
+            'gnomon:phenomenon@1', 'gnomon:phenomenon@2', 'gnomon:model@1', 'gnomon:model@2',
+            'gnomon:model@3', 'gnomon:background@1', 'gnomon:background@2', 'gnomon:derivation@1',
+            'gnomon:derivation@2']
           x-template: UNIT-NAME
           x-kind: label
           title: Of
@@ -844,6 +855,10 @@ properties:
             anyOf:
               - type: [string, 'null']
               - $ref: '#/$defs/unit-target'
+            x-target-contract: ['gnomon:target-system@1', 'gnomon:target-system@2',
+              'gnomon:phenomenon@1', 'gnomon:phenomenon@2', 'gnomon:model@1', 'gnomon:model@2',
+              'gnomon:model@3', 'gnomon:background@1', 'gnomon:background@2', 'gnomon:derivation@1',
+              'gnomon:derivation@2']
             x-template: REFERENCE
             x-kind: label
   features:
@@ -946,6 +961,10 @@ properties:
             anyOf:
               - type: [string, 'null']
               - $ref: '#/$defs/unit-target'
+            x-target-contract: ['gnomon:target-system@1', 'gnomon:target-system@2',
+              'gnomon:phenomenon@1', 'gnomon:phenomenon@2', 'gnomon:model@1', 'gnomon:model@2',
+              'gnomon:model@3', 'gnomon:background@1', 'gnomon:background@2', 'gnomon:derivation@1',
+              'gnomon:derivation@2']
             x-template: OBJECT-OR-PREMISE
             x-kind: label
         outputs:
@@ -1013,6 +1032,9 @@ properties:
           anyOf:
             - type: [string, 'null']
             - $ref: '#/$defs/record-target'
+          x-target-contract: ['gnomon:question@1', 'gnomon:question@2', 'gnomon:question@3',
+            'gnomon:model@1', 'gnomon:model@2', 'gnomon:model@3', 'gnomon:background@1',
+            'gnomon:background@2']
           x-template: SOUGHT-NAME
           x-kind: label
           title: Answers
@@ -1035,6 +1057,9 @@ properties:
           anyOf:
             - type: 'null'
             - $ref: '#/$defs/record-target'
+          x-target-contract: ['gnomon:model@1', 'gnomon:model@2', 'gnomon:model@3',
+            'gnomon:background@1', 'gnomon:background@2', 'gnomon:answer@1', 'gnomon:answer@2',
+            'gnomon:answer@3', 'gnomon:question@1', 'gnomon:question@2', 'gnomon:question@3']
           x-template: '{id: RECORD.ID, unit: UNIT}'
           x-comment: required for a consequence of the root sought, unless the derivation serves the law or
             the operation that states it; for a lemma, filled once the lemma holds beyond the derivation

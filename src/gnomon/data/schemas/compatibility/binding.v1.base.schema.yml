@@ -143,6 +143,9 @@ properties:
           anyOf:
           - type: 'null'
           - $ref: '#/$defs/unit-target'
+          x-target-contract: ['gnomon:phenomenon@1', 'gnomon:phenomenon@2',
+            'gnomon:target-system@1', 'gnomon:target-system@2', 'gnomon:question@1',
+            'gnomon:question@2', 'gnomon:question@3']
           x-template: '{id: phen.TOPIC.NAME, unit: SYMBOL}'
           x-comment: the feature of the target, by the symbol that the phenomenon declares; for a component
             pair, the constituent that the target system declares or the part that the admissible explanans

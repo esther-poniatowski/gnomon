@@ -131,6 +131,7 @@ properties:
         anyOf:
         - type: [string, 'null']
         - $ref: '#/$defs/unit-target'
+        x-target-contract: ['gnomon:target-system@1', 'gnomon:target-system@2']
         x-template: SYMBOL
         x-kind: label
         x-comment: 'an index set of the target or of this record that orders states in time: time or a training step'
@@ -160,6 +161,7 @@ properties:
           anyOf:
           - type: string
           - $ref: '#/$defs/unit-target'
+          x-target-contract: ['gnomon:target-system@1', 'gnomon:target-system@2']
         x-template: '[SYMBOL]'
         x-comment: parameters of the target that change along this course; empty when none does
         title: varies
@@ -271,6 +273,7 @@ properties:
           anyOf:
           - type: 'null'
           - $ref: '#/$defs/unit-target'
+          x-target-contract: ['gnomon:target-system@1', 'gnomon:target-system@2']
           x-template: '{id: system.TOPIC, unit: SYMBOL}'
           x-comment: for an observable the target already declares as a quantity, give only this reference
           title: Reference
@@ -310,6 +313,9 @@ properties:
             anyOf:
             - type: string
             - $ref: '#/$defs/unit-target'
+            x-target-contract: ['gnomon:target-system@1', 'gnomon:target-system@2',
+              'gnomon:phenomenon@1', 'gnomon:phenomenon@2', 'gnomon:model@1', 'gnomon:model@2',
+              'gnomon:model@3']
           x-template: '[SYMBOL]'
           x-comment: indices the observable still takes; empty for a scalar
           title: signature (indices $i$ and $t$)
@@ -381,6 +387,8 @@ properties:
           anyOf:
           - type: 'null'
           - $ref: '#/$defs/unit-target'
+          x-target-contract: ['gnomon:background@1', 'gnomon:background@2', 'gnomon:model@1',
+            'gnomon:model@2', 'gnomon:model@3', 'gnomon:derivation@1', 'gnomon:derivation@2']
           x-template: '{id: RECORD.ID, unit: UNIT}'
           x-comment: optional, with a condition; the law or the consequence of a derivation that establishes a value satisfying the condition
           title: Held by
@@ -632,6 +640,8 @@ properties:
                 anyOf:
                 - type: 'null'
                 - $ref: '#/$defs/unit-target'
+                x-target-contract: ['gnomon:background@1', 'gnomon:background@2', 'gnomon:model@1',
+                  'gnomon:model@2', 'gnomon:model@3', 'gnomon:derivation@1', 'gnomon:derivation@2']
                 x-template: '{id: RECORD.ID, unit: UNIT}'
                 x-comment: optional, with a condition; the law or the consequence of a derivation that establishes a value satisfying the condition
                 title: Held by
@@ -715,6 +725,7 @@ properties:
             anyOf:
             - type: string
             - $ref: '#/$defs/unit-target'
+            x-target-contract: ['gnomon:target-system@1', 'gnomon:target-system@2']
           x-template: '[SYMBOL]'
           x-comment: declared quantities this source changes; empty when the instance itself varies
           title: Over
@@ -741,6 +752,8 @@ properties:
             anyOf:
             - type: string
             - $ref: '#/$defs/unit-target'
+            x-target-contract: ['gnomon:phenomenon@1', 'gnomon:phenomenon@2',
+              'gnomon:target-system@1', 'gnomon:target-system@2']
           x-template: '[SYMBOL]'
           x-comment: other sources held fixed while this one varies
           title: Conditional on
@@ -1126,6 +1139,8 @@ properties:
             anyOf:
             - type: string
             - $ref: '#/$defs/unit-target'
+            x-target-contract: ['gnomon:phenomenon@1', 'gnomon:phenomenon@2',
+              'gnomon:target-system@1', 'gnomon:target-system@2']
           x-template: '[SYMBOL]'
           x-comment: sources of variation the test must hold across
           title: Across
@@ -1155,6 +1170,7 @@ properties:
             anyOf:
             - type: string
             - $ref: '#/$defs/unit-target'
+            x-target-contract: ['gnomon:target-system@1', 'gnomon:target-system@2']
           x-template: '[SYMBOL]'
           x-comment: external systems of the target whose reach bounds what the test can establish
           title: Limited by

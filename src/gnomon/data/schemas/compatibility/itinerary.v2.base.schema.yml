@@ -304,35 +304,14 @@ properties:
                 - $ref: '#/$defs/record-target'
                 # The records that hold a product type, at each version that Gnomon reads, since the
                 # check reads the state of the record.
-                x-target-contract:
-                - gnomon:answer@1
-                - gnomon:answer@2
-                - gnomon:answer@3
-                - gnomon:assessment@1
-                - gnomon:assessment@2
-                - gnomon:background@1
-                - gnomon:background@2
-                - gnomon:binding@1
-                - gnomon:binding@2
-                - gnomon:concept@1
-                - gnomon:concept@2
-                - gnomon:design@1
-                - gnomon:design@2
-                - gnomon:key@1
-                - gnomon:key@2
-                - gnomon:model@1
-                - gnomon:model@2
-                - gnomon:model@3
-                - gnomon:phenomenon@1
-                - gnomon:phenomenon@2
-                - gnomon:problem@1
-                - gnomon:problem@2
-                - gnomon:problem@3
-                - gnomon:question@1
-                - gnomon:question@2
-                - gnomon:question@3
-                - gnomon:target-system@1
-                - gnomon:target-system@2
+                x-target-contract: ['gnomon:answer@1', 'gnomon:answer@2', 'gnomon:answer@3',
+                  'gnomon:assessment@1', 'gnomon:assessment@2', 'gnomon:background@1',
+                  'gnomon:background@2', 'gnomon:binding@1', 'gnomon:binding@2', 'gnomon:concept@1',
+                  'gnomon:concept@2', 'gnomon:design@1', 'gnomon:design@2', 'gnomon:key@1',
+                  'gnomon:key@2', 'gnomon:model@1', 'gnomon:model@2', 'gnomon:model@3',
+                  'gnomon:phenomenon@1', 'gnomon:phenomenon@2', 'gnomon:problem@1',
+                  'gnomon:problem@2', 'gnomon:problem@3', 'gnomon:question@1', 'gnomon:question@2',
+                  'gnomon:question@3', 'gnomon:target-system@1', 'gnomon:target-system@2']
                 x-template: '{id: RECORD.ID}'
                 x-comment: either this field, `step` or `source`; the record that holds the input, or the
                   unit of a record

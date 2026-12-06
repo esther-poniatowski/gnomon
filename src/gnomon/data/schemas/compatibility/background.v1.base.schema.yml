@@ -99,6 +99,9 @@ properties:
             anyOf:
             - type: string
             - $ref: '#/$defs/unit-target'
+            x-target-contract: ['gnomon:target-system@1', 'gnomon:target-system@2',
+              'gnomon:phenomenon@1', 'gnomon:phenomenon@2', 'gnomon:model@1', 'gnomon:model@2',
+              'gnomon:model@3']
           x-template: '[SYMBOL]'
           x-comment: one entry per place of the claim; empty for a claim about the system as a whole
           title: Signature
@@ -147,6 +150,9 @@ properties:
             anyOf:
             - type: 'null'
             - $ref: '#/$defs/unit-target'
+            x-target-contract: ['gnomon:model@1', 'gnomon:model@2', 'gnomon:model@3',
+              'gnomon:background@1', 'gnomon:background@2', 'gnomon:derivation@1',
+              'gnomon:derivation@2']
             x-template: '{id: RECORD.ID, unit: UNIT}'
         rests_on:
           type:
@@ -262,6 +268,8 @@ properties:
             anyOf:
             - type: string
             - $ref: '#/$defs/unit-target'
+            x-target-contract: ['gnomon:background@1', 'gnomon:background@2', 'gnomon:model@1',
+              'gnomon:model@2', 'gnomon:model@3']
           x-template: '[SYMBOL]'
           x-comment: 'for a relation among laws: the laws, reach last; fill exactly one of `relates` and
             `among`'
@@ -276,6 +284,8 @@ properties:
             anyOf:
             - type: string
             - $ref: '#/$defs/unit-target'
+            x-target-contract: ['gnomon:background@1', 'gnomon:background@2', 'gnomon:model@1',
+              'gnomon:model@2', 'gnomon:model@3']
           x-template: '[SYMBOL]'
           x-comment: laws stating a relation among parts; the parts are read from their expressions
           title: Realized by

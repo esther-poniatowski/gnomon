@@ -405,6 +405,9 @@ properties:
                   anyOf:
                   - type: [string, 'null']
                   - $ref: '#/$defs/unit-target'
+                  x-target-contract: ['gnomon:target-system@1', 'gnomon:target-system@2',
+                    'gnomon:phenomenon@1', 'gnomon:phenomenon@2', 'gnomon:model@1',
+                    'gnomon:model@2', 'gnomon:model@3']
                   x-template: '{id: system.TOPIC, unit: SYMBOL}'
                   x-kind: label
                   x-comment: quantity held; omit when no single quantity carries the restriction
@@ -556,6 +559,7 @@ properties:
               anyOf:
               - type: string
               - $ref: '#/$defs/unit-target'
+              x-target-contract: ['gnomon:target-system@1', 'gnomon:target-system@2']
             x-template: '[SYMBOL]'
             x-comment: constituent kinds or index sets whose parts may enter the explanans; empty for
               the system as a whole
@@ -615,6 +619,7 @@ properties:
                   anyOf:
                   - type: 'null'
                   - $ref: '#/$defs/unit-target'
+                  x-target-contract: ['gnomon:phenomenon@1', 'gnomon:phenomenon@2']
                   x-template: '{id: phen.TOPIC.NAME, unit: SYMBOL}'
                   title: Target
                   description: the observable of the phenomenon that the answer must reproduce
@@ -665,6 +670,7 @@ properties:
                   anyOf:
                   - type: 'null'
                   - $ref: '#/$defs/unit-target'
+                  x-target-contract: ['gnomon:phenomenon@1', 'gnomon:phenomenon@2']
                   x-template: '{id: phen.TOPIC.NAME, unit: SYMBOL}'
                   title: Target
                   description: the feature or the manifestation of the phenomenon whose structure the answer must reproduce
