@@ -9,6 +9,7 @@ from typing import Any, Iterable, Mapping
 
 from .. import findings as rules
 from ..findings import Entry, Finding, Place, finding
+from ..schemas import without_open_blocks
 from .layout import DECLARING, at_item, entries, identifiers, indexed, items_of
 
 
@@ -154,8 +155,9 @@ def misnamed_variant(record: Mapping[str, Any], variants: Iterable[str]) -> list
     A variant is not one symbol among the others: an entry marked by a symbol that names no
     variant claims to hold of a part of the class that does not exist, and an unmarked entry
     claims to hold of all of it, so the mark is read as true wherever it is read at all. The walk
-    reaches every position a mark may take, since a block gaining one is not to gain a hole. The
-    message names the keys above the mark; the finding lies at the full path of the mark.
+    reaches every position a mark may take, since a block gaining one is not to gain a hole, except
+    the open blocks, which Gnomon does not read. The message names the keys above the mark; the
+    finding lies at the full path of the mark.
     """
     declared = set(variants)
 
@@ -184,7 +186,7 @@ def misnamed_variant(record: Mapping[str, Any], variants: Iterable[str]) -> list
             ]
         return []
 
-    return walk(record, "", ())
+    return walk(without_open_blocks(record), "", ())
 
 
 def overreaching_entries(record: Mapping[str, Any], marked: Mapping[str, str]) -> list[Finding]:

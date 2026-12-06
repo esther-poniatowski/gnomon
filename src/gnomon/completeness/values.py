@@ -13,7 +13,7 @@ import yaml
 from .. import findings as rules
 from ..findings import Entry, Finding, Place, finding
 from ..relation_registry import relation_vocabularies
-from ..schemas import kinds, load_base, vocabulary_paths
+from ..schemas import kinds, load_base, vocabulary_paths, without_open_blocks
 from .paths import VOCABULARY_REGISTRY
 
 
@@ -66,7 +66,8 @@ def inadmissible_values(
 
     ``admitted`` is keyed by the path of each closed field, an entry of a list adding no segment,
     as :func:`admitted_values` returns it. The message names that path; the finding lies at the
-    full path of the field, and at the item of a field holding a list.
+    full path of the field, and at the item of a field holding a list. The open blocks of the record
+    hold the fields of its consumers, which Gnomon does not read, so no value of them is reported.
     """
     found: list[Finding] = []
 
@@ -97,5 +98,5 @@ def inadmissible_values(
             for index, item in enumerate(node):
                 visit(item, path, (*where, Entry(index, item)))
 
-    visit(record, (), ())
+    visit(without_open_blocks(record), (), ())
     return found

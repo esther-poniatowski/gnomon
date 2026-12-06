@@ -564,6 +564,36 @@ def record_kinds() -> dict[str, str]:
 
 
 @cache
+def open_blocks(record_type: str) -> frozenset[str]:
+    """Return the key of each open block that the base schema of a record type declares, the type
+    named by the value of the field ``type``, or none for a type that Gnomon does not define.
+
+    >>> sorted(open_blocks("answer")), open_blocks("other")
+    (['metadata'], frozenset())
+    """
+    kind = record_kinds().get(record_type)
+    fields = (load_base(kind).get("properties") or {}) if kind is not None else {}
+    return frozenset(
+        key for key, field in fields.items() if isinstance(field, Mapping) and is_open_block(field)
+    )
+
+
+def without_open_blocks(record: Mapping[str, Any]) -> Mapping[str, Any]:
+    """Return a record without the open blocks of its type, which hold the fields of its consumers.
+
+    Gnomon does not read an open block. Therefore, a walker visiting every value or every key of a
+    record walks the record returned here.
+
+    >>> without_open_blocks({"type": "answer", "id": "ans.a.b", "metadata": {"tags": ["x"]}})
+    {'type': 'answer', 'id': 'ans.a.b'}
+    """
+    blocks = open_blocks(str(record.get("type")))
+    if not blocks.intersection(record):
+        return record
+    return {key: value for key, value in record.items() if key not in blocks}
+
+
+@cache
 def published_contracts() -> dict[str, dict[str, Any]]:
     """Return current and retained record contracts, keyed by logical identifier."""
     paths = [contract_path(kind) for kind in kinds()]

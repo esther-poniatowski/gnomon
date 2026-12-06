@@ -18,6 +18,7 @@ from ..findings import Finding, Segment, finding
 from ..identifiers import PLACEHOLDER_SEGMENT, split_reference
 from ..latex import declared_notations, symbol_form
 from ..leftovers import strip_leftovers
+from ..schemas import without_open_blocks
 from ..source_state import source_state as records_source_state
 from .declarations import Declaration, declarations
 from .layout import (
@@ -107,7 +108,7 @@ def problem_records(directory: Path) -> list[Mapping[str, Any]]:
 
 
 def _strings(node: Any) -> Iterator[str]:
-    """Yield every string value that a record holds, at any depth."""
+    """Yield every string value that a node holds, at any depth."""
     if isinstance(node, str):
         yield node
     elif isinstance(node, Mapping):
@@ -124,7 +125,8 @@ def symbol_uses(
     """Return the symbols that the grammatical fields of the records name: the bare symbols of the
     expressions and of the reference fields, and each dotted identifier as its record and symbol.
 
-    A prose field is opaque, so a symbol named only in a reading or a name counts as no use.
+    A prose field is opaque, so a symbol named only in a reading or a name counts as no use. An open
+    block holds the fields of a consumer, which Gnomon does not read, so it names no symbol.
 
     >>> bare, dotted = symbol_uses([{"type": "phenomenon", "target_system": "system.a",
     ...     "observables": [{"symbol": "E", "name": "energy E", "signature": ["t"],
@@ -145,7 +147,11 @@ def symbol_uses(
             *TYPE_PATH_REFERENCE.get(str(record.get("type", "")), ()),
         ):
             bare |= {name for _, name in reach(record, path)}
-        dotted |= {named for text in _strings(record) if (named := split_reference(text))}
+        dotted |= {
+            named
+            for text in _strings(without_open_blocks(record))
+            if (named := split_reference(text))
+        }
     return bare, dotted
 
 

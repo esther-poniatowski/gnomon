@@ -35,6 +35,7 @@ from typing import Any, Mapping
 import yaml
 
 from .expressions import Tree, parse_expression
+from .schemas import without_open_blocks
 
 #: The registry of the canonical operators, whose entries state their notation.
 OPERATOR_REGISTRY = Path(__file__).parent / "data" / "operators.yml"
@@ -103,7 +104,7 @@ def canonical_notations(source: Path | None = None) -> dict[str, str]:
 
 def declared_notations(records: Any) -> dict[str, str]:
     """Return each symbol that a set of records declares, with its notation, empty when the record
-    declares none, wherever the declaring entry sits in the record.
+    declares none, wherever the declaring entry sits in the record, outside its open blocks.
 
     >>> declared_notations([{"variables": [{"symbol": "nu", "notation": "\\nu"}],
     ...                      "manifestations": [{"features": [{"symbol": "z"}]}]}])
@@ -123,7 +124,7 @@ def declared_notations(records: Any) -> dict[str, str]:
                 walk(item)
 
     for record in records:
-        walk(record)
+        walk(without_open_blocks(record) if isinstance(record, Mapping) else record)
     return found
 
 

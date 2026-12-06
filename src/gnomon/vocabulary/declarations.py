@@ -12,6 +12,7 @@ from typing import Any, Mapping
 from .. import findings as rules
 from ..findings import Finding, close_match_hint, finding
 from ..identifiers import RECORD_SEGMENTS, split_reference
+from ..schemas import without_open_blocks
 from .layout import DECLARING, entries
 
 
@@ -139,7 +140,8 @@ def references(record: Mapping[str, Any]) -> list[tuple[tuple[str | int, ...], s
     """Return every dotted reference that the record makes, with the path of the field holding it.
 
     The identifier of a record or of a unit is its declaration, not a reference, so the fields
-    ``id`` are skipped.
+    ``id`` are skipped. The open blocks of the record hold the fields of its consumers, which
+    Gnomon does not read, so they are skipped too.
 
     >>> references({"id": "ans.a.b", "route": {"runs_on": ["mod.a.m"]}})
     [(('route', 'runs_on', 0), 'mod.a.m')]
@@ -157,7 +159,7 @@ def references(record: Mapping[str, Any]) -> list[tuple[tuple[str | int, ...], s
         elif isinstance(node, str):
             found.extend((path, text) for text in REFERENCE_TOKEN.findall(node))
 
-    walk(record, ())
+    walk(without_open_blocks(record), ())
     return found
 
 

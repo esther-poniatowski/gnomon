@@ -32,6 +32,7 @@ from gnomon.check import (
 )
 from gnomon.cli import app
 from gnomon.findings import Finding, texts
+from gnomon.latex import declared_notations
 from gnomon.report import render_yaml_report
 from gnomon.scaffold import (
     CORE_KINDS,
@@ -40,7 +41,8 @@ from gnomon.scaffold import (
     scaffold,
     scaffold_text,
 )
-from gnomon.schemas import TEMPLATES
+from gnomon.schemas import TEMPLATES, contract_bases
+from gnomon.vocabulary.table import symbol_uses
 
 from .paths import EXAMPLES
 
@@ -442,6 +444,44 @@ def test_the_report_is_stable_and_grouped_by_file(planted: Path) -> None:
     assert first == render_yaml_report(list(reversed(found)), "plant", 11)
     document = yaml.safe_load(first)
     assert document["findings"] == len(found) and document["files"][0]["file"].startswith(CASE)
+
+
+#: The fields of a consumer held in the block ``metadata``, each a value that a check of Gnomon
+#: reports in a field of its own: a reference to an absent record, a reference to an absent unit, a
+#: variant that no target declares, a symbol with its notation, and a placeholder of a template.
+CONSUMER_FIELDS: dict[str, Any] = {
+    "related": "ans.grokking.missing-answer",
+    "units": ["mod.grokking.effective-representation.no_such_law"],
+    "variant": "no-such-variant",
+    "entries": [{"symbol": "zz", "notation": "z", "variant": "other"}],
+    "title": "SYMBOL",
+}
+
+
+def test_a_value_of_the_block_metadata_produces_no_finding(tmp_path: Path) -> None:
+    """Gnomon does not read the block ``metadata``, so no check walking every value or every key of
+    a record reports a value of the block, and the block names no symbol and declares none. The
+    block is added to each record whose contract admits it, since a retained contract does not."""
+    folder = tmp_path / CASE
+    shutil.copytree(EXAMPLES / CASE, folder)
+    blocked = 0
+    for path in sorted(folder.glob("*.yml")):
+        record = yaml.safe_load(path.read_text(encoding="utf-8"))
+        base = (
+            contract_bases().get(str(record.get("_schema"))) if isinstance(record, dict) else None
+        )
+        if base is not None and "metadata" in base["properties"]:
+            block = yaml.safe_dump({"metadata": CONSUMER_FIELDS}, sort_keys=False)
+            path.write_text(path.read_text(encoding="utf-8") + block, encoding="utf-8")
+            blocked += 1
+    assert blocked > 1
+
+    found = check_workspace(load_workspace(tmp_path))
+
+    assert not found, texts([item.finding for item in found])
+    record = {"type": "answer", "id": "ans.grokking.a", "metadata": CONSUMER_FIELDS}
+    assert symbol_uses([record]) == (set(), set())
+    assert "zz" not in declared_notations([record])
 
 
 def test_the_scaffold_writes_no_block_metadata_and_no_index(tmp_path: Path) -> None:

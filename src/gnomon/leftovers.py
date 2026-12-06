@@ -33,7 +33,7 @@ import yaml
 
 from . import findings as rules
 from .findings import Entry, Finding, finding
-from .schemas import TEMPLATES, is_open_block, load_base, record_kinds
+from .schemas import TEMPLATES, open_blocks, record_kinds
 
 #: An uppercase word, which marks a string of a template as a placeholder.
 UPPERCASE_WORD = re.compile(r"[A-Z]{2,}")
@@ -164,11 +164,11 @@ def strip_leftovers(record: Mapping[str, Any]) -> tuple[dict[str, Any], list[Fin
     if kind is None:
         return dict(record), []
     template = _template(kind)
-    fields = load_base(kind).get("properties") or {}
+    blocks = open_blocks(str(record.get("type")))
     walk = _Stripper()
     cleaned: dict[str, Any] = {}
     for key, value in record.items():
-        if isinstance(fields.get(key), Mapping) and is_open_block(fields[key]):
+        if key in blocks:
             cleaned[key] = value
             continue
         given = template.get(key) if isinstance(template, Mapping) else None
