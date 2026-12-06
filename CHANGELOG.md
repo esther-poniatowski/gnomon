@@ -51,3 +51,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - The package requires `anagraphe-read` 0.9, which reads an object declaring `x-identifier` as a single unit named by `x-units`. The configuration of Kleisis takes the schemas of Anagraphe from the same commit.
 - **Breaking.** Each property of a result of a SARIF log opens on the driver name, as the findings profile of Elenchos requires: `resultClass`, `repairCondition` and `documentationTarget` become `gnomon/resultClass`, `gnomon/repairCondition` and `gnomon/documentationTarget`. A reader of the former names finds none of them.
 - The tests check every SARIF log with `elenchos.profile`, the profile interface of Elenchos, instead of rules of the profile written again in the tests.
+
+### Fixed
+
+- The description of the field `held_by` of a presupposition of an answer admits the unit of another answer as the statement that establishes the presupposition, as its `x-target-contract` already did. The current and the retained base schemas of an answer change in place, with the contract, the template, the field index and the specification of the answer.

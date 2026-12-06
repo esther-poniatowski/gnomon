@@ -184,12 +184,12 @@ properties:
                 'gnomon:model@2', 'gnomon:model@3', 'gnomon:derivation@1', 'gnomon:derivation@2',
                 'gnomon:answer@1', 'gnomon:answer@2', 'gnomon:answer@3']
               x-template: '{id: RECORD.ID, unit: UNIT}'
-              x-comment: empty while undischarged; a law of a background or a model, or a consequence
-                of a derivation
+              x-comment: empty while undischarged; a law of a background or a model, a consequence
+                of a derivation, or a unit of another answer
               title: Held by
-              description: The law of a background or of a model, or the consequence of a derivation,
-                that establishes the presupposition; empty while it is undischarged. A presupposition
-                that another answer establishes is a relation `presupposes` to that answer.
+              description: The law of a background or of a model, the consequence of a derivation, or
+                the unit of another answer, that establishes the presupposition; empty while it is
+                undischarged.
               examples:
               - {id: bg.turbulence-incompressible-navier-stokes.navier-stokes, unit: momentum}
         x-comment: optional; one entry per commitment that the claim takes for granted beyond the

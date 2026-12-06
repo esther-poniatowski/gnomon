@@ -148,9 +148,8 @@ properties:
               examples:
               - EXPRESSION OVER DECLARED SYMBOLS
             held_by:
-              description: 'The law of a background or of a model, or the consequence of a derivation,
-                that establishes the presupposition; empty while it is undischarged. A presupposition
-                that another answer establishes is a relation `presupposes` to that answer.
+              description: 'The law of a background or of a model, the consequence of a derivation, or
+                the unit of another answer, that establishes the presupposition; empty while it is undischarged.
 
 
                 [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/answer.md).'
