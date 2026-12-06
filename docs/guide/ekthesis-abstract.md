@@ -93,7 +93,7 @@ A new prediction is held by an answer whose question has the aim `prediction`. W
 | Column | Supplied by | Stated as |
 | --- | --- | --- |
 | ID (label) | the claim of the predicting answer | the label, with the target `{id: <answer>, unit: <claim>}` |
-| Assumptions | the entries of `grounds` of the predicting answer | each by `{id: <answer>, unit: <ground>}` |
+| Assumptions | the entries of `grounds` of the predicting answer whose `role` is `assumption`, `idealization` or `condition` | each by `{id: <answer>, unit: <ground>}` |
 | Experiment | the fields `target` and `condition` of each entry of `aim_block.prediction.outputs` | the observable and the condition in words, the technique by the author |
 | Prediction | the field `value` of the same entry | as the record holds it |
 | Rejection criterion | the field `tolerance` of the entry of `task.required_accuracy.outputs_to_match` of the question that names the same output; when the entry omits it, the field `task.required_accuracy.standard` | its `metric` and its `bound`, or the standard alone, as the record holds them |
