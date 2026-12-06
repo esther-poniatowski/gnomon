@@ -116,7 +116,9 @@ properties:
               - kind
               - verdict
               - standard
-              - by
+              - move
+              - record
+              - source
             properties:
               kind:
                 enum:

@@ -402,6 +402,26 @@ def test_a_test_naming_no_carrier_or_several_breaks_the_contract(carrier: dict[s
     assert _tested(worked(), carrier), carrier
 
 
+@pytest.mark.parametrize(
+    "carrier",
+    [
+        {"move": "slowest-dominates"},
+        {"record": {"id": "mod.grokking.effective-representation", "unit": "generalization_link"}},
+        {"source": "Liu et al., NeurIPS 2022, figure 4"},
+    ],
+)
+def test_a_retained_derivation_names_the_carrier_of_a_test_in_one_form(
+    carrier: dict[str, Any],
+) -> None:
+    """The retained contract admits the keys of its base schema, which names a carrier in the same
+    three forms as the current one."""
+    record = {**worked(), "_schema": "gnomon:derivation@1"}
+    unit(record, "posits", "quality-tracks-slow-mode")["tests"] = [
+        {"kind": "limit", "verdict": "supports", **carrier}
+    ]
+    assert record_errors(record) == []
+
+
 def test_a_test_naming_no_carrier_is_reported_in_words() -> None:
     assert _tested(worked(), {}) == [
         "posits[0].tests[0]: sets none of them; the contract admits exactly one of move, record,"
