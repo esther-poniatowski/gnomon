@@ -406,7 +406,8 @@ COMPLETENESS_MISMATCHED_STATUS_PAIR = _rule(
 COMPLETENESS_MISHELD_PRESUPPOSITION = _rule(
     "completeness/misheld-presupposition",
     "A presupposition, of a claim or of the condition of a quantity, names as its holder neither a"
-    " law of a background or a model nor a consequence of a derivation.",
+    " law of a background or a model nor a consequence of a derivation, nor, for a presupposition"
+    " of a claim, the claim of another answer.",
 )
 COMPLETENESS_MISDIRECTED_REQUIREMENT = _rule(
     "completeness/misdirected-requirement",

@@ -13,7 +13,8 @@ on in turn. This module walks that dependence from each answer:
   it, on the posits and the premises among their inputs, on the models on which the derivation runs,
   and on the derivations that it uses;
 - a presupposition of a claim reaches the statement that holds it, or exposes the answer while no
-  statement holds it, and a relation ``presupposes`` to another answer reaches that answer.
+  statement holds it; a claim of another answer that holds it reaches that answer, as a relation
+  ``presupposes`` to another answer does.
 
 The walk fails closed: a unit whose state the record does not state, such as a warrant that names
 no error, counts as exposed, so a record never lowers its exposure by omitting a field.
@@ -220,18 +221,31 @@ class _Walk:
             None,
         )
 
+    def _claim(self, target: Target) -> bool:
+        """Tell whether a target names the claim of an answer, which stands for the answer."""
+        record = self.records.get(str(target.id)) or {}
+        claim = record.get("claim")
+        return (
+            record.get("type") == "answer"
+            and isinstance(claim, Mapping)
+            and target.unit is not None
+            and claim.get("id") == target.unit
+        )
+
     def reference(self, value: Any, via: str) -> None:
-        """Walk a reference to a law, an answer, a derivation or one of its consequences: a record
-        named by its identifier or its logical target, or a unit named by its logical target."""
+        """Walk a reference to a law, an answer or its claim, a derivation or one of its
+        consequences: a record named by its identifier or its logical target, or a unit named by its
+        logical target. The claim of an answer is walked as its answer, keyed by its record."""
         target = named_target(value)
         if target is None or target.id is None:
             return
-        reference = _key(target)
+        whole = target.unit is None or self._claim(target)
+        reference = str(target.id) if whole else _key(target)
         if reference in self.visited:
             return
         self.visited.add(reference)
         self.commitment(target, via)
-        if target.unit is None:
+        if target.unit is None or whole:
             record = self.records.get(target.id)
             kind = record.get("type") if record is not None else None
             if kind == "answer":

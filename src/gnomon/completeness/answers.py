@@ -244,13 +244,18 @@ def _claim(answer: Mapping[str, Any]) -> Mapping[str, Any]:
 
 
 def _holds_statement(
-    reference: Any, answer: Mapping[str, Any], records: Mapping[str, Mapping[str, Any]]
+    reference: Any,
+    record: Mapping[str, Any],
+    records: Mapping[str, Mapping[str, Any]],
+    *,
+    claims: bool = False,
 ) -> bool:
-    """Tell whether a reference names a statement that can hold a presupposition: a law of a
-    background or of a model, or a consequence of a derivation, other than the answer itself.
+    """Tell whether a reference names a statement that can hold a presupposition, outside the
+    record itself: a law of a background or of a model, a consequence of a derivation, or, when
+    ``claims`` is set, the claim of another answer, named by the identifier of the claim.
     """
     split = unit_of(reference)
-    if split is None or split[0] == answer.get("id"):
+    if split is None or split[0] == record.get("id"):
         return False
     owner = records.get(split[0], {})
     if owner.get("type") in ("background", "model"):
@@ -263,6 +268,8 @@ def _holds_statement(
             isinstance(c, Mapping) and c.get("id") == split[1]
             for c in owner.get("consequences") or []
         )
+    if claims and owner.get("type") == "answer":
+        return _claim(owner).get("id") == split[1]
     return False
 
 
@@ -278,27 +285,30 @@ def misheld_presuppositions(
     answer: Mapping[str, Any], records: Mapping[str, Mapping[str, Any]]
 ) -> list[Finding]:
     """Return the presuppositions of a claim whose holder states no statement: neither a law of a
-    background or a model nor a consequence of a derivation, or the answer itself. A presupposition
-    that another answer holds is a relation ``presupposes`` to that answer.
+    background or a model, nor a consequence of a derivation, nor the claim of another answer. A
+    unit of the answer itself holds none of its presuppositions.
 
-    >>> held = [{"id": "p", "held_by": {"id": "ans.a.c", "unit": "g"}}]
+    >>> other = {"id": "ans.a.c", "type": "answer", "claim": {"id": "rate"}}
+    >>> held = [{"id": "p", "held_by": {"id": "ans.a.c", "unit": "rate"}},
+    ...         {"id": "q", "held_by": {"id": "ans.a.c", "unit": "g"}}]
     >>> answer = {"id": "ans.a.b", "claim": {"presuppositions": held}}
-    >>> [f.text for f in misheld_presuppositions(answer, {})]  # doctest: +NORMALIZE_WHITESPACE
-    ['claim.presuppositions.p.held_by: {id: ans.a.c, unit: g} is no law and no consequence of a
-      derivation']
+    >>> records = {"ans.a.c": other}
+    >>> [f.text for f in misheld_presuppositions(answer, records)]  # doctest: +NORMALIZE_WHITESPACE
+    ['claim.presuppositions.q.held_by: {id: ans.a.c, unit: g} is no law, no consequence of a
+      derivation and no claim of another answer']
     """
     found = []
     for index, entry in _presuppositions(answer):
         holder = entry.get("held_by")
         if named_target(holder) is None:
             continue
-        if _holds_statement(holder, answer, records):
+        if _holds_statement(holder, answer, records, claims=True):
             continue
         found.append(
             finding(
                 rules.COMPLETENESS_MISHELD_PRESUPPOSITION,
                 f"claim.presuppositions.{entry.get('id') or index}.held_by: {shown(holder)} is no"
-                " law and no consequence of a derivation",
+                " law, no consequence of a derivation and no claim of another answer",
                 "claim",
                 "presuppositions",
                 Entry(index, entry),

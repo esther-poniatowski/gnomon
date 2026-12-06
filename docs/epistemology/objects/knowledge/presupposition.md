@@ -29,12 +29,11 @@ Each presupposition has one home among the records:
 
 - **The presuppositions of a question.** The question records them, in its field `presuppositions`, in its links of relation `presupposes`, or in the evidential status of its phenomenon, as the [question record](../../../specification/question.md) states. Every direct answer inherits them, so no claim restates them.
 - **The existence that a condition presupposes.** A quantity defined by a condition presupposes a value satisfying that condition, as the [presupposition of existence](../../../specification/expressions.md#^condition-presupposes-existence) states. The quantity names the statement that holds that existence, and every claim naming the quantity inherits it, so no claim restates it.
-- **The further presuppositions of a claim.** A claim records the commitments that its own terms incur beyond the two homes above.
-- **A presupposition that another answer establishes.** A relation of kind `presupposes` links the answer to the answer that establishes the commitment.
+- **The further presuppositions of a claim.** A claim records the commitments that its own terms incur beyond the two homes above, including a commitment that another answer establishes.
 
 ## Discharge
 
-**A presupposition is discharged by the statement that establishes it.** A presupposition of a claim names that statement: a law of a [background](background.md) or of a model, or a consequence of a [derivation](../derivation/derivation.md). A concept discharges no presupposition, since its gloss fixes a meaning and asserts no property of its instances, as the [boundary of a concept](../../../specification/concept.md#^concept-boundary) states. An undischarged presupposition is a debt of the inquiry, and the answer stays exposed to it. A discharged presupposition passes on the exposure of the statement that holds it, as the [exposure rule](grounds-and-dependence.md#^weakest-link) states. ^presupposition-discharge
+**A presupposition is discharged by the statement that establishes it.** A presupposition of a claim names that statement: a law of a [background](background.md) or of a model, a consequence of a [derivation](../derivation/derivation.md), or the claim of another answer, which the [answer record](../../../specification/answer.md#^claim-unit) identifies as a unit. A concept discharges no presupposition, since its gloss fixes a meaning and asserts no property of its instances, as the [boundary of a concept](../../../specification/concept.md#^concept-boundary) states. An undischarged presupposition is a debt of the inquiry, and the answer stays exposed to it. A discharged presupposition passes on the exposure of the statement that holds it, as the [exposure rule](grounds-and-dependence.md#^weakest-link) states. ^presupposition-discharge
 
 A presupposition is discharged by an authored change of the record only, since no tool infers that a statement holds a commitment, as the [rule against inference](../../../adr/no-run-time-inference.md#^no-inference) requires.
 
@@ -50,7 +49,7 @@ A presupposition of existence states a claim that can be false, such as the exis
 > - **Contested, and not relied on:** the lack of a statement, or of a truth value, when a presupposition fails [strawson1950] [beaver2021].
 > - **Proposals:**
 > 	- the distinction of a presupposition from a ground and from a condition by the effect of its failure;
-> 	- the four homes of a presupposition;
+> 	- the three homes of a presupposition;
 > 	- the discharge of a presupposition by a statement, and the exposure of an answer to its undischarged presuppositions.
 
 Marks follow the [legend of reading marks](../../../../CONTRIBUTING.md#^reading-marks).

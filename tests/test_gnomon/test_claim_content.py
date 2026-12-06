@@ -1,9 +1,9 @@
 """The content of a claim: its presuppositions and its interventions.
 
-A presupposition of a claim is held by a law of a background or a model, or by a consequence of a
-derivation, and a presupposition that another answer holds is a relation ``presupposes``. A claim
-inherits the presuppositions of its question and does not restate them. An undischarged
-presupposition exposes the answer, and a held one passes on the exposure of its holder. The
+A presupposition of a claim is held by a law of a background or a model, by a consequence of a
+derivation, or by the claim of another answer, named by its identifier. A claim inherits the
+presuppositions of its question and does not restate them. An undischarged presupposition exposes
+the answer, and a held one passes on the exposure of its holder. The
 interventions of a counterfactual claim name experiments, simulation runs or quantities of a model.
 Each rule is shown on a planted case.
 """
@@ -21,6 +21,7 @@ from gnomon.check import check_workspace, load_workspace
 from gnomon.completeness import (
     inherited_presuppositions,
     misdirected_interventions,
+    misheld_existence,
     misheld_presuppositions,
 )
 from gnomon.exposure import answer_exposure
@@ -29,6 +30,7 @@ from gnomon.identifiers import label
 ROOT = Path(__file__).resolve().parents[2]
 GROKKING = ROOT / "examples" / "grokking-delayed-generalization"
 ANSWER = "ans.grokking.slow-structured-representation"
+CLAIM = {"id": ANSWER, "unit": "delay-scaling"}
 MODEL = "mod.grokking.effective-representation"
 POSITED = {"id": MODEL, "unit": "representation_flow"}
 DERIVED = {"id": MODEL, "unit": "representation_time"}
@@ -54,12 +56,15 @@ def _answer(**claim: Any) -> dict[str, Any]:
 
 
 def _held(holder: Any) -> dict[str, Any]:
-    return _answer(presuppositions=[{"id": "p", "reading": "a commitment", "held_by": holder}])
+    return _answer(
+        id="claim", presuppositions=[{"id": "p", "reading": "a commitment", "held_by": holder}]
+    )
 
 
-def test_a_presupposition_is_held_by_a_law_or_a_consequence() -> None:
+def test_a_presupposition_is_held_by_a_law_a_consequence_or_another_claim() -> None:
     records = _records()
-    for holder in (POSITED, DERIVED, CONSEQUENCE):
+    assert records[ANSWER]["claim"]["id"] == CLAIM["unit"]
+    for holder in (POSITED, DERIVED, CONSEQUENCE, CLAIM):
         assert not misheld_presuppositions(_held(holder), records), holder
     misheld: list[Any] = [
         {"id": CONCEPT, "unit": "term"},
@@ -70,9 +75,18 @@ def test_a_presupposition_is_held_by_a_law_or_a_consequence() -> None:
     for holder in misheld:
         texts = [f.text for f in misheld_presuppositions(_held(holder), records)]
         assert texts == [
-            f"claim.presuppositions.p.held_by: {label(holder)} is no law and no consequence of a"
-            " derivation"
+            f"claim.presuppositions.p.held_by: {label(holder)} is no law, no consequence of a"
+            " derivation and no claim of another answer"
         ], holder
+
+
+def test_the_claim_of_an_answer_holds_no_existence_of_a_quantity() -> None:
+    quantity = {"symbol": "r", "condition": "r = min(S)", "held_by": CLAIM}
+    record = {"id": "mod.a.b", "variables": [quantity]}
+    texts = [f.text for f in misheld_existence(record, _records())]
+    assert texts == [
+        f"variables.r.held_by: {label(CLAIM)} is no law and no consequence of a derivation"
+    ]
 
 
 def test_an_undischarged_presupposition_needs_no_holder() -> None:
@@ -137,6 +151,24 @@ def test_a_relation_presupposes_passes_on_the_exposure_of_the_other_answer() -> 
     records[other["id"]] = other
     units = {f.unit for f in answer_exposure(records, "ans.a.other")}
     assert POSITED_KEY in units
+
+
+def test_the_claim_of_another_answer_passes_on_the_exposure_of_that_answer() -> None:
+    records = _records()
+
+    def units(holder: Any) -> set[str]:
+        other: dict[str, Any] = {
+            "type": "answer",
+            "id": "ans.a.other",
+            "grounds": [],
+            "claim": {"presuppositions": [{"id": "p", "held_by": holder}]},
+        }
+        records[other["id"]] = other
+        return {f.unit for f in answer_exposure(records, "ans.a.other")}
+
+    assert POSITED_KEY in units(CLAIM)
+    assert f"{ANSWER}.delay-scaling" not in units(CLAIM)
+    assert POSITED_KEY not in units({"id": ANSWER, "unit": "g"})
 
 
 def test_an_undeclared_symbol_of_a_presupposition_is_reported(tmp_path: Path) -> None:

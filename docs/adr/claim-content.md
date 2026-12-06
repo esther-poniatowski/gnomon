@@ -3,7 +3,7 @@ tags:
   - decision
 status: accepted
 created: 2026-11-05
-revised: 2026-11-05
+revised: 2026-12-06
 index: "[Architecture decisions](docs/adr/_index.md)"
 aliases:
   - Content of a claim
@@ -12,7 +12,7 @@ aliases:
 
 > [!QUESTION] Goal: how does a claim state its propositional content, the commitments that it takes for granted, and a content that is conditional or counterfactual?
 
-The claim of an answer holds a reading and, once formalized, an expression. The proposals for the derivation framework, `docs/proposals/derivation-framework.md` at commit c5a1614, asked three questions about that content. First, whether propositional content needs a data type of its own. Second, where the commitments that a claim takes for granted are recorded, since a claim that absorbs them silently hides a dependency. Third, how a conditional or a counterfactual statement is written, since a conditional written as a plain claim reads its antecedent as asserted, and a counterfactual names no intervention. Amended on 2026-11-05: a presupposition carries no strength, is held by a statement, and lives in one of four homes; the interventions of a counterfactual are a list.
+The claim of an answer holds a reading and, once formalized, an expression. The proposals for the derivation framework, `docs/proposals/derivation-framework.md` at commit c5a1614, asked three questions about that content. First, whether propositional content needs a data type of its own. Second, where the commitments that a claim takes for granted are recorded, since a claim that absorbs them silently hides a dependency. Third, how a conditional or a counterfactual statement is written, since a conditional written as a plain claim reads its antecedent as asserted, and a counterfactual names no intervention. Amended on 2026-11-05: a presupposition carries no strength, is held by a statement, and lives in one of four homes; the interventions of a counterfactual are a list. Amended on 2026-12-06: a commitment that another answer establishes is a further presupposition of the claim, held by the claim of that answer, so three homes remain.
 
 ## Decision
 
@@ -27,10 +27,9 @@ The claim of an answer holds a reading and, once formalized, an expression. The 
 
 - a question records its presuppositions, and every direct answer inherits them;
 - a quantity defined by a condition carries the existence that the condition presupposes;
-- a claim records the further presuppositions that its own terms incur, each with its reading, its expression once formalized, and the statement that holds it;
-- a relation `presupposes` links an answer to the answer that establishes one of its commitments.
+- a claim records the further presuppositions that its own terms incur, including a commitment that another answer establishes, each with its reading, its expression once formalized, and the statement that holds it.
 
-A presupposition of a claim is held by a law of a background or of a model, or by a consequence of a derivation. An undischarged presupposition exposes the answer, and a held presupposition passes on the exposure of its holder.
+A presupposition of a claim is held by a law of a background or of a model, by a consequence of a derivation, or by the claim of another answer. The claim carries an identifier, so that a logical target names it as a unit of its answer. An undischarged presupposition exposes the answer, and a held presupposition passes on the exposure of its holder.
 
 **A conditional claim is an implication.** Its expression is written with `implies`, read as a material implication, and its attitude applies to the whole implication, as the [conditional claim](../epistemology/vocabulary/representations/claim-and-hypothesis.md#^conditional-claim) states. No field marks the conditional, since the expression already states it.
 
@@ -39,7 +38,7 @@ A presupposition of a claim is held by a law of a background or of a model, or b
 ## Constraints that decide the content
 
 - **A silent commitment is a hidden dependency.** When the truth of a claim rests on an unstated presupposition, the claim stays exposed to it, and the exposure is reported only once the record states the presupposition.
-- **One field per fact.** The expression states a conditional, and the list of interventions states a counterfactual. The question states its own presuppositions, and the relation `presupposes` states a commitment that another answer holds. Therefore, no field restates these facts, as the decision on a [single field per fact](single-field-per-fact.md) requires.
+- **One field per fact.** The expression states a conditional, and the list of interventions states a counterfactual. The question states its own presuppositions, and the field `held_by` of a presupposition names the claim of another answer that holds it. Therefore, no field restates these facts, as the decision on a [single field per fact](single-field-per-fact.md) requires.
 - **No inference at run time.** A presupposition is discharged by an authored change of the record only, so no tool infers that a statement holds it.
 
 ## Options weighed
@@ -59,7 +58,7 @@ A presupposition of a claim is held by a law of a background or of a model, or b
 - The claim of an answer gains the fields `presuppositions` and `interventions`, with their specification and their schema.
 - The canonical operators gain the binders `forall` and `exists`, each yielding a statement under the rules of dimension.
 - The checks gain three reports:
-	- a presupposition held by no law and no consequence of a derivation;
+	- a presupposition held by no law, no consequence of a derivation and no claim of another answer;
 	- a presupposition restating one of the question;
 	- an intervention that names no experiment, no simulation run stating an intervention and no quantity of a model.
 - The view of exposure gains the undischarged presuppositions of each answer, the holders of the others, and the answers that each answer presupposes.
