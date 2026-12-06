@@ -14,6 +14,7 @@ sources:
   - "POINTER TO AN EXISTING NOTE, PUBLICATION, MODEL OR DATA SET"
 
 claim:                           # over the symbols of the model on which the route runs, or over those of the target and the phenomenon when the route runs on the target
+  id: CLAIM-NAME
   reading: "THE CLAIM IN WORDS"
   expression: "EXPRESSION OVER DECLARED SYMBOLS"   # empty while the claim is not formalized, with a caveat naming the gap
   caveat: "THE CONTENT THAT THE RECORD LEAVES UNSTATED HERE, AND THE REASON FOR THE OMISSION"
@@ -26,7 +27,7 @@ claim:                           # over the symbols of the model on which the ro
     - id: PRESUPPOSITION-NAME
       reading: "WHAT THE CLAIM TAKES FOR GRANTED"
       expression: "EXPRESSION OVER DECLARED SYMBOLS"   # optional; empty while the presupposition is not formalized
-      held_by: {id: RECORD.ID, unit: UNIT}   # empty while undischarged; a law of a background or a model, a consequence of a derivation, or a unit of another answer
+      held_by: {id: RECORD.ID, unit: UNIT}   # empty while undischarged; a law of a background or a model, a consequence of a derivation, or the claim of another answer
   interventions:                 # for a counterfactual claim, which naming them marks; one entry per intervention admitted
     - REFERENCE
 

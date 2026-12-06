@@ -19,6 +19,7 @@ properties:
   claim:
     propertyNames:
       enum:
+      - id
       - reading
       - expression
       - caveat

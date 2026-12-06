@@ -7,6 +7,7 @@ type: answer
 answers: quest.swift-hohenberg.localized-states-description
 
 claim:
+  id: snaking-and-ladders
   reading: "Numerical continuation of the one-dimensional Swift-Hohenberg equation with quadratic and cubic nonlinearities finds two snaking branches of localized profiles, both symmetric under reflection, with opposite phase. Asymmetric ladder branches connect the two snaking families. Selected segments between folds are linearly stable."
   expression: "topology = enum(\"snaking\", \"ladders\") and symmetry = enum(\"even\", \"odd\", \"asymmetric\")"
   caveat: "The claim leaves the intervals of linear stability unstated: the published continuation reports the stability of selected segments between folds, not a map over the admitted domain of the coefficients r and b. The isolas reported in other regimes of the coefficients [beck2009] lie outside the explored slice, so the claim does not state them."

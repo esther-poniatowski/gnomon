@@ -7,6 +7,7 @@ type: answer
 answers: quest.nonreciprocal-active-matter.phase-exploration
 
 claim:
+  id: phase-catalogue
   reading: "Near the onset of instability, the deterministic continuum subfamily separates three collective regimes: a static ordered phase, a time-dependent chiral phase and a spatially patterned phase. A nonreciprocal coupling makes the time-dependent phase reachable through an exceptional transition."
   expression: "phase_catalogue = enum(\"static ordered\", \"time-dependent chiral\", \"spatially patterned\")"
 

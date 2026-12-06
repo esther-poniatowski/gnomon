@@ -7,6 +7,7 @@ type: answer
 answers: quest.microbial.stable-coexistence-constraints
 
 claim:
+  id: resource-excess-stability
   reading: "In the models with explicit resource pools that microbes consume but never produce, every feasible equilibrium is locally stable when the resource pools are at least as numerous as the populations [butler2018]. The condition is sufficient for this subclass, but not necessary across the admitted microbial models."
   expression: "M >= S and Pr = 0 and mN > 0 implies alpha < 0"
 

@@ -362,6 +362,7 @@ type: answer
 answers: quest.pendulum.explain-growth
 
 claim:
+  id: slower-large-swing
   reading: "the restoring torque of gravity grows more slowly than the angle of the swing, so a large swing is pulled back less strongly than a linear oscillator of the same small-swing period would be, and takes longer"
   expression:
   caveat: "the claim is not formalized, since the target system declares no quantity yet"

@@ -58,11 +58,24 @@ properties:
     examples:
     - a section of a research note that states the answer
   claim:
+    # The identifier of the claim, a single unit of the record that a logical target names.
+    x-identifier: id
     x-blank: true
     type:
     - object
     - 'null'
     properties:
+      id:
+        type:
+        - string
+        - 'null'
+        x-template: CLAIM-NAME
+        x-kind: label
+        title: Id
+        description: A descriptive identifier of the claim, unique within the record, by which a
+          presupposition of another answer names the claim as its holder.
+        examples:
+        - '`delay-scaling`'
       reading:
         type:
         - string
@@ -185,10 +198,10 @@ properties:
                 'gnomon:answer@1', 'gnomon:answer@2', 'gnomon:answer@3']
               x-template: '{id: RECORD.ID, unit: UNIT}'
               x-comment: empty while undischarged; a law of a background or a model, a consequence
-                of a derivation, or a unit of another answer
+                of a derivation, or the claim of another answer
               title: Held by
               description: The law of a background or of a model, the consequence of a derivation, or
-                the unit of another answer, that establishes the presupposition; empty while it is
+                the claim of another answer, that establishes the presupposition; empty while it is
                 undischarged.
               examples:
               - {id: bg.turbulence-incompressible-navier-stokes.navier-stokes, unit: momentum}

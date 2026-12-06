@@ -7,6 +7,7 @@ type: answer
 answers: quest.ntk.linearized-dynamics-validity
 
 claim:
+  id: linearization-bounds
   reading: "Under the assumptions of the theorem, with probability tending to one over initialization, the nonlinear output stays within a bound of its linearization for every training time, the empirical kernel drifts by at most a bound throughout training, and the initial kernel lies within a bound of its limit; each bound is of order m^(-1/2)."
   expression: "max_{t}(Eout(m, t)) <= Bout(m) and max_{t}(Edrift(m, t)) <= Bdrift(m) and Elimit(m) <= Binit(m) and m * Bout(m) * Bout(m) <= Cout * Cout and m * Bdrift(m) * Bdrift(m) <= Cdrift * Cdrift and m * Binit(m) * Binit(m) <= Cinit * Cinit and mode_out = \"in-probability\" and mode_drift = \"in-probability\" and mode_init = \"in-probability\""
 

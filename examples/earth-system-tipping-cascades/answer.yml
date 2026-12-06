@@ -7,6 +7,7 @@ type: answer
 answers: quest.earth-tipping-subsystems.overshoot-sequence-forecast
 
 claim:
+  id: overshoot-raises-tipping
   reading: "In the network of four tipping elements, an overshoot raises the probability that at least one element tips by the horizon, relative to a matched trajectory without overshoot; the network assigns each element a probability of tipping and a distribution of its time under each trajectory."
   expression: "p_any(\"overshoot\") > p_any(\"matched non-overshoot\")"
 

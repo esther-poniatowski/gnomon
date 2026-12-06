@@ -3,6 +3,7 @@
 answer:
   sources: specification/answer.md
   claim: specification/answer.md
+  claim.id: specification/answer.md
   claim.reading: specification/answer.md
   claim.expression: specification/answer.md
   claim.caveat: specification/answer.md
