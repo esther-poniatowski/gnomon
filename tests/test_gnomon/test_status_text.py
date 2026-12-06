@@ -1,8 +1,8 @@
 """The text of `gnomon status` and the messages of the itinerary, written for a researcher.
 
 Each open condition lists its ready acts apart from the acts waiting for an input, the condition of
-candidates says why it stays open, and the command says so when it finds no question. A step named
-without its itinerary is reported with its full form.
+candidates says why it stays open, and the command says so when it finds no question. An input that
+names a source where a record holds its type is reported with the forms that it admits.
 """
 
 from __future__ import annotations
@@ -49,14 +49,17 @@ def test_the_activities_and_the_input_types_named_are_pointed_to_their_definitio
     assert (ROOT / ACTIVITY_NOTES).is_file() and (ROOT / PRODUCT_TYPE_NOTE).is_file()
 
 
-def test_a_step_named_without_its_itinerary_is_given_in_full(tmp_path: Path) -> None:
+def test_a_source_given_for_a_type_that_a_record_holds_is_named_with_its_forms(
+    tmp_path: Path,
+) -> None:
     folder = tmp_path / CASE
     shutil.copytree(EXAMPLES / CASE, folder)
     path = folder / "itinerary.yml"
     text = path.read_text(encoding="utf-8")
-    path.write_text(text.replace("ref: itin.grokking.explain-delay.pose", "ref: pose", 1))
+    named = "record: {id: phen.grokking.delayed-generalization}"
+    path.write_text(text.replace(named, 'source: "the delayed generalization"', 1))
     result = CliRunner().invoke(app, ["itinerary", str(folder)])
-    assert "pose names a step of this itinerary without its itinerary; write it in full, as" in (
-        result.output
+    assert (
+        "steps.propose: a record holds a phenomenon, so its input names a step or a record, not a"
+        " source" in result.output
     )
-    assert "itin.grokking.explain-delay.pose" in result.output

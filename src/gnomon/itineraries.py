@@ -442,8 +442,6 @@ class _Itinerary:
         A reader of a record at a revision, or None when no history is available.
     by_id : mapping
         The steps of the itinerary, keyed by identifier.
-    own : str
-        The prefix that names a step of this itinerary in full: its identifier and a dot.
     closed : mapping
         The admitted values of the closed fields ``verdict``, ``mode`` and ``acts_on`` of a step.
     """
@@ -452,7 +450,6 @@ class _Itinerary:
     types: Mapping[str, Any]
     states: Callable[[str, str], Mapping[str, Any] | None] | None
     by_id: Mapping[str, Mapping[str, Any]]
-    own: str
     closed: Mapping[str, frozenset[str]]
 
 
@@ -512,6 +509,27 @@ def _repeated_steps(steps: list[tuple[int, Mapping[str, Any]]]) -> list[Finding]
     ]
 
 
+def input_reference(item: Mapping[str, Any], own: str) -> str:
+    """Return what one input of a step names, in one string: a step of the itinerary, as ``own``
+    followed by the identifier of the step, the record of a logical target, or a source in words;
+    empty when the input names none. ``own`` is the identifier of the itinerary and a dot.
+
+    >>> input_reference({"type": "problem", "step": "pose"}, "itin.a.b.")
+    'itin.a.b.pose'
+    >>> input_reference({"type": "question", "record": {"id": "quest.a.b"}}, "itin.a.b.")
+    'quest.a.b'
+    >>> input_reference({"type": "source", "source": "liu2022"}, "itin.a.b.")
+    'liu2022'
+    """
+    step, source = item.get("step"), item.get("source")
+    if isinstance(step, str) and step:
+        return f"{own}{step}"
+    named = record_of(item.get("record")) if isinstance(item.get("record"), Mapping) else None
+    if named:
+        return named
+    return source if isinstance(source, str) else ""
+
+
 def _inputs_of(step: Mapping[str, Any]) -> list[tuple[int, Mapping[str, Any]]]:
     """Return the inputs of a step that are mappings, each with its position."""
     return [
@@ -552,31 +570,35 @@ def _input_counts(s: _Step) -> list[Finding]:
     return found
 
 
-def _step_input(s: _Step, index: int, item: Mapping[str, Any]) -> tuple[list[Finding], str | None]:
-    """Check one input that names a step of the itinerary; return its findings and the step named.
+def _step_input(s: _Step, index: int, item: Mapping[str, Any]) -> list[Finding]:
+    """Check one input that names a step of the itinerary under ``step``: the step produces the
+    type of the input.
 
-    The step named is None when the input names no step of this itinerary, and the input is then
-    read as a reference to a record.
+    Anagraphe reports a step that the itinerary does not hold, since the field declares
+    ``x-units``, so such an input is left to it.
     """
-    ref, own = item.get("ref"), s.itinerary.own
-    local = str(ref)[len(own) :] if isinstance(ref, str) and ref.startswith(own) else None
-    producer = s.itinerary.by_id.get(local) if local is not None else None
-    if local is None or producer is None:
-        return [], None
+    local = str(item.get("step"))
+    producer = s.itinerary.by_id.get(local)
+    if producer is None:
+        return []
     kind = str(item.get("type"))
     made = (producer.get("output") or {}).get("type")
     if made == kind:
-        return [], local
-    text = f"{s.where}: the step {ref} produces {made}, not {kind}"
-    return [finding(rules.ITINERARY_MISTYPED_STEP_INPUT, text, *s.at, "inputs", index)], local
+        return []
+    text = f"{s.where}: the step {local} produces {made}, not {kind}"
+    return [finding(rules.ITINERARY_MISTYPED_STEP_INPUT, text, *s.at, "inputs", index, "step")]
 
 
 def _resolved_input(
     s: _Step, index: int, item: Mapping[str, Any]
 ) -> tuple[Mapping[str, Any] | None, list[Finding]]:
-    """Return the record that an input names, at its revision when it names one, or the finding."""
+    """Return the record that an input names, at its revision when it names one, or the finding.
+
+    Anagraphe reports a logical target that names no record, so an input naming a record absent
+    from the workspace is left to it, and returns neither a record nor a finding.
+    """
     given = (*s.at, "inputs", index)
-    ref, revision = item.get("ref"), item.get("as_of")
+    ref, revision = record_of(item.get("record")), item.get("as_of")
     record = s.itinerary.records.get(ref) if isinstance(ref, str) else None
     if isinstance(ref, str) and isinstance(revision, str) and revision:
         states = s.itinerary.states
@@ -593,21 +615,6 @@ def _resolved_input(
                 text = f"{s.where}: {ref} cannot be read at the revision {revision}"
                 rule = rules.ITINERARY_UNREADABLE_STATE
             return None, [finding(rule, text, *given, "as_of")]
-    if record is None:
-        own = s.itinerary.own
-        if isinstance(ref, str) and ref in s.itinerary.by_id:
-            text = (
-                f"{s.where}: {ref} names a step of this itinerary without its itinerary; write it"
-                f" in full, as {own}{ref}"
-            )
-        elif isinstance(ref, str) and "." not in ref:
-            text = (
-                f"{s.where}: {ref} is neither a step nor a record; a step is named in full, as"
-                f" {own}<step>"
-            )
-        else:
-            text = f"{s.where}: {ref} is neither a step nor a record"
-        return None, [finding(rules.ITINERARY_UNRESOLVED_INPUT, text, *given)]
     return record, []
 
 
@@ -615,8 +622,8 @@ def _held_input(
     s: _Step, index: int, item: Mapping[str, Any], record: Mapping[str, Any]
 ) -> list[Finding]:
     """Check that a record named by an input holds its type, under an attitude its slot admits."""
-    given = (*s.at, "inputs", index)
-    kind, ref = str(item.get("type")), item.get("ref")
+    given = (*s.at, "inputs", index, "record")
+    kind, ref = str(item.get("type")), record_of(item.get("record"))
     if not holds(record, s.itinerary.types.get(kind) or {}):
         text = f"{s.where}: {ref} holds {_held(record, s.itinerary.types)}, not {kind}"
         return [finding(rules.ITINERARY_MISTYPED_RECORD_INPUT, text, *given)]
@@ -633,27 +640,48 @@ def _held_input(
 
 
 def _record_input(s: _Step, index: int, item: Mapping[str, Any]) -> list[Finding]:
-    """Check one input that names a record: its state, its type and the attitude that it holds."""
-    kind, ref = str(item.get("type")), item.get("ref")
+    """Check one input that names a record or a source: a type that no record holds names a step,
+    a type that a record holds names a record, and that record holds the type in the state read,
+    under the attitude that its slot admits.
+
+    A type held outside the records takes any of the three forms.
+    """
+    kind = str(item.get("type"))
+    named = input_reference(item, "")
     held_by = (s.itinerary.types.get(kind) or {}).get("record")
     if held_by == EXTERNAL:
         return []
     if held_by == TO_CREATE:
-        text = f"{s.where}: no record holds a {kind}, so its input names a step, and {ref} is none"
+        text = (
+            f"{s.where}: no record holds a {kind}, so its input names a step, and {named} is none"
+        )
         return [finding(rules.ITINERARY_INPUT_WITHOUT_PRODUCER, text, *s.at, "inputs", index)]
+    if not isinstance(item.get("record"), Mapping):
+        if item.get("source") is None:
+            return []
+        text = (
+            f"{s.where}: a record holds a {kind}, so its input names a step or a record, not a"
+            " source"
+        )
+        place = (*s.at, "inputs", index, "source")
+        return [finding(rules.ITINERARY_UNRESOLVED_INPUT, text, *place)]
     record, failure = _resolved_input(s, index, item)
     return failure if record is None else _held_input(s, index, item, record)
 
 
 def _input_references(s: _Step) -> tuple[list[Finding], set[str]]:
-    """Check each input reference of a step; return the findings and the steps that it names."""
+    """Check each input of a step; return the findings and the steps that the inputs name.
+
+    An input names a step of the itinerary under ``step``, a record by its logical target under
+    ``record``, or a source in words under ``source``, exactly one of them, as the contract of the
+    itinerary states.
+    """
     found: list[Finding] = []
     named: set[str] = set()
     for index, item in _inputs_of(s.step):
-        step_found, local = _step_input(s, index, item)
-        if local is not None:
-            found += step_found
-            named.add(local)
+        if isinstance(item.get("step"), str):
+            found += _step_input(s, index, item)
+            named.add(str(item["step"]))
         else:
             found += _record_input(s, index, item)
     return found, named
@@ -873,7 +901,7 @@ def _question_version(s: _Step) -> list[Finding]:
         return []
     states, found = s.itinerary.states, []
     for index, item in _inputs_of(s.step):
-        ref, revision = item.get("ref"), item.get("as_of")
+        ref, revision = record_of(item.get("record")), item.get("as_of")
         present = s.itinerary.records.get(str(ref))
         if item.get("type") != "question" or states is None or not revision or present is None:
             continue
@@ -948,10 +976,11 @@ def itinerary_problems(
     - every step names a registered activity;
     - the input types of a step fill the inputs of its activity, in number as well as in type, and
       its output type is the output of that activity;
-    - each input reference names a record that holds the input type in its present state, or at
-      the revision that the input names by ``as_of``, under an attitude that its slot admits, or a
-      step producing that type, named in full by the identifier of the itinerary followed by its
-      own; a type held outside the records takes any pointer;
+    - each input names a step of the itinerary that produces the input type, under ``step``, or a
+      record that holds the input type in its present state, or at the revision that the input
+      names by ``as_of``, under an attitude that its slot admits, by its logical target under
+      ``record``; a type held outside the records may also name a source in words, under
+      ``source``;
     - the references between steps form an acyclic graph;
     - every verdict is admitted, and a verdict ``pass`` or ``fail`` states its evidence and its
       date.
@@ -986,7 +1015,6 @@ def itinerary_problems(
         types=product_types() if types is None else types,
         states=states,
         by_id={str(step.get("id")): step for _, step in steps},
-        own=f"{itinerary.get('id')}.",
         closed={name: _closed(f"steps.{name}") for name in ("verdict", "mode", "acts_on")},
     )
     found = (

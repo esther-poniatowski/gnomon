@@ -37,7 +37,7 @@ def _itinerary(verdict: str) -> dict[str, Any]:
             {
                 "id": "derive",
                 "activity": "derivation",
-                "inputs": [{"ref": "mod.a.m"}],
+                "inputs": [{"record": {"id": "mod.a.m"}}],
                 "output": {"ref": "derivation.a.d"},
                 "norm": {"verdict": "pass"},
             },

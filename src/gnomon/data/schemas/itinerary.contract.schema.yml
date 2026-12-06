@@ -236,8 +236,8 @@ properties:
 
             [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/itinerary.md).'
         inputs:
-          description: 'per input, its product type and a reference: a record identifier, the full identifier
-            of the step that produces the input, or a pointer for a `source`
+          description: 'per input, its product type and what supplies it, in exactly one of three fields:
+            the step of this itinerary that produces it, the record that holds it, or a source in words
 
 
             [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/itinerary.md).'
@@ -245,7 +245,9 @@ properties:
             propertyNames:
               enum:
               - type
-              - ref
+              - step
+              - record
+              - source
               - as_of
             properties:
               type:
@@ -255,14 +257,23 @@ properties:
                   [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/itinerary.md).'
                 examples:
                 - PRODUCT-TYPE
-              ref:
-                description: 'a record identifier, the identifier of the step that produces the input,
-                  or a pointer for a `source`
+              step:
+                description: 'the step of this itinerary that produces the input
 
 
                   [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/itinerary.md).'
-                examples:
-                - RECORD-OR-STEP
+              record:
+                description: 'the record that holds the input, or the unit of a record, named by its logical
+                  target
+
+
+                  [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/itinerary.md).'
+              source:
+                description: 'the source outside the records that supplies the input, in words, with its
+                  pointer
+
+
+                  [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/itinerary.md).'
               as_of:
                 description: 'the revision of the repository at which the step read the record
 

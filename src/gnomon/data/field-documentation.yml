@@ -492,7 +492,9 @@ itinerary:
   steps[].activity: specification/itinerary.md
   steps[].inputs: specification/itinerary.md
   steps[].inputs[].type: specification/itinerary.md
-  steps[].inputs[].ref: specification/itinerary.md
+  steps[].inputs[].step: specification/itinerary.md
+  steps[].inputs[].record: specification/itinerary.md
+  steps[].inputs[].source: specification/itinerary.md
   steps[].inputs[].as_of: specification/itinerary.md
   steps[].output: specification/itinerary.md
   steps[].output.type: specification/itinerary.md

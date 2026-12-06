@@ -13,7 +13,7 @@ from .graph_presentation import (
     load_graph_presentation,
 )
 from .graph_records import GraphEdge, GraphNode, record_target
-from .itineraries import activities
+from .itineraries import activities, input_reference
 
 Records = Mapping[str, Mapping[str, Any]]
 UNSETTLED = frozenset({"pending", "inconclusive"})
@@ -123,6 +123,14 @@ def itinerary_progress_graph(
     }
 
 
+def _inputs(step: Mapping[str, Any], own: str) -> tuple[str, ...]:
+    """Return what the inputs of a step name, each non-empty: a step of the itinerary in full,
+    after ``own``, the identifier of a record, or a source."""
+    items = [item for item in step.get("inputs") or [] if isinstance(item, Mapping)]
+    named = (input_reference(item, own) for item in items)
+    return tuple(name for name in named if name)
+
+
 def _steps(records: Records) -> list[_Step]:
     """Return valid itinerary steps in itinerary and authored step order."""
     found: list[_Step] = []
@@ -157,11 +165,7 @@ def _steps(records: Records) -> list[_Step]:
                     local_id=local_id,
                     activity=str(raw.get("activity") or "unspecified-activity"),
                     verdict=str(norm_mapping.get("verdict") or "pending"),
-                    inputs=tuple(
-                        str(item.get("ref") or "")
-                        for item in raw.get("inputs") or []
-                        if isinstance(item, Mapping) and item.get("ref")
-                    ),
+                    inputs=_inputs(raw, f"{itinerary_id}."),
                     output=_Output(
                         reference=str(output_mapping.get("ref") or ""),
                         kind=str(output_mapping.get("type") or ""),

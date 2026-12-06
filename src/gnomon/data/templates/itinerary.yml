@@ -36,8 +36,10 @@ steps:                           # one entry per activity instance; the steps ma
     activity: ACTIVITY           # an identifier of the activity registry
     inputs:                      # one entry per input of the activity
       - type: PRODUCT-TYPE       # an identifier of the product-type registry
-        ref: RECORD-OR-STEP      # a record identifier, the identifier of the step that produces the input, or a pointer for a `source`
-        as_of: REVISION          # optional; the revision of the repository at which the step read the record; omit to read the record in its present state
+        step: STEP               # either this field, `record` or `source`; the step of this itinerary that produces the input
+        record: {id: RECORD.ID}   # either this field, `step` or `source`; the record that holds the input, or the unit of a record
+        source: "SOURCE"         # either this field, `step` or `record`; for a type held outside the records, such as a `source`
+        as_of: REVISION          # optional, with `record`; the revision of the repository at which the step read the record; omit to read the record in its present state
     output:
       type: PRODUCT-TYPE
       ref: RECORD                # the record that holds the product; omit until that record exists

@@ -97,7 +97,7 @@ def test_a_recorded_revision_that_raises_no_version_is_reported() -> None:
     step = {
         "id": "revise",
         "activity": "question-revision",
-        "inputs": [{"type": "question", "ref": "quest.a.q", "as_of": "abc123"}],
+        "inputs": [{"type": "question", "record": {"id": "quest.a.q"}, "as_of": "abc123"}],
         "output": {"type": "question", "ref": "quest.a.q"},
         "norm": {"test": "norm.question-revision", "verdict": "pending"},
     }

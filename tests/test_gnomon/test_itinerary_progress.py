@@ -25,7 +25,14 @@ def _step(
     step: dict[str, Any] = {
         "id": identifier,
         "activity": f"activity-{identifier}",
-        "inputs": [{"ref": reference} for reference in inputs or []],
+        "inputs": [
+            (
+                {"step": reference.rsplit(".", 1)[1]}
+                if reference.startswith("itin.")
+                else {"record": {"id": reference}}
+            )
+            for reference in inputs or []
+        ],
         "norm": {"verdict": verdict},
     }
     if output is not None:

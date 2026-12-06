@@ -9,7 +9,7 @@ steps:
     activity: problematization
     inputs:
       - type: source
-        ref: "liu2022: https://proceedings.neurips.cc/paper_files/paper/2022/hash/dfc310e81992d2e4cedc09ac47eff13e-Abstract-Conference.html"
+        source: "liu2022: https://proceedings.neurips.cc/paper_files/paper/2022/hash/dfc310e81992d2e4cedc09ac47eff13e-Abstract-Conference.html"
     output:
       type: problem
       ref: prob.grokking.delayed-generalization
@@ -25,7 +25,7 @@ steps:
     activity: question-formulation
     inputs:
       - type: problem
-        ref: itin.grokking.explain-delay.pose
+        step: pose
     output:
       type: question-schema       # the schema was raised to the question quest.grokking.explain-delay, so no record holds it now
     norm:
@@ -41,7 +41,7 @@ steps:
     activity: subject-identification
     inputs:
       - type: question-schema
-        ref: itin.grokking.explain-delay.formulate
+        step: formulate
     output:
       type: identified-subject
       ref: phen.grokking.delayed-generalization
@@ -58,11 +58,11 @@ steps:
     activity: delimitation
     inputs:
       - type: question
-        ref: quest.grokking.explain-delay
+        record: {id: quest.grokking.explain-delay}
       - type: identified-subject
-        ref: itin.grokking.explain-delay.identify
+        step: identify
       - type: admitted-laws
-        ref: itin.grokking.explain-delay.admit
+        step: admit
     output:
       type: target-specification
       ref: system.delayed-generalization-networks
@@ -77,7 +77,7 @@ steps:
     activity: background-appraisal
     inputs:
       - type: source
-        ref: "the definition of the class of trained networks"
+        source: "the definition of the class of trained networks"
     output:
       type: admitted-laws
       ref: bg.delayed-generalization-networks.training-specification
@@ -94,7 +94,7 @@ steps:
     activity: abduction
     inputs:
       - type: phenomenon
-        ref: phen.grokking.delayed-generalization
+        record: {id: phen.grokking.delayed-generalization}
     output:
       type: target-claim
       ref: ans.grokking.slow-structured-representation
@@ -111,7 +111,7 @@ steps:
     activity: derivation
     inputs:
       - type: model
-        ref: mod.grokking.effective-representation
+        record: {id: mod.grokking.effective-representation}
     output:
       type: consequence
       ref: mod.grokking.effective-representation
@@ -127,9 +127,9 @@ steps:
     activity: admissibility-check
     inputs:
       - type: target-claim
-        ref: itin.grokking.explain-delay.propose
+        step: propose
       - type: question
-        ref: quest.grokking.explain-delay
+        record: {id: quest.grokking.explain-delay}
     output:
       type: verdict
       ref: assess.grokking.slow-structured-representation
@@ -144,11 +144,11 @@ steps:
     activity: testing
     inputs:
       - type: target-claim
-        ref: itin.grokking.explain-delay.propose
+        step: propose
       - type: consequence
-        ref: itin.grokking.explain-delay.derive
+        step: derive
       - type: data
-        ref: phen.grokking.delayed-generalization
+        record: {id: phen.grokking.delayed-generalization}
     output:
       type: verdict
       ref: assess.grokking.slow-structured-representation

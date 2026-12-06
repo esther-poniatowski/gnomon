@@ -25,7 +25,7 @@ from .graph_records import (
     record_target,
     status_axis,
 )
-from .itineraries import activities
+from .itineraries import activities, input_reference
 
 Records = Mapping[str, Mapping[str, Any]]
 
@@ -125,7 +125,7 @@ def inquiry_graph(
     _add_inquiry_relations(records, add_record, add_edge)
 
     step_outputs: dict[str, tuple[str, str]] = {}
-    steps: list[tuple[str, Mapping[str, Any]]] = []
+    steps: list[tuple[str, str, Mapping[str, Any]]] = []
     for itinerary_id, itinerary in sorted(records.items()):
         if itinerary.get("type") != "itinerary":
             continue
@@ -142,9 +142,9 @@ def inquiry_graph(
             output_ref = str(output.get("ref") or f"product:{activity_id}")
             output_type = str(output.get("type") or "product")
             step_outputs[activity_id] = (output_ref, output_type)
-            steps.append((activity_id, step))
+            steps.append((f"{itinerary_id}.", activity_id, step))
 
-    for activity_id, step in steps:
+    for own, activity_id, step in steps:
         activity = str(step.get("activity") or "unspecified-activity")
         activity_type = activity_types.get(activity)
         output_id, output_type = step_outputs[activity_id]
@@ -171,7 +171,7 @@ def inquiry_graph(
             if not isinstance(item, Mapping):
                 continue
             product_type = str(item.get("type") or "product")
-            reference = str(item.get("ref") or "")
+            reference = input_reference(item, own)
             input_id = _input_node(
                 activity_id,
                 index,

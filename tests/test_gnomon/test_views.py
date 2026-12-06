@@ -195,7 +195,7 @@ def test_the_inquiry_graph_connects_products_through_typed_activities() -> None:
                 {
                     "id": "pose",
                     "activity": "problematization",
-                    "inputs": [{"type": "source", "ref": "paper:readout"}],
+                    "inputs": [{"type": "source", "source": "paper:readout"}],
                     "output": {
                         "type": "problem",
                         "ref": "prob.geometry.readout",
@@ -209,7 +209,7 @@ def test_the_inquiry_graph_connects_products_through_typed_activities() -> None:
                     "inputs": [
                         {
                             "type": "problem",
-                            "ref": "itin.geometry.readout.pose",
+                            "step": "pose",
                         }
                     ],
                     "output": {
@@ -382,7 +382,7 @@ def test_the_inquiry_graph_reuses_a_source_and_keeps_each_unrecorded_output() ->
                 {
                     "id": name,
                     "activity": "question-formulation",
-                    "inputs": [{"type": "source", "ref": "paper:a"}],
+                    "inputs": [{"type": "source", "source": "paper:a"}],
                     "output": {"type": "question-schema"},
                     "norm": {"verdict": "pending"},
                 }
@@ -1134,7 +1134,7 @@ def test_the_progress_of_an_itinerary_preserves_dependencies_and_marks_impeachme
                 {
                     "id": "late",
                     "activity": "testing",
-                    "inputs": [{"ref": "itin.a.b.early"}],
+                    "inputs": [{"step": "early"}],
                     "output": {"ref": "assess.a"},
                     "norm": {"verdict": "pending"},
                 },

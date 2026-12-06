@@ -160,7 +160,7 @@ def test_impeachment_and_pending_verdicts_propagate_along_an_itinerary() -> None
             },
             {
                 "id": "derive",
-                "inputs": [{"ref": "bg.a.b"}],
+                "inputs": [{"record": {"id": "bg.a.b"}}],
                 "output": {"ref": "ans.a.b"},
                 "norm": {"verdict": "pass"},
             },
@@ -172,7 +172,7 @@ def test_impeachment_and_pending_verdicts_propagate_along_an_itinerary() -> None
             },
             {
                 "id": "test",
-                "inputs": [{"ref": "itin.a.b.guess"}],
+                "inputs": [{"step": "guess"}],
                 "output": {"ref": "assess.a.c"},
                 "norm": {"verdict": "pending"},
             },

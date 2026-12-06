@@ -41,7 +41,7 @@ from .activity_consequences import (
     activity_consequences,
 )
 from .findings import Entry, Finding, finding
-from .itineraries import Activity, activities, holds, product_types
+from .itineraries import Activity, activities, holds, input_reference, product_types
 from .propagation import Revision, revisions
 
 #: The registry of the conditions of answerability.
@@ -210,9 +210,10 @@ def derived(question: Mapping[str, Any], condition: str, records: Records) -> Co
     return None
 
 
-def _inputs_of(step: Mapping[str, Any]) -> list[str]:
-    """Return the references that the inputs of a step name."""
-    return [str(i.get("ref")) for i in step.get("inputs") or [] if isinstance(i, Mapping)]
+def _inputs_of(step: Mapping[str, Any], own: str) -> list[str]:
+    """Return what the inputs of a step name: a step of the itinerary in full, after ``own``, the
+    identifier of a record, or a source."""
+    return [input_reference(i, own) for i in step.get("inputs") or [] if isinstance(i, Mapping)]
 
 
 def _output_of(step: Mapping[str, Any]) -> str:
@@ -247,7 +248,7 @@ def _spread(
                 continue
             upstream = any(
                 r in marked or r in products or (r.startswith(own) and r[len(own) :] in reached)
-                for r in _inputs_of(step)
+                for r in _inputs_of(step, own)
             )
             if (step.get("norm") or {}).get("verdict") in verdicts or upstream:
                 reached.add(name)

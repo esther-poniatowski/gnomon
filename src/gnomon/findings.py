@@ -129,7 +129,8 @@ ITINERARY_INPUT_WITHOUT_PRODUCER = _rule(
     "An input of a type that no record holds names no step.",
 )
 ITINERARY_UNRESOLVED_INPUT = _rule(
-    "itinerary/unresolved-input", "An input names neither a step nor a record."
+    "itinerary/unresolved-input",
+    "An input of a type that a record holds names a source instead of a step or a record.",
 )
 ITINERARY_MISTYPED_RECORD_INPUT = _rule(
     "itinerary/mistyped-record-input",

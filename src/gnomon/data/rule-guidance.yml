@@ -18,10 +18,10 @@ rules:
     repair_condition: A step input names a producing step whose output type equals the declared input type.
     documentation_target: docs/epistemology/processes/activities/epistemic-activities.md#^itinerary-check
   itinerary/input-without-producer:
-    repair_condition: An input type held by no record names, in full, a step that produces that type.
+    repair_condition: An input type held by no record names, under `step`, a step that produces that type.
     documentation_target: docs/specification/itinerary.md
   itinerary/unresolved-input:
-    repair_condition: Each input reference names an existing record or the full identifier of an existing step.
+    repair_condition: An input of a type that a record holds names the record under `record`, or the step that produces it under `step`.
     documentation_target: docs/specification/itinerary.md
   itinerary/mistyped-record-input:
     repair_condition: A record input holds the declared product type in the state read by the step.

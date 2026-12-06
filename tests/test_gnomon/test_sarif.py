@@ -240,7 +240,7 @@ RECORDS: dict[str, dict[str, Any]] = {
             {
                 "id": "derive",
                 "activity": "derivation",
-                "inputs": [{"type": "model", "ref": "mod.demo"}],
+                "inputs": [{"type": "model", "record": {"id": "mod.demo"}}],
                 "output": {"type": "consequence"},
                 "norm": {"test": "norm.derivation", "verdict": "pending"},
                 "rationale": {"serves": "prob.demo"},

@@ -566,9 +566,11 @@ Looks up each field of each record by its path, with its title, its description 
 | `steps[].branch.otherwise` | Otherwise | the step taken when the condition fails, which produces the same output type | [Steps: branch](../specification/itinerary.md) |
 | `steps[].derivation` | derivation | The identifier of the derivation record that holds the reasoning of the step, below the grain of its product; required once a step of the activity derivation passes its norm. | [Steps: derivation](../specification/itinerary.md) |
 | `steps[].id` | id | a name unique within the itinerary, by which a later step refers to the output of this one | [Steps: id](../specification/itinerary.md) |
-| `steps[].inputs` | inputs | per input, its product type and a reference: a record identifier, the full identifier of the step that produces the input, or a pointer for a `source` | [Steps: inputs](../specification/itinerary.md) |
+| `steps[].inputs` | inputs | per input, its product type and what supplies it, in exactly one of three fields: the step of this itinerary that produces it, the record that holds it, or a source in words | [Steps: inputs](../specification/itinerary.md) |
 | `steps[].inputs[].as_of` | As of | the revision of the repository at which the step read the record | [Steps: inputs](../specification/itinerary.md) |
-| `steps[].inputs[].ref` | Ref | a record identifier, the identifier of the step that produces the input, or a pointer for a `source` | [Steps: inputs](../specification/itinerary.md) |
+| `steps[].inputs[].record` | Record | the record that holds the input, or the unit of a record, named by its logical target | [Steps: inputs](../specification/itinerary.md) |
+| `steps[].inputs[].source` | Source | the source outside the records that supplies the input, in words, with its pointer | [Steps: inputs](../specification/itinerary.md) |
+| `steps[].inputs[].step` | Step | the step of this itinerary that produces the input | [Steps: inputs](../specification/itinerary.md) |
 | `steps[].inputs[].type` | Type | an identifier of the product-type registry | [Steps: inputs](../specification/itinerary.md) |
 | `steps[].iterate` | iterate | the criterion that ends the repetition of a step that takes its own output type as input | [Steps: iterate](../specification/itinerary.md) |
 | `steps[].iterate.until` | Until | the criterion that ends the repetition | [Steps: iterate](../specification/itinerary.md) |

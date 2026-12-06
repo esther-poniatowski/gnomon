@@ -129,7 +129,7 @@ steps:
     activity: problematization
     inputs:
       - type: source
-        ref: "Landau and Lifshitz, Mechanics, section 11, problem 1"
+        source: "Landau and Lifshitz, Mechanics, section 11, problem 1"
     output:
       type: problem
       ref: prob.pendulum.period-growth
@@ -212,7 +212,7 @@ Reopen the itinerary form and append the step `formulate`. Its output is the typ
     activity: question-formulation
     inputs:
       - type: problem
-        ref: itin.pendulum.explain-growth.pose
+        step: pose
     output:
       type: question-schema
     norm:
@@ -311,14 +311,14 @@ Reopen the question form and make its two subject slots name these records, in p
   phenomenon: phen.pendulum.period-growth
 ```
 
-Append the step `identify` through the itinerary form, with the input `itin.pendulum.explain-growth.formulate`, the output type `identified-subject` and the reference `phen.pendulum.period-growth`:
+Append the step `identify` through the itinerary form, with the input produced by the step `formulate`, the output type `identified-subject` and the reference `phen.pendulum.period-growth`:
 
 ```yaml
   - id: identify
     activity: subject-identification
     inputs:
       - type: question-schema
-        ref: itin.pendulum.explain-growth.formulate
+        step: formulate
     output:
       type: identified-subject
       ref: phen.pendulum.period-growth
@@ -406,7 +406,7 @@ Append the step `propose` through the itinerary form. It instantiates the activi
     activity: abduction
     inputs:
       - type: phenomenon
-        ref: phen.pendulum.period-growth
+        record: {id: phen.pendulum.period-growth}
     output:
       type: target-claim
       ref: ans.pendulum.weak-restoring-torque

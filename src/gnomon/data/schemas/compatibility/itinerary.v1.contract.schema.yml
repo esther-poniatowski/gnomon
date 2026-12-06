@@ -44,15 +44,17 @@ properties:
             propertyNames:
               enum:
               - type
-              - ref
+              - step
+              - record
+              - source
               - as_of
             properties:
               type:
                 examples:
                 - PRODUCT-TYPE
-              ref:
-                examples:
-                - RECORD-OR-STEP
+              step: {}
+              record: {}
+              source: {}
               as_of:
                 examples:
                 - REVISION

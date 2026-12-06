@@ -228,6 +228,8 @@ properties:
     # The property whose value keys each entry in the locus of a finding.
     x-entry-key: id
     items:
+      # The identifier of each item, a unit of the record that a logical target names.
+      x-identifier: id
       type: object
       properties:
         id:
@@ -258,6 +260,21 @@ properties:
           - 'null'
           items:
             type: object
+            # What supplies an input is named in exactly one of three forms, so that each owner
+            # checks one form: a step of the itinerary, a record by its logical target, or a source.
+            oneOf:
+            - required: [step]
+              properties:
+                step:
+                  type: string
+            - required: [record]
+              properties:
+                record:
+                  type: object
+            - required: [source]
+              properties:
+                source:
+                  type: string
             properties:
               type:
                 type:
@@ -268,34 +285,91 @@ properties:
                 x-comment: an identifier of the product-type registry
                 title: Type
                 description: an identifier of the product-type registry
-              ref:
+              step:
+                x-units: [steps]
                 type:
                 - string
                 - 'null'
-                x-template: RECORD-OR-STEP
+                x-template: STEP
                 x-kind: label
-                x-comment: a record identifier, the identifier of the step that produces the input, or
-                  a pointer for a `source`
-                title: Ref
-                description: a record identifier, the identifier of the step that produces the input,
-                  or a pointer for a `source`
+                x-comment: either this field, `record` or `source`; the step of this itinerary that produces
+                  the input
+                title: Step
+                description: the step of this itinerary that produces the input
+                examples:
+                - '`propose`'
+              record:
+                anyOf:
+                - type: 'null'
+                - $ref: '#/$defs/record-target'
+                # The records that hold a product type, at each version that Gnomon reads, since the
+                # check reads the state of the record.
+                x-target-contract:
+                - gnomon:answer@1
+                - gnomon:answer@2
+                - gnomon:answer@3
+                - gnomon:assessment@1
+                - gnomon:assessment@2
+                - gnomon:background@1
+                - gnomon:background@2
+                - gnomon:binding@1
+                - gnomon:binding@2
+                - gnomon:concept@1
+                - gnomon:concept@2
+                - gnomon:design@1
+                - gnomon:design@2
+                - gnomon:key@1
+                - gnomon:key@2
+                - gnomon:model@1
+                - gnomon:model@2
+                - gnomon:model@3
+                - gnomon:phenomenon@1
+                - gnomon:phenomenon@2
+                - gnomon:problem@1
+                - gnomon:problem@2
+                - gnomon:problem@3
+                - gnomon:question@1
+                - gnomon:question@2
+                - gnomon:question@3
+                - gnomon:target-system@1
+                - gnomon:target-system@2
+                x-template: '{id: RECORD.ID}'
+                x-comment: either this field, `step` or `source`; the record that holds the input, or the
+                  unit of a record
+                title: Record
+                description: the record that holds the input, or the unit of a record, named by its logical
+                  target
+                examples:
+                - '`{id: quest.grokking.explain-delay}`'
+              source:
+                type:
+                - string
+                - 'null'
+                x-template: '"SOURCE"'
+                x-kind: markdown-line
+                x-comment: either this field, `step` or `record`; for a type held outside the records, such as
+                  a `source`
+                title: Source
+                description: the source outside the records that supplies the input, in words, with its
+                  pointer
+                examples:
+                - 'liu2022: https://proceedings.neurips.cc/paper_files/paper/2022'
               as_of:
                 type:
                 - string
                 - 'null'
                 x-template: REVISION
                 x-kind: label
-                x-comment: optional; the revision of the repository at which the step read the record;
-                  omit to read the record in its present state
+                x-comment: optional, with `record`; the revision of the repository at which the step read the
+                  record; omit to read the record in its present state
                 title: As of
                 description: the revision of the repository at which the step read the record
           x-comment: one entry per input of the activity
           title: inputs
-          description: 'per input, its product type and a reference: a record identifier, the full identifier
-            of the step that produces the input, or a pointer for a `source`'
+          description: 'per input, its product type and what supplies it, in exactly one of three fields:
+            the step of this itinerary that produces it, the record that holds it, or a source in words'
           examples:
-          - a `target-claim` produced by the step `itin.grokking.explain-delay.propose`; the `data` of
-            a phenomenon record
+          - a `target-claim` produced by the step `propose`; the `data` of a phenomenon record
         output:
           type:
           - object

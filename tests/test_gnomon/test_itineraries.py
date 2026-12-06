@@ -14,6 +14,7 @@ from typing import Any
 
 import pytest
 import yaml
+from anagraphe_read import print_field_path
 
 from gnomon.findings import texts
 from gnomon.itineraries import (
@@ -23,7 +24,9 @@ from gnomon.itineraries import (
     malformed_registry,
     product_types,
     record_types,
+    type_holders,
 )
+from gnomon.schemas import contract_violations, published_contracts
 
 from .paths import EXAMPLES, ROOT
 
@@ -210,7 +213,7 @@ ITINERARY: dict[str, Any] = {
         {
             "id": "pose",
             "activity": "problematization",
-            "inputs": [{"type": "source", "ref": "doi:10.1000/anomaly"}],
+            "inputs": [{"type": "source", "source": "doi:10.1000/anomaly"}],
             "output": {"type": "problem", "ref": "prob.geometry"},
             "norm": {
                 "test": "norm.problematization",
@@ -223,7 +226,7 @@ ITINERARY: dict[str, Any] = {
         {
             "id": "derive",
             "activity": "derivation",
-            "inputs": [{"type": "model", "ref": "mod.kernel"}],
+            "inputs": [{"type": "model", "record": {"id": "mod.kernel"}}],
             "output": {"type": "consequence"},
             "norm": {"test": "norm.derivation", "verdict": "pending"},
             "mode": "deductive",
@@ -232,8 +235,8 @@ ITINERARY: dict[str, Any] = {
             "id": "design",
             "activity": "experimental-design",
             "inputs": [
-                {"type": "question", "ref": "quest.geometry"},
-                {"type": "model", "ref": "mod.kernel"},
+                {"type": "question", "record": {"id": "quest.geometry"}},
+                {"type": "model", "record": {"id": "mod.kernel"}},
             ],
             "output": {"type": "design"},
             "norm": {"test": "norm.experimental-design", "verdict": "pending"},
@@ -241,7 +244,7 @@ ITINERARY: dict[str, Any] = {
         {
             "id": "observe",
             "activity": "observation",
-            "inputs": [{"type": "design", "ref": "itin.geometry.route.design"}],
+            "inputs": [{"type": "design", "step": "design"}],
             "output": {"type": "data"},
             "norm": {"test": "norm.observation", "verdict": "pending"},
         },
@@ -279,7 +282,7 @@ def test_an_unregistered_activity_is_reported() -> None:
 
 
 def test_input_types_that_do_not_fill_the_activity_are_reported() -> None:
-    itinerary = planted(derive={"inputs": [{"type": "data", "ref": "phen.readout"}]})
+    itinerary = planted(derive={"inputs": [{"type": "data", "record": {"id": "phen.readout"}}]})
     assert texts(itinerary_problems(served(itinerary), RECORDS)) == [
         "steps.derive: derivation takes one input of admitted-laws or model or target-claim, and"
         " the step gives 0",
@@ -291,7 +294,10 @@ def test_a_slot_taking_several_inputs_counts_them() -> None:
     step: dict[str, Any] = {
         "id": "select",
         "activity": "model-selection",
-        "inputs": [{"type": "model", "ref": "mod.kernel"}, {"type": "data", "ref": "phen.readout"}],
+        "inputs": [
+            {"type": "model", "record": {"id": "mod.kernel"}},
+            {"type": "data", "record": {"id": "phen.readout"}},
+        ],
         "output": {"type": "ranking"},
         "norm": {"test": "norm.model-selection", "verdict": "pending"},
     }
@@ -300,9 +306,9 @@ def test_a_slot_taking_several_inputs_counts_them() -> None:
     assert texts(itinerary_problems(served(itinerary), RECORDS)) == [
         "steps.select: model-selection takes 2 or more inputs of model, and the step gives 1"
     ]
-    step["inputs"].append({"type": "model", "ref": "itin.geometry.route.derive"})
+    step["inputs"].append({"type": "model", "step": "derive"})
     assert texts(itinerary_problems(served(itinerary), RECORDS)) == [
-        "steps.select: the step itin.geometry.route.derive produces consequence, not model"
+        "steps.select: the step derive produces consequence, not model"
     ]
 
 
@@ -312,16 +318,26 @@ def test_an_output_type_other_than_the_activity_output_is_reported() -> None:
     ) == ["steps.derive: derivation produces consequence, and the step states verdict"]
 
 
-def test_an_input_reference_of_the_wrong_kind_or_to_nothing_is_reported() -> None:
-    wrong = planted(derive={"inputs": [{"type": "model", "ref": "phen.readout"}]})
+def test_an_input_of_the_wrong_kind_or_in_the_wrong_form_is_reported() -> None:
+    """A record or a step that does not exist is left to Anagraphe, which checks the logical
+    target and the units of `x-units`; a source given for a type that a record holds is not."""
+    wrong = planted(derive={"inputs": [{"type": "model", "record": {"id": "phen.readout"}}]})
     assert texts(itinerary_problems(served(wrong), RECORDS)) == [
         "steps.derive: phen.readout holds data or phenomenon, not model"
     ]
-    absent = planted(derive={"inputs": [{"type": "model", "ref": "mod.missing"}]})
-    assert texts(itinerary_problems(served(absent), RECORDS)) == [
-        "steps.derive: mod.missing is neither a step nor a record"
+    absent = planted(derive={"inputs": [{"type": "model", "record": {"id": "mod.missing"}}]})
+    assert not itinerary_problems(served(absent), RECORDS)
+    unknown = planted(derive={"inputs": [{"type": "model", "step": "missing"}]})
+    assert not itinerary_problems(served(unknown), RECORDS)
+    prose = planted(derive={"inputs": [{"type": "model", "source": "a kernel model"}]})
+    assert [(f.rule.id, f.text) for f in itinerary_problems(served(prose), RECORDS)] == [
+        (
+            "itinerary/unresolved-input",
+            "steps.derive: a record holds a model, so its input names a step or a record, not a"
+            " source",
+        )
     ]
-    answer = planted(derive={"inputs": [{"type": "model", "ref": "ans.kernel"}]})
+    answer = planted(derive={"inputs": [{"type": "model", "record": {"id": "ans.kernel"}}]})
     assert texts(itinerary_problems(served(answer), RECORDS)) == [
         "steps.derive: ans.kernel holds target-claim, not model"
     ]
@@ -336,7 +352,9 @@ def unrecorded_design() -> dict[str, Any]:
 
 
 def test_a_type_that_no_record_holds_is_reached_only_through_a_step() -> None:
-    itinerary = planted(observe={"inputs": [{"type": "design", "ref": "quest.geometry"}]})
+    itinerary = planted(
+        observe={"inputs": [{"type": "design", "record": {"id": "quest.geometry"}}]}
+    )
     assert texts(itinerary_problems(served(itinerary), RECORDS, types=unrecorded_design())) == [
         "steps.observe: no record holds a design, so its input names a step, and quest.geometry is"
         " none"
@@ -380,9 +398,9 @@ def test_a_cycle_among_the_steps_is_reported() -> None:
     itinerary = planted(
         design={
             "inputs": [
-                {"type": "question", "ref": "quest.geometry"},
-                {"type": "model", "ref": "mod.kernel"},
-                {"type": "data", "ref": "itin.geometry.route.observe"},
+                {"type": "question", "record": {"id": "quest.geometry"}},
+                {"type": "model", "record": {"id": "mod.kernel"}},
+                {"type": "data", "step": "observe"},
             ]
         }
     )
@@ -422,7 +440,7 @@ def test_the_type_of_a_record_follows_from_its_state() -> None:
             {
                 "id": "select",
                 "activity": "question-decomposition",
-                "inputs": [{"type": "question", "ref": "quest.schema"}],
+                "inputs": [{"type": "question", "record": {"id": "quest.schema"}}],
                 "output": {"type": "question"},
                 "norm": {"test": "norm.question-decomposition", "verdict": "pending"},
             },
@@ -430,8 +448,8 @@ def test_the_type_of_a_record_follows_from_its_state() -> None:
                 "id": "predict",
                 "activity": "model-prediction",
                 "inputs": [
-                    {"type": "model", "ref": "mod.a"},
-                    {"type": "target-specification", "ref": "system.a"},
+                    {"type": "model", "record": {"id": "mod.a"}},
+                    {"type": "target-specification", "record": {"id": "system.a"}},
                 ],
                 "output": {"type": "consequence"},
                 "norm": {"test": "norm.model-prediction", "verdict": "pending"},
@@ -440,9 +458,9 @@ def test_the_type_of_a_record_follows_from_its_state() -> None:
                 "id": "judge",
                 "activity": "testing",
                 "inputs": [
-                    {"type": "target-claim", "ref": "ans.a"},
-                    {"type": "consequence", "ref": "itin.a.route.predict"},
-                    {"type": "data", "ref": "phen.none"},
+                    {"type": "target-claim", "record": {"id": "ans.a"}},
+                    {"type": "consequence", "step": "predict"},
+                    {"type": "data", "record": {"id": "phen.none"}},
                 ],
                 "output": {"type": "verdict"},
                 "norm": {"test": "norm.testing", "verdict": "pending"},
@@ -453,14 +471,13 @@ def test_the_type_of_a_record_follows_from_its_state() -> None:
         "steps.select: quest.schema holds question-schema, not question",
         "steps.predict: system.a holds identified-subject, not target-specification",
         "steps.judge: ans.a is entertained, and testing takes a target-claim held as hypothesized",
-        "steps.judge: phen.none is neither a step nor a record",
     ]
     records["quest.schema"]["subject"]["phenomenon"] = "phen.b"
     records["system.a"]["commitment"] = "specified"
     records["ans.a"]["status"] = "hypothesized"
-    itinerary["steps"][2]["inputs"][2]["ref"] = "itin.a.route.predict"
+    itinerary["steps"][2]["inputs"][2] = {"type": "data", "step": "predict"}
     assert texts(itinerary_problems(served(itinerary), records)) == [
-        "steps.judge: the step itin.a.route.predict produces consequence, not data"
+        "steps.judge: the step predict produces consequence, not data"
     ]
 
 
@@ -474,7 +491,7 @@ def test_an_attitude_restricts_an_answer_only() -> None:
         "phen.a": {"type": "phenomenon"},
     }
 
-    def step(activity: str, inputs: list[dict[str, str]], output: dict[str, str]) -> dict[str, Any]:
+    def step(activity: str, inputs: list[dict[str, Any]], output: dict[str, str]) -> dict[str, Any]:
         return {
             "addresses": "prob.a",
             "steps": [
@@ -488,15 +505,17 @@ def test_an_attitude_restricts_an_answer_only() -> None:
             ],
         }
 
-    on_model = step("critique", [{"type": "model", "ref": "mod.a"}], {"type": "verdict"})
+    on_model = step("critique", [{"type": "model", "record": {"id": "mod.a"}}], {"type": "verdict"})
     assert texts(itinerary_problems(served(on_model), records)) == []
-    on_answer = step("critique", [{"type": "target-claim", "ref": "ans.a"}], {"type": "verdict"})
+    on_answer = step(
+        "critique", [{"type": "target-claim", "record": {"id": "ans.a"}}], {"type": "verdict"}
+    )
     assert texts(itinerary_problems(served(on_answer), records)) == [
         "steps.act: ans.a is accepted, and critique takes a target-claim held as hypothesized"
     ]
     produced = step(
         "abduction",
-        [{"type": "phenomenon", "ref": "phen.a"}],
+        [{"type": "phenomenon", "record": {"id": "phen.a"}}],
         {"type": "target-claim", "ref": "ans.a"},
     )
     assert texts(itinerary_problems(served(produced), records)) == []
@@ -511,9 +530,12 @@ def test_an_explanation_may_run_on_the_target_description() -> None:
         "mod.a": {"type": "model"},
         "quest.a": {"type": "question", "request": "one", "subject": {"phenomenon": "phen.a"}},
     }
-    inputs = [{"type": "phenomenon", "ref": "phen.a"}, {"type": "question", "ref": "quest.a"}]
+    inputs = [
+        {"type": "phenomenon", "record": {"id": "phen.a"}},
+        {"type": "question", "record": {"id": "quest.a"}},
+    ]
 
-    def explain(given: list[dict[str, str]]) -> dict[str, Any]:
+    def explain(given: list[dict[str, Any]]) -> dict[str, Any]:
         return {
             "addresses": "prob.a",
             "steps": [
@@ -531,12 +553,16 @@ def test_an_explanation_may_run_on_the_target_description() -> None:
     assert (
         texts(
             itinerary_problems(
-                served(explain([*inputs, {"type": "model", "ref": "mod.a"}])), records
+                served(explain([*inputs, {"type": "model", "record": {"id": "mod.a"}}])), records
             )
         )
         == []
     )
-    twice = [*inputs, {"type": "model", "ref": "mod.a"}, {"type": "model", "ref": "mod.a"}]
+    twice = [
+        *inputs,
+        {"type": "model", "record": {"id": "mod.a"}},
+        {"type": "model", "record": {"id": "mod.a"}},
+    ]
     assert texts(itinerary_problems(served(explain(twice)), records)) == [
         "steps.explain: explanation takes at most one input of model, and the step gives 2"
     ]
@@ -569,7 +595,7 @@ def test_a_specified_record_still_holds_an_identified_subject() -> None:
 
 def test_a_step_is_referenced_by_its_full_identifier() -> None:
     """A reference names a step by the identifier of the itinerary followed by that of the step."""
-    short = planted(observe={"inputs": [{"type": "design", "ref": "design"}]})
+    short = planted(observe={"inputs": [{"type": "design", "source": "design"}]})
     assert texts(itinerary_problems(served(short), RECORDS, types=unrecorded_design())) == [
         "steps.observe: no record holds a design, so its input names a step, and design is none"
     ]
@@ -603,7 +629,7 @@ def test_an_input_named_as_of_a_revision_is_read_at_that_revision() -> None:
     """A step stays valid once its record is revised, since it names the state that it read."""
     then = {"type": "model"}
     itinerary = planted(
-        derive={"inputs": [{"type": "model", "ref": "mod.earlier", "as_of": "abc123"}]}
+        derive={"inputs": [{"type": "model", "record": {"id": "mod.earlier"}, "as_of": "abc123"}]}
     )
     revised = {**RECORDS, "mod.earlier": {"type": "answer"}}
     assert itinerary_problems(served(itinerary), revised, states=lambda ident, rev: then) == []
@@ -647,8 +673,8 @@ def test_a_well_formed_branch_passes() -> None:
             "id": "simulate",
             "activity": "simulation",
             "inputs": [
-                {"type": "model", "ref": "mod.kernel"},
-                {"type": "design", "ref": "itin.geometry.route.design"},
+                {"type": "model", "record": {"id": "mod.kernel"}},
+                {"type": "design", "step": "design"},
             ],
             "output": {"type": "consequence"},
             "rationale": {"serves": "prob.geometry"},
@@ -667,7 +693,7 @@ def test_a_change_of_knowledge_state_differs_from_the_status_before_it() -> None
     step = {
         "id": "accept",
         "activity": "belief-revision",
-        "inputs": [{"type": "verdict", "ref": "assess.kernel"}],
+        "inputs": [{"type": "verdict", "record": {"id": "assess.kernel"}}],
         "output": {"type": "knowledge-state-change", "ref": "ans.kernel", "before": "abc123"},
         "norm": {"test": "norm.belief-revision", "verdict": "pending"},
         "rationale": {"serves": "prob.geometry"},
@@ -680,3 +706,60 @@ def test_a_change_of_knowledge_state_differs_from_the_status_before_it() -> None
     assert texts(
         itinerary_problems(itinerary, records, states=lambda i, r: {"status": "accepted"})
     ) == ["steps.accept: the status of ans.kernel is accepted before and after the step"]
+
+
+def _input_errors(item: dict[str, Any]) -> list[str]:
+    """Return the contract errors of the worked itinerary once its first input is ``item``."""
+    record = yaml.safe_load(
+        (EXAMPLES / "grokking-delayed-generalization/itinerary.yml").read_text()
+    )
+    record["steps"][1]["inputs"] = [{"type": "problem", **item}]
+    return [
+        f"{print_field_path(v.path)}: {v.message}"
+        for v in contract_violations(record)
+        if v.path[:1] == ("steps",)
+    ]
+
+
+@pytest.mark.parametrize(
+    "item",
+    [
+        {"step": "pose"},
+        {"record": {"id": "prob.grokking.delayed-generalization"}, "as_of": "abc123"},
+        {"source": "liu2022: a pointer"},
+        {"step": "pose", "record": None, "source": None},
+    ],
+)
+def test_an_input_names_what_supplies_it_in_one_form(item: dict[str, Any]) -> None:
+    assert _input_errors(item) == []
+
+
+@pytest.mark.parametrize(
+    "item",
+    [
+        {},
+        {"step": "pose", "source": "liu2022"},
+        {"record": "prob.grokking.delayed-generalization"},
+        {"ref": "itin.grokking.explain-delay.pose"},
+    ],
+)
+def test_an_input_naming_no_supplier_or_several_breaks_the_contract(item: dict[str, Any]) -> None:
+    assert _input_errors(item), item
+
+
+def test_the_record_of_an_input_admits_every_version_of_each_kind_holding_a_product_type() -> None:
+    """Anagraphe checks the kind of the record named by an input; the contracts declared are those
+    of the record kinds that the registry of product types names, at every version that Gnomon
+    reads, since the check reads the state of the record."""
+    kinds = set().union(*type_holders(TYPES).values())
+    admitted = sorted(c for c in published_contracts() if c.split(":", 1)[1].split("@")[0] in kinds)
+    for kind in ("itinerary", "itinerary.v1", "itinerary.v2"):
+        folder = ROOT / "src/gnomon/data/schemas"
+        path = folder / f"{kind}.base.schema.yml"
+        path = path if path.exists() else folder / "compatibility" / path.name
+        schema = yaml.safe_load(path.read_text(encoding="utf-8"))
+        item = schema["properties"]["steps"]["items"]
+        fields = item["properties"]["inputs"]["items"]["properties"]
+        assert sorted(fields["record"]["x-target-contract"]) == admitted, kind
+        assert fields["step"]["x-units"] == ["steps"] and item["x-identifier"] == "id", kind
+        assert "ref" not in fields, kind

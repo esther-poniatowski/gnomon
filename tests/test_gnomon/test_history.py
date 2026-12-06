@@ -56,7 +56,7 @@ def test_a_revision_absent_from_a_shallow_clone_is_a_warning(tmp_path: Path) -> 
     step = {
         "id": "derive",
         "activity": "derivation",
-        "inputs": [{"type": "model", "ref": "mod.a.m", "as_of": first}],
+        "inputs": [{"type": "model", "record": {"id": "mod.a.m"}, "as_of": first}],
         "output": {"type": "model"},
         "norm": {"test": "norm.derivation", "verdict": "pending"},
     }
