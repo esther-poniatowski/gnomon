@@ -400,6 +400,21 @@ properties:
           description: The tests of the posit, each with its verdict.
           items:
             type: object
+            # What carries the test is named in exactly one of three forms, so that each owner
+            # checks one form: a move of the record, a record by its logical target, or a source.
+            oneOf:
+              - required: [move]
+                properties:
+                  move:
+                    type: string
+              - required: [record]
+                properties:
+                  record:
+                    type: object
+              - required: [source]
+                properties:
+                  source:
+                    type: string
             properties:
               kind:
                 type:
@@ -429,17 +444,43 @@ properties:
                 description: For a computation, whether the computation is certified or numerical.
                 examples:
                   - numerical
-              by:
+              move:
                 x-units: [moves]
                 type:
                   - string
                   - 'null'
-                x-template: '"MOVE, RECORD OR SOURCE"'
-                x-kind: markdown-line
-                title: By
-                description: The move, the record or the source that carries the test.
+                x-template: MOVE-NAME
+                x-kind: label
+                x-comment: either this field, `record` or `source`
+                title: Move
+                description: The move of the derivation that carries the test.
                 examples:
-                  - mod.grokking.effective-representation.generalization_link
+                  - slowest-dominates
+              record:
+                anyOf:
+                  - type: 'null'
+                  - $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+                    required: [id]
+                # The records that can carry a test. Gnomon reads no field of that record, so no
+                # version is pinned.
+                x-target-contract: ['gnomon:derivation', 'gnomon:model', 'gnomon:background', 'gnomon:itinerary']
+                x-template: '{id: RECORD.ID, unit: UNIT}'
+                x-comment: either this field, `move` or `source`; a record of any repository, or one of its units
+                title: Record
+                description: The record, or the unit of a record, that carries the test, named by its logical target.
+                examples:
+                  - {id: mod.grokking.effective-representation, unit: generalization_link}
+              source:
+                type:
+                  - string
+                  - 'null'
+                x-template: '"SOURCE"'
+                x-kind: markdown-line
+                x-comment: either this field, `move` or `record`
+                title: Source
+                description: The published source that carries the test, in words.
+                examples:
+                  - Liu et al., NeurIPS 2022, figure 4
   moves:
     type:
       - array

@@ -51,7 +51,9 @@ posits:                          # optional; one entry per premise introduced on
       - kind:                    # consistency (the neglected terms stay smaller than the terms kept) | limit (the consequence recovers a known result in a limit) | exact (a proof that the posited form or relation holds) | approximation (a bound on the distance to the exact object) | empirical (a comparison of the consequence with data) | computation (a computation, certified or numerical, of the posited object)
         verdict:                 # supports (the result of the test agrees with the posit) | refutes (the result contradicts the posit, which loses its support) | inconclusive (the result neither agrees with the posit nor contradicts it)
         standard:                # certified (a computation whose result is proved, such as interval arithmetic) | numerical (a computation with an error that no proof bounds); computation only
-        by: "MOVE, RECORD OR SOURCE"
+        move: MOVE-NAME          # either this field, `record` or `source`
+        record: {id: RECORD.ID, unit: UNIT}   # either this field, `move` or `source`; a record of any repository, or one of its units
+        source: "SOURCE"         # either this field, `move` or `record`
 
 moves:                           # one entry per move stated, in the order of the derivation
   - id: MOVE-NAME

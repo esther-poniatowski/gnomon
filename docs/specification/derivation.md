@@ -56,7 +56,9 @@ Three properties are read from other fields, so that no field restates them:
 | Posits: tests: kind | in each entry | `consistency` · `limit` · `exact` · `approximation` · `empirical` · `computation` | `empirical` |
 | Posits: tests: verdict | in each entry | `supports` · `refutes`; a test that refutes is the refutation of its posit | `supports` |
 | Posits: tests: standard | for a computation | `certified` · `numerical` | `numerical` |
-| Posits: tests: by | in each entry | the move, the record or the source that carries the test | `mod.grokking.effective-representation.generalization_link` |
+| Posits: tests: move | when a move of the derivation carries the test; exactly one of `move`, `record` and `source` | the identifier of the move | `slowest-dominates` |
+| Posits: tests: record | when another record carries the test; exactly one of `move`, `record` and `source` | the logical target of that record, or of one of its units: a derivation, a model, a background or an itinerary, in this repository or in another one | `{id: mod.grokking.effective-representation, unit: generalization_link}` |
+| Posits: tests: source | when a published source carries the test; exactly one of `move`, `record` and `source` | the source, in words | Liu et al., NeurIPS 2022, figure 4 |
 | Moves | always | one entry per move stated: every [non-routine move](../epistemology/objects/derivation/move.md#^non-routine), and each routine move that no segment bridges | — |
 | Moves: id | in each entry | a descriptive identifier | `slowest-dominates` |
 | Moves: kind | always, in each entry | one of the [atomic kinds of move](../epistemology/objects/derivation/move.md) | `take-limit` |
@@ -118,6 +120,7 @@ Three properties are read from other fields, so that no field restates them:
 The checks of a derivation read these fields as follows. This list is the one statement of the checks, and each rule carries the identifier that a finding reports: ^derivation-checks
 
 - every identifier named by a field that declares the key `x-units` names a unit of a list that the field admits; `anagraphe targets check` reports any other identifier as `unknown-unit-reference`, so Gnomon has no rule for it. Every dotted reference names a unit of a record of the workspace (`vocabulary/unknown-record`, `vocabulary/unknown-unit`); no two units share an identifier (`derivation/repeated-unit`);
+- each test of a posit names what carries it in exactly one of `move`, `record` and `source`, so that each form has one owner: Anagraphe checks the move by `x-units`, and the record by its logical target, whose contract `x-target-contract` restricts to a derivation, a model, a background or an itinerary. The contract of the record states the exclusivity, so a test that names none or several fails its contract;
 - a derivation that serves a record neither declares a root sought nor names the record served as the record of a consequence (`derivation/restated-fact`);
 - each interpretation pairs its item with an admitted kind, a unit of another record being an object or an expression (`derivation/unadmitted-pair`);
 - a warrant cites a structural or magnitude interpretation, an impasse a diagnostic one, and a consequence a variation one as its principle, and the grounds of each interpretation cite a reference of the type that its kind requires (`derivation/mistyped-ground`);
@@ -127,7 +130,7 @@ The checks of a derivation read these fields as follows. This list is the one st
 - each move of a segment takes only what the segment takes or what its moves yield (`derivation/broken-bridge`), and a segment applies a design of the kind `scheme` (`derivation/misapplied-scheme`);
 - the declared kernel lies on every route from the premises to each consequence of the root sought (`derivation/failed-kernel`);
 - each consequence is stated by an object that a move or a segment yields (`derivation/unreached-consequence`);
-- each move yields something that it does not take, and its outputs reach an outcome, a test of a posit or an interpretation cited by the record (`derivation/idle-move`);
+- each move yields something that it does not take, and its outputs reach an outcome, a test of a posit that names the move under `move`, or an interpretation cited by the record (`derivation/idle-move`);
 - each consequence of the root sought names its record, unless the derivation serves the law or the operation stating it (`derivation/unrecorded-consequence`), and a law named as the record of a consequence is marked derived (`derivation/underived-record`);
 - each slot is bound by a move, unless an impasse stops the route that the slot opens (`derivation/unbound-slot`);
 - each law marked derived names a derivation stating it as a consequence, or a published origin (`derivation/unrecorded-descent`), and a law whose descent a derivation records lists no units that it requires, since the derivation states its premises (`derivation/restated-premises`).

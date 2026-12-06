@@ -376,7 +376,9 @@ derivation:
   posits[].tests[].kind: specification/derivation.md
   posits[].tests[].verdict: specification/derivation.md
   posits[].tests[].standard: specification/derivation.md
-  posits[].tests[].by: specification/derivation.md
+  posits[].tests[].move: specification/derivation.md
+  posits[].tests[].record: specification/derivation.md
+  posits[].tests[].source: specification/derivation.md
   moves: specification/derivation.md
   moves[].id: specification/derivation.md
   moves[].kind: specification/derivation.md

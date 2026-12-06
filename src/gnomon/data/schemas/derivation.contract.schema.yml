@@ -297,7 +297,9 @@ properties:
               - kind
               - verdict
               - standard
-              - by
+              - move
+              - record
+              - source
             properties:
               kind:
                 description: 'What the test checks against the posit: the consistency of neglected terms,
@@ -332,8 +334,19 @@ properties:
                 - certified
                 - numerical
                 - null
-              by:
-                description: 'The move, the record or the source that carries the test.
+              move:
+                description: 'The move of the derivation that carries the test.
+
+
+                  [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/derivation.md).'
+              record:
+                description: 'The record, or the unit of a record, that carries the test, named by its
+                  logical target.
+
+
+                  [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/derivation.md).'
+              source:
+                description: 'The published source that carries the test, in words.
 
 
                   [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/derivation.md).'

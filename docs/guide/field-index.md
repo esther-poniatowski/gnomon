@@ -458,8 +458,10 @@ Looks up each field of each record by its path, with its title, its description 
 | `posits[].origin.ref` | Reference | The act, the source or the scheme from which the guess came. | [Posits: origin: ref](../specification/derivation.md) |
 | `posits[].statement` | Statement | The form or the relation assumed. | [Posits: statement](../specification/derivation.md) |
 | `posits[].tests` | Tests | The tests of the posit, each with its verdict. | [Posits: tests](../specification/derivation.md) |
-| `posits[].tests[].by` | By | The move, the record or the source that carries the test. | [Posits: tests: by](../specification/derivation.md) |
 | `posits[].tests[].kind` | Test | What the test checks against the posit: the consistency of neglected terms, a known limit, a proof, a bound, data, or a computation. | [Posits: tests: kind](../specification/derivation.md) |
+| `posits[].tests[].move` | Move | The move of the derivation that carries the test. | [Posits: tests: move](../specification/derivation.md) |
+| `posits[].tests[].record` | Record | The record, or the unit of a record, that carries the test, named by its logical target. | [Posits: tests: record](../specification/derivation.md) |
+| `posits[].tests[].source` | Source | The published source that carries the test, in words. | [Posits: tests: source](../specification/derivation.md) |
 | `posits[].tests[].standard` | Standard | For a computation, whether the computation is certified or numerical. | [Posits: tests: standard](../specification/derivation.md) |
 | `posits[].tests[].verdict` | Verdict | Whether the test supports or refutes the posit. | [Posits: tests: verdict](../specification/derivation.md) |
 | `refutations` | Refutations | The statements that the derivation falsifies by a counterexample. | [Refutations](../specification/derivation.md) |

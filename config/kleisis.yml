@@ -89,10 +89,11 @@ keywords:
   x-header: the comment lines that open the template of a record, at the root of its base schema
 
 dependencies:
-  # Anagraphe declares the keywords x-identifier and x-units that the schemas use, and publishes
-  # the contract of the migration plan that `gnomon migrate` writes, against which the tests check
-  # each plan. Its addressing schema defines the logical target of the field `link` of the graph
-  # views, which the registry maps as a resource.
+  # Anagraphe declares the keywords x-identifier, x-units and x-target-contract that the schemas
+  # use, and publishes the contract of the migration plan that `gnomon migrate` writes, against
+  # which the tests check each plan. Its addressing schema defines the logical target of the field
+  # `link` of the graph views and of the field `record` of a test of a posit, which the registry
+  # maps as a resource.
   - id: anagraphe
     source:
       kind: git

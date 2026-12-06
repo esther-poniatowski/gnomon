@@ -25,6 +25,7 @@ from gnomon.derivations import (
     unrecorded_descents,
 )
 from gnomon.findings import RULES
+from gnomon.schemas import record_errors
 
 ROOT = Path(__file__).resolve().parents[2]
 EXAMPLE = ROOT / "examples" / "grokking-delayed-generalization"
@@ -354,9 +355,61 @@ def test_a_move_carrying_a_test_of_a_posit_is_not_idle() -> None:
     record = worked()
     _detour(record)
     unit(record, "posits", "quality-tracks-slow-mode")["tests"] = [
-        {"kind": "consistency", "verdict": "supports", "by": "detour"}
+        {"kind": "consistency", "verdict": "supports", "move": "detour"}
     ]
     assert "derivation/idle-move" not in {f.rule.id for f in derivation_problems(record)}
+
+
+def _tested(record: dict[str, Any], carrier: dict[str, Any]) -> list[str]:
+    """Return the contract errors of the worked derivation once one test names its carrier."""
+    test = {"kind": "limit", "verdict": "supports", "move": None, "record": None, "source": None}
+    unit(record, "posits", "quality-tracks-slow-mode")["tests"] = [{**test, **carrier}]
+    return [error for error in record_errors(record) if error.startswith("posits")]
+
+
+@pytest.mark.parametrize(
+    "carrier",
+    [
+        {"move": "slowest-dominates"},
+        {"record": {"id": "mod.grokking.effective-representation", "unit": "generalization_link"}},
+        {"record": {"repository": "other-project", "id": "derivation.grokking.proof"}},
+        {"source": "Liu et al., NeurIPS 2022, figure 4"},
+    ],
+)
+def test_a_test_of_a_posit_names_its_carrier_in_one_form(carrier: dict[str, Any]) -> None:
+    assert _tested(worked(), carrier) == []
+
+
+@pytest.mark.parametrize(
+    "carrier",
+    [
+        {},
+        {"move": "slowest-dominates", "source": "Liu et al., NeurIPS 2022"},
+        {"record": "mod.grokking.effective-representation.generalization_link"},
+        {"record": {"unit": "generalization_link"}},
+    ],
+)
+def test_a_test_naming_no_carrier_or_several_breaks_the_contract(carrier: dict[str, Any]) -> None:
+    assert _tested(worked(), carrier), carrier
+
+
+def test_a_test_naming_no_carrier_is_reported_in_words() -> None:
+    assert _tested(worked(), {}) == [
+        "posits[0].tests[0]: sets none of them; the contract admits exactly one of move, record,"
+        " source, in its form"
+    ]
+
+
+def test_the_record_of_a_test_names_the_contracts_that_carry_a_test() -> None:
+    schema = yaml.safe_load(SCHEMA.read_text(encoding="utf-8"))
+    test = schema["properties"]["posits"]["items"]["properties"]["tests"]["items"]
+    assert test["properties"]["record"]["x-target-contract"] == [
+        "gnomon:derivation",
+        "gnomon:model",
+        "gnomon:background",
+        "gnomon:itinerary",
+    ]
+    assert "by" not in test["properties"]
 
 
 def test_a_move_without_a_warrant_is_a_gap(tmp_path: Path) -> None:

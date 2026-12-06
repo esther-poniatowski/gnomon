@@ -35,7 +35,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from anagraphe_read import print_field_path
+from anagraphe_read import ADDRESSING_ID, addressing_schema, print_field_path
 
 from .identifiers import RECORD_SEGMENTS, identifier_pattern
 from .relation_registry import relation_vocabularies
@@ -647,7 +647,8 @@ def contract_validator(contract_id: str) -> Any:
 @cache
 def _base_registry() -> Any:
     """Return the current and the retained base schemas as the resources of the references of a
-    contract, each registered as written, with the dialect that its key ``$schema`` names.
+    contract, each registered as written, with the dialect that its key ``$schema`` names, and the
+    addressing schema of Anagraphe, whose definition ``target`` types a logical target.
 
     The validator of a contract resolves its references in this registry, and so does
     ``elenchos.profile.entry_keys``, which reads ``x-entry-key`` in a referenced resource under any
@@ -656,8 +657,9 @@ def _base_registry() -> Any:
     # pylint: disable=import-outside-toplevel  # referencing loads only when a registry is used
     from referencing import Registry, Resource
 
+    resources = {**published_bases(), ADDRESSING_ID: addressing_schema()}
     return Registry().with_resources(
-        (uri, Resource.from_contents(base)) for uri, base in published_bases().items()
+        (uri, Resource.from_contents(base)) for uri, base in resources.items()
     )
 
 
@@ -765,11 +767,35 @@ def _missing(path: tuple[Any, ...], error: Any) -> Violation:
     return Violation(path, "required", f"the field {', '.join(missing)} is required")
 
 
+def _exclusive(path: tuple[Any, ...], error: Any) -> Violation:
+    """A mapping that sets none, or several, of the fields of which it must set exactly one."""
+    fields = [name for branch in error.validator_value for name in branch.get("required") or []]
+    held = error.instance if isinstance(error.instance, Mapping) else {}
+    named = [name for name in fields if held.get(name) is not None]
+    stated = f"sets {', '.join(named)}" if named else "sets none of them"
+    message = f"{stated}; the contract admits exactly one of {', '.join(fields)}, in its form"
+    return Violation(path, "oneOf", message)
+
+
+def _alternatives(path: tuple[Any, ...], error: Any) -> Violation:
+    """A value that no alternative of its field admits: a value that is no logical target, in a
+    field that names another record by its logical target."""
+    if not any("target" in str(branch.get("$ref", "")) for branch in error.validator_value):
+        return Violation(path, "anyOf", str(error.message))
+    message = (
+        f"holds {_found_type(error.instance)} that is no logical target of Anagraphe; a record is"
+        " named as {id: RECORD}, and a unit of a record as {id: RECORD, unit: UNIT}"
+    )
+    return Violation(path, "anyOf", message)
+
+
 #: The message of each kind of violation, keyed by the keyword of JSON Schema.
 READABLE: Mapping[str, Any] = {
     "enum": _unadmitted,
     "type": _mistyped,
     "required": _missing,
+    "oneOf": _exclusive,
+    "anyOf": _alternatives,
     "const": lambda path, error: Violation(path, "const", f"must be {error.validator_value}"),
     "pattern": lambda path, error: Violation(
         path, "pattern", f"{error.instance} does not have the required form"

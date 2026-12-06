@@ -630,9 +630,9 @@ def unbound_slots(record: Derivation) -> list[Finding]:
 
 def _targets(record: Derivation) -> set[str]:
     """Return the objects that an outcome or a cited interpretation concerns: the objects stating
-    consequences and counterexamples, the outputs of the moves carrying a test of a posit, and the
-    objects interpreted by the obstacle of an impasse, by the occasion of an orientation or by the
-    property that a warrant cites."""
+    consequences and counterexamples, the outputs of the moves that carry a test of a posit under
+    its field ``move``, and the objects interpreted by the obstacle of an impasse, by the occasion
+    of an orientation or by the property that a warrant cites."""
     interpreted = {ident: str(e.get("of")) for ident, e in by_id(record, "interpretations").items()}
     cited = {str(i.get("obstacle")) for _, i in entries(record, "impasses")}
     cited |= {str(o.get("occasion")) for _, o in entries(record, "orientations")}
@@ -641,7 +641,7 @@ def _targets(record: Derivation) -> set[str]:
     }
     found = {str(c.get("from")) for _, c in entries(record, "consequences") if c.get("from")}
     found |= {str(r.get("by")) for _, r in entries(record, "refutations") if r.get("by")}
-    tested = values_at(record, ("posits", "tests", "by"))
+    tested = values_at(record, ("posits", "tests", "move"))
     testing = {str(v) for _, v in tested if isinstance(v, str)}
     for move in testing & set(by_id(record, "moves")):
         found |= concerned(record, move)
