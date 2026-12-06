@@ -23,7 +23,7 @@ One registry in package data, `registries/relations.yml`, declares every relatio
 
 Each relation declares: ^relation-declaration
 
-- the record kinds that its source and its target may take;
+- the record kinds that its source and its target may take, except for a field that names its target by a logical target, whose base schema declares the admitted contracts under `x-target-contract`, which Anagraphe checks;
 - its arity, `binary` or `set`; a set relation is symmetric, holds of two or more members, and is written once, on one member;
 - whether it is symmetric and irreflexive;
 - its policy of cycles: forbidden, judged, or admitted, with the exemption of a declared co-definition, the graph whose cycles are searched as a whole, such as the graph of claims, and the end that depends on the other in that graph;

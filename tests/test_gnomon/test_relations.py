@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Any
 
 from gnomon.completeness import admitted_values, inadmissible_values
+from gnomon.relation_registry import load_relation_registry
 from gnomon.relations import (
     declared_paths,
     flagged_dependents,
@@ -68,6 +69,25 @@ def test_an_end_of_a_wrong_kind_and_a_relation_to_itself_are_reported() -> None:
     assert _rules(wrong, "ans.a.x") == ["relation/mistyped-end"]
     itself = _with("ans.a.x", {"relation": "supports", "target": "ans.a.x"})
     assert _rules(itself, "ans.a.x") == ["relation/self"]
+
+
+def test_the_kind_of_a_target_in_a_field_is_left_to_its_contract() -> None:
+    """A field that names its end by a logical target declares the admitted contracts, which
+    Anagraphe checks, so the registry states no kind for it and Gnomon reports none; the kind of an
+    entry still depends on its relation, and an identifier written as a string is no target."""
+    ground = {"id": "g", "record": {"id": "quest.a.q"}}
+    answer = {**RECORDS["ans.a.x"], "grounds": [ground]}
+    assert _rules({**RECORDS, "ans.a.x": answer}, "ans.a.x") == []
+    narrowed = _with("ans.a.x", {"relation": "supports", "target": {"id": "quest.a.q"}})
+    assert _rules(narrowed, "ans.a.x") == ["relation/mistyped-end"]
+    for kind, path in declared_paths():
+        node = load_base(kind)
+        for step in path.replace("[]", ".[]").split("."):
+            node = node["items"] if step == "[]" else node["properties"][step]
+        node = node.get("items", node) if "x-target-contract" not in node else node
+        declared = (load_relation_registry().get("fields") or {})[kind][path]
+        if "x-target-contract" in node:
+            assert "targets" not in declared, f"{kind}: {path}"
 
 
 def test_a_missing_or_an_unadmitted_attribute_is_reported() -> None:

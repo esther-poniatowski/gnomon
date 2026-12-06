@@ -238,6 +238,11 @@ def relation_findings(record: Mapping[str, Any], records: Records) -> list[Findi
     does not admit or lacks, an end or an attribute naming a record of a kind that the relation
     does not admit, and a relation of the record to itself.
 
+    The kind of an end is checked where Anagraphe cannot check it: an identifier written as a
+    string, which is no logical target, and the end of an entry, whose admitted kinds depend on its
+    relation. A field that names its end by a logical target declares its admitted contracts under
+    ``x-target-contract``, which Anagraphe checks, so the registry states no kind for it.
+
     >>> records = {"ans.a.x": {"type": "answer"}, "quest.a.q": {"type": "question"}}
     >>> answer = {"id": "ans.a.x", "type": "answer",
     ...           "relations": [{"relation": "supports", "target": "quest.a.q"}]}

@@ -299,9 +299,6 @@ rules:
   completeness/mismatched-ground:
     repair_condition: Each ground verdict names one distinct ground of the assessed answer.
     documentation_target: docs/specification/assessment.md
-  completeness/unknown-evidence-step:
-    repair_condition: Every evidence step named by a ground verdict exists in an itinerary.
-    documentation_target: docs/specification/assessment.md
   completeness/unsettled-evidence:
     repair_condition: A ground passes only on evidence from a step whose norm is met.
     documentation_target: docs/specification/assessment.md

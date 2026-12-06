@@ -13,6 +13,7 @@ from gnomon.answerability import as_document, diagnose, itinerary_state, render_
 from gnomon.check import check_workspace, load_workspace
 from gnomon.completeness import ground_verdict_findings
 from gnomon.exposure import answer_exposure
+from gnomon.findings import RULES
 from gnomon.source_state import source_state
 from gnomon.stages import itinerary_stage
 from gnomon.views import next_act
@@ -184,12 +185,14 @@ def test_a_ground_judged_on_the_step_of_its_computation_has_no_finding() -> None
     assert _ground_rules(_per_ground()) == []
 
 
-def test_an_unknown_ground_and_an_unknown_step_are_reported() -> None:
+def test_an_unknown_ground_is_reported_and_an_unknown_step_left_to_anagraphe() -> None:
+    """Anagraphe checks the itinerary and the step that the target of a ground names, so Gnomon
+    reports no unknown step."""
     assert _ground_rules(_per_ground(ground="nope", step={"id": "itin.a.i", "unit": "none"})) == [
         "completeness/mismatched-ground",
-        "completeness/unknown-evidence-step",
         "completeness/untested-computed-law",
     ]
+    assert "completeness/unknown-evidence-step" not in {rule.id for rule in RULES}
 
 
 def test_a_pass_on_a_step_whose_norm_is_not_met_is_a_warning() -> None:

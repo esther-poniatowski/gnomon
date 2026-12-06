@@ -496,7 +496,11 @@ def scope_narrowings(records: Mapping[str, Mapping[str, Any]]) -> list[dict[str,
 
 def _step(reference: Any, records: Mapping[str, Mapping[str, Any]]) -> Mapping[str, Any] | None:
     """Return the step of an itinerary that a logical target ``{id: itin.TOPIC.NAME, unit: STEP}``
-    names."""
+    names, or None.
+
+    Anagraphe checks that the target names an existing itinerary, by the contract that the field
+    declares, and an existing step, the only unit of an itinerary, so a target that names no step
+    is left to it."""
     split = unit_of(reference)
     if split is None:
         return None
@@ -539,8 +543,8 @@ def _entry_findings(
     declared: set[str],
     records: Mapping[str, Mapping[str, Any]],
 ) -> list[Finding]:
-    """Return each entry that names an unknown or a repeated ground, or an unknown step, and each
-    pass that rests on a step whose norm is not met."""
+    """Return each entry that names an unknown or a repeated ground, and each pass that rests on a
+    step whose norm is not met."""
     found, named = [], set()
     for index, entry in entries:
         ident = str(entry.get("ground") or "")
@@ -554,11 +558,8 @@ def _entry_findings(
             continue
         step = _step(reference, records)
         if step is None:
-            text = f"grounds: {ident}: {label(reference)} names no step of an itinerary"
-            found.append(
-                finding(rules.COMPLETENESS_UNKNOWN_EVIDENCE_STEP, text, "grounds", index, "step")
-            )
-        elif entry.get("verdict") == "pass" and (step.get("norm") or {}).get("verdict") != "pass":
+            continue
+        if entry.get("verdict") == "pass" and (step.get("norm") or {}).get("verdict") != "pass":
             norm = (step.get("norm") or {}).get("verdict")
             text = (
                 f"grounds: {ident} passes on the evidence of {label(reference)}, whose norm is"

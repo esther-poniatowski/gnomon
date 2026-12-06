@@ -555,10 +555,6 @@ COMPLETENESS_MISMATCHED_GROUND = _rule(
     "A verdict on a ground of an assessment names no ground of the assessed answer, or names one"
     " twice.",
 )
-COMPLETENESS_UNKNOWN_EVIDENCE_STEP = _rule(
-    "completeness/unknown-evidence-step",
-    "A verdict on a ground names a step that no itinerary holds.",
-)
 COMPLETENESS_UNSETTLED_EVIDENCE = _rule(
     "completeness/unsettled-evidence",
     "A ground passes on the evidence of a step whose norm is not met.",

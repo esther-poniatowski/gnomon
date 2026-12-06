@@ -14,6 +14,8 @@
 # Each declaration states:
 # - `name`: the gloss of the relation;
 # - `targets`: the record kinds that its target may take, by the record that holds a referenced unit;
+#   a field that names its target by a logical target states none, since its base schema declares
+#   the admitted contracts under `x-target-contract`, which Anagraphe checks;
 # - `arity`: `binary` or `set`; a set relation is symmetric, and is written once, on one member;
 # - `symmetric`: whether the relation holds both ways; a symmetric relation is irreflexive;
 # - `cycles`: `forbidden`, `judged` or `admitted`;
@@ -162,7 +164,6 @@ fields:
     grounds[].record:
       graph: claims
       name: rests on the ground
-      targets: [model, background, binding, phenomenon, answer, target-system, derivation, question]
       cycles: judged
       flags: source
       warrant: dependent
@@ -183,7 +184,6 @@ fields:
       warrant: model-based
     claim.presuppositions[].held_by:
       name: takes the presupposition as held by the unit
-      targets: [background, model, derivation, answer]
       flags: source
       warrant: dependent
   assessment:
@@ -198,7 +198,6 @@ fields:
       warrant: non-inferential
     grounds[].step:
       name: rests the verdict on a ground on the evidence of the step
-      targets: [itinerary]
       flags: source
       warrant: dependent
   binding:
@@ -254,7 +253,6 @@ fields:
   derivation:
     serves:
       name: serves the question, the proof obligation or the law stated in advance
-      targets: [question, model, background]
       flags: source
       warrant: non-inferential
     uses:
