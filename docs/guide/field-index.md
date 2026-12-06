@@ -122,7 +122,7 @@ Looks up each field of each record by its path, with its title, its description 
 | `id` | Identifier | The identifier of the record, in the dotted form whose prefix names the record type. | — |
 | `maturity` | Maturity | optional; one maturity per specification: open \| provisional \| stabilized; a specification left out is provisional | [Maturity of a field](../specification/maturity.md) |
 | `modal_strength` | Modal strength | the strength that the answer claims: actual · possible · necessary | [Modal strength](../specification/answer.md) |
-| `relations` | Relations | the relations to other answers, as the relation registry declares them: `supports` · `presupposes` · `tests` · `defeats` · `revises` · `incompatible-with` · `contrasts-with` | [Relations](../specification/answer.md) |
+| `relations` | Relations | the relations to other answers, as the relation registry declares them: `supports` · `tests` · `defeats` · `revises` · `incompatible-with` · `contrasts-with` | [Relations](../specification/answer.md) |
 | `relations[].members` | Members | for a relation of a set, such as an incompatibility, the other members; omit otherwise | [Relations](../specification/answer.md) |
 | `relations[].relation` | Relation | how this answer stands to the other answers, one relation of the relation registry | [Relations](../specification/answer.md) |
 | `relations[].respect` | Respect | for `contrasts-with` only, the symbols named by both claims in which they differ | [Relations](../specification/answer.md) |

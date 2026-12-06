@@ -61,5 +61,5 @@ A presupposition of a claim is discharged by a law of a background or of a model
 	- a presupposition discharged by no law, no consequence of a derivation and no claim of another answer;
 	- a presupposition restating one of the question;
 	- an intervention that names no experiment, no simulation run stating an intervention and no quantity of a model.
-- The view of exposure gains the undischarged presuppositions of each answer, the statements that discharge the others, and the answers that each answer presupposes.
+- The view of exposure gains the undischarged presuppositions of each answer, and the statements that discharge the others, among which the claims of other answers.
 - The two remaining entries of the proposals for the derivation framework are settled, and the note of those proposals is retired.

@@ -65,13 +65,6 @@ entries:
         flags: target
         warrant: entry
         attributes: [warrant]
-      presupposes:
-        graph: claims
-        name: it is admissible only if the other answer is true
-        targets: [answer]
-        cycles: judged
-        flags: source
-        warrant: deductive
       tests:
         graph: claims
         name: its claim is a consequence of the other answer, compared with the target

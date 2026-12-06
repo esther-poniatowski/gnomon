@@ -1167,7 +1167,7 @@ properties:
               examples: *id010
   relations:
     description: 'the relations to other answers, as the relation registry declares them: `supports` ·
-      `presupposes` · `tests` · `defeats` · `revises` · `incompatible-with` · `contrasts-with`
+      `tests` · `defeats` · `revises` · `incompatible-with` · `contrasts-with`
 
 
       [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/answer.md).'
@@ -1187,7 +1187,6 @@ properties:
             [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/answer.md).'
           enum:
           - supports
-          - presupposes
           - tests
           - defeats
           - exemplifies

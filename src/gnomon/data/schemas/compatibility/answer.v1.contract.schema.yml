@@ -376,7 +376,6 @@ properties:
         relation:
           enum:
           - supports
-          - presupposes
           - tests
           - defeats
           - exemplifies

@@ -1317,8 +1317,8 @@ properties:
     x-comment: fill when the answer bears on another answer; one entry per relation, and one entry per
       set for a relation of a set
     title: Relations
-    description: 'the relations to other answers, as the relation registry declares them: `supports` · `presupposes`
-      · `tests` · `defeats` · `revises` · `incompatible-with` · `contrasts-with`'
+    description: 'the relations to other answers, as the relation registry declares them: `supports` · `tests`
+      · `defeats` · `revises` · `incompatible-with` · `contrasts-with`'
     examples:
     - a prediction that tests an explanation (tests); a corrected account (revises); two accounts whose claims
       cannot both hold (incompatible-with)

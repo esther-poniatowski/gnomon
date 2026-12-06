@@ -14,8 +14,7 @@ on in turn. This module walks that dependence from each answer:
   and on the derivations that it uses;
 - a presupposition of a claim reaches the statement that discharges it, or exposes the answer
   while no statement discharges it; a claim of another answer that discharges it reaches that
-  answer, as a relation
-  ``presupposes`` to another answer does.
+  answer.
 
 The walk fails closed: a unit whose state the record does not state, such as a warrant that names
 no error, counts as exposed, so a record never lowers its exposure by omitting a field.
@@ -433,10 +432,6 @@ class _Walk:
         self.existence(claim.get("expression"), name, "claim")
         for entry in _entries(claim, "presuppositions"):
             self.presupposition(name, entry)
-        for relation in _entries(record, "relations"):
-            target = named_target(relation.get("target"))
-            if relation.get("relation") == "presupposes" and target is not None:
-                self.reference(target, f"answer {_key(target)}")
 
     def obligations(self, answer: str) -> None:
         """Walk the derivations that settle the proof obligations of the assessments of an

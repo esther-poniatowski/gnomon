@@ -26,6 +26,7 @@ from gnomon.completeness import (
 )
 from gnomon.exposure import answer_exposure
 from gnomon.identifiers import label
+from gnomon.relation_registry import load_relation_registry
 
 ROOT = Path(__file__).resolve().parents[2]
 GROKKING = ROOT / "examples" / "grokking-delayed-generalization"
@@ -143,7 +144,11 @@ def test_a_presupposition_exposes_the_answer_until_a_statement_discharges_it() -
     assert POSITED_KEY in held
 
 
-def test_a_relation_presupposes_passes_on_the_exposure_of_the_other_answer() -> None:
+def test_no_relation_presupposes_links_two_answers() -> None:
+    """The dependence of an answer on another is a presupposition of its claim, so the registry
+    declares no relation ``presupposes`` between answers and the exposure follows none."""
+    answer = load_relation_registry()["entries"]["answer"]["relations"]
+    assert "presupposes" not in answer
     records = _records()
     other: dict[str, Any] = {
         "type": "answer",
@@ -153,7 +158,7 @@ def test_a_relation_presupposes_passes_on_the_exposure_of_the_other_answer() -> 
     }
     records[other["id"]] = other
     units = {f.unit for f in answer_exposure(records, "ans.a.other")}
-    assert POSITED_KEY in units
+    assert POSITED_KEY not in units
 
 
 def test_the_claim_of_another_answer_passes_on_the_exposure_of_that_answer() -> None:
