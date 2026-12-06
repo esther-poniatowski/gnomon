@@ -282,6 +282,26 @@ def test_a_cycle_through_several_relations_of_one_graph_is_found() -> None:
     )
 
 
+def test_answers_that_presuppose_the_claims_of_each_other_form_a_judged_cycle() -> None:
+    """Each answer records the claim of the other as the statement that discharges a presupposition
+    of its own claim: one cycle of the graph of claims."""
+
+    def answer(ident: str, other: str) -> dict[str, Any]:
+        presupposition = {"id": "p", "discharged_by": {"id": other, "unit": "c"}}
+        return {
+            "id": ident,
+            "type": "answer",
+            "claim": {"id": "c", "presuppositions": [presupposition]},
+        }
+
+    records = {"ans.a.x": answer("ans.a.x", "ans.a.y"), "ans.a.y": answer("ans.a.y", "ans.a.x")}
+    found = [f for _, f in workspace_relation_findings(records)]
+    assert [f.rule.id for f in found] == ["relation/judged-cycle"]
+    assert found[0].text == (
+        "claims: ans.a.x -> ans.a.y -> ans.a.x, through claim.presuppositions[].discharged_by"
+    )
+
+
 def test_the_relations_of_one_graph_share_a_policy_of_cycles() -> None:
     from gnomon.relation_registry import load_relation_registry
 

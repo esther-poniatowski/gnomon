@@ -176,7 +176,9 @@ fields:
       flags: source
       warrant: model-based
     claim.presuppositions[].discharged_by:
+      graph: claims
       name: takes the presupposition as discharged by the unit
+      cycles: judged
       flags: source
       warrant: dependent
   assessment:

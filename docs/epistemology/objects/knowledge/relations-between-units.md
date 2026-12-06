@@ -68,7 +68,7 @@ Each relation states whether its graph may hold a cycle:
 | --- | --- | --- |
 | `revises`, `subquestion-of`, the descent of a model, the subsumption of concepts | forbidden | a lineage is ordered in time, and a part, a parent or a broader concept precedes the unit that it contains, produces or subsumes |
 | the dependence of a definition on another | forbidden, except among the members of one co-definition | a circular definition is admitted only when declared |
-| `supports`, the grounds and the requirements of a law, the uses of a derivation | judged | a cycle of grounds is circular in warrant only if its [tests cannot fail](../../processes/inquiry/specification-order.md#^iteration-circularity) |
+| `supports`, the presuppositions of a claim, the grounds and the requirements of a law, the uses of a derivation | judged | a cycle of grounds is circular in warrant only if its [tests cannot fail](../../processes/inquiry/specification-order.md#^iteration-circularity) |
 | `presupposes` between questions | judged | a mutual presupposition makes the two presuppositions equivalent |
 | `enables`, `defeats` | admitted | cycles between questions are resolved by iteration, and two answers may attack each other |
 
