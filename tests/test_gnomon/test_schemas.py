@@ -801,3 +801,20 @@ def test_a_key_that_the_contract_does_not_declare_is_reported() -> None:
     nested = {**record, "confusions": [{"with": "fixed point"}]}
     assert schemas.record_errors(nested)[0].startswith("confusions[0]: with is no field here")
     assert schemas.record_errors({**record, "confusions": [{"other": "fixed point"}]}) == []
+
+
+def test_a_dotted_reference_to_a_unit_of_another_record_fails_its_contract() -> None:
+    """A field that names a unit of another record holds a logical target of Anagraphe, so the
+    dotted form of the unit no longer passes the contract."""
+    path = ROOT / "examples" / "grokking-delayed-generalization" / "answer.yml"
+    record = yaml.safe_load(path.read_text(encoding="utf-8"))
+    assert schemas.record_errors(record) == []
+    record["grounds"][0]["record"] = "mod.grokking.effective-representation.toy-addition"
+    assert schemas.record_errors(record) == [
+        "grounds[0].record: holds text that is no logical target of Anagraphe; a record is named"
+        " as {id: RECORD}, and a unit of a record as {id: RECORD, unit: UNIT}"
+    ]
+    record["grounds"][0]["record"] = {"id": "mod.grokking.effective-representation"}
+    assert schemas.record_errors(record) == []
+    record["grounds"][0]["record"] = {"repository": "other", "id": "mod.a.b", "unit": "c"}
+    assert schemas.record_errors(record)

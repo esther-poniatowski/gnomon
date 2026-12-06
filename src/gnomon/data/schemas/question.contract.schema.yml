@@ -375,7 +375,8 @@ properties:
 
                     [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/question-subject.md).'
                   examples:
-                  - system.TOPIC.SYMBOL
+                  - id: system.TOPIC
+                    unit: SYMBOL
                 restriction:
                   description: 'only where the entry names a variable, since a parameter is already fixed
 
@@ -596,7 +597,8 @@ properties:
 
                     [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/question-task.md).'
                   examples:
-                  - phen.TOPIC.NAME.SYMBOL
+                  - id: phen.TOPIC.NAME
+                    unit: SYMBOL
                 tolerance:
                   description: 'omit when the standard is `qualitative`, `structural-only` or `order-of-magnitude`,
                     which fixes its own
@@ -648,7 +650,8 @@ properties:
 
                     [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/question-task.md).'
                   examples:
-                  - phen.TOPIC.NAME.SYMBOL
+                  - id: phen.TOPIC.NAME
+                    unit: SYMBOL
                 justification:
                   description: 'why the question demands that the answer reproduce this structure
 

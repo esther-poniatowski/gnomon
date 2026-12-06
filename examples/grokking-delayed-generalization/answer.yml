@@ -14,15 +14,15 @@ grounds:
   - id: toy-task
     role: condition
     content: "The claim holds for the toy addition task, with a learned embedding table and a decoder."
-    record: mod.grokking.effective-representation.toy-addition
+    record: {id: mod.grokking.effective-representation, unit: toy-addition}
   - id: coarse-representation
     role: assumption
     content: "The quality index and the effective loss capture the geometry of the embeddings on which generalization depends."
-    record: mod.grokking.effective-representation.representation
+    record: {id: mod.grokking.effective-representation, unit: representation}
   - id: fast-decoder
     role: idealization
     content: "The decoder step is infinitesimal relative to representation learning."
-    record: mod.grokking.effective-representation.decoder-step
+    record: {id: mod.grokking.effective-representation, unit: decoder-step}
     distortion: "The decoder of a trained network moves at a finite rate, which can alter the Hessian of the representation."
     motive: limit
     gain: "A closed linear relaxation of the representation, separated from the motion of the decoder."
@@ -30,19 +30,19 @@ grounds:
   - id: timescale-separation
     role: warrant
     content: "The networks of the question fit their decoder much faster than their representation learns, as the order of the two crossings shows, which places them in the class of the limit decoder-step, where the delay depends on the rate of the representation alone."
-    record: bind.grokking.effective-representation.decoder-limit
+    record: {id: bind.grokking.effective-representation, unit: decoder-limit}
   - id: relaxation-law
     role: warrant
     content: "The representation relaxes along the modes of its Hessian."
-    record: mod.grokking.effective-representation.representation_flow
+    record: {id: mod.grokking.effective-representation, unit: representation_flow}
   - id: timescale-law
     role: warrant
     content: "The inverse of the slowest positive rate sets the scale of the delay."
-    record: mod.grokking.effective-representation.representation_time
+    record: {id: mod.grokking.effective-representation, unit: representation_time}
   - id: generalization-link
     role: warrant
     content: "A representation of sufficient quality brings the held-out loss under its threshold."
-    record: mod.grokking.effective-representation.generalization_link
+    record: {id: mod.grokking.effective-representation, unit: generalization_link}
 
 dependence:
   - kind: minimal-set
@@ -93,7 +93,7 @@ aim_block:
         separates: [no_delay]
         procedure: "The decoder first memorizes the training sample; the slower positive mode of the representation then builds geometry consistent with the task and lowers the held-out loss."
         target_status: limit-construct
-        pair: bind.grokking.effective-representation.decoder-limit
+        pair: {id: bind.grokking.effective-representation, unit: decoder-limit}
       - id: nonzero-mode
         name: "nonzero mode of representation learning"
         factor: law-property
@@ -104,4 +104,4 @@ aim_block:
         separates: [no_generalization]
         procedure: "A positive rate lets the structured representation emerge before the horizon; a zero rate leaves the memorizing solution without that route to generalization."
         target_status: coarse-graining
-        pair: bind.grokking.effective-representation.learning-regime
+        pair: {id: bind.grokking.effective-representation, unit: learning-regime}

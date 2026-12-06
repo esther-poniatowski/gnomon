@@ -19,22 +19,22 @@ feature_pairs:
     type: pattern
     mode: argued
     exemplified: "delay_m > 0"
-    imputed: phen.grokking.delayed-generalization.crossing_order
+    imputed: {id: phen.grokking.delayed-generalization, unit: crossing_order}
   - id: delay-scale
     type: quantity
     mode: argued
     exemplified: "delay_m"
-    imputed: phen.grokking.delayed-generalization.delay
+    imputed: {id: phen.grokking.delayed-generalization, unit: delay}
   - id: decoder-limit
     type: invariance-class
     mode: argued
     exemplified: "depends_on(delay_m, 1 / (lambda3 * eta_rep))"
-    imputed: phen.grokking.delayed-generalization.crossing_order
+    imputed: {id: phen.grokking.delayed-generalization, unit: crossing_order}
   - id: learning-regime
     type: regime
     mode: argued
     exemplified: "lambda3 > 0"
-    imputed: phen.grokking.delayed-generalization.positive_delay
+    imputed: {id: phen.grokking.delayed-generalization, unit: positive_delay}
 
 domain:
   - region: "algorithmic(source) and P > card(train)"

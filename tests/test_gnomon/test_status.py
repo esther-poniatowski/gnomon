@@ -250,13 +250,13 @@ def test_a_revision_flags_its_dependents_by_kind_and_warrant() -> None:
             "id": "ans.proven",
             "type": "answer",
             "support": "formally-proven",
-            "grounds": [{"record": "bg.a.b.law"}],
+            "grounds": [{"record": {"id": "bg.a.b", "unit": "law"}}],
         },
         "ans.fitted": {
             "id": "ans.fitted",
             "type": "answer",
             "support": "informal",
-            "grounds": [{"record": "bg.a.b.law"}],
+            "grounds": [{"record": {"id": "bg.a.b", "unit": "law"}}],
         },
         "itin.a.b": {
             "id": "itin.a.b",

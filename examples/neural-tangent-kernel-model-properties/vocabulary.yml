@@ -6,7 +6,7 @@ type: vocabulary
 title: Vocabulary of neural-tangent-kernel-model-properties
 problem: neural-tangent-kernel-model-properties
 generated_by: gnomon vocabulary
-source_state: sha256:fbf319da446882e7ade26fc1efe55cba6048812b2948b95ff80925f30f09bc05
+source_state: sha256:d75e7a7e79cc68c1d835281acbe700df1fe7c33a66fa4ff675a81497e680f808
 symbols:
 - symbol: flow
   declared_in: bg.ntk-gradient-flow.gradient-flow

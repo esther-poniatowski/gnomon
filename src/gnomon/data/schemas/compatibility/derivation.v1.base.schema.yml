@@ -44,19 +44,18 @@ properties:
     title: Status
     description: The maturity of the record as a whole, or its retraction.
   serves:
-    type:
-      - string
-      - 'null'
+    anyOf:
+      - type: 'null'
+      - $ref: '#/$defs/record-target'
     x-blank: true
-    x-template: quest.TOPIC.NAME
-    x-kind: label
+    x-template: '{id: quest.TOPIC.NAME}'
     x-comment: optional; empty for a derivation that constructs its result
     title: Serves
     description: 'The identifier of the record that the derivation serves: a question, a proof obligation,
       or a law or an operation of a derived model stated in advance; empty for a derivation that constructs
       its result.'
     examples:
-      - quest.grokking.explain-delay
+      - {id: quest.grokking.explain-delay}
   runs_on:
     type:
       - array
@@ -526,9 +525,9 @@ properties:
           examples:
             - - mode-decay
           items:
-            type:
-              - string
-              - 'null'
+            anyOf:
+              - type: [string, 'null']
+              - $ref: '#/$defs/unit-target'
             x-template: OBJECT-OR-PREMISE
             x-kind: label
         outputs:
@@ -801,9 +800,9 @@ properties:
             - spectral-gap
         of:
           x-units: [objects, moves, features, segments, consequences]
-          type:
-            - string
-            - 'null'
+          anyOf:
+            - type: [string, 'null']
+            - $ref: '#/$defs/unit-target'
           x-template: UNIT-NAME
           x-kind: label
           title: Of
@@ -840,11 +839,11 @@ properties:
           title: Grounds
           description: The references on which the meaning rests, of the type that its kind requires.
           examples:
-            - - mod.grokking.effective-representation.Hrep
+            - - {id: mod.grokking.effective-representation, unit: Hrep}
           items:
-            type:
-              - string
-              - 'null'
+            anyOf:
+              - type: [string, 'null']
+              - $ref: '#/$defs/unit-target'
             x-template: REFERENCE
             x-kind: label
   features:
@@ -942,11 +941,11 @@ properties:
           title: Inputs
           description: The objects or premises that the segment consumes.
           examples:
-            - - mod.grokking.effective-representation.representation_flow
+            - - {id: mod.grokking.effective-representation, unit: representation_flow}
           items:
-            type:
-              - string
-              - 'null'
+            anyOf:
+              - type: [string, 'null']
+              - $ref: '#/$defs/unit-target'
             x-template: OBJECT-OR-PREMISE
             x-kind: label
         outputs:
@@ -1011,9 +1010,9 @@ properties:
             - delay-law
         answers:
           x-units: [sought, subordinate]
-          type:
-            - string
-            - 'null'
+          anyOf:
+            - type: [string, 'null']
+            - $ref: '#/$defs/record-target'
           x-template: SOUGHT-NAME
           x-kind: label
           title: Answers
@@ -1033,18 +1032,17 @@ properties:
           examples:
             - delay-law
         record:
-          type:
-            - string
-            - 'null'
-          x-template: RECORD.UNIT
-          x-kind: label
+          anyOf:
+            - type: 'null'
+            - $ref: '#/$defs/record-target'
+          x-template: '{id: RECORD.ID, unit: UNIT}'
           x-comment: required for a consequence of the root sought, unless the derivation serves the law or
             the operation that states it; for a lemma, filled once the lemma holds beyond the derivation
           title: Record
           description: The identifier of the law, the answer or the obligation that states the consequence;
             a law named here is marked derived.
           examples:
-            - mod.grokking.effective-representation.representation_time
+            - {id: mod.grokking.effective-representation, unit: representation_time}
         gain:
           type:
             - string
@@ -1155,3 +1153,17 @@ properties:
         - 'null'
       x-template-key: FIELD.PATH
       x-template: open
+$defs:
+  # A unit of another record, named by a logical target of Anagraphe without its repository, so
+  # that Anagraphe checks the record and the unit, and Gnomon reads the record in its workspace.
+  unit-target:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id, unit]
+    not:
+      required: [repository]
+  # A record, or a unit of a record, named by a logical target of Anagraphe without its repository.
+  record-target:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id]
+    not:
+      required: [repository]

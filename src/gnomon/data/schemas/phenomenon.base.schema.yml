@@ -128,9 +128,9 @@ properties:
     - 'null'
     properties:
       index:
-        type:
-        - string
-        - 'null'
+        anyOf:
+        - type: [string, 'null']
+        - $ref: '#/$defs/unit-target'
         x-template: SYMBOL
         x-kind: label
         x-comment: 'an index set of the target or of this record that orders states in time: time or a training step'
@@ -156,6 +156,10 @@ properties:
         type:
         - array
         - 'null'
+        items:
+          anyOf:
+          - type: string
+          - $ref: '#/$defs/unit-target'
         x-template: '[SYMBOL]'
         x-comment: parameters of the target that change along this course; empty when none does
         title: varies
@@ -264,11 +268,10 @@ properties:
       type: object
       properties:
         reference:
-          type:
-          - string
-          - 'null'
-          x-template: system.TOPIC.SYMBOL
-          x-kind: label
+          anyOf:
+          - type: 'null'
+          - $ref: '#/$defs/unit-target'
+          x-template: '{id: system.TOPIC, unit: SYMBOL}'
           x-comment: for an observable the target already declares as a quantity, give only this reference
           title: Reference
           description: for an observable the target already declares as a quantity, give only this reference
@@ -303,6 +306,10 @@ properties:
           type:
           - array
           - 'null'
+          items:
+            anyOf:
+            - type: string
+            - $ref: '#/$defs/unit-target'
           x-template: '[SYMBOL]'
           x-comment: indices the observable still takes; empty for a scalar
           title: signature (indices $i$ and $t$)
@@ -371,11 +378,10 @@ properties:
           title: Selects
           description: 'the reading of a quantity fixed by a condition that several values may satisfy: the unique value, any value, or all of them'
         held_by:
-          type:
-          - string
-          - 'null'
-          x-template: RECORD.UNIT
-          x-kind: label
+          anyOf:
+          - type: 'null'
+          - $ref: '#/$defs/unit-target'
+          x-template: '{id: RECORD.ID, unit: UNIT}'
           x-comment: optional, with a condition; the law or the consequence of a derivation that establishes a value satisfying the condition
           title: Held by
           description: The law of a background or of a model, or the consequence of a derivation, that establishes a value satisfying the condition; empty while the existence that the condition presupposes is undischarged.
@@ -623,11 +629,10 @@ properties:
                 title: Selects
                 description: 'the reading of a quantity fixed by a condition that several values may satisfy: the unique value, any value, or all of them'
               held_by:
-                type:
-                - string
-                - 'null'
-                x-template: RECORD.UNIT
-                x-kind: label
+                anyOf:
+                - type: 'null'
+                - $ref: '#/$defs/unit-target'
+                x-template: '{id: RECORD.ID, unit: UNIT}'
                 x-comment: optional, with a condition; the law or the consequence of a derivation that establishes a value satisfying the condition
                 title: Held by
                 description: The law of a background or of a model, or the consequence of a derivation, that establishes a value satisfying the condition; empty while the existence that the condition presupposes is undischarged.
@@ -706,6 +711,10 @@ properties:
           type:
           - array
           - 'null'
+          items:
+            anyOf:
+            - type: string
+            - $ref: '#/$defs/unit-target'
           x-template: '[SYMBOL]'
           x-comment: declared quantities this source changes; empty when the instance itself varies
           title: Over
@@ -728,6 +737,10 @@ properties:
           type:
           - array
           - 'null'
+          items:
+            anyOf:
+            - type: string
+            - $ref: '#/$defs/unit-target'
           x-template: '[SYMBOL]'
           x-comment: other sources held fixed while this one varies
           title: Conditional on
@@ -1109,6 +1122,10 @@ properties:
           type:
           - array
           - 'null'
+          items:
+            anyOf:
+            - type: string
+            - $ref: '#/$defs/unit-target'
           x-template: '[SYMBOL]'
           x-comment: sources of variation the test must hold across
           title: Across
@@ -1134,6 +1151,10 @@ properties:
           type:
           - array
           - 'null'
+          items:
+            anyOf:
+            - type: string
+            - $ref: '#/$defs/unit-target'
           x-template: '[SYMBOL]'
           x-comment: external systems of the target whose reach bounds what the test can establish
           title: Limited by
@@ -1345,3 +1366,17 @@ properties:
     type: object
     title: Metadata
     description: The fields of the consumer of the record. Gnomon does not read them.
+$defs:
+  # A unit of another record, named by a logical target of Anagraphe without its repository, so
+  # that Anagraphe checks the record and the unit, and Gnomon reads the record in its workspace.
+  unit-target:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id, unit]
+    not:
+      required: [repository]
+  # A record, or a unit of a record, named by a logical target of Anagraphe without its repository.
+  record-target:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id]
+    not:
+      required: [repository]

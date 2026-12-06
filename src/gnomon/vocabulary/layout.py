@@ -12,7 +12,7 @@ from ..expressions import calls as tree_calls
 from ..expressions import names as tree_names
 from ..expressions import parse_expression
 from ..findings import Entry, Place
-from ..identifiers import split_reference
+from ..identifiers import record_of
 
 #: Blocks whose entries declare a symbol, per record kind. A background record declares its laws
 #: and relations over the quantities of the target system that it describes.
@@ -456,11 +456,9 @@ def visible_records(
     elif kind == "model":
         names = [*(record.get("derives_from") or []), record.get("background")]
     elif kind == "derivation":
-        served = str(record.get("serves") or "")
-        split = split_reference(served)
         names = [
             *(record.get("runs_on") or []),
-            split[0] if split else served,
+            record_of(record.get("serves")),
             *(record.get("uses") or []),
         ]
     elif kind == "binding":

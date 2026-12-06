@@ -22,6 +22,9 @@ ANSWER = "ans.grokking.slow-structured-representation"
 DERIVATION = "derivation.grokking.delay-scale"
 FLOW = "mod.grokking.effective-representation.representation_flow"
 
+#: The logical target of the law whose key in the rows of the view is ``FLOW``.
+FLOW_TARGET = {"id": "mod.grokking.effective-representation", "unit": "representation_flow"}
+
 
 def _records() -> dict[str, dict[str, Any]]:
     """Return the records of the grokking workspace, as records that a test may change."""
@@ -67,7 +70,7 @@ def test_a_refuted_posit_stays_exposed_whatever_its_tests() -> None:
 def test_a_posit_exposes_only_the_consequences_resting_on_it() -> None:
     records = _records()
     lemma = next(c for c in records[DERIVATION]["consequences"] if c["id"] == "threshold-lemma")
-    lemma["record"] = "mod.grokking.effective-representation.lemma"
+    lemma["record"] = {"id": "mod.grokking.effective-representation", "unit": "lemma"}
     model = records["mod.grokking.effective-representation"]
     model["laws"].append({"symbol": "lemma", "warrant": "derived"})
     records[ANSWER]["grounds"] = [{"id": "g", "record": lemma["record"]}]
@@ -87,7 +90,7 @@ def test_a_law_without_a_warrant_counts_as_exposed() -> None:
         "ans.a.b": {
             "type": "answer",
             "id": "ans.a.b",
-            "grounds": [{"record": "mod.a.b.law"}],
+            "grounds": [{"record": {"id": "mod.a.b", "unit": "law"}}],
         },
     }
     assert _units(records, "ans.a.b") == {"mod.a.b.law": "warrant not stated"}
@@ -104,7 +107,7 @@ def test_an_origin_records_the_descent_of_a_derived_law() -> None:
         "ans.a.b": {
             "type": "answer",
             "id": "ans.a.b",
-            "grounds": [{"record": "mod.a.b.onset"}],
+            "grounds": [{"record": {"id": "mod.a.b", "unit": "onset"}}],
         },
     }
     assert _units(records, "ans.a.b") == {"mod.a.b.onset": "descent in its origin"}
@@ -142,7 +145,7 @@ def test_the_existence_that_a_condition_presupposes_exposes_the_answer() -> None
     assert found[LAMBDA] == ("existence", "existence and uniqueness not discharged")
     model = records["mod.grokking.effective-representation"]
     entry = next(v for v in model["variables"] if v["symbol"] == "lambda3")
-    entry["held_by"] = FLOW
+    entry["held_by"] = FLOW_TARGET
     held = {f.unit: f.via for f in answer_exposure(records, ANSWER)}
     assert LAMBDA not in held
     assert held[FLOW] in ("direct", f"existence of {LAMBDA}")
@@ -167,7 +170,7 @@ MODEL = "mod.grokking.effective-representation"
 
 def test_a_law_passes_on_the_units_that_it_requires() -> None:
     records = _records()
-    records[ANSWER]["grounds"] = [{"id": "g", "record": FLOW}]
+    records[ANSWER]["grounds"] = [{"id": "g", "record": FLOW_TARGET}]
     records[ANSWER]["route"]["derivations"] = []
     model = records[MODEL]
     model["assumptions"] = [
@@ -179,9 +182,9 @@ def test_a_law_passes_on_the_units_that_it_requires() -> None:
     ]
     law = next(entry for entry in model["laws"] if entry["symbol"] == "representation_flow")
     law["requires"] = [
-        f"{MODEL}.fast-decoder",
-        f"{MODEL}.effective-law",
-        f"{DERIVATION}.quality-tracks-slow-mode",
+        {"id": MODEL, "unit": "fast-decoder"},
+        {"id": MODEL, "unit": "effective-law"},
+        {"id": DERIVATION, "unit": "quality-tracks-slow-mode"},
     ]
     found = {f.unit: (f.kind, f.reason, f.via) for f in answer_exposure(records, ANSWER)}
     via = f"law {FLOW}"
@@ -209,7 +212,7 @@ def test_a_computed_law_exposes_the_answer_that_rests_on_it() -> None:
         "ans.a.b": {
             "type": "answer",
             "id": "ans.a.b",
-            "grounds": [{"record": "mod.a.b.law"}],
+            "grounds": [{"record": {"id": "mod.a.b", "unit": "law"}}],
         },
     }
     assert _units(records, "ans.a.b") == {"mod.a.b.law": "computed"}

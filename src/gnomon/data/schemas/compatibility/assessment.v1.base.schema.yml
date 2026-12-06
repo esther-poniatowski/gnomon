@@ -411,11 +411,10 @@ properties:
           title: Evidence
           description: the derivation, the simulation, the measurement or the comparison that settles the verdict
         step:
-          type:
-          - string
-          - 'null'
-          x-template: itin.TOPIC.NAME.STEP
-          x-kind: label
+          anyOf:
+          - type: 'null'
+          - $ref: '#/$defs/unit-target'
+          x-template: '{id: itin.TOPIC.NAME, unit: STEP}'
           x-comment: the step of an itinerary whose act supplies the evidence; required for a law marked `computed`
           title: Step
           description: the identifier of the step of an itinerary whose act supplies the evidence
@@ -572,3 +571,17 @@ properties:
     title: Maturity
     description: 'optional; one maturity per specification: open | provisional | stabilized; the record
       status applies to every specification left out'
+$defs:
+  # A unit of another record, named by a logical target of Anagraphe without its repository, so
+  # that Anagraphe checks the record and the unit, and Gnomon reads the record in its workspace.
+  unit-target:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id, unit]
+    not:
+      required: [repository]
+  # A record, or a unit of a record, named by a logical target of Anagraphe without its repository.
+  record-target:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id]
+    not:
+      required: [repository]

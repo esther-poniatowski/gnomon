@@ -1,7 +1,7 @@
 # specification: `docs/specification/answer.md`; one file per candidate answer to one atomic question
 # the model on which the route runs: `model.yml`; its relation to the phenomenon: `binding.yml`
 # the core holds what every aim requires; `aim_block` holds the block of the aim of the question only
-# name a symbol of another record by source identifier and symbol: `mod.TOPIC.NAME.SYMBOL`
+# name a symbol of another record by its logical target: `{id: mod.TOPIC.NAME, unit: SYMBOL}`
 # replace every UPPERCASE placeholder; leave a field empty while it is not filled
 # record test verdicts in an assessment file
 
@@ -26,7 +26,7 @@ claim:                           # over the symbols of the model on which the ro
     - id: PRESUPPOSITION-NAME
       reading: "WHAT THE CLAIM TAKES FOR GRANTED"
       expression: "EXPRESSION OVER DECLARED SYMBOLS"   # optional; empty while the presupposition is not formalized
-      held_by: RECORD.UNIT       # empty while undischarged; a law of a background or a model, or a consequence of a derivation
+      held_by: {id: RECORD.ID, unit: UNIT}   # empty while undischarged; a law of a background or a model, or a consequence of a derivation
   interventions:                 # for a counterfactual claim, which naming them marks; one entry per intervention admitted
     - REFERENCE
 
@@ -34,7 +34,7 @@ grounds:                         # what the claim depends on; one entry per grou
   - id: GROUND
     role:                        # assumption (a premise asserted true of the target) | idealization (a premise known false of the target, which licenses the derivation) | condition (a restriction under which the claim holds) | datum (evidence drawn from a version of recorded or derived data) | warrant (a law or an argued pair licensing the step to the claim) | criterion (a standard fixed by the question, such as a tolerance)
     content: "THE GROUND IN WORDS"
-    record: RECORD.UNIT          # the record or the unit that holds the ground: a law of the model or of the background, or an argued pair of a binding, for a warrant; a restriction of the domain; a criterion of the question; a phenomenon for a datum
+    record: {id: RECORD.ID, unit: UNIT}   # the record or the unit that holds the ground: a law of the model or of the background, or an argued pair of a binding, for a warrant; a restriction of the domain; a criterion of the question; a phenomenon for a datum
     version: VERSION             # datum only: the version of the data
     distortion: "THE DISTORTION OF THE TARGET THAT THE IDEALIZATION INTRODUCES"   # idealization only, as are the four keys below
     motive:                      # tractability (the undistorted system admits no analysis) | isolation (it removes a factor judged irrelevant) | limit (it exposes the behavior of a limit system)
@@ -89,7 +89,7 @@ use:                             # fill in place of a binding when the claim bea
 aim_block:                       # fill for a complete or a partial answer only: keep the block of the aim of the question, and delete the others
   description:
     values:                      # one entry per observable or feature that the request covers, per source of variation
-      - of: phen.TOPIC.NAME.SYMBOL
+      - of: {id: phen.TOPIC.NAME, unit: SYMBOL}
         across: SYMBOL           # the source of variation of the phenomenon whose quantification the value takes; omit for a single instance
         data_version: VERSION    # for a value that the estimator of the phenomenon computes: the version of the data on which it runs
         value: "EXPRESSION OVER DECLARED SYMBOLS"   # only for a characterization that no estimator computes
@@ -111,7 +111,7 @@ aim_block:                       # fill for a complete or a partial answer only:
         detection:               # pass (the pattern meets the criterion and counts as a phenomenon) | fail (the pattern does not meet the criterion) | pending (the criterion has not yet been applied to the pattern); the result of the detection criterion of the phenomenon
   prediction:
     outputs:                     # one entry per predicted output
-      - target: phen.TOPIC.NAME.SYMBOL   # one of the outputs to match that the required accuracy of the question names
+      - target: {id: phen.TOPIC.NAME, unit: SYMBOL}   # one of the outputs to match that the required accuracy of the question names
         condition: "EXPRESSION OVER DECLARED SYMBOLS"   # the condition of the target under which the output is predicted
         value: "EXPRESSION OVER DECLARED SYMBOLS"   # a value or a distribution
   explanation:
@@ -135,7 +135,7 @@ aim_block:                       # fill for a complete or a partial answer only:
         procedure: "HOW THE FACTOR PRODUCES ITS EFFECT"   # only content beyond the chain `bears_on`, `through`, `produces`
         caveat: "THE CONTENT THAT THE RECORD LEAVES UNSTATED HERE, AND THE REASON FOR THE OMISSION"
         target_status:           # denoting (the factor denotes a quantity or a part of the target) | coarse-graining (the factor describes a target feature at a stated level) | limit-construct (the factor holds only in a limit system) | structural-constraint (the factor is a symmetry or bound that the target satisfies); empty under a declared use
-        pair: bind.TOPIC.NAME.PAIR   # the feature pair of the binding that carries the status; omit when the route runs on the target
+        pair: {id: bind.TOPIC.NAME, unit: PAIR}   # the feature pair of the binding that carries the status; omit when the route runs on the target
   modal_knowledge:
     modality:                    # possible (the property holds in some admitted alternative, shown by a witness) | impossible (the property holds in no admitted alternative, shown by proof) | necessary (the property holds in every admitted alternative, shown by proof)
     property: "EXPRESSION OVER DECLARED SYMBOLS"   # the property that the modal claim bears on
@@ -148,7 +148,7 @@ aim_block:                       # fill for a complete or a partial answer only:
 
 relations:                       # fill when the answer bears on another answer; one entry per relation, and one entry per set for a relation of a set
   - relation:                    # supports (its claim is a ground of the other answer) | presupposes (it is admissible only if the other answer is true) | tests (its claim is a consequence of the other answer, compared with the target) | defeats (its claim, once accepted, denies a ground of the other answer or that one of its laws applies) | exemplifies (its claim is an instance of the concept or of the more general answer) | revises (it replaces the other answer over time, which stays unchanged) | incompatible-with (the claims of the set cannot all be true over the domain that they share) | contrasts-with (the two answers differ in a stated respect and may both hold)
-    target: ans.TOPIC.NAME       # the other answer, or one of its grounds by its dotted identifier; omit for a relation of a set
+    target: {id: ans.TOPIC.NAME}   # the other answer, or one of its grounds by its logical target; omit for a relation of a set
     members: [ans.TOPIC.NAME]    # for a relation of a set, such as an incompatibility, the other members; omit otherwise
     warrant:                     # optional, for `supports` and `tests` only
       kind: MODE                 # a mode of inference, such as `deductive` or `abductive`

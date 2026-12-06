@@ -25,38 +25,44 @@ from __future__ import annotations
 
 from typing import Any, Iterable, Mapping
 
+from anagraphe_read import Target
+
 from .. import findings as rules
 from ..findings import Entry, Finding, finding
-from ..identifiers import split_reference
-from .graph import Derivation, entries, root_sought, served_unit
+from ..identifiers import label, target_of
+from .graph import Derivation, entries, reference, root_sought, served_unit
 
 
-def consequence_records(record: Derivation) -> dict[str, str]:
-    """Return the record stating each consequence of a derivation that states one: the record that
-    the consequence names, or the record served for a consequence of the root sought.
+def consequence_records(record: Derivation) -> dict[str, Target]:
+    """Return the logical target of the record stating each consequence of a derivation that
+    states one: the record that the consequence names, or the record served for a consequence of
+    the root sought.
 
-    >>> derivation = {"serves": "bg.a.b.law",
-    ...               "consequences": [{"id": "c", "answers": "bg.a.b.law"}]}
-    >>> consequence_records(derivation)
-    {'c': 'bg.a.b.law'}
+    >>> law = {"id": "bg.a.b", "unit": "law"}
+    >>> derivation = {"serves": law, "consequences": [{"id": "c", "answers": law}]}
+    >>> {name: label(target) for name, target in consequence_records(derivation).items()}
+    {'c': '{id: bg.a.b, unit: law}'}
     """
     served = served_unit(record)
     root = root_sought(record)
     found = {}
     for _, c in entries(record, "consequences"):
-        stated = c.get("record") or (served if served and c.get("answers") == root else None)
-        if c.get("id") and stated:
-            found[str(c["id"])] = str(stated)
+        stated = target_of(c.get("record"))
+        if stated is None and served is not None and reference(c.get("answers")) == root:
+            stated = served
+        if c.get("id") and stated is not None:
+            found[str(c["id"])] = stated
     return found
 
 
-def recorded_descents(records: Iterable[Mapping[str, Any]]) -> dict[str, tuple[str, str]]:
-    """Return, for each record that a consequence of a derivation states, that derivation and the
-    consequence.
+def recorded_descents(records: Iterable[Mapping[str, Any]]) -> dict[Target, tuple[str, str]]:
+    """Return, for the logical target of each record or unit that a consequence of a derivation
+    states, that derivation and the consequence.
 
+    >>> law = {"id": "mod.a.m", "unit": "law"}
     >>> recorded_descents([{"type": "derivation", "id": "derivation.a.b",
-    ...                     "consequences": [{"id": "c", "record": "mod.a.m.law"}]}])
-    {'mod.a.m.law': ('derivation.a.b', 'c')}
+    ...                     "consequences": [{"id": "c", "record": law}]}])[Target(**law)]
+    ('derivation.a.b', 'c')
     """
     return {
         stated: (str(record.get("id")), consequence)
@@ -66,7 +72,7 @@ def recorded_descents(records: Iterable[Mapping[str, Any]]) -> dict[str, tuple[s
     }
 
 
-def unrecorded_descents(record: Mapping[str, Any], descents: Mapping[str, Any]) -> list[Finding]:
+def unrecorded_descents(record: Mapping[str, Any], descents: Mapping[Target, Any]) -> list[Finding]:
     """Return the laws marked ``derived`` whose descent is recorded nowhere: no derivation states
     the law as a consequence, and the law names no published origin holding its derivation; and the
     laws whose recorded derivation states the premises that they also list as required.
@@ -74,12 +80,14 @@ def unrecorded_descents(record: Mapping[str, Any], descents: Mapping[str, Any]) 
     >>> law = {"symbol": "bound", "warrant": "derived"}
     >>> [f.text for f in unrecorded_descents({"id": "bg.a.b", "laws": [law]}, {})]
     ['laws.bound: the law is marked derived, and no derivation or origin records its descent']
-    >>> unrecorded_descents({"id": "bg.a.b", "laws": [law]}, {"bg.a.b.bound": ("d", "c")})
+    >>> unrecorded_descents({"id": "bg.a.b", "laws": [law]},
+    ...                     {Target(id="bg.a.b", unit="bound"): ("d", "c")})
     []
     """
     found = []
     for i, law in entries(record, "laws"):
-        recorded = descents.get(f"{record.get('id')}.{law.get('symbol')}")
+        stated = Target(id=str(record.get("id")), unit=str(law.get("symbol")))
+        recorded = descents.get(stated)
         if recorded and law.get("requires"):
             found.append(
                 finding(
@@ -115,22 +123,21 @@ def underived_records(
     established by a derivation descends from its premises.
 
     >>> records = {"mod.a.b": {"id": "mod.a.b", "laws": [{"symbol": "flow", "warrant": "posited"}]}}
-    >>> derivation = {"consequences": [{"id": "c", "record": "mod.a.b.flow"}]}
+    >>> derivation = {"consequences": [{"id": "c", "record": {"id": "mod.a.b", "unit": "flow"}}]}
     >>> [f.text for f in underived_records(derivation, records)]
-    ['consequences.c.record: mod.a.b.flow is a law marked posited, not derived']
+    ['consequences.c.record: {id: mod.a.b, unit: flow} is a law marked posited, not derived']
     """
     found = []
     stated = consequence_records(record)
     for i, c in entries(record, "consequences"):
         target = stated.get(str(c.get("id")))
-        split = split_reference(target) if target else None
-        if split is None:
+        if target is None or target.id is None or target.unit is None:
             continue
         law = next(
             (
                 entry
-                for _, entry in entries(records.get(split[0]) or {}, "laws")
-                if entry.get("symbol") == split[1]
+                for _, entry in entries(records.get(target.id) or {}, "laws")
+                if entry.get("symbol") == target.unit
             ),
             None,
         )
@@ -138,12 +145,12 @@ def underived_records(
             found.append(
                 finding(
                     rules.DERIVATION_UNDERIVED_RECORD,
-                    f"consequences.{c.get('id') or i}.record: {target} is a law marked"
+                    f"consequences.{c.get('id') or i}.record: {label(target)} is a law marked"
                     f" {law.get('warrant') or 'without warrant'}, not derived",
                     "consequences",
                     Entry(i, c),
                     "record",
-                    value=str(target),
+                    value=label(target),
                 )
             )
     return found

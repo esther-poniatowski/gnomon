@@ -17,15 +17,15 @@ grounds:
   - id: no-production
     role: condition
     content: "The microbes consume the resources and produce none: Pr = 0."
-    record: bg.microbial-formal-population-models.population-dynamics.produce
+    record: {id: bg.microbial-formal-population-models.population-dynamics, unit: produce}
   - id: consumer-resource-growth
     role: warrant
     content: "Each population grows in proportion to its abundance and to a per-capita rate set by the resource pools."
-    record: bg.microbial-formal-population-models.population-dynamics.grow_resource
+    record: {id: bg.microbial-formal-population-models.population-dynamics, unit: grow_resource}
   - id: resource-turnover
     role: warrant
     content: "Each resource pool changes under supply and consumption."
-    record: bg.microbial-formal-population-models.population-dynamics.turnover
+    record: {id: bg.microbial-formal-population-models.population-dynamics, unit: turnover}
 
 dependence:
   - kind: minimal-set

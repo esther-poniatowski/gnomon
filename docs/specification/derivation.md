@@ -11,7 +11,7 @@ aliases:
 
 A derivation record holds the reasoning that establishes a consequence from premises, below the grain of a product. It states the sought, the posits, the moves with their warrants, the orientations selecting the moves, the interpretations of the items, the segments and the outcomes of the derivation. The [theory of derivations](../epistemology/objects/derivation/_index.md) states the concepts behind these fields, and the [decision on the derivation record](../adr/derivation-record.md) states why the derivation is a record of its own. ^derivation-record
 
-Each unit of the record carries a descriptive identifier, unique within the record, so that a move, an orientation or an interpretation can name the unit taken, selected or interpreted. A reference to a premise held by another record takes the dotted form of a unit of that record, such as `mod.grokking.effective-representation.representation_flow`. ^derivation-identifiers
+Each unit of the record carries a descriptive identifier, unique within the record, so that a move, an orientation or an interpretation can name the unit taken, selected or interpreted. A premise held by another record is named by the logical target of Anagraphe that names its unit, `{id, unit}`, such as `{id: mod.grokking.effective-representation, unit: representation_flow}`. A field that names a unit of the record or a premise of another record therefore holds a string for the first and a mapping for the second, so the form of a value tells the two readings apart. ^derivation-identifiers
 
 Three properties are read from other fields, so that no field restates them:
 
@@ -21,7 +21,7 @@ Three properties are read from other fields, so that no field restates them:
 
 | Specification | When it is required | Content | Examples |
 | ------------- | ------------------- | ------- | -------- |
-| Serves | when the derivation serves a question, a proof obligation, or a law or an operation stated in advance | the identifier of the record served, from which the root sought is read; empty for a derivation that constructs its result | `quest.grokking.explain-delay` |
+| Serves | when the derivation serves a question, a proof obligation, or a law or an operation stated in advance | the logical target of the record served, or of the law or the operation, from which the root sought is read; empty for a derivation that constructs its result | `{id: quest.grokking.explain-delay}` |
 | Runs on | always | the records that hold the premises: models, backgrounds, the target system or an answer | `mod.grokking.effective-representation` |
 | Uses | when the derivation uses the consequences of another derivation | one identifier per derivation used | `derivation.grokking.mode-spectrum` |
 | Sought | when the derivation serves no record | the root sought, with its identifier, its statement, its type and its condition; a derivation that serves a record reads its root sought from that record and leaves this field empty | — |
@@ -62,7 +62,7 @@ Three properties are read from other fields, so that no field restates them:
 | Moves | always | one entry per move stated: every [non-routine move](../epistemology/objects/derivation/move.md#^non-routine), and each routine move that no segment bridges | — |
 | Moves: id | in each entry | a descriptive identifier | `slowest-dominates` |
 | Moves: kind | always, in each entry | one of the [atomic kinds of move](../epistemology/objects/derivation/move.md) | `take-limit` |
-| Moves: inputs | always, in each entry | the objects, the posits or the premises taken | `mode-decay` |
+| Moves: inputs | always, in each entry | the objects and the posits taken, each by its identifier, and the premises of other records, each by its logical target | `mode-decay` |
 | Moves: outputs | always, in each entry | the objects yielded | `slowest-mode` |
 | Moves: binds | when the move binds a slot | the symbols of the slots bound | `a_mode` |
 | Moves: warrant | in each entry | the license of the move | — |
@@ -87,10 +87,10 @@ Three properties are read from other fields, so that no field restates them:
 | Orientations: expected gain | optional | the gain expected from the move | one rate in place of the whole spectrum |
 | Interpretations | when the record assigns a meaning | one entry per meaning, with a pair of item and kind among the [admitted pairs](../epistemology/objects/derivation/interpretation.md#^admitted-pairs) | — |
 | Interpretations: id | in each entry | a descriptive identifier | `spectral-gap` |
-| Interpretations: of | in each entry | the identifier of the item interpreted | `mode-decay` |
+| Interpretations: of | in each entry | the identifier of the item interpreted, or the logical target of a unit of another record | `mode-decay` |
 | Interpretations: kind | in each entry | `referential` · `form` · `process` · `structural` · `magnitude` · `variation` · `analogical` · `diagnostic` | `magnitude` |
 | Interpretations: reading | in each entry | the meaning assigned, in one sentence | at long times the slowest positive mode dominates |
-| Interpretations: grounds | when the kind requires a ground that the record can cite | the references of the type that the kind requires: a declared symbol for a referential meaning, a law for a process, an expression of the ordering for a magnitude, the known law or source for an analogy, and the move or the posit whose failure it reveals for a diagnostic interpretation | `mod.grokking.effective-representation.Hrep` |
+| Interpretations: grounds | when the kind requires a ground that the record can cite | the references of the type that the kind requires: a declared symbol for a referential meaning, a law for a process, an expression of the ordering for a magnitude, the known law or source for an analogy, and the move or the posit whose failure it reveals for a diagnostic interpretation; a unit of the record by its identifier, and a unit of another record by its logical target | `{id: mod.grokking.effective-representation, unit: Hrep}` |
 | Features of the calculation | when the calculation exhibits an event that a diagnostic interpretation reads | one entry per event | — |
 | Features: id | in each entry | a descriptive identifier | `zero-mode` |
 | Features: kind | in each entry | `divergence` · `secular-term` · `zero-mode` · `sign-change` · `crossing` | `zero-mode` |
@@ -98,15 +98,15 @@ Three properties are read from other fields, so that no field restates them:
 | Segments | when moves group under one idea, or when a segment bridges omitted moves | one entry per segment | — |
 | Segments: id | in each entry | a descriptive identifier | `relaxation` |
 | Segments: moves | in each entry | the moves stated inside the segment | `diagonalize`, `slowest-dominates` |
-| Segments: inputs | always, in each entry | the objects or the premises consumed | `mod.grokking.effective-representation.representation_flow` |
+| Segments: inputs | always, in each entry | the objects consumed, each by its identifier, and the premises of other records, each by its logical target | `{id: mod.grokking.effective-representation, unit: representation_flow}` |
 | Segments: outputs | always, in each entry | the objects produced | `delay-law` |
 | Segments: applies | when the segment applies a scheme | the identifier of a design of kind `scheme` | `design.grokking.slowest-mode-relaxation` |
 | Segments: within | when the segment is nested | the identifier of the enclosing segment | `relaxation` |
 | Consequences | when the derivation establishes a statement | one entry per consequence; a consequence answering a subordinate sought is a lemma | — |
 | Consequences: id | in each entry | a descriptive identifier | `delay-law` |
-| Consequences: answers | in each entry | the identifier of the sought answered, or the record served for the root sought of a derivation that serves one | `delay-scale` |
+| Consequences: answers | in each entry | the identifier of the sought answered, or the logical target of the record served for the root sought of a derivation that serves one | `delay-scale` |
 | Consequences: from | in each entry | the identifier of the object that states the consequence | `delay-law` |
-| Consequences: record | for a consequence of the root sought, unless the derivation serves the law or the operation that states it; for a lemma, once it holds beyond the derivation | the law, the answer or the obligation that states it, as the [records of a consequence](../epistemology/processes/activities/model-analysis.md#^consequence-records) list them; a law named here is marked derived | `mod.grokking.effective-representation.representation_time` |
+| Consequences: record | for a consequence of the root sought, unless the derivation serves the law or the operation that states it; for a lemma, once it holds beyond the derivation | the law, the answer or the obligation that states it, as the [records of a consequence](../epistemology/processes/activities/model-analysis.md#^consequence-records) list them, by its logical target; a law named here is marked derived | `{id: mod.grokking.effective-representation, unit: representation_time}` |
 | Consequences: gain | optional | the gain obtained | the delay is read from one spectral quantity of the effective Hessian |
 | Consequences: principle | optional | the identifier of the variation interpretation that names the property making the consequence hold | `rate-variation` |
 | Consequences: pattern | optional | the scheme applied, with the other problems within its reach | the slowest mode of a stable linear relaxation sets its relaxation time |
@@ -119,7 +119,7 @@ Three properties are read from other fields, so that no field restates them:
 
 The checks of a derivation read these fields as follows. This list is the one statement of the checks, and each rule carries the identifier that a finding reports: ^derivation-checks
 
-- every identifier named by a field that declares the key `x-units` names a unit of a list that the field admits; `anagraphe targets check` reports any other identifier as `unknown-unit-reference`, so Gnomon has no rule for it. Every dotted reference names a unit of a record of the workspace (`vocabulary/unknown-record`, `vocabulary/unknown-unit`); no two units share an identifier (`derivation/repeated-unit`);
+- every identifier named by a field that declares the key `x-units` names a unit of a list that the field admits, and every logical target names a record and a unit that exist; `anagraphe targets check` reports the first as `unknown-unit-reference`, and the second as `unknown-record` or `unknown-unit`, so Gnomon has no rule for them. A record identifier written as a string, such as an entry of `runs_on`, names a record of the workspace (`vocabulary/unknown-record`); no two units share an identifier (`derivation/repeated-unit`);
 - each test of a posit names what carries it in exactly one of `move`, `record` and `source`, so that each form has one owner: Anagraphe checks the move by `x-units`, and the record by its logical target, whose contract `x-target-contract` restricts to a derivation, a model, a background or an itinerary. The contract of the record states the exclusivity, so a test that names none or several fails its contract;
 - a derivation that serves a record neither declares a root sought nor names the record served as the record of a consequence (`derivation/restated-fact`);
 - each interpretation pairs its item with an admitted kind, a unit of another record being an object or an expression (`derivation/unadmitted-pair`);

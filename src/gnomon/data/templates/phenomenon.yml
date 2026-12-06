@@ -36,7 +36,7 @@ index_sets:                      # only sets the observables introduce beyond th
     dimensional_formula: "MONOMIAL OVER BASE DIMENSIONS"   # optional; the formula of the coordinate that the set indexes, such as L or T
 
 observables:                     # functions of the system state that restate the behavior
-  - reference: system.TOPIC.SYMBOL   # for an observable the target already declares as a quantity, give only this reference
+  - reference: {id: system.TOPIC, unit: SYMBOL}   # for an observable the target already declares as a quantity, give only this reference
     name: "NAME OF THE OBSERVABLE"
     symbol: SYMBOL
     variant: SYMBOL              # symbol of the target variant carrying the entry; omit when every member of the class carries it
@@ -47,7 +47,7 @@ observables:                     # functions of the system state that restate th
     expression: "EXPRESSION OVER DECLARED SYMBOLS"   # give for a derived observable
     condition: "EXPRESSION THAT THE QUANTITY SATISFIES"   # give when no map builds the quantity
     selects:                     # unique (the record presupposes exactly one value satisfying the condition) | any (the claim holds of each value satisfying the condition) | all (the quantity is the set of values satisfying the condition); required with a condition
-    held_by: RECORD.UNIT         # optional, with a condition; the law or the consequence of a derivation that establishes a value satisfying the condition
+    held_by: {id: RECORD.ID, unit: UNIT}   # optional, with a condition; the law or the consequence of a derivation that establishes a value satisfying the condition
     reading: "THE EXPRESSION IN WORDS"
     event:                       # fill when the observable is the time of an event; the observable's `expression` then states the event criterion
       origin: "EXPRESSION FIXING THE ORIGIN OF TIME"
@@ -75,7 +75,7 @@ manifestations:                  # one entry per form of the observables' behavi
         observed: "ONE ELEMENT OF THE VALUE SET"
         condition: "EXPRESSION THAT THE FEATURE SATISFIES"   # give when the measurement constrains the feature without fixing its value
         selects:                 # unique (the record presupposes exactly one value satisfying the condition) | any (the claim holds of each value satisfying the condition) | all (the quantity is the set of values satisfying the condition); required with a condition
-        held_by: RECORD.UNIT     # optional, with a condition; the law or the consequence of a derivation that establishes a value satisfying the condition
+        held_by: {id: RECORD.ID, unit: UNIT}   # optional, with a condition; the law or the consequence of a derivation that establishes a value satisfying the condition
         procedure: "THE FINDING THAT THE MEASUREMENT ESTABLISHES"   # only content beyond the name and the value set
         caveat: "THE CONTENT THAT THE RECORD LEAVES UNSTATED HERE, AND THE REASON FOR THE OMISSION"
 

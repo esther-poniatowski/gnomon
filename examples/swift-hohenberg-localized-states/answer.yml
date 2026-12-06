@@ -25,11 +25,11 @@ grounds:
   - id: stationary-law
     role: warrant
     content: "Each catalogued profile solves the evolution law at steady state, diff(u, t) = 0, and the reflection x to -x leaves that law invariant."
-    record: bg.swift-hohenberg-localized-states.equation.evolve
+    record: {id: bg.swift-hohenberg-localized-states.equation, unit: evolve}
   - id: localized-condition
     role: warrant
     content: "Each catalogued profile decays to the homogeneous state in the far field."
-    record: bg.swift-hohenberg-localized-states.equation.localized
+    record: {id: bg.swift-hohenberg-localized-states.equation, unit: localized}
 
 dependence:
   - kind: minimal-set
@@ -53,11 +53,11 @@ erotetic_relation:
 aim_block:
   description:
     values:
-      - of: phen.swift-hohenberg.localized-states.topology
+      - of: {id: phen.swift-hohenberg.localized-states, unit: topology}
         value: "enum(\"snaking\", \"ladders\")"
-      - of: phen.swift-hohenberg.localized-states.symmetry
+      - of: {id: phen.swift-hohenberg.localized-states, unit: symmetry}
         value: "enum(\"even\", \"odd\", \"asymmetric\")"
-      - of: phen.swift-hohenberg.localized-states.stability
+      - of: {id: phen.swift-hohenberg.localized-states, unit: stability}
         value:
 
 maturity:

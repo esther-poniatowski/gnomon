@@ -142,7 +142,7 @@ def test_an_answer_rests_constitutively_on_its_question() -> None:
             "type": "answer",
             "answers": "quest.a.q",
             "support": "formally-proven",
-            "grounds": [{"record": "bg.a.b.law"}],
+            "grounds": [{"record": {"id": "bg.a.b", "unit": "law"}}],
         },
     }
     assert flagged_dependents("bg.a.b", "reorientation", records) == {}
@@ -176,11 +176,20 @@ def test_a_revision_of_one_law_flags_the_answers_that_rest_on_it() -> None:
 
     records: dict[str, dict[str, Any]] = {
         "bg.a.b": {"id": "bg.a.b", "type": "background"},
-        "ans.a.x": {"id": "ans.a.x", "type": "answer", "grounds": [{"record": "bg.a.b.law"}]},
+        "ans.a.x": {
+            "id": "ans.a.x",
+            "type": "answer",
+            "grounds": [{"record": {"id": "bg.a.b", "unit": "law"}}],
+        },
         "itin.a.i": {
             "id": "itin.a.i",
             "type": "itinerary",
-            "steps": [{"id": "s", "revises": {"record": "bg.a.b.law", "kind": "retraction"}}],
+            "steps": [
+                {
+                    "id": "s",
+                    "revises": {"record": {"id": "bg.a.b", "unit": "law"}, "kind": "retraction"},
+                }
+            ],
         },
     }
     (revision,) = revisions(records)
@@ -192,7 +201,7 @@ def test_a_revision_of_one_law_flags_a_record_that_admits_its_whole_background()
         "bg.a.b": {"id": "bg.a.b", "type": "background"},
         "mod.a.m": {"id": "mod.a.m", "type": "model", "background": "bg.a.b"},
     }
-    assert flagged_dependents("bg.a.b.law", "retraction", records) == {
+    assert flagged_dependents({"id": "bg.a.b", "unit": "law"}, "retraction", records) == {
         "mod.a.m": "background (defeasible)"
     }
 
@@ -236,7 +245,7 @@ def test_a_cycle_through_several_relations_of_one_graph_is_found() -> None:
             "id": "ans.a.x",
             "type": "answer",
             "relations": [{"relation": "supports", "target": "ans.a.y"}],
-            "grounds": [{"record": "mod.a.m.law"}],
+            "grounds": [{"record": {"id": "mod.a.m", "unit": "law"}}],
         },
         "ans.a.y": {"id": "ans.a.y", "type": "answer"},
         "mod.a.m": {

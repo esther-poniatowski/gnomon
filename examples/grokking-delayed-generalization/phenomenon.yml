@@ -23,8 +23,8 @@ course:
 occurrence: not-applicable
 
 observables:           # reference the loss trajectories: the target declares them as quantities
-  - reference: system.delayed-generalization-networks.Ltrain
-  - reference: system.delayed-generalization-networks.Ltest
+  - reference: {id: system.delayed-generalization-networks, unit: Ltrain}
+  - reference: {id: system.delayed-generalization-networks, unit: Ltest}
   - name: "first crossing time of the training criterion"
     symbol: tfit
     signature: []

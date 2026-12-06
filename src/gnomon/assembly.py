@@ -34,6 +34,7 @@ from .completeness.levels import (
     settled_count,
 )
 from .completeness.paths import at
+from .identifiers import label
 from .relations import Edge, edges, owner
 
 Records = Mapping[str, Mapping[str, Any]]
@@ -177,7 +178,7 @@ def limits(level: str, records: Records) -> list[dict[str, str]]:
     for restriction in at(record, "subject.domain.restrictions") or []:
         if isinstance(restriction, Mapping):
             text = restriction.get("values") or restriction.get("expression") or ""
-            name = restriction.get("name") or restriction.get("of") or ""
+            name = restriction.get("name") or label(restriction.get("of") or "")
             rows.append(_limit(level, level, "question-domain", str(name), text))
     limit = at(record, "subject.domain.limit.expression")
     if limit:

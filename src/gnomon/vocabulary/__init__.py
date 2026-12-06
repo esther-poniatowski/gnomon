@@ -47,14 +47,12 @@ data/operators.yml : the operator vocabulary the framework supplies.
 from __future__ import annotations
 
 from .declarations import (
-    ID_UNITS,
     REFERENCE_TOKEN,
     Declaration,
     dangling_references,
     declarations,
     references,
     repeated_symbols,
-    units,
 )
 from .layout import (
     DECLARING,
@@ -149,7 +147,6 @@ __all__ = [
     "DECLARING",
     "FORMAL_KEYS",
     "FORMULA",
-    "ID_UNITS",
     "NESTED_FORMULA",
     "NESTED_REFERENCE",
     "OPERATOR_REGISTRY",
@@ -214,7 +211,6 @@ __all__ = [
     "split_expressions",
     "unborne_variants",
     "unfixed_parameters",
-    "units",
     "unordered_relations",
     "unowned_quantities",
     "unresolved",

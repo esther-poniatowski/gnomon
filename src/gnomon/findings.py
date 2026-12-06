@@ -830,11 +830,7 @@ VOCABULARY_FOREIGN_TOPIC = _rule(
 )
 VOCABULARY_UNKNOWN_RECORD = _rule(
     "vocabulary/unknown-record",
-    "A reference names a record that no record of the workspace declares.",
-)
-VOCABULARY_UNKNOWN_UNIT = _rule(
-    "vocabulary/unknown-unit",
-    "A reference names a unit that its record does not declare.",
+    "A record identifier written as a string names no record that the workspace declares.",
 )
 VOCABULARY_REPEATED_SYMBOL = _rule(
     "vocabulary/repeated-symbol", "A record declares one symbol more than once."

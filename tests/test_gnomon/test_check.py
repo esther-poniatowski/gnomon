@@ -58,15 +58,15 @@ PLANTED = [
     ),
     (
         "answer.yml",
-        "pair: bind.grokking.effective-representation.decoder-limit",
-        "pair: bind.grokking.effective-representation.delay-scale",
+        "pair: {id: bind.grokking.effective-representation, unit: decoder-limit}",
+        "pair: {id: bind.grokking.effective-representation, unit: delay-scale}",
         "completeness/mismatched-status-pair",
     ),
     (
         "answer.yml",
+        "record: {id: mod.grokking.effective-representation, unit: representation_flow}",
         "record: mod.grokking.effective-representation.representation_flow",
-        "record: mod.grokking.effective-representation.no_such_law",
-        "vocabulary/unknown-unit",
+        "contract/violation",
     ),
     (
         "assessment.yml",

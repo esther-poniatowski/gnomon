@@ -36,6 +36,7 @@ import yaml
 from . import findings as rules
 from .act_comparisons import appraisal_findings
 from .findings import Entry, Finding, finding
+from .identifiers import record_of
 
 DATA = Path(__file__).parent / "data"
 
@@ -851,11 +852,11 @@ def _derivation(s: _Step) -> list[Finding]:
     if not isinstance(derivation, Mapping) or not isinstance(made, str) or made.startswith("itin."):
         return []
     recorded = [
-        str(c.get("record"))
+        record_of(c.get("record"))
         for c in derivation.get("consequences") or []
         if isinstance(c, Mapping) and c.get("record")
     ]
-    if any(r == made or r.startswith(made + ".") for r in recorded):
+    if made in recorded:
         return []
     text = f"{s.where}: {named} records none of its consequences in {made}, the output of the step"
     return [finding(rules.ITINERARY_FOREIGN_DERIVATION, text, *s.at, "derivation", value=named)]
@@ -867,7 +868,7 @@ def _question_version(s: _Step) -> list[Finding]:
     A revision of a question raises its version, so the state that the step read, at the revision
     named by ``as_of``, holds an earlier version than the question holds now.
     """
-    revised = str((_block(s.step, "revises") or {}).get("record") or "")
+    revised = str(record_of((_block(s.step, "revises") or {}).get("record")) or "")
     if s.act.id != "question-revision" and not revised.startswith("quest."):
         return []
     states, found = s.itinerary.states, []

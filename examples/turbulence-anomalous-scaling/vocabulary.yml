@@ -6,7 +6,7 @@ type: vocabulary
 title: Vocabulary of turbulence-anomalous-scaling
 problem: turbulence-anomalous-scaling
 generated_by: gnomon vocabulary
-source_state: sha256:c61e304d815d271517f871835c60e3a20d92786e84d219c4a64369fee003426b
+source_state: sha256:dbc1a0945720288ba35f1ad76cac7d7f3920f5359e44ecafe80c992d6304d60b
 symbols:
 - symbol: boundary_law
   declared_in: bg.turbulence-incompressible-navier-stokes.navier-stokes

@@ -12,7 +12,7 @@ x-header:
   organization in background form
 - 'no entry refers to one question, and no quantity enters by reference to a target quantity: a binding
   relates the model to its target'
-- 'name a symbol of the target by source identifier and symbol: `system.TOPIC.SYMBOL`'
+- 'name a symbol of the target by its logical target: `{id: system.TOPIC, unit: SYMBOL}`'
 - replace every UPPERCASE placeholder; leave a field empty while it is not filled
 - specifications follow the order of the specification note
 properties:
@@ -92,6 +92,8 @@ properties:
     # The property whose value keys each entry in the locus of a finding.
     x-entry-key: id
     items:
+      # The identifier of each item, a unit of the record that a logical target names.
+      x-identifier: id
       type: object
       properties:
         id:
@@ -109,11 +111,15 @@ properties:
           examples: [approximate]
         acts_on:
           type: [array, 'null']
+          items:
+            anyOf:
+            - type: string
+            - $ref: '#/$defs/unit-target'
           x-template: '[SYMBOL]'
-          x-comment: symbols of a parent, written `RECORD.SYMBOL`
+          x-comment: 'symbols of a parent, each by its logical target `{id: RECORD, unit: SYMBOL}`'
           title: Acts on
           description: The symbols of a parent on which the operation acts.
-          examples: [[system.grokking.u]]
+          examples: [[{id: system.grokking, unit: u}]]
         yields:
           type: [array, 'null']
           x-template: '[SYMBOL]'
@@ -123,11 +129,15 @@ properties:
           examples: [[A]]
         retires:
           type: [array, 'null']
+          items:
+            anyOf:
+            - type: string
+            - $ref: '#/$defs/unit-target'
           x-template: '[SYMBOL]'
           x-comment: symbols of a parent that this model no longer carries; empty when every symbol stays visible
           title: Retires
           description: The symbols of a parent that this model no longer carries.
-          examples: [[system.grokking.u]]
+          examples: [[{id: system.grokking, unit: u}]]
         regime:
           type: [string, 'null']
           x-template: '"EXPRESSION OVER DECLARED SYMBOLS"'
@@ -359,6 +369,10 @@ properties:
           type:
           - array
           - 'null'
+          items:
+            anyOf:
+            - type: string
+            - $ref: '#/$defs/unit-target'
           x-template: '[SYMBOL]'
           x-comment: one constituent kind or index set per place; empty for the model as a whole
           title: Signature
@@ -420,11 +434,10 @@ properties:
           title: Selects
           description: 'the reading of a quantity fixed by a condition that several values may satisfy: the unique value, any value, or all of them'
         held_by:
-          type:
-          - string
-          - 'null'
-          x-template: RECORD.UNIT
-          x-kind: label
+          anyOf:
+          - type: 'null'
+          - $ref: '#/$defs/unit-target'
+          x-template: '{id: RECORD.ID, unit: UNIT}'
           x-comment: optional, with a condition; the law or the consequence of a derivation that establishes a value satisfying the condition
           title: Held by
           description: The law of a background or of a model, or the consequence of a derivation, that establishes a value satisfying the condition; empty while the existence that the condition presupposes is undischarged.
@@ -494,6 +507,10 @@ properties:
           type:
           - array
           - 'null'
+          items:
+            anyOf:
+            - type: string
+            - $ref: '#/$defs/unit-target'
           x-template: '[SYMBOL]'
           title: Signature
           description: the indices that the parameter takes
@@ -552,11 +569,10 @@ properties:
           title: Selects
           description: 'the reading of a quantity fixed by a condition that several values may satisfy: the unique value, any value, or all of them'
         held_by:
-          type:
-          - string
-          - 'null'
-          x-template: RECORD.UNIT
-          x-kind: label
+          anyOf:
+          - type: 'null'
+          - $ref: '#/$defs/unit-target'
+          x-template: '{id: RECORD.ID, unit: UNIT}'
           x-comment: optional, with a condition; the law or the consequence of a derivation that establishes a value satisfying the condition
           title: Held by
           description: The law of a background or of a model, or the consequence of a derivation, that establishes a value satisfying the condition; empty while the existence that the condition presupposes is undischarged.
@@ -626,6 +642,10 @@ properties:
           type:
           - array
           - 'null'
+          items:
+            anyOf:
+            - type: string
+            - $ref: '#/$defs/unit-target'
           x-template: '[SYMBOL]'
           x-comment: places the claim ranges over; empty for a claim about the model as a whole
           title: Signature
@@ -664,17 +684,16 @@ properties:
           type:
           - array
           - 'null'
-          x-comment: optional; one entry per unit that the law rests on, by its dotted identifier
+          x-comment: optional; one entry per unit that the law rests on, by its logical target
           title: Requires
-          description: The units on which the law rests, each by its dotted identifier, an assumption or an
+          description: The units on which the law rests, each by its logical target, an assumption or an
             operation of a model, a law of a background or of a model, or a posit or a consequence of a
             derivation; a law whose descent a derivation records leaves its premises to that derivation.
           items:
-            type:
-            - string
-            - 'null'
-            x-template: RECORD.UNIT
-            x-kind: label
+            anyOf:
+            - type: 'null'
+            - $ref: '#/$defs/unit-target'
+            x-template: '{id: RECORD.ID, unit: UNIT}'
         rests_on:
           type:
           - string
@@ -769,6 +788,10 @@ properties:
           type:
           - array
           - 'null'
+          items:
+            anyOf:
+            - type: string
+            - $ref: '#/$defs/unit-target'
           x-template: '[SYMBOL]'
           x-comment: 'for a relation among laws: the laws, reach last; fill exactly one of `relates` and
             `among`'
@@ -779,6 +802,10 @@ properties:
           type:
           - array
           - 'null'
+          items:
+            anyOf:
+            - type: string
+            - $ref: '#/$defs/unit-target'
           x-template: '[SYMBOL]'
           x-comment: laws stating a relation among parts; the parts are read from their expressions
           title: Realized by
@@ -798,6 +825,8 @@ properties:
     # The property whose value keys each entry in the locus of a finding.
     x-entry-key: id
     items:
+      # The identifier of each item, a unit of the record that a logical target names.
+      x-identifier: id
       type: object
       properties:
         id:
@@ -863,3 +892,17 @@ properties:
     type: object
     title: Metadata
     description: The fields of the consumer of the record. Gnomon does not read them.
+$defs:
+  # A unit of another record, named by a logical target of Anagraphe without its repository, so
+  # that Anagraphe checks the record and the unit, and Gnomon reads the record in its workspace.
+  unit-target:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id, unit]
+    not:
+      required: [repository]
+  # A record, or a unit of a record, named by a logical target of Anagraphe without its repository.
+  record-target:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id]
+    not:
+      required: [repository]

@@ -16,7 +16,7 @@ from .. import findings as rules
 from ..expressions import Tree, children, parse_expression
 from ..expressions import calls as tree_calls
 from ..findings import Entry, Finding, close_match_hint, finding
-from ..identifiers import split_reference
+from ..identifiers import unit_of
 from .declarations import declarations
 from .layout import (
     PATH_REFERENCE,
@@ -37,7 +37,8 @@ from .operators import local_operators
 def retired_in_use(record: Mapping[str, Any]) -> list[Finding]:
     """Return every expression of a derived model that uses a symbol which an operation retires.
 
-    >>> model = {"type": "model", "operations": [{"id": "drop", "retires": ["system.a.W"]}],
+    >>> retired = {"id": "system.a", "unit": "W"}
+    >>> model = {"type": "model", "operations": [{"id": "drop", "retires": [retired]}],
     ...          "laws": [{"symbol": "law", "expression": "W + u = 0"}]}
     >>> [f.text for f in retired_in_use(model)]
     ['laws.expression uses W, which the operation drop retires']
@@ -45,7 +46,7 @@ def retired_in_use(record: Mapping[str, Any]) -> list[Finding]:
     retired: dict[str, str] = {}
     for entry in entries(record, "operations"):
         for name in entry.get("retires") or []:
-            named = split_reference(name) if isinstance(name, str) else None
+            named = unit_of(name)
             retired[named[1] if named else str(name)] = str(entry.get("id"))
     return (
         [
@@ -86,7 +87,7 @@ def _unresolved_references(record: Mapping[str, Any], known: set[str]) -> list[F
         )
         for where, place, value in cited(record)
         for index, name in items_of(value)
-        if isinstance(name, str) and split_reference(name) is None and name not in known
+        if isinstance(name, str) and name not in known
     ]
     for path in (*PATH_REFERENCE, *TYPE_PATH_REFERENCE.get(str(record.get("type", "")), ())):
         problems += [
@@ -94,7 +95,7 @@ def _unresolved_references(record: Mapping[str, Any], known: set[str]) -> list[F
                 rules.VOCABULARY_UNRESOLVED, f"{path} -> {name}{close_match_hint(name, known)}", *at
             )
             for at, name in reach(record, path)
-            if name.strip() and split_reference(name) is None and name not in known
+            if name.strip() and name not in known
         ]
     return problems
 

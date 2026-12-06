@@ -3,7 +3,7 @@ tags:
   - decision
 status: accepted
 created: 2026-10-29
-revised: 2026-11-05
+revised: 2026-12-06
 index: "[Architecture decisions](docs/adr/_index.md)"
 aliases:
   - Dotted identifiers
@@ -16,11 +16,15 @@ The [flat symbol table](flat-symbol-table.md) lets a reference from another reco
 
 ## Decision
 
-Every reference to a record, or to a unit of a record, is a uniform sequence of dots. The prefix of a record fixes how many segments its identifier holds: two for `system` and `ops`, three for the other record types. One further segment names a unit of the record by its own identifier: the `symbol` of a declared element, or the `id` of a unit without a symbol, such as a step of an itinerary. A step is named in this full form, inside and outside its itinerary.
+Every reference to a record, or to a unit of a record, is a uniform sequence of dots. The prefix of a record fixes how many segments its identifier holds: two for `system` and `ops`, three for the other record types. One further segment names a unit of the record by its own identifier: the `symbol` of a declared element, or the `id` of a unit without a symbol, such as a step of an itinerary. A step is named in this full form, inside and outside its itinerary. Amended on 2026-12-06: a unit of another record is named by a logical target, as the section "Amendment of 2026-12-06" states.
 
 Each segment of a record identifier after its prefix is written in lowercase letters and digits, its words joined by hyphens, as in `quest.grokking.explain-delay`. The first of these segments is the topic of the record. A target system is named by its own topic. A background record or an operator record is stated against one target system, so it takes the topic of that system. Every other record of a problem takes the topic of the problem, as `prob.grokking.delayed-generalization` and `ans.grokking.slow-structured-representation` share the topic `grokking`. The segment naming a unit keeps the form of its unit: a symbol keeps the form of the [symbols](../specification/expressions.md), such as `eta_rep`. The contract of each record type carries the pattern of its identifiers, and `gnomon check` reports a malformed identifier and a foreign topic. Amended on 2026-11-05. ^identifier-form
 
 The decision amends only the reference form of the flat symbol table. Each record keeps one flat table, so one segment names any unit. The identifiers of registries, vocabularies and norms, such as `registry.activities` or `norm.derivation`, keep their own forms.
+
+## Amendment of 2026-12-06
+
+A reference to a unit of another record is the logical target `{id, unit}` of Anagraphe, and no longer a dotted identifier. Anagraphe owns every form of reference, and checks each target: the record that `id` names, and the unit that `unit` names inside it. A field that names a unit of its own record, or a symbol that its record sees, holds a string. Therefore, the form of a value, a string or a mapping, tells the two readings apart, and Gnomon splits no identifier at its dots. A field that names a whole record or one of its units, such as the field `record` of a ground, holds a target in both cases, with `unit` for a unit only. A target written by a record of Gnomon omits `repository`, since Gnomon reads the record that it names in its workspace. The field `record` of a test of a posit is the exception: Gnomon reads no field of the record that carries a test, so that record may lie in another repository. A record identifier keeps its dotted form, and a field that names a whole record only keeps the identifier as a string, which `gnomon check` resolves under the rule `vocabulary/unknown-record`. A step of an itinerary keeps its full identifier inside its itinerary. ^unit-targets
 
 ## Constraints that decide the form
 

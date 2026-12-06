@@ -19,6 +19,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Mapping
 
+from .identifiers import label
 from .relations import flagged_dependents, owner
 
 Records = Mapping[str, Mapping[str, Any]]
@@ -48,10 +49,7 @@ def revisions(records: Records, itineraries: Records | None = None) -> list[Revi
     for itinerary in (r for _, r in sorted(source.items()) if r.get("type") == "itinerary"):
         for step in itinerary.get("steps") or []:
             revises = step.get("revises") if isinstance(step, Mapping) else None
-            if (
-                not isinstance(revises, Mapping)
-                or owner(str(revises.get("record")), records) is None
-            ):
+            if not isinstance(revises, Mapping) or owner(revises.get("record"), records) is None:
                 continue
             kind = str(revises.get("kind"))
             reasons = flagged_dependents(revises["record"], kind, records)
@@ -64,7 +62,7 @@ def revisions(records: Records, itineraries: Records | None = None) -> list[Revi
             found.append(
                 Revision(
                     f"{itinerary.get('id')}.{step.get('id')}",
-                    revises["record"],
+                    label(revises["record"]),
                     kind,
                     flagged,
                     tuple(d for d in flagged if d not in reviewed),

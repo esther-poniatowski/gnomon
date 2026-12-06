@@ -34,7 +34,7 @@ from typing import Any, Mapping, Sequence
 import yaml
 
 from .completeness import is_unfilled
-from .identifiers import split_reference
+from .identifiers import label, unit_of
 
 #: The registry of the words of the statement frame, in the package data.
 STATEMENT_REGISTRY = Path(__file__).parent / "data" / "registries" / "statements.yml"
@@ -98,11 +98,12 @@ def _named(value: Any, records: Records) -> str | None:
     return _sentence_case(str(title)) if title else str(value)
 
 
-def _quantity(reference: str, records: Records) -> str:
-    """Return the name that a record declares for the quantity of a reference, else its symbol."""
-    split = split_reference(reference)
+def _quantity(reference: Any, records: Records) -> str:
+    """Return the name that a record declares for the quantity of a reference, else its symbol: a
+    symbol of the record as written, or a unit of another record by its logical target."""
+    split = unit_of(reference)
     if split is None:
-        return reference
+        return label(reference)
     holder, symbol = split
     for block in (records.get(holder) or {}).values():
         for entry in block if isinstance(block, list) else []:
@@ -126,7 +127,7 @@ def _restrictions(
             phrase = kinds.get(str(entry.get("restriction") or "restricted"), "restricted {Q}")
             event = str(entry.get("event") or "the excluded event")
             words.append(
-                phrase.replace("{Q}", _quantity(str(entry["of"]), records)).replace("{X}", event)
+                phrase.replace("{Q}", _quantity(entry["of"], records)).replace("{X}", event)
             )
         elif entry.get("expression"):
             words.append(str(entry["expression"]))

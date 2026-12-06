@@ -41,9 +41,11 @@ from pathlib import Path
 from typing import Any, Iterator, Mapping
 
 import yaml
+from anagraphe_read import Target
 
 from .derivations import recorded_descents, upstream
-from .identifiers import split_reference
+from .derivations.graph import Name
+from .identifiers import label, named_target
 from .itineraries import activities
 from .vocabulary import identifiers, upstream_of, visible_records
 
@@ -148,6 +150,18 @@ def _names(value: Any) -> list[str]:
     return [str(v) for v in values if isinstance(v, str) and v.strip()]
 
 
+def _values(value: Any) -> list[Any]:
+    """Return the values that a field holds: the value itself, or each entry of a list."""
+    return list(value) if isinstance(value, list) else [value]
+
+
+def _key(target: Target) -> str:
+    """Return the key of a record or of a unit in the rows and the graph of the view: the record
+    identifier, followed by a dot and the unit. The view composes the key, and no reader splits it
+    to find the record."""
+    return f"{target.id}.{target.unit}" if target.unit else str(target.id)
+
+
 def _by_id(record: Mapping[str, Any], name: str) -> dict[str, Mapping[str, Any]]:
     """Return the entries of a list of a record, keyed by their identifier."""
     return {str(e["id"]): e for e in _entries(record, name) if e.get("id")}
@@ -190,50 +204,51 @@ class _Walk:
         """Record one exposing unit, keeping the first path that reaches it."""
         self.found.setdefault((unit, reason), Exposure(unit, kind, reason, via))
 
-    def commitment(self, reference: str, via: str) -> None:
-        """Expose the product of a generation or a decision that a reference names or lies in."""
-        split = split_reference(reference)
-        for product in (reference, split[0] if split else None):
+    def commitment(self, target: Target, via: str) -> None:
+        """Expose the product of a generation or a decision that a target names or lies in."""
+        for product in dict.fromkeys((_key(target), str(target.id))):
             if product in self.commitments:
                 self.expose(product, "commitment", self.commitments[product], via)
 
-    def _law(self, reference: str) -> Mapping[str, Any] | None:
-        """Return the law that a reference names, or None when it names no law."""
-        split = split_reference(reference)
-        if split is None:
+    def _law(self, target: Target) -> Mapping[str, Any] | None:
+        """Return the law that a target names, or None when it names no law."""
+        if target.unit is None:
             return None
-        owner, symbol = split
-        record = self.records.get(owner) or {}
+        record = self.records.get(str(target.id)) or {}
         return next(
-            (law for law in _entries(record, "laws") if law.get("symbol") == symbol),
+            (law for law in _entries(record, "laws") if law.get("symbol") == target.unit),
             None,
         )
 
-    def reference(self, reference: str, via: str) -> None:
-        """Walk a reference to a law, an answer, a derivation or one of its consequences."""
+    def reference(self, value: Any, via: str) -> None:
+        """Walk a reference to a law, an answer, a derivation or one of its consequences: a record
+        named by its identifier or its logical target, or a unit named by its logical target."""
+        target = named_target(value)
+        if target is None or target.id is None:
+            return
+        reference = _key(target)
         if reference in self.visited:
             return
         self.visited.add(reference)
-        self.commitment(reference, via)
-        target = self.records.get(reference)
-        if target is not None:
-            kind = target.get("type")
+        self.commitment(target, via)
+        if target.unit is None:
+            record = self.records.get(target.id)
+            kind = record.get("type") if record is not None else None
             if kind == "answer":
                 self.answer(reference, f"answer {reference}")
             elif kind == "derivation":
                 self.derivation(reference, None)
             return
-        split = split_reference(reference)
-        if split is not None and self._unit(reference, split, via):
+        split = (target.id, target.unit)
+        if self._unit(reference, split, via):
             return
-        law = self._law(reference)
+        law = self._law(target)
         if law is not None:
-            self.law(reference, law, via)
-        elif split is not None:
-            owner, ident = split
-            for operation in _entries(self.records.get(owner) or {}, "operations"):
-                if operation.get("id") == ident:
-                    self.operation(owner, operation, via)
+            self.law(target, law, via)
+        else:
+            for operation in _entries(self.records.get(target.id) or {}, "operations"):
+                if operation.get("id") == target.unit:
+                    self.operation(target.id, operation, via)
 
     def _unit(self, reference: str, split: tuple[str, str], via: str) -> bool:
         """Walk a unit of a derivation or an assumption of a model, and tell whether the reference
@@ -299,8 +314,8 @@ class _Walk:
         quantities = self._conditioned(owner)
         for name in sorted(identifiers(text) & set(quantities)):
             declared, entry = quantities[name]
-            holder = entry.get("held_by")
-            if isinstance(holder, str) and holder.strip():
+            holder = named_target(entry.get("held_by"))
+            if holder is not None:
                 self.reference(holder, f"existence of {declared}.{name}")
                 continue
             unique = " and uniqueness" if entry.get("selects") == "unique" else ""
@@ -311,20 +326,19 @@ class _Walk:
                 via,
             )
 
-    def law(self, reference: str, law: Mapping[str, Any], via: str) -> None:
+    def law(self, target: Target, law: Mapping[str, Any], via: str) -> None:
         """Walk a law: a revisable warrant exposes, a derived law passes on to its descent, and the
         quantities that it names pass on the existence that their conditions presuppose.
         """
-        split = split_reference(reference)
-        if split is not None:
-            self.existence(law.get("expression"), split[0], via)
-        for required in _names(law.get("requires")):
+        reference = _key(target)
+        self.existence(law.get("expression"), str(target.id), via)
+        for required in _values(law.get("requires")):
             self.reference(required, f"law {reference}")
         warrant = str(law.get("warrant") or "")
         if warrant in REVISABLE_WARRANTS:
             self.expose(reference, "law", warrant, via)
-        elif warrant == "derived" and reference in self.descents:
-            name, consequence = self.descents[reference]
+        elif warrant == "derived" and target in self.descents:
+            name, consequence = self.descents[target]
             self.derivation(name, {consequence})
         elif warrant == "derived" and law.get("origin"):
             self.expose(reference, "law", "descent in its origin", via)
@@ -345,7 +359,7 @@ class _Walk:
         self._consequences(name, record, chosen, refuted)
         targets = {str(stated[c].get("from")) for c in chosen if stated[c].get("from")}
         needed = self._units(name, record, targets, refuted)
-        for premise in sorted(n for n in needed if "." in n):
+        for premise in sorted((n for n in needed if isinstance(n, Target)), key=label):
             self.reference(premise, via)
         for model in _names(record.get("runs_on")):
             for operation in _entries(self.records.get(model) or {}, "operations"):
@@ -371,7 +385,7 @@ class _Walk:
 
     def _units(
         self, name: str, record: Mapping[str, Any], targets: set[str], refuted: set[str]
-    ) -> set[str]:
+    ) -> set[Name]:
         """Expose the moves and the posits of a derivation upstream of some objects, and return
         every input that those objects rest on."""
         via = f"derivation {name}"
@@ -395,8 +409,7 @@ class _Walk:
         record = self.records.get(name) or {}
         self.obligations(name)
         for ground in _entries(record, "grounds"):
-            if isinstance(ground.get("record"), str):
-                self.reference(str(ground["record"]), via)
+            self.reference(ground.get("record"), via)
         route = record.get("route")
         for cited in _names(route.get("derivations") if isinstance(route, Mapping) else None):
             self.reference(cited, via)
@@ -406,10 +419,9 @@ class _Walk:
         for entry in _entries(claim, "presuppositions"):
             self.presupposition(name, entry)
         for relation in _entries(record, "relations"):
-            if relation.get("relation") == "presupposes" and isinstance(
-                relation.get("target"), str
-            ):
-                self.reference(str(relation["target"]), f"answer {relation['target']}")
+            target = named_target(relation.get("target"))
+            if relation.get("relation") == "presupposes" and target is not None:
+                self.reference(target, f"answer {_key(target)}")
 
     def obligations(self, answer: str) -> None:
         """Walk the derivations that settle the proof obligations of the assessments of an
@@ -425,8 +437,8 @@ class _Walk:
     def presupposition(self, answer: str, entry: Mapping[str, Any]) -> None:
         """Walk a presupposition: to the statement that holds it when one is named, and otherwise
         expose the answer to it while it stays undischarged."""
-        holder = entry.get("held_by")
-        if isinstance(holder, str) and holder.strip():
+        holder = named_target(entry.get("held_by"))
+        if holder is not None:
             self.reference(holder, f"presupposition {entry.get('id')}")
         else:
             unit = f"{answer}.claim.presuppositions.{entry.get('id') or '?'}"

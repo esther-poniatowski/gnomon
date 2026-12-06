@@ -1230,7 +1230,8 @@ properties:
 
             [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/assessment.md).'
           examples:
-          - itin.TOPIC.NAME.STEP
+          - id: itin.TOPIC.NAME
+            unit: STEP
         holds_on:
           description: 'on a failed ground, the subdomain over which the ground still meets its role
 

@@ -223,7 +223,8 @@ properties:
 
             [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/answer.md).'
           examples:
-          - RECORD.UNIT
+          - id: RECORD.ID
+            unit: UNIT
         version:
           description: 'datum only: the version of the data
 
@@ -635,7 +636,8 @@ properties:
 
                     [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/answer.md).'
                   examples:
-                  - phen.TOPIC.NAME.SYMBOL
+                  - id: phen.TOPIC.NAME
+                    unit: SYMBOL
                 across:
                   description: 'the source of variation of the phenomenon whose quantification the value
                     takes; omit for a single instance
@@ -835,7 +837,8 @@ properties:
 
                     [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/answer.md).'
                   examples:
-                  - phen.TOPIC.NAME.SYMBOL
+                  - id: phen.TOPIC.NAME
+                    unit: SYMBOL
                 condition:
                   description: 'the condition of the target under which the output is predicted
 
@@ -1068,7 +1071,8 @@ properties:
 
                     [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/answer.md).'
                   examples:
-                  - bind.TOPIC.NAME.PAIR
+                  - id: bind.TOPIC.NAME
+                    unit: PAIR
       modal_knowledge:
         description: 'the block for the aim `modal-knowledge`: the modal claim, the space of alternatives,
           and the witness or the proof
@@ -1186,13 +1190,13 @@ properties:
           - contrasts-with
           - null
         target:
-          description: 'the other answer, or one of its grounds by its dotted identifier; omit for a relation
+          description: 'the other answer, or one of its grounds by its logical target; omit for a relation
             of a set
 
 
             [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/answer.md).'
           examples:
-          - ans.TOPIC.NAME
+          - id: ans.TOPIC.NAME
         members:
           description: 'for a relation of a set, such as an incompatibility, the other members; omit otherwise
 

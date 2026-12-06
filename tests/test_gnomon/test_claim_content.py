@@ -24,15 +24,20 @@ from gnomon.completeness import (
     misheld_presuppositions,
 )
 from gnomon.exposure import answer_exposure
+from gnomon.identifiers import label
 
 ROOT = Path(__file__).resolve().parents[2]
 GROKKING = ROOT / "examples" / "grokking-delayed-generalization"
 ANSWER = "ans.grokking.slow-structured-representation"
-POSITED = "mod.grokking.effective-representation.representation_flow"
-DERIVED = "mod.grokking.effective-representation.representation_time"
-CONSEQUENCE = "derivation.grokking.delay-scale.scale-law"
+MODEL = "mod.grokking.effective-representation"
+POSITED = {"id": MODEL, "unit": "representation_flow"}
+DERIVED = {"id": MODEL, "unit": "representation_time"}
+CONSEQUENCE = {"id": "derivation.grokking.delay-scale", "unit": "scale-law"}
 CONCEPT = "concept.microbial.stable-coexistence"
 DESIGN = "design.nonreciprocal-active-matter.coupling-sweep"
+
+#: The key of the posited law in the rows of the view of exposure.
+POSITED_KEY = f"{MODEL}.representation_flow"
 
 
 def _records() -> dict[str, dict[str, Any]]:
@@ -48,7 +53,7 @@ def _answer(**claim: Any) -> dict[str, Any]:
     return {"type": "answer", "id": "ans.a.b", "claim": claim}
 
 
-def _held(holder: str | None) -> dict[str, Any]:
+def _held(holder: Any) -> dict[str, Any]:
     return _answer(presuppositions=[{"id": "p", "reading": "a commitment", "held_by": holder}])
 
 
@@ -56,10 +61,16 @@ def test_a_presupposition_is_held_by_a_law_or_a_consequence() -> None:
     records = _records()
     for holder in (POSITED, DERIVED, CONSEQUENCE):
         assert not misheld_presuppositions(_held(holder), records), holder
-    for holder in (CONCEPT, ANSWER, "ans.a.b.claim", "free text"):
+    misheld: list[Any] = [
+        {"id": CONCEPT, "unit": "term"},
+        {"id": ANSWER, "unit": "g"},
+        {"id": "ans.a.b", "unit": "claim"},
+        "free text",
+    ]
+    for holder in misheld:
         texts = [f.text for f in misheld_presuppositions(_held(holder), records)]
         assert texts == [
-            f"claim.presuppositions.p.held_by: {holder} is no law and no consequence of a"
+            f"claim.presuppositions.p.held_by: {label(holder)} is no law and no consequence of a"
             " derivation"
         ], holder
 
@@ -83,18 +94,19 @@ def test_a_claim_does_not_restate_a_presupposition_of_its_question() -> None:
 
 def test_interventions_name_a_design_or_a_quantity_of_a_model() -> None:
     records = _records()
-    quantity = "mod.grokking.effective-representation.eta_rep"
-    assert not misdirected_interventions(_answer(interventions=[DESIGN, quantity]), records)
+    quantity = {"id": MODEL, "unit": "eta_rep"}
+    design = {"id": DESIGN}
+    assert not misdirected_interventions(_answer(interventions=[design, quantity]), records)
     records[DESIGN] = {**records[DESIGN], "kind": "method"}
-    texts = [f.text for f in misdirected_interventions(_answer(interventions=[DESIGN]), records)]
+    texts = [f.text for f in misdirected_interventions(_answer(interventions=[design]), records)]
     assert texts == [
-        f"claim.interventions: {DESIGN} sets no intervention: no experiment or simulation run"
-        " stating one, and no quantity of a model"
+        f"claim.interventions: {{id: {DESIGN}}} sets no intervention: no experiment or simulation"
+        " run stating one, and no quantity of a model"
     ]
-    assert misdirected_interventions(_answer(interventions=[CONCEPT]), records)
+    assert misdirected_interventions(_answer(interventions=[{"id": CONCEPT}]), records)
 
 
-def _exposure(records: dict[str, dict[str, Any]], holder: str | None) -> dict[str, str]:
+def _exposure(records: dict[str, dict[str, Any]], holder: Any) -> dict[str, str]:
     answer = records[ANSWER]
     answer["claim"]["presuppositions"] = [{"id": "p", "reading": "a commitment", "held_by": holder}]
     return {f.unit: f.via for f in answer_exposure(records, ANSWER) if f.kind != "existence"}
@@ -106,12 +118,12 @@ def test_a_presupposition_exposes_the_answer_until_a_statement_holds_it() -> Non
     records[ANSWER]["route"]["derivations"] = []
     assert _exposure(records, None) == {f"{ANSWER}.claim.presuppositions.p": "claim"}
     held_by_law = _exposure(records, POSITED)
-    assert held_by_law[POSITED] == "presupposition p"
-    operation = "mod.grokking.effective-representation.effective-law"
-    assert held_by_law == {POSITED: "presupposition p", operation: f"law {POSITED}"}
+    assert held_by_law[POSITED_KEY] == "presupposition p"
+    operation = f"{MODEL}.effective-law"
+    assert held_by_law == {POSITED_KEY: "presupposition p", operation: f"law {POSITED_KEY}"}
     held = _exposure(records, DERIVED)
     assert f"{ANSWER}.claim.presuppositions.p" not in held
-    assert POSITED in held
+    assert POSITED_KEY in held
 
 
 def test_a_relation_presupposes_passes_on_the_exposure_of_the_other_answer() -> None:
@@ -120,11 +132,11 @@ def test_a_relation_presupposes_passes_on_the_exposure_of_the_other_answer() -> 
         "type": "answer",
         "id": "ans.a.other",
         "grounds": [],
-        "relations": [{"target": ANSWER, "relation": "presupposes"}],
+        "relations": [{"target": {"id": ANSWER}, "relation": "presupposes"}],
     }
     records[other["id"]] = other
     units = {f.unit for f in answer_exposure(records, "ans.a.other")}
-    assert POSITED in units
+    assert POSITED_KEY in units
 
 
 def test_an_undeclared_symbol_of_a_presupposition_is_reported(tmp_path: Path) -> None:

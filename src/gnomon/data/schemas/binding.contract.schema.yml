@@ -137,7 +137,8 @@ properties:
 
             [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/binding.md).'
           examples:
-          - phen.TOPIC.NAME.SYMBOL
+          - id: phen.TOPIC.NAME
+            unit: SYMBOL
         key:
           description: 'computed pairs only
 

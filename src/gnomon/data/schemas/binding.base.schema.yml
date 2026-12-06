@@ -105,6 +105,8 @@ properties:
     # The property whose value keys each entry in the locus of a finding.
     x-entry-key: id
     items:
+      # The identifier of each item, a unit of the record that a logical target names.
+      x-identifier: id
       type: object
       properties:
         id:
@@ -138,11 +140,10 @@ properties:
           title: Exemplified
           description: an expression over the symbols of the model stating the feature that the model exemplifies
         imputed:
-          type:
-          - string
-          - 'null'
-          x-template: phen.TOPIC.NAME.SYMBOL
-          x-kind: label
+          anyOf:
+          - type: 'null'
+          - $ref: '#/$defs/unit-target'
+          x-template: '{id: phen.TOPIC.NAME, unit: SYMBOL}'
           x-comment: the feature of the target, by the symbol that the phenomenon declares; for a component
             pair, the constituent that the target system declares or the part that the admissible explanans
             admits
@@ -186,6 +187,8 @@ properties:
     # The property whose value keys each entry in the locus of a finding.
     x-entry-key: id
     items:
+      # The identifier of each item, a unit of the record that a logical target names.
+      x-identifier: id
       type: object
       properties:
         id:
@@ -446,3 +449,17 @@ properties:
     type: object
     title: Metadata
     description: The fields of the consumer of the record. Gnomon does not read them.
+$defs:
+  # A unit of another record, named by a logical target of Anagraphe without its repository, so
+  # that Anagraphe checks the record and the unit, and Gnomon reads the record in its workspace.
+  unit-target:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id, unit]
+    not:
+      required: [repository]
+  # A record, or a unit of a record, named by a logical target of Anagraphe without its repository.
+  record-target:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id]
+    not:
+      required: [repository]

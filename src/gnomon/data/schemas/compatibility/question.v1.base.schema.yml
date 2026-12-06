@@ -10,7 +10,7 @@ x-header:
   `docs/specification/question-virtues.md`; one file per question'
 - 'commitment of the slots: `docs/epistemology/objects/question/question.md`'
 - 'symbols and expressions: `docs/specification/expressions.md`'
-- 'name a quantity of another record by source identifier and symbol: `system.TOPIC.SYMBOL`'
+- 'name a quantity of another record by its logical target: `{id: system.TOPIC, unit: SYMBOL}`'
 - replace every UPPERCASE placeholder; leave a field empty while it is not filled
 - fix the question before evaluating any candidate answer
 properties:
@@ -147,6 +147,8 @@ properties:
     # The property whose value keys each entry in the locus of a finding.
     x-entry-key: id
     items:
+      # The identifier of each item, a unit of the record that a logical target names.
+      x-identifier: id
       type: object
       properties:
         id:
@@ -346,6 +348,8 @@ properties:
             # The property whose value keys each entry in the locus of a finding.
             x-entry-key: id
             items:
+              # The identifier of each item, a unit of the record that a logical target names.
+              x-identifier: id
               type: object
               properties:
                 id:
@@ -367,10 +371,10 @@ properties:
                   title: Name
                   description: required when no quantity names the entry
                 of:
-                  type:
-                  - string
-                  - 'null'
-                  x-template: system.TOPIC.SYMBOL
+                  anyOf:
+                  - type: [string, 'null']
+                  - $ref: '#/$defs/unit-target'
+                  x-template: '{id: system.TOPIC, unit: SYMBOL}'
                   x-kind: label
                   x-comment: quantity held; omit when no single quantity carries the restriction
                   title: Of
@@ -517,6 +521,10 @@ properties:
             type:
             - array
             - 'null'
+            items:
+              anyOf:
+              - type: string
+              - $ref: '#/$defs/unit-target'
             x-template: '[SYMBOL]'
             x-comment: constituent kinds or index sets whose parts may enter the explanans; empty for
               the system as a whole
@@ -573,11 +581,10 @@ properties:
               type: object
               properties:
                 target:
-                  type:
-                  - string
-                  - 'null'
-                  x-template: phen.TOPIC.NAME.SYMBOL
-                  x-kind: label
+                  anyOf:
+                  - type: 'null'
+                  - $ref: '#/$defs/unit-target'
+                  x-template: '{id: phen.TOPIC.NAME, unit: SYMBOL}'
                   title: Target
                   description: the observable of the phenomenon that the answer must reproduce
                 tolerance:
@@ -624,11 +631,10 @@ properties:
               type: object
               properties:
                 target:
-                  type:
-                  - string
-                  - 'null'
-                  x-template: phen.TOPIC.NAME.SYMBOL
-                  x-kind: label
+                  anyOf:
+                  - type: 'null'
+                  - $ref: '#/$defs/unit-target'
+                  x-template: '{id: phen.TOPIC.NAME, unit: SYMBOL}'
                   title: Target
                   description: the feature or the manifestation of the phenomenon whose structure the answer must reproduce
                 justification:
@@ -650,6 +656,8 @@ properties:
         # The property whose value keys each entry in the locus of a finding.
         x-entry-key: id
         items:
+          # The identifier of each item, a unit of the record that a logical target names.
+          x-identifier: id
           type: object
           properties:
             id:
@@ -737,6 +745,8 @@ properties:
     # The property whose value keys each entry in the locus of a finding.
     x-entry-key: id
     items:
+      # The identifier of each item, a unit of the record that a logical target names.
+      x-identifier: id
       type: object
       properties:
         id:
@@ -891,3 +901,17 @@ properties:
     title: Maturity
     description: 'optional; one maturity per field: open | provisional | stabilized; a field left out
       is provisional'
+$defs:
+  # A unit of another record, named by a logical target of Anagraphe without its repository, so
+  # that Anagraphe checks the record and the unit, and Gnomon reads the record in its workspace.
+  unit-target:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id, unit]
+    not:
+      required: [repository]
+  # A record, or a unit of a record, named by a logical target of Anagraphe without its repository.
+  record-target:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id]
+    not:
+      required: [repository]

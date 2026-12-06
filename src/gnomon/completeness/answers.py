@@ -12,7 +12,8 @@ from .. import findings as rules
 from ..expressions import parse_expression
 from ..findings import Entry, Finding, finding, values_at
 from ..findings import where as place_of
-from ..identifiers import split_reference
+from ..identifiers import label as shown
+from ..identifiers import named_target, record_of, unit_of
 from .paths import at, is_unfilled
 
 
@@ -78,12 +79,13 @@ def unclassified_operations(
 
     >>> model = {"id": "mod.a.b", "type": "model",
     ...          "operations": [{"id": "near", "yields": ["J"]}, {"id": "drop"}]}
-    >>> answer = {"route": {"runs_on": ["mod.a.b"]}, "grounds": [{"record": "mod.a.b.J"}]}
+    >>> answer = {"route": {"runs_on": ["mod.a.b"]},
+    ...           "grounds": [{"record": {"id": "mod.a.b", "unit": "J"}}]}
     >>> [f.text for f in unclassified_operations(answer, {"mod.a.b": model})]
     ['operation drop of mod.a.b is named by no ground of the answer']
     """
     named = {
-        str(ground.get("record"))
+        unit_of(ground.get("record"))
         for ground in answer.get("grounds") or []
         if isinstance(ground, Mapping)
     }
@@ -98,7 +100,7 @@ def unclassified_operations(
         ):
             for entry in model.get(block) or []:
                 units = [entry.get("id"), *(entry.get("yields") or [])]
-                if not any(f"{identifier}.{unit}" in named for unit in units if unit):
+                if not any((str(identifier), unit) in named for unit in units if unit):
                     found.append(
                         finding(
                             rules.COMPLETENESS_UNCLASSIFIED_OPERATION,
@@ -165,14 +167,15 @@ def mismatched_status_pairs(
 
     >>> records = {"mod.a.m": {"type": "model"},
     ...            "bind.a.b": {"feature_pairs": [{"id": "p", "type": "quantity"}]}}
+    >>> pair = {"id": "bind.a.b", "unit": "p"}
     >>> answer = {"route": {"runs_on": ["mod.a.m"]},
     ...           "aim_block": {"explanation": {"factors": [
-    ...               {"id": "f", "target_status": "limit-construct", "pair": "bind.a.b.p"}]}}}
+    ...               {"id": "f", "target_status": "limit-construct", "pair": pair}]}}}
     >>> [f.text for f in mismatched_status_pairs(answer, records)]  # doctest: +NORMALIZE_WHITESPACE
     ['factors.f: the status limit-construct requires a pair of type invariance-class,
-      and bind.a.b.p is of type quantity',
-     'factors.f: no ground with the role warrant cites the pair bind.a.b.p that places the target
-      in the class of the limit']
+      and {id: bind.a.b, unit: p} is of type quantity',
+     'factors.f: no ground with the role warrant cites the pair {id: bind.a.b, unit: p} that
+      places the target in the class of the limit']
     """
     on_model = any(
         (records.get(str(r)) or {}).get("type") == "model"
@@ -181,7 +184,7 @@ def mismatched_status_pairs(
     if not on_model:
         return []
     warrants = {
-        g.get("record")
+        named_target(g.get("record"))
         for g in answer.get("grounds") or []
         if isinstance(g, Mapping) and g.get("role") == "warrant"
     }
@@ -193,7 +196,7 @@ def mismatched_status_pairs(
         admitted = STATUS_PAIRS[status]
         where = ("aim_block", "explanation", "factors", Entry(index, factor), "pair")
         name = factor.get("id") or index
-        if not isinstance(ref, str):
+        if unit_of(ref) is None:
             found.append(
                 finding(
                     rules.COMPLETENESS_MISMATCHED_STATUS_PAIR,
@@ -203,7 +206,7 @@ def mismatched_status_pairs(
                 )
             )
             continue
-        record, unit = split_reference(ref) or (ref, "")
+        record, unit = unit_of(ref) or ("", "")
         pair = next(
             (
                 p
@@ -217,15 +220,16 @@ def mismatched_status_pairs(
                 finding(
                     rules.COMPLETENESS_MISMATCHED_STATUS_PAIR,
                     f"factors.{name}: the status {status} requires a pair of type"
-                    f" {' or '.join(sorted(admitted))}, and {ref} is of type {pair.get('type')}",
+                    f" {' or '.join(sorted(admitted))}, and {shown(ref)} is of type"
+                    f" {pair.get('type')}",
                     *where,
                 )
             )
-        if status == "limit-construct" and ref not in warrants:
+        if status == "limit-construct" and named_target(ref) not in warrants:
             found.append(
                 finding(
                     rules.COMPLETENESS_MISMATCHED_STATUS_PAIR,
-                    f"factors.{name}: no ground with the role warrant cites the pair {ref}"
+                    f"factors.{name}: no ground with the role warrant cites the pair {shown(ref)}"
                     " that places the target in the class of the limit",
                     *where,
                 )
@@ -240,12 +244,12 @@ def _claim(answer: Mapping[str, Any]) -> Mapping[str, Any]:
 
 
 def _holds_statement(
-    reference: str, answer: Mapping[str, Any], records: Mapping[str, Mapping[str, Any]]
+    reference: Any, answer: Mapping[str, Any], records: Mapping[str, Mapping[str, Any]]
 ) -> bool:
     """Tell whether a reference names a statement that can hold a presupposition: a law of a
     background or of a model, or a consequence of a derivation, other than the answer itself.
     """
-    split = split_reference(reference)
+    split = unit_of(reference)
     if split is None or split[0] == answer.get("id"):
         return False
     owner = records.get(split[0], {})
@@ -277,28 +281,29 @@ def misheld_presuppositions(
     background or a model nor a consequence of a derivation, or the answer itself. A presupposition
     that another answer holds is a relation ``presupposes`` to that answer.
 
-    >>> held = [{"id": "p", "held_by": "ans.a.c"}]
+    >>> held = [{"id": "p", "held_by": {"id": "ans.a.c", "unit": "g"}}]
     >>> answer = {"id": "ans.a.b", "claim": {"presuppositions": held}}
-    >>> [f.text for f in misheld_presuppositions(answer, {})]
-    ['claim.presuppositions.p.held_by: ans.a.c is no law and no consequence of a derivation']
+    >>> [f.text for f in misheld_presuppositions(answer, {})]  # doctest: +NORMALIZE_WHITESPACE
+    ['claim.presuppositions.p.held_by: {id: ans.a.c, unit: g} is no law and no consequence of a
+      derivation']
     """
     found = []
     for index, entry in _presuppositions(answer):
         holder = entry.get("held_by")
-        if not isinstance(holder, str) or not holder.strip():
+        if named_target(holder) is None:
             continue
         if _holds_statement(holder, answer, records):
             continue
         found.append(
             finding(
                 rules.COMPLETENESS_MISHELD_PRESUPPOSITION,
-                f"claim.presuppositions.{entry.get('id') or index}.held_by: {holder} is no law"
-                " and no consequence of a derivation",
+                f"claim.presuppositions.{entry.get('id') or index}.held_by: {shown(holder)} is no"
+                " law and no consequence of a derivation",
                 "claim",
                 "presuppositions",
                 Entry(index, entry),
                 "held_by",
-                value=holder,
+                value=shown(holder),
             )
         )
     return found
@@ -312,9 +317,9 @@ REQUIRABLE: Mapping[str, tuple[str, ...]] = {
 }
 
 
-def _requirable(reference: str, records: Mapping[str, Mapping[str, Any]]) -> bool:
-    """Tell whether a reference names a unit on which a law may rest."""
-    split = split_reference(reference)
+def _requirable(reference: Any, records: Mapping[str, Mapping[str, Any]]) -> bool:
+    """Tell whether a logical target names a unit on which a law may rest."""
+    split = unit_of(reference)
     if split is None:
         return False
     owner = records.get(split[0], {})
@@ -336,24 +341,25 @@ def misdirected_requirements(
 
     >>> records = {"mod.a.b": {"type": "model", "laws": [{"symbol": "flow"}]},
     ...            "concept.a.b": {"type": "concept"}}
-    >>> law = {"symbol": "flow", "requires": ["concept.a.b", "mod.a.b.flow"]}
+    >>> law = {"symbol": "flow", "requires": [{"id": "concept.a.b", "unit": "term"},
+    ...                                       {"id": "mod.a.b", "unit": "flow"}]}
     >>> for f in misdirected_requirements({"id": "mod.a.b", "laws": [law]}, records):
     ...     print(f.text)
-    laws.flow.requires: concept.a.b is no unit on which a law may rest
-    laws.flow.requires: mod.a.b.flow is the law itself
+    laws.flow.requires: {id: concept.a.b, unit: term} is no unit on which a law may rest
+    laws.flow.requires: {id: mod.a.b, unit: flow} is the law itself
     """
     found = []
     for i, law in enumerate(record.get("laws") or []):
         if not isinstance(law, Mapping):
             continue
-        own = f"{record.get('id')}.{law.get('symbol')}"
+        own = (str(record.get("id")), str(law.get("symbol")))
         for reference in law.get("requires") or []:
-            if not isinstance(reference, str) or not reference.strip():
+            if named_target(reference) is None:
                 continue
-            if reference == own:
-                text = f"{reference} is the law itself"
+            if unit_of(reference) == own:
+                text = f"{shown(reference)} is the law itself"
             elif not _requirable(reference, records):
-                text = f"{reference} is no unit on which a law may rest"
+                text = f"{shown(reference)} is no unit on which a law may rest"
             else:
                 continue
             found.append(
@@ -363,7 +369,7 @@ def misdirected_requirements(
                     "laws",
                     Entry(i, law),
                     "requires",
-                    value=reference,
+                    value=shown(reference),
                 )
             )
     return found
@@ -385,10 +391,11 @@ def misheld_existence(
     establishing a value that satisfies the condition: neither a law of a background or a model
     nor a consequence of a derivation.
 
-    >>> record = {"id": "mod.a.b", "variables": [
-    ...     {"symbol": "r", "condition": "r = min(S)", "held_by": "concept.a.b"}]}
-    >>> [f.text for f in misheld_existence(record, {})]
-    ['variables.r.held_by: concept.a.b is no law and no consequence of a derivation']
+    >>> record = {"id": "mod.a.b", "variables": [{"symbol": "r", "condition": "r = min(S)",
+    ...                                          "held_by": {"id": "concept.a.b", "unit": "t"}}]}
+    >>> [f.text for f in misheld_existence(record, {})]  # doctest: +NORMALIZE_WHITESPACE
+    ['variables.r.held_by: {id: concept.a.b, unit: t} is no law and no consequence of a
+      derivation']
     """
     found = []
     for path in CONDITIONED:
@@ -407,18 +414,18 @@ def misheld_existence(
                     targets = [((*locus, Entry(i, entry)), entry)]
                 for place, quantity in targets:
                     holder = quantity.get("held_by")
-                    if not isinstance(holder, str) or not holder.strip():
+                    if named_target(holder) is None:
                         continue
                     if _holds_statement(holder, record, records):
                         continue
                     found.append(
                         finding(
                             rules.COMPLETENESS_MISHELD_PRESUPPOSITION,
-                            f"{place_of(place)}.held_by: {holder} is no law and no consequence of a"
-                            " derivation",
+                            f"{place_of(place)}.held_by: {shown(holder)} is no law and no"
+                            " consequence of a derivation",
                             *place,
                             "held_by",
-                            value=holder,
+                            value=shown(holder),
                         )
                     )
     return found
@@ -467,10 +474,12 @@ def inherited_presuppositions(
     return found
 
 
-def _sets_intervention(reference: str, records: Mapping[str, Mapping[str, Any]]) -> bool:
-    """Tell whether a reference names what an intervention sets: an experiment or a simulation run
-    whose protocol states its intervention, or a parameter or a variable of a model."""
-    design = records.get(reference)
+def _sets_intervention(reference: Any, records: Mapping[str, Mapping[str, Any]]) -> bool:
+    """Tell whether a logical target names what an intervention sets: an experiment or a
+    simulation run whose protocol states its intervention, or a parameter or a variable of a
+    model."""
+    split = unit_of(reference)
+    design = records.get(str(record_of(reference))) if split is None else None
     if design is not None:
         protocol = design.get("protocol")
         intervention = protocol.get("intervention") if isinstance(protocol, Mapping) else None
@@ -479,7 +488,6 @@ def _sets_intervention(reference: str, records: Mapping[str, Mapping[str, Any]])
             and design.get("kind") in ("experiment", "simulation-run")
             and not is_unfilled(intervention)
         )
-    split = split_reference(reference)
     if split is None:
         return False
     owner = records.get(split[0], {})
@@ -496,29 +504,29 @@ def misdirected_interventions(
     """Return the interventions of a counterfactual claim that name neither an experiment or a
     simulation run stating an intervention nor a parameter or a variable of a model.
 
-    >>> answer = {"claim": {"interventions": ["design.a.b"]}}
+    >>> answer = {"claim": {"interventions": [{"id": "design.a.b"}]}}
     >>> records = {"design.a.b": {"type": "design", "kind": "method"}}
     >>> for f in misdirected_interventions(answer, records):
     ...     print(f.text)  # doctest: +NORMALIZE_WHITESPACE
-    claim.interventions: design.a.b sets no intervention: no experiment or simulation run stating
-    one, and no quantity of a model
+    claim.interventions: {id: design.a.b} sets no intervention: no experiment or simulation run
+    stating one, and no quantity of a model
     """
     named = _claim(answer).get("interventions")
     found = []
     for index, reference in enumerate(named if isinstance(named, list) else []):
-        if not isinstance(reference, str) or not reference.strip():
+        if named_target(reference) is None:
             continue
         if _sets_intervention(reference, records):
             continue
         found.append(
             finding(
                 rules.COMPLETENESS_MISDIRECTED_INTERVENTIONS,
-                f"claim.interventions: {reference} sets no intervention: no experiment or"
+                f"claim.interventions: {shown(reference)} sets no intervention: no experiment or"
                 " simulation run stating one, and no quantity of a model",
                 "claim",
                 "interventions",
                 index,
-                value=reference,
+                value=shown(reference),
             )
         )
     return found

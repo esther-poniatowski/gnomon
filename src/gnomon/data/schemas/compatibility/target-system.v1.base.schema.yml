@@ -448,6 +448,10 @@ properties:
           type:
           - array
           - 'null'
+          items:
+            anyOf:
+            - type: string
+            - $ref: '#/$defs/unit-target'
           x-template: '[SYMBOL]'
           x-comment: one constituent kind or index set per place; empty for the system as a whole
           title: Signature
@@ -510,11 +514,10 @@ properties:
           title: Selects
           description: 'the reading of a quantity fixed by a condition that several values may satisfy: the unique value, any value, or all of them'
         held_by:
-          type:
-          - string
-          - 'null'
-          x-template: RECORD.UNIT
-          x-kind: label
+          anyOf:
+          - type: 'null'
+          - $ref: '#/$defs/unit-target'
+          x-template: '{id: RECORD.ID, unit: UNIT}'
           x-comment: optional, with a condition; the law or the consequence of a derivation that establishes a value satisfying the condition
           title: Held by
           description: The law of a background or of a model, or the consequence of a derivation, that establishes a value satisfying the condition; empty while the existence that the condition presupposes is undischarged.
@@ -597,6 +600,10 @@ properties:
           type:
           - array
           - 'null'
+          items:
+            anyOf:
+            - type: string
+            - $ref: '#/$defs/unit-target'
           x-template: '[SYMBOL, SYMBOL]'
           x-comment: one entry per place, e.g. two neurons for a connectivity weight
           title: Signature
@@ -656,11 +663,10 @@ properties:
           title: Selects
           description: 'the reading of a quantity fixed by a condition that several values may satisfy: the unique value, any value, or all of them'
         held_by:
-          type:
-          - string
-          - 'null'
-          x-template: RECORD.UNIT
-          x-kind: label
+          anyOf:
+          - type: 'null'
+          - $ref: '#/$defs/unit-target'
+          x-template: '{id: RECORD.ID, unit: UNIT}'
           x-comment: optional, with a condition; the law or the consequence of a derivation that establishes a value satisfying the condition
           title: Held by
           description: The law of a background or of a model, or the consequence of a derivation, that establishes a value satisfying the condition; empty while the existence that the condition presupposes is undischarged.
@@ -738,6 +744,10 @@ properties:
           type:
           - array
           - 'null'
+          items:
+            anyOf:
+            - type: string
+            - $ref: '#/$defs/unit-target'
           x-template: '[SYMBOL]'
           title: Shares
           description: the variables that the external system shares with the target
@@ -762,6 +772,10 @@ properties:
                 type:
                 - array
                 - 'null'
+                items:
+                  anyOf:
+                  - type: string
+                  - $ref: '#/$defs/unit-target'
                 x-template: '[SYMBOL]'
                 x-comment: places the claim ranges over; empty for a claim about the system as a whole
                 title: Signature
@@ -826,3 +840,17 @@ properties:
     title: Maturity
     description: 'optional; one maturity per specification: open | provisional | stabilized; the record
       status applies to every specification left out'
+$defs:
+  # A unit of another record, named by a logical target of Anagraphe without its repository, so
+  # that Anagraphe checks the record and the unit, and Gnomon reads the record in its workspace.
+  unit-target:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id, unit]
+    not:
+      required: [repository]
+  # A record, or a unit of a record, named by a logical target of Anagraphe without its repository.
+  record-target:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id]
+    not:
+      required: [repository]

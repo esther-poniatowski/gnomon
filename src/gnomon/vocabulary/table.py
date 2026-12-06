@@ -15,7 +15,7 @@ import yaml
 
 from .. import findings as rules
 from ..findings import Finding, Segment, finding
-from ..identifiers import PLACEHOLDER_SEGMENT, split_reference
+from ..identifiers import PLACEHOLDER_SEGMENT, unit_of
 from ..leftovers import strip_leftovers
 from ..schemas import without_open_blocks
 from ..source_state import source_state as records_source_state
@@ -103,36 +103,37 @@ def problem_records(directory: Path) -> list[Mapping[str, Any]]:
     ]
 
 
-def _strings(node: Any) -> Iterator[str]:
-    """Yield every string value that a node holds, at any depth."""
-    if isinstance(node, str):
-        yield node
+def _named_units(node: Any) -> Iterator[tuple[str, str]]:
+    """Yield the record and the unit of every logical target that a node holds, at any depth."""
+    named = unit_of(node)
+    if named is not None:
+        yield named
     elif isinstance(node, Mapping):
         for value in node.values():
-            yield from _strings(value)
+            yield from _named_units(value)
     elif isinstance(node, list):
         for item in node:
-            yield from _strings(item)
+            yield from _named_units(item)
 
 
 def symbol_uses(
     records: Iterable[Mapping[str, Any]],
 ) -> tuple[set[str], set[tuple[str, str]]]:
     """Return the symbols that the grammatical fields of the records name: the bare symbols of the
-    expressions and of the reference fields, and each dotted identifier as its record and symbol.
+    expressions and of the reference fields, and the record and the unit of each logical target.
 
     A prose field is opaque, so a symbol named only in a reading or a name counts as no use. An open
     block holds the fields of a consumer, which Gnomon does not read, so it names no symbol.
 
-    >>> bare, dotted = symbol_uses([{"type": "phenomenon", "target_system": "system.a",
+    >>> bare, targets = symbol_uses([{"type": "phenomenon", "target_system": "system.a",
     ...     "observables": [{"symbol": "E", "name": "energy E", "signature": ["t"],
     ...                      "expression": "mean_{x}( u(x, t) )"}],
-    ...     "data": [{"measures": "system.a.nu"}]}])
-    >>> sorted(bare), sorted(dotted)
+    ...     "data": [{"measures": {"id": "system.a", "unit": "nu"}}]}])
+    >>> sorted(bare), sorted(targets)
     (['mean', 't', 'u', 'x'], [('system.a', 'nu')])
     """
     bare: set[str] = set()
-    dotted: set[tuple[str, str]] = set()
+    targets: set[tuple[str, str]] = set()
     for record in records:
         for _, _, text, _ in formulas(record):
             bare |= identifiers(text)
@@ -143,12 +144,8 @@ def symbol_uses(
             *TYPE_PATH_REFERENCE.get(str(record.get("type", "")), ()),
         ):
             bare |= {name for _, name in reach(record, path)}
-        dotted |= {
-            named
-            for text in _strings(without_open_blocks(record))
-            if (named := split_reference(text))
-        }
-    return bare, dotted
+        targets |= set(_named_units(without_open_blocks(record)))
+    return bare, targets
 
 
 def unused_declarations(directory: Path, registry: Path | None = None) -> list[tuple[str, Finding]]:
@@ -167,7 +164,7 @@ def unused_declarations(directory: Path, registry: Path | None = None) -> list[t
     """
     records = problem_records(directory)
     by_id = {str(record.get("id", "")): record for record in records}
-    bare, dotted = symbol_uses(records)
+    bare, targets = symbol_uses(records)
     return [
         (
             declaration.record,
@@ -180,7 +177,7 @@ def unused_declarations(directory: Path, registry: Path | None = None) -> list[t
         for declaration in load_problem(directory, registry).declarations
         if declaration.block in REACHED
         and declaration.symbol not in bare
-        and (declaration.record, declaration.symbol) not in dotted
+        and (declaration.record, declaration.symbol) not in targets
     ]
 
 

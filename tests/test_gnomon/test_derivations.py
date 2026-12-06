@@ -33,6 +33,9 @@ NOTE = ROOT / "docs" / "epistemology" / "objects" / "derivation" / "interpretati
 SPEC = ROOT / "docs" / "specification" / "derivation.md"
 VOCABULARIES = ROOT / "src" / "gnomon" / "data" / "vocabularies.yml"
 
+#: The logical target of the law of the effective theory that the worked derivation rests on.
+FLOW = {"id": "mod.grokking.effective-representation", "unit": "representation_flow"}
+
 #: The items of the table of admitted pairs, by the label of their row in the note.
 ITEM_ROWS = {
     "object": "object",
@@ -199,12 +202,17 @@ def _orphan(record: dict[str, Any]) -> None:
 
 
 def _serves_and_states(record: dict[str, Any]) -> None:
-    record["serves"] = "mod.grokking.effective-representation.representation_time"
+    record["serves"] = {
+        "id": "mod.grokking.effective-representation",
+        "unit": "representation_time",
+    }
 
 
 def _premise_variation(record: dict[str, Any]) -> None:
     entry = unit(record, "interpretations", "hessian-symmetric")
-    entry.update(of="mod.grokking.effective-representation.Hrep", kind="variation")
+    entry.update(
+        of={"id": "mod.grokking.effective-representation", "unit": "Hrep"}, kind="variation"
+    )
 
 
 def _act(record: dict[str, Any]) -> None:
@@ -317,7 +325,8 @@ PLANTED: dict[str, tuple[Change, str, str]] = {
     "restated sought": (
         _serves_and_states,
         "derivation/restated-fact",
-        "sought: the derivation serves mod.grokking.effective-representation.representation_time",
+        "sought: the derivation serves {id: mod.grokking.effective-representation, unit:"
+        " representation_time}",
     ),
     "unbound slot": (
         _set("moves", "solve-modes", "binds", []),
@@ -428,8 +437,8 @@ def test_the_record_of_a_consequence_is_a_derived_law(tmp_path: Path) -> None:
     shutil.copytree(EXAMPLE, folder)
     path = folder / "derivation.yml"
     record = yaml.safe_load(path.read_text(encoding="utf-8"))
-    flow = "mod.grokking.effective-representation.representation_flow"
-    unit(record, "consequences", "scale-law")["record"] = flow
+    flow = "{id: mod.grokking.effective-representation, unit: representation_flow}"
+    unit(record, "consequences", "scale-law")["record"] = FLOW
     path.write_text(yaml.safe_dump(record, sort_keys=False), encoding="utf-8")
     texts = [
         located.finding.text
@@ -535,19 +544,17 @@ def test_a_law_requires_units_on_which_it_may_rest(tmp_path: Path) -> None:
     def requirements(record: dict[str, Any]) -> None:
         laws = {law["symbol"]: law for law in record["laws"]}
         laws["representation_flow"]["requires"] = [
-            "mod.grokking.effective-representation.representation_flow",
-            "phen.grokking.delay",
+            FLOW,
+            {"id": "phen.grokking.delayed-generalization", "unit": "tgen"},
         ]
-        laws["representation_time"]["requires"] = [
-            "mod.grokking.effective-representation.representation_flow"
-        ]
+        laws["representation_time"]["requires"] = [FLOW]
 
     texts = _rewrite(folder, "model.yml", requirements)
-    flow = "mod.grokking.effective-representation.representation_flow"
+    flow = "{id: mod.grokking.effective-representation, unit: representation_flow}"
     assert f"laws.representation_flow.requires: {flow} is the law itself" in texts, texts
     assert (
-        "laws.representation_flow.requires: phen.grokking.delay is no unit on which a law may"
-        " rest" in texts
+        "laws.representation_flow.requires: {id: phen.grokking.delayed-generalization, unit: tgen}"
+        " is no unit on which a law may rest" in texts
     ), texts
     assert (
         "laws.representation_time.requires: the derivation derivation.grokking.delay-scale"

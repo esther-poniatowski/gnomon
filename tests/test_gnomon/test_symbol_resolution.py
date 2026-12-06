@@ -110,18 +110,24 @@ def test_a_yaml_keyword_used_as_a_symbol_is_reported() -> None:
     assert mistyped_symbols(quoted) == []
 
 
-def test_a_reference_to_a_missing_record_or_unit_is_reported() -> None:
+def test_a_missing_record_written_as_a_string_is_reported_and_a_target_is_left() -> None:
+    """A record identifier written as a string names a record of the workspace. A logical target
+    is checked by Anagraphe, so a target naming a missing record or unit is no finding of Gnomon,
+    and a dotted string names no unit."""
     from gnomon.vocabulary import dangling_references
 
     records = {"mod.a.m": {"type": "model", "laws": [{"symbol": "onset"}]}}
     record = {
         "id": "ans.a.b",
         "route": {"runs_on": ["mod.a.m", "mod.a.x"]},
-        "grounds": [{"record": "mod.a.m.drift"}],
+        "grounds": [
+            {"record": {"id": "mod.a.m", "unit": "drift"}},
+            {"record": {"id": "mod.a.x", "unit": "onset"}},
+            {"record": "mod.a.m.drift"},
+        ],
     }
     assert texts(dangling_references(record, records)) == [
         "route.runs_on.1: no record carries the identifier mod.a.x; did you mean mod.a.m?",
-        "grounds.0.record: mod.a.m declares no unit drift",
     ]
 
 
@@ -437,7 +443,7 @@ def test_a_quantity_that_no_other_field_mentions_is_reported(tmp_path: Path) -> 
 
 def test_a_quantity_named_only_in_prose_is_reported(tmp_path: Path) -> None:
     """A prose field is opaque, so a symbol that only a name or a reading repeats is unused, and a
-    dotted reference from another record is a use."""
+    logical target from another record is a use."""
     (tmp_path / "target-system.yml").write_text(
         yaml.safe_dump(
             {
@@ -457,7 +463,7 @@ def test_a_quantity_named_only_in_prose_is_reported(tmp_path: Path) -> None:
                 "id": "phen.demo.decay",
                 "type": "phenomenon",
                 "target_system": "system.demo",
-                "data": [{"name": "record of v", "measures": "system.demo.v"}],
+                "data": [{"name": "record of v", "measures": {"id": "system.demo", "unit": "v"}}],
             }
         ),
         encoding="utf-8",

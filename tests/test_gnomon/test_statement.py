@@ -105,7 +105,9 @@ def test_an_unfilled_slot_is_bracketed_and_a_placeholder_shows_its_description()
 def test_a_restriction_named_by_its_quantity_reads_its_kind_and_the_declared_name() -> None:
     record = question(epistemic_aim="description")
     record["subject"]["domain"] = {
-        "restrictions": [{"of": "system.a.eta", "restriction": "clamped", "values": "{0.1}"}],
+        "restrictions": [
+            {"of": {"id": "system.a", "unit": "eta"}, "restriction": "clamped", "values": "{0.1}"}
+        ],
         "limit": {"expression": "width -> infinity"},
     }
     assert compose_statement(record, RECORDS).text == (

@@ -11,14 +11,14 @@ derives_from:
 operations:
   - id: drop-noise
     kind: idealize
-    acts_on: [system.nonreciprocal-active-matter.W, system.nonreciprocal-active-matter.Q]
-    retires: [system.nonreciprocal-active-matter.W, system.nonreciprocal-active-matter.Q]
+    acts_on: [{id: system.nonreciprocal-active-matter, unit: W}, {id: system.nonreciprocal-active-matter, unit: Q}]
+    retires: [{id: system.nonreciprocal-active-matter, unit: W}, {id: system.nonreciprocal-active-matter, unit: Q}]
     error: uncontrolled
     gain: "a deterministic bifurcation problem, whose stationary and oscillatory instabilities separate in the spectrum"
     rests_on: "the assumption, not shown, that weak fluctuations neither destroy nor reorder the deterministic phases"
   - id: weak-amplitude
     kind: approximate
-    acts_on: [system.nonreciprocal-active-matter.u]
+    acts_on: [{id: system.nonreciprocal-active-matter, unit: u}]
     yields: [u_star, Jlin, gamma_max, onset_distance]
     regime: "abs(gamma_max) <= onset_distance"
     error: uncontrolled

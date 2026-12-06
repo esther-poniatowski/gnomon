@@ -11,7 +11,8 @@ from typing import Any, Iterable, Mapping
 from .. import findings as rules
 from ..expressions import parse_expression
 from ..findings import Entry, Finding, finding
-from ..identifiers import split_reference
+from ..identifiers import label as shown
+from ..identifiers import unit_of
 from ..vocabulary.declarations import declarations
 from .paths import at, is_empty
 
@@ -258,19 +259,21 @@ def contradictory_accuracy(question: Mapping[str, Any]) -> list[Finding]:
     ]
 
 
-#: An identifier inside a factor: a bare symbol, or a dotted reference to a record or its unit.
+#: An identifier inside a factor: a bare symbol, or a record identifier.
 FACTOR_TOKEN = re.compile(r"[A-Za-z_][A-Za-z_0-9]*(?:\.[A-Za-z_][A-Za-z_0-9-]*)*")
 
 
 def _factor_tokens(factor: Mapping[str, Any]) -> set[str]:
-    """Return the identifiers that the content of an explanans factor names."""
+    """Return the identifiers that the content of an explanans factor names: the symbols and the
+    record identifiers of its texts, and the record of each logical target that it holds."""
     texts = [factor.get("holds")]
     for key in ("bears_on", "appeals_to", "through"):
         value = factor.get(key)
         texts += value if isinstance(value, list) else [value]
-    return {
+    tokens = {
         token for text in texts if isinstance(text, str) for token in FACTOR_TOKEN.findall(text)
     }
+    return tokens | {named[0] for text in texts if (named := unit_of(text))}
 
 
 def unlinked_explanans(
@@ -306,7 +309,7 @@ def unlinked_explanans(
             continue
         symbols = {d.symbol for d in declarations(phenomenon)}
         if any(
-            token in symbols or token == via or token.startswith(f"{via}.")
+            token in symbols or token == via
             for factor in factors
             for token in _factor_tokens(factor)
         ):
@@ -545,8 +548,9 @@ def malformed_restrictions(question: Mapping[str, Any], variables: Iterable[str]
             continue
         where = ("subject", "domain", "restrictions", Entry(index, entry))
         held = entry.get("of")
-        symbol = (split_reference(held) or ("", held))[1] if isinstance(held, str) else None
-        label = entry.get("name") or held or "an entry"
+        named = unit_of(held)
+        symbol = named[1] if named else held if isinstance(held, str) else None
+        label = entry.get("name") or (shown(held) if held else None) or "an entry"
         carried = [key for key in ("values", "expression") if entry.get(key) is not None]
         if len(carried) != 1:
             found.append(

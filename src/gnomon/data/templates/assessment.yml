@@ -59,7 +59,7 @@ grounds:                         # fill to judge grounds of the answer one by on
   - ground: GROUND
     verdict: pending             # pending (no act has supplied the evidence that judges the ground yet) | pass (the ground meets what its role requires) | fail (the ground does not meet what its role requires) | inconclusive (the act was carried out, and its evidence neither meets nor fails the requirement) | not-applicable (no requirement applies to the ground)
     evidence: "THE DERIVATION, SIMULATION, MEASUREMENT OR COMPARISON THAT SETTLES THE VERDICT"
-    step: itin.TOPIC.NAME.STEP   # the step of an itinerary whose act supplies the evidence; required for a law marked `computed`
+    step: {id: itin.TOPIC.NAME, unit: STEP}   # the step of an itinerary whose act supplies the evidence; required for a law marked `computed`
     holds_on: "EXPRESSION OVER DECLARED SYMBOLS"   # fail only, optional; the subdomain over which the ground still meets its role
 
 obligations:                     # one entry per proof obligation of the question, named by its identifier

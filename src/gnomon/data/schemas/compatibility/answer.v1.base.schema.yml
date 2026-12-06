@@ -9,7 +9,7 @@ x-header:
 - 'specification: `docs/specification/answer.md`; one file per candidate answer to one atomic question'
 - 'the model on which the route runs: `model.yml`; its relation to the phenomenon: `binding.yml`'
 - the core holds what every aim requires; `aim_block` holds the block of the aim of the question only
-- 'name a symbol of another record by source identifier and symbol: `mod.TOPIC.NAME.SYMBOL`'
+- 'name a symbol of another record by its logical target: `{id: mod.TOPIC.NAME, unit: SYMBOL}`'
 - replace every UPPERCASE placeholder; leave a field empty while it is not filled
 - record test verdicts in an assessment file
 properties:
@@ -94,9 +94,9 @@ properties:
               title: Id
               description: a name of the realization, unique within the answer
             realizes:
-              type:
-              - string
-              - 'null'
+              anyOf:
+              - type: [string, 'null']
+              - $ref: '#/$defs/unit-target'
               x-template: SYMBOL
               x-kind: label
               x-comment: a role, declared by the model independently of any substrate
@@ -164,11 +164,10 @@ properties:
               title: Expression
               description: The presupposition in the expression syntax, over declared symbols.
             held_by:
-              type:
-              - string
-              - 'null'
-              x-template: RECORD.UNIT
-              x-kind: label
+              anyOf:
+              - type: 'null'
+              - $ref: '#/$defs/unit-target'
+              x-template: '{id: RECORD.ID, unit: UNIT}'
               x-comment: empty while undischarged; a law of a background or a model, or a consequence
                 of a derivation
               title: Held by
@@ -176,7 +175,7 @@ properties:
                 that establishes the presupposition; empty while it is undischarged. A presupposition
                 that another answer establishes is a relation `presupposes` to that answer.
               examples:
-              - '`bg.turbulence-incompressible-navier-stokes.navier-stokes.momentum`'
+              - {id: bg.turbulence-incompressible-navier-stokes.navier-stokes, unit: momentum}
         x-comment: optional; one entry per commitment that the claim takes for granted beyond the
           presuppositions of its question and the existence that the conditions of its quantities
           presuppose
@@ -189,11 +188,10 @@ properties:
         - array
         - 'null'
         items:
-          type:
-          - string
-          - 'null'
+          anyOf:
+          - type: 'null'
+          - $ref: '#/$defs/record-target'
           x-template: REFERENCE
-          x-kind: label
         x-comment: for a counterfactual claim, which naming them marks; one entry per intervention
           admitted
         title: Interventions
@@ -201,7 +199,7 @@ properties:
           experiment or a simulation run whose protocol states it, or by the parameter or the
           variable of a model that it sets; naming them marks the claim as counterfactual.
         examples:
-        - - '`design.mixture.subspace-ablation`'
+        - - {id: design.mixture.subspace-ablation}
     x-comment: over the symbols of the model on which the route runs, or over those of the target and
       the phenomenon when the route runs on the target
     title: Claim
@@ -217,6 +215,8 @@ properties:
     # The property whose value keys each entry in the locus of a finding.
     x-entry-key: id
     items:
+      # The identifier of each item, a unit of the record that a logical target names.
+      x-identifier: id
       type: object
       properties:
         id:
@@ -243,11 +243,10 @@ properties:
           title: Content
           description: the ground in words
         record:
-          type:
-          - string
-          - 'null'
-          x-template: RECORD.UNIT
-          x-kind: label
+          anyOf:
+          - type: 'null'
+          - $ref: '#/$defs/record-target'
+          x-template: '{id: RECORD.ID, unit: UNIT}'
           x-comment: 'the record or the unit that holds the ground: a law of the model or of the background,
             or an argued pair of a binding, for a warrant; a restriction of the domain; a criterion of the question;
             a phenomenon for a datum'
@@ -318,6 +317,8 @@ properties:
     # The property whose value keys each entry in the locus of a finding.
     x-entry-key: id
     items:
+      # The identifier of each item, a unit of the record that a logical target names.
+      x-identifier: id
       type: object
       properties:
         id:
@@ -503,9 +504,9 @@ properties:
       type: object
       properties:
         of:
-          type:
-          - string
-          - 'null'
+          anyOf:
+          - type: [string, 'null']
+          - $ref: '#/$defs/unit-target'
           x-template: SYMBOL
           x-kind: label
           title: Of
@@ -654,11 +655,10 @@ properties:
               type: object
               properties:
                 of:
-                  type:
-                  - string
-                  - 'null'
-                  x-template: phen.TOPIC.NAME.SYMBOL
-                  x-kind: label
+                  anyOf:
+                  - type: 'null'
+                  - $ref: '#/$defs/unit-target'
+                  x-template: '{id: phen.TOPIC.NAME, unit: SYMBOL}'
                   title: Of
                   description: the observable or the feature whose value the entry states
                 across:
@@ -720,6 +720,10 @@ properties:
                 type:
                 - array
                 - 'null'
+                items:
+                  anyOf:
+                  - type: string
+                  - $ref: '#/$defs/unit-target'
                 x-template: '[SYMBOL]'
                 x-comment: of the phenomenon
                 title: Observables
@@ -732,9 +736,9 @@ properties:
                   type: object
                   properties:
                     factor:
-                      type:
-                      - string
-                      - 'null'
+                      anyOf:
+                      - type: [string, 'null']
+                      - $ref: '#/$defs/unit-target'
                       x-template: SYMBOL
                       x-kind: label
                       title: Factor
@@ -845,11 +849,10 @@ properties:
               type: object
               properties:
                 target:
-                  type:
-                  - string
-                  - 'null'
-                  x-template: phen.TOPIC.NAME.SYMBOL
-                  x-kind: label
+                  anyOf:
+                  - type: 'null'
+                  - $ref: '#/$defs/unit-target'
+                  x-template: '{id: phen.TOPIC.NAME, unit: SYMBOL}'
                   x-comment: one of the outputs to match that the required accuracy of the question names
                   title: Target
                   description: one of the outputs to match that the required accuracy of the question
@@ -1000,6 +1003,10 @@ properties:
                   type:
                   - array
                   - 'null'
+                  items:
+                    anyOf:
+                    - type: string
+                    - $ref: '#/$defs/unit-target'
                   x-template: '[SYMBOL]'
                   x-comment: elements the factor applies to as a property or condition; one entry per
                     element, so a family spans several entries
@@ -1010,14 +1017,18 @@ properties:
                   type:
                   - array
                   - 'null'
+                  items:
+                    anyOf:
+                    - type: string
+                    - $ref: '#/$defs/unit-target'
                   x-template: '[SYMBOL]'
                   x-comment: laws and relations carrying the effect from `bears_on` to the explanandum
                   title: Through
                   description: laws and relations carrying the effect from `bears_on` to the explanandum
                 produces:
-                  type:
-                  - string
-                  - 'null'
+                  anyOf:
+                  - type: [string, 'null']
+                  - $ref: '#/$defs/unit-target'
                   x-template: SYMBOL
                   x-kind: label
                   x-comment: explanandum variable or manifestation the factor accounts for
@@ -1027,6 +1038,10 @@ properties:
                   type:
                   - array
                   - 'null'
+                  items:
+                    anyOf:
+                    - type: string
+                    - $ref: '#/$defs/unit-target'
                   x-template: '[SYMBOL]'
                   x-comment: foils ruled out, by their symbols in the foil set; empty where the contrast
                     has no locus
@@ -1037,6 +1052,10 @@ properties:
                   type:
                   - array
                   - 'null'
+                  items:
+                    anyOf:
+                    - type: string
+                    - $ref: '#/$defs/unit-target'
                   x-template: '[SYMBOL]'
                   x-comment: external systems drawn on, by declared symbol; empty when none
                   title: Appeals to
@@ -1070,11 +1089,10 @@ properties:
                   examples:
                   - the delay (denoting); the infinite size of a mean-field network (limit construct)
                 pair:
-                  type:
-                  - string
-                  - 'null'
-                  x-template: bind.TOPIC.NAME.PAIR
-                  x-kind: label
+                  anyOf:
+                  - type: 'null'
+                  - $ref: '#/$defs/unit-target'
+                  x-template: '{id: bind.TOPIC.NAME, unit: PAIR}'
                   x-comment: the feature pair of the binding that carries the status; omit when the route
                     runs on the target
                   title: Pair
@@ -1191,15 +1209,14 @@ properties:
           title: Relation
           description: how this answer stands to the other answers, one relation of the relation registry
         target:
-          type:
-          - string
-          - 'null'
-          x-template: ans.TOPIC.NAME
-          x-kind: label
-          x-comment: the other answer, or one of its grounds by its dotted identifier; omit for a relation
+          anyOf:
+          - type: 'null'
+          - $ref: '#/$defs/record-target'
+          x-template: '{id: ans.TOPIC.NAME}'
+          x-comment: the other answer, or one of its grounds by its logical target; omit for a relation
             of a set
           title: Target
-          description: the other answer, or one of its grounds by its dotted identifier; omit for a relation
+          description: the other answer, or one of its grounds by its logical target; omit for a relation
             of a set
         members:
           type:
@@ -1270,3 +1287,17 @@ properties:
     title: Maturity
     description: 'optional; one maturity per specification: open | provisional | stabilized; a specification
       left out is provisional'
+$defs:
+  # A unit of another record, named by a logical target of Anagraphe without its repository, so
+  # that Anagraphe checks the record and the unit, and Gnomon reads the record in its workspace.
+  unit-target:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id, unit]
+    not:
+      required: [repository]
+  # A record, or a unit of a record, named by a logical target of Anagraphe without its repository.
+  record-target:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id]
+    not:
+      required: [repository]

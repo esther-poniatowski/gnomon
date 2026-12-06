@@ -20,11 +20,11 @@ grounds:
   - id: independent-initialization
     role: assumption
     content: "The parameters are drawn independently under neural tangent parameterization, as the initialization law of the background states."
-    record: bg.ntk-gradient-flow.gradient-flow.init_draw
+    record: {id: bg.ntk-gradient-flow.gradient-flow, unit: init_draw}
   - id: gradient-flow
     role: warrant
     content: "The parameters follow gradient flow on the squared loss from the shared initial outputs."
-    record: bg.ntk-gradient-flow.gradient-flow.flow
+    record: {id: bg.ntk-gradient-flow.gradient-flow, unit: flow}
 
 dependence:
   - kind: minimal-set

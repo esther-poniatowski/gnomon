@@ -51,7 +51,7 @@ Records reference one another by their identifiers, so an identifier is chosen o
 - a background record or an operator record takes the topic of the target system named in its field `describes` or `target_system`, such as `bg.delayed-generalization-networks.training-specification`;
 - the second segment names the record within its topic, and the prefixes `system` and `ops` take no second segment.
 
-A field of another record names a unit of this record in two parts. The identifier of the record comes first, followed by the symbol of the unit, or by its `id` when the unit has no symbol, as in `phen.grokking.delayed-generalization.tgen`. The [decision on dotted identifiers](../adr/dotted-identifiers.md#^identifier-form) states the form, and `gnomon check` reports a malformed identifier and a topic foreign to the problem.
+A field of another record names a unit of this record by a logical target of Anagraphe, which holds the identifier of the record and the symbol of the unit, or its `id` when the unit has no symbol, as in `{id: phen.grokking.delayed-generalization, unit: tgen}`. The [decision on dotted identifiers](../adr/dotted-identifiers.md#^identifier-form) states the form of a record identifier, and `gnomon check` reports a malformed identifier and a topic foreign to the problem. `anagraphe targets check` reports a target that names no record or no unit.
 
 ## Keep the field `_schema`
 

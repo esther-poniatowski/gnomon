@@ -397,7 +397,8 @@ properties:
 
             [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/model.md).'
           examples:
-          - RECORD.UNIT
+          - id: RECORD.ID
+            unit: UNIT
         reading:
           description: 'the expression of the variable in words
 
@@ -527,7 +528,8 @@ properties:
 
             [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/model.md).'
           examples:
-          - RECORD.UNIT
+          - id: RECORD.ID
+            unit: UNIT
         reading:
           description: 'the expression of the parameter in words
 
@@ -636,15 +638,16 @@ properties:
           - computed
           - null
         requires:
-          description: 'The units on which the law rests, each by its dotted identifier, an assumption
-            or an operation of a model, a law of a background or of a model, or a posit or a consequence
+          description: 'The units on which the law rests, each by its logical target, an assumption or
+            an operation of a model, a law of a background or of a model, or a posit or a consequence
             of a derivation; a law whose descent a derivation records leaves its premises to that derivation.
 
 
             [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/model.md).'
           items:
             examples:
-            - RECORD.UNIT
+            - id: RECORD.ID
+              unit: UNIT
         rests_on:
           description: 'What the warrant of the law refers to beyond the units that it requires, in words,
             such as a source or a data set.

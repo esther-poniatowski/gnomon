@@ -19,26 +19,26 @@ feature_pairs:
     type: component
     mode: argued
     exemplified: "node"
-    imputed: system.earth-tipping-subsystems.sub
+    imputed: {id: system.earth-tipping-subsystems, unit: sub}
   - id: transition-probability
     type: quantity
     mode: computed
     exemplified: "p_tip"
-    imputed: phen.earth-tipping-subsystems.transition-sequences.pi
+    imputed: {id: phen.earth-tipping-subsystems.transition-sequences, unit: pi}
     key: key.earth-tipping-subsystems.tipped-state
     key_version: "1"
   - id: transition-time
     type: quantity
     mode: computed
     exemplified: "mean_{member}( tev_m <= time )"
-    imputed: phen.earth-tipping-subsystems.transition-sequences.Fi
+    imputed: {id: phen.earth-tipping-subsystems.transition-sequences, unit: Fi}
     key: key.earth-tipping-subsystems.tipped-state
     key_version: "1"
   - id: overshoot-effect
     type: pattern
     mode: argued
     exemplified: "p_any(\"overshoot\") > p_any(\"matched non-overshoot\")"
-    imputed: phen.earth-tipping-subsystems.transition-sequences.overshoot_effect
+    imputed: {id: phen.earth-tipping-subsystems.transition-sequences, unit: overshoot_effect}
 
 condition_pairs:
   - id: warming

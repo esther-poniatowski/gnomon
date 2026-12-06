@@ -222,7 +222,8 @@ properties:
 
             [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/phenomenon.md).'
           examples:
-          - system.TOPIC.SYMBOL
+          - id: system.TOPIC
+            unit: SYMBOL
         name:
           description: 'the words that designate the observable
 
@@ -312,7 +313,8 @@ properties:
 
             [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/phenomenon.md).'
           examples:
-          - RECORD.UNIT
+          - id: RECORD.ID
+            unit: UNIT
         reading:
           description: 'the expression of the observable in words
 
@@ -559,7 +561,8 @@ properties:
 
                   [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/phenomenon.md).'
                 examples:
-                - RECORD.UNIT
+                - id: RECORD.ID
+                  unit: UNIT
               procedure:
                 description: 'only content beyond the name and the value set
 

@@ -1091,7 +1091,7 @@ def test_the_exposure_contract_admits_a_commitment_emitted_by_the_generator() ->
         "ans.a.b": {
             "type": "answer",
             "id": "ans.a.b",
-            "grounds": [{"record": "mod.a.m.law"}],
+            "grounds": [{"record": {"id": "mod.a.m", "unit": "law"}}],
         },
     }
 

@@ -2,7 +2,7 @@
 # symbols and expressions: `docs/specification/expressions.md`
 # declare the constituents, index sets, variables and parameters in target-system form, and the laws and organization in background form
 # no entry refers to one question, and no quantity enters by reference to a target quantity: a binding relates the model to its target
-# name a symbol of the target by source identifier and symbol: `system.TOPIC.SYMBOL`
+# name a symbol of the target by its logical target: `{id: system.TOPIC, unit: SYMBOL}`
 # replace every UPPERCASE placeholder; leave a field empty while it is not filled
 # specifications follow the order of the specification note
 
@@ -21,7 +21,7 @@ derives_from:                    # fill for a derived model; the target system o
 operations:                      # fill for a derived model; one entry per operation, in the order applied
   - id: OPERATION-NAME
     kind:                        # restrict (a subclass of the members of the parent) | limit (a limit system of the parent) | change-coordinates (an invertible change of description) | aggregate (coarse bearers, with a posited closure of their laws) | approximate (an inexact description of the same system) | idealize (a feature that the parent lacks) | extend (a law or a definition posited beside those of the parent)
-    acts_on: [SYMBOL]            # symbols of a parent, written `RECORD.SYMBOL`
+    acts_on: [SYMBOL]            # symbols of a parent, each by its logical target `{id: RECORD, unit: SYMBOL}`
     yields: [SYMBOL]             # symbols of this model that realize the operation
     retires: [SYMBOL]            # symbols of a parent that this model no longer carries; empty when every symbol stays visible
     regime: "EXPRESSION OVER DECLARED SYMBOLS"   # the regime in which the operation holds; required for an approximation
@@ -58,7 +58,7 @@ variables:                       # part of V: quantities that vary in the model
     expression: "EXPRESSION OVER DECLARED SYMBOLS"   # an expression over the symbols of the model, or a map other than the identity from quantities of the target
     condition: "EXPRESSION THAT THE QUANTITY SATISFIES"   # give when no map builds the quantity
     selects:                     # unique (the record presupposes exactly one value satisfying the condition) | any (the claim holds of each value satisfying the condition) | all (the quantity is the set of values satisfying the condition); required with a condition
-    held_by: RECORD.UNIT         # optional, with a condition; the law or the consequence of a derivation that establishes a value satisfying the condition
+    held_by: {id: RECORD.ID, unit: UNIT}   # optional, with a condition; the law or the consequence of a derivation that establishes a value satisfying the condition
     reading: "THE EXPRESSION IN WORDS"
     shared: false                # true when one value holds for every tuple of the signature
 
@@ -73,7 +73,7 @@ parameters:                      # part of V: quantities that the model holds fi
     expression: "EXPRESSION OVER DECLARED SYMBOLS"   # give for a derived parameter
     condition: "EXPRESSION THAT THE QUANTITY SATISFIES"   # give when no map builds the quantity
     selects:                     # unique (the record presupposes exactly one value satisfying the condition) | any (the claim holds of each value satisfying the condition) | all (the quantity is the set of values satisfying the condition); required with a condition
-    held_by: RECORD.UNIT         # optional, with a condition; the law or the consequence of a derivation that establishes a value satisfying the condition
+    held_by: {id: RECORD.ID, unit: UNIT}   # optional, with a condition; the law or the consequence of a derivation that establishes a value satisfying the condition
     reading: "THE EXPRESSION IN WORDS"
     shared: false                # true when one value holds for every tuple of the signature
 
@@ -86,8 +86,8 @@ laws:                            # L: dependences linking the terms of the model
     expression: "EXPRESSION OVER DECLARED SYMBOLS"
     reading: "THE LAW IN WORDS"
     warrant:                     # derived (from the laws of the background or of a parent, through the operations of the model) | posited (by a choice, admitted as a premise without acceptance) | fitted (by adjusting the parameters of the law to data) | measured (on the evidence of an instrument) | computed (by a numerical computation from the laws on which it rests, at sampled values and with a stated error)
-    requires:                    # optional; one entry per unit that the law rests on, by its dotted identifier
-      - RECORD.UNIT
+    requires:                    # optional; one entry per unit that the law rests on, by its logical target
+      - {id: RECORD.ID, unit: UNIT}
     rests_on: "WHAT THE WARRANT REFERS TO BEYOND THE UNITS REQUIRED"   # in words, only what `requires` cannot name, such as a source or a data set
     origin: "POINTER TO THE SOURCE OF THE LAW: A PUBLICATION, A DATA SET OR A DERIVATION"
     range: "EXPRESSION OVER DECLARED SYMBOLS, SATISFIED WHEREVER THE LAW IS ESTABLISHED"   # omit when the law is established across the whole model

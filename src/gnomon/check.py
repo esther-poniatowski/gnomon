@@ -43,7 +43,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any, Callable, Iterable, Mapping
 
 import yaml
-from anagraphe_read import print_field_path
+from anagraphe_read import Target, print_field_path
 
 from . import completeness as c
 from . import vocabulary as v
@@ -344,8 +344,9 @@ class _Context:
         return found
 
     @cached_property
-    def descents(self) -> dict[str, tuple[str, str]]:
-        """The derivation that states each law of the workspace as a consequence."""
+    def descents(self) -> dict[Target, tuple[str, str]]:
+        """The derivation that states each law of the workspace as a consequence, keyed by the
+        logical target of the law."""
         return recorded_descents(self.workspace.by_id.values())
 
     @cached_property

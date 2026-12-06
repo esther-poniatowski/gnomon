@@ -7,7 +7,7 @@ id: derivation.microbial.nonnegative-abundances
 type: derivation
 status: provisional
 
-serves: bg.microbial-formal-population-models.population-dynamics.abundance_nonneg
+serves: {id: bg.microbial-formal-population-models.population-dynamics, unit: abundance_nonneg}
 runs_on:
   - bg.microbial-formal-population-models.population-dynamics
   - system.microbial-formal-population-models
@@ -44,7 +44,7 @@ posits:
 moves:
   - id: vanishing-rate
     kind: substitute
-    inputs: [bg.microbial-formal-population-models.population-dynamics.grow_resource, bg.microbial-formal-population-models.population-dynamics.grow_direct]
+    inputs: [{id: bg.microbial-formal-population-models.population-dynamics, unit: grow_resource}, {id: bg.microbial-formal-population-models.population-dynamics, unit: grow_direct}]
     outputs: [face-flow]
     binds:
     warrant:
@@ -55,7 +55,7 @@ moves:
       applies_because:
   - id: invariance
     kind: apply-theorem
-    inputs: [face-flow, bg.microbial-formal-population-models.population-dynamics.regular_rates]
+    inputs: [face-flow, {id: bg.microbial-formal-population-models.population-dynamics, unit: regular_rates}]
     outputs: [invariant-face]
     binds:
     warrant:
@@ -66,7 +66,7 @@ moves:
       applies_because: factor-form
   - id: no-crossing
     kind: apply-theorem
-    inputs: [invariant-face, system.microbial-formal-population-models.N]
+    inputs: [invariant-face, {id: system.microbial-formal-population-models, unit: N}]
     outputs: [bound]
     binds:
     warrant:
@@ -97,7 +97,7 @@ interpretations:
     of: face-flow
     kind: structural
     reading: "each rate of change carries its own abundance as a factor, so the rate of an abundance vanishes on the face where that abundance vanishes"
-    grounds: [bg.microbial-formal-population-models.population-dynamics.grow_resource, bg.microbial-formal-population-models.population-dynamics.grow_direct]
+    grounds: [{id: bg.microbial-formal-population-models.population-dynamics, unit: grow_resource}, {id: bg.microbial-formal-population-models.population-dynamics, unit: grow_direct}]
 
 features:
 
@@ -105,7 +105,7 @@ segments:
 
 consequences:
   - id: bound-law
-    answers: bg.microbial-formal-population-models.population-dynamics.abundance_nonneg
+    answers: {id: bg.microbial-formal-population-models.population-dynamics, unit: abundance_nonneg}
     from: bound
     record:
     gain: "the bound holds for any per-capita rate, so it constrains no choice of interaction"

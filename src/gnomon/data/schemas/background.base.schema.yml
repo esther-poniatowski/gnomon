@@ -97,6 +97,10 @@ properties:
           type:
           - array
           - 'null'
+          items:
+            anyOf:
+            - type: string
+            - $ref: '#/$defs/unit-target'
           x-template: '[SYMBOL]'
           x-comment: one entry per place of the claim; empty for a claim about the system as a whole
           title: Signature
@@ -136,17 +140,16 @@ properties:
           type:
           - array
           - 'null'
-          x-comment: optional; one entry per unit that the law rests on, by its dotted identifier
+          x-comment: optional; one entry per unit that the law rests on, by its logical target
           title: Requires
-          description: The units on which the law rests, each by its dotted identifier, an assumption or an
+          description: The units on which the law rests, each by its logical target, an assumption or an
             operation of a model, a law of a background or of a model, or a posit or a consequence of a
             derivation; a law whose descent a derivation records leaves its premises to that derivation.
           items:
-            type:
-            - string
-            - 'null'
-            x-template: RECORD.UNIT
-            x-kind: label
+            anyOf:
+            - type: 'null'
+            - $ref: '#/$defs/unit-target'
+            x-template: '{id: RECORD.ID, unit: UNIT}'
         rests_on:
           type:
           - string
@@ -259,6 +262,10 @@ properties:
           type:
           - array
           - 'null'
+          items:
+            anyOf:
+            - type: string
+            - $ref: '#/$defs/unit-target'
           x-template: '[SYMBOL]'
           x-comment: 'for a relation among laws: the laws, reach last; fill exactly one of `relates` and
             `among`'
@@ -269,6 +276,10 @@ properties:
           type:
           - array
           - 'null'
+          items:
+            anyOf:
+            - type: string
+            - $ref: '#/$defs/unit-target'
           x-template: '[SYMBOL]'
           x-comment: laws stating a relation among parts; the parts are read from their expressions
           title: Realized by
@@ -300,3 +311,17 @@ properties:
     type: object
     title: Metadata
     description: The fields of the consumer of the record. Gnomon does not read them.
+$defs:
+  # A unit of another record, named by a logical target of Anagraphe without its repository, so
+  # that Anagraphe checks the record and the unit, and Gnomon reads the record in its workspace.
+  unit-target:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id, unit]
+    not:
+      required: [repository]
+  # A record, or a unit of a record, named by a logical target of Anagraphe without its repository.
+  record-target:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id]
+    not:
+      required: [repository]

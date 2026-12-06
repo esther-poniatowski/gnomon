@@ -4,7 +4,8 @@ The graph of relations between research units, its checks, and the transmission 
 The relation registry declares each relation (:mod:`gnomon.relation_registry`). This module reads
 the edges that a record states: the entries of its lists of relations, the fields that the registry
 names, and every other reference in a field of an identifier or of an expression, which transmits a
-revision as a constitutive dependence. A reference in prose is no edge.
+revision as a constitutive dependence. An end is a record identifier written as a string, or a
+logical target naming a record or a unit of a record. A reference in prose is no edge.
 
 Functions
 ---------
@@ -25,9 +26,11 @@ from functools import lru_cache
 from itertools import pairwise
 from typing import Any, Mapping
 
+from anagraphe_read import Target
+
 from . import findings as rules
 from .findings import Entry, Finding, finding
-from .identifiers import split_reference
+from .identifiers import label, named_target, target_of
 from .itineraries import cycles
 from .relation_registry import load_relation_registry
 from .schemas import kinds, load_base
@@ -51,19 +54,26 @@ class Edge:
 
     holder: str
     relation: str
-    target: str
+    target: str | Target
     declared: Mapping[str, Any]
     where: tuple[Any, ...]
     entry: Mapping[str, Any] = field(default_factory=dict)
     members: tuple[str, ...] = ()
 
 
-def owner(ident: str, records: Records) -> str | None:
-    """Return the record that an identifier names, itself or the record holding the unit."""
-    if ident in records:
-        return ident
-    split = split_reference(ident)
-    return split[0] if split is not None and split[0] in records else None
+def owner(ident: Any, records: Records) -> str | None:
+    """Return the record that an end names: the record of an identifier, or the record of a
+    logical target, which holds the unit that the target names."""
+    target = named_target(ident)
+    return target.id if target is not None and target.id in records else None
+
+
+def _end(value: Any) -> str | Target | None:
+    """Return the end that a value of an entry names: an identifier as written, or a logical
+    target; None for an empty value."""
+    if isinstance(value, str):
+        return value if value.strip() else None
+    return target_of(value)
 
 
 def _pattern(path: tuple[Any, ...]) -> str:
@@ -114,9 +124,9 @@ def _entry_edges(record: Mapping[str, Any], ident: str, family: Mapping[str, Any
                 Edge(ident, str(entry["relation"]), m, declared, where, entry, members)
                 for m in members
             ]
-        elif isinstance(entry.get(target_key), str):
+        elif (end := _end(entry.get(target_key))) is not None:
             relation = str(entry.get("relation") or "link")
-            found.append(Edge(ident, relation, entry[target_key], declared, where, entry))
+            found.append(Edge(ident, relation, end, declared, where, entry))
     return found
 
 
@@ -243,12 +253,13 @@ def relation_findings(record: Mapping[str, Any], records: Records) -> list[Findi
         if other is None:
             continue
         if edge.relation != "reference" and (
-            edge.target == ident or (bool(edge.entry) and other == ident)
+            named_target(edge.target) == Target(id=ident) or (bool(edge.entry) and other == ident)
         ):
             found.append(
                 finding(
                     rules.RELATION_SELF,
-                    f"{edge.relation}: the record is related to itself through {edge.target}",
+                    f"{edge.relation}: the record is related to itself through"
+                    f" {label(edge.target)}",
                     *edge.where,
                 )
             )
@@ -258,7 +269,8 @@ def relation_findings(record: Mapping[str, Any], records: Records) -> list[Findi
             found.append(
                 finding(
                     rules.RELATION_MISTYPED_END,
-                    f"{edge.relation}: {edge.target} is a {records[other].get('type')}, not a"
+                    f"{edge.relation}: {label(edge.target)} is a {records[other].get('type')},"
+                    " not a"
                     f" {' or a '.join(targets)}",
                     *edge.where,
                 )
@@ -271,12 +283,13 @@ def _attribute_kinds(edge: Edge, records: Records) -> list[Finding]:
     found = []
     for key, admitted in (edge.declared.get("attribute_targets") or {}).items():
         named = edge.entry.get(key)
-        other = owner(named, records) if isinstance(named, str) else None
+        other = owner(named, records)
         if other is not None and records[other].get("type") not in admitted:
             found.append(
                 finding(
                     rules.RELATION_MISTYPED_END,
-                    f"{edge.relation}: {key} {named} is a {records[other].get('type')}, not a"
+                    f"{edge.relation}: {key} {label(named)} is a {records[other].get('type')},"
+                    " not a"
                     f" {' or a '.join(admitted)}",
                     *edge.where,
                     key,
@@ -287,14 +300,16 @@ def _attribute_kinds(edge: Edge, records: Records) -> list[Finding]:
 
 def _restated(records: Records) -> list[tuple[str, Finding]]:
     """Return each symmetric or set relation stated a second time, or covering a stated set."""
-    stated: dict[tuple[str, frozenset[str]], str] = {}
+    stated: dict[tuple[str, frozenset[str | Target]], str] = {}
     found = []
     for ident in sorted(records):
         for edge in edges(records[ident]):
             declared = edge.declared
             if not (declared.get("arity") == "set" or declared.get("symmetric")):
                 continue
-            ends = frozenset({ident, *edge.members} if edge.members else {ident, edge.target})
+            ends: frozenset[str | Target] = frozenset(
+                {ident, *edge.members} if edge.members else {ident, edge.target}
+            )
             key = (edge.relation, ends)
             if stated.get(key) == ident:
                 continue
@@ -397,10 +412,10 @@ def _restated_grounds(records: Records) -> list[tuple[str, Finding]]:
         for edge in edges(records[ident]):
             if edge.relation != "supports":
                 continue
-            target = records.get(edge.target) or {}
+            target = records.get(str(owner(edge.target, records))) or {}
             grounds = [g for g in target.get("grounds") or [] if isinstance(g, Mapping)]
-            if any(_reaches(str(g.get("record") or ""), ident) for g in grounds):
-                text = f"supports: {edge.target} already names {ident} as a ground"
+            if any(_reaches(g.get("record"), ident) for g in grounds):
+                text = f"supports: {label(edge.target)} already names {ident} as a ground"
                 found.append((ident, finding(rules.RELATION_RESTATED_GROUND, text, *edge.where)))
     return found
 
@@ -444,18 +459,23 @@ def _class_of(edge: Edge, dependent: Mapping[str, Any]) -> str:
     return str(classes.get(str(warrant), "defeasible"))
 
 
-def _reaches(text: str, revised: str) -> bool:
-    """Return whether an end names the revised record or unit, a unit inside it, or the record
-    that holds it."""
-    return text == revised or text.startswith(f"{revised}.") or revised.startswith(f"{text}.")
+def _reaches(end: Any, revised: Any) -> bool:
+    """Return whether an end names the revised record or unit, a unit of the revised record, or
+    the record that holds the revised unit: both name one record, and one of them names no unit
+    or both name the same unit."""
+    ends, revision = named_target(end), named_target(revised)
+    if ends is None or revision is None or ends.id != revision.id:
+        return False
+    return ends.unit is None or revision.unit is None or ends.unit == revision.unit
 
 
-def flagged_dependents(revised: str, kind: str, records: Records) -> dict[str, str]:
-    """Return the records that a revision of one record flags, each with the reason of the flag.
+def flagged_dependents(revised: Any, kind: str, records: Records) -> dict[str, str]:
+    """Return the records that a revision of one record or of one unit flags, each with the reason
+    of the flag. The revised record is named by its identifier, or by its logical target.
 
     >>> records = {"bg.a.b": {"id": "bg.a.b", "type": "background"},
     ...            "ans.a.x": {"id": "ans.a.x", "type": "answer", "support": "formally-proven",
-    ...                        "grounds": [{"record": "bg.a.b.law"}]}}
+    ...                        "grounds": [{"record": {"id": "bg.a.b", "unit": "law"}}]}}
     >>> flagged_dependents("bg.a.b", "scope-narrowing", records)
     {'ans.a.x': 'grounds[].record (monotonic)'}
     >>> flagged_dependents("bg.a.b", "reorientation", records)

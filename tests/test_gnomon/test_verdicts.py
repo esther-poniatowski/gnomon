@@ -122,7 +122,7 @@ def test_the_product_of_a_decision_or_a_generation_is_exposed_first() -> None:
         "ans.a.b": {
             "type": "answer",
             "id": "ans.a.b",
-            "grounds": [{"record": "mod.a.m.law"}],
+            "grounds": [{"record": {"id": "mod.a.m", "unit": "law"}}],
         },
     }
     found = answer_exposure(records, "ans.a.b")
@@ -143,7 +143,9 @@ def _per_ground(**entry: Any) -> dict[str, dict[str, Any]]:
         "ans.a.x": {
             "type": "answer",
             "id": "ans.a.x",
-            "grounds": [{"id": "flow", "role": "warrant", "record": "mod.a.m.law"}],
+            "grounds": [
+                {"id": "flow", "role": "warrant", "record": {"id": "mod.a.m", "unit": "law"}}
+            ],
         },
         "itin.a.i": {
             "type": "itinerary",
@@ -165,7 +167,7 @@ def _per_ground(**entry: Any) -> dict[str, dict[str, Any]]:
                 {
                     "ground": "flow",
                     "verdict": "pass",
-                    "step": "itin.a.i.simulate",
+                    "step": {"id": "itin.a.i", "unit": "simulate"},
                     **entry,
                 }
             ],
@@ -183,7 +185,7 @@ def test_a_ground_judged_on_the_step_of_its_computation_has_no_finding() -> None
 
 
 def test_an_unknown_ground_and_an_unknown_step_are_reported() -> None:
-    assert _ground_rules(_per_ground(ground="nope", step="itin.a.i.none")) == [
+    assert _ground_rules(_per_ground(ground="nope", step={"id": "itin.a.i", "unit": "none"})) == [
         "completeness/mismatched-ground",
         "completeness/unknown-evidence-step",
         "completeness/untested-computed-law",

@@ -69,7 +69,7 @@ posits:
 moves:
   - id: diagonalize
     kind: transform
-    inputs: [mod.grokking.effective-representation.representation_flow, hessian]
+    inputs: [{id: mod.grokking.effective-representation, unit: representation_flow}, hessian]
     outputs: [modal-flow]
     binds:
     warrant:
@@ -176,22 +176,22 @@ interpretations:
     of: hessian
     kind: structural
     reading: "the effective Hessian is the Hessian of a scalar loss, so it is symmetric, and its eigenvectors form an orthogonal basis"
-    grounds: [mod.grokking.effective-representation.Hrep]
+    grounds: [{id: mod.grokking.effective-representation, unit: Hrep}]
   - id: symmetry-modes
     of: mode-decay
     kind: structural
     reading: "the modes of zero rate move the embeddings along directions that leave the effective loss unchanged, so they do not change the quality, and the slowest structured mode is the first positive one"
-    grounds: [mod.grokking.effective-representation.lambda3]
+    grounds: [{id: mod.grokking.effective-representation, unit: lambda3}]
   - id: spectral-gap
     of: mode-decay
     kind: magnitude
     reading: "at long times, the faster positive modes are smaller than the slowest one by a factor that decays at eta_rep times the gap between their rates"
-    grounds: [mod.grokking.effective-representation.lambda3]
+    grounds: [{id: mod.grokking.effective-representation, unit: lambda3}]
   - id: relaxation-process
     of: relaxation
     kind: process
     reading: "the delay is the time that the slowest structured mode of the embeddings takes to relax, once the decoder has fitted the training set"
-    grounds: [mod.grokking.effective-representation.representation_flow]
+    grounds: [{id: mod.grokking.effective-representation, unit: representation_flow}]
   - id: rate-variation
     of: relaxation
     kind: variation
@@ -203,7 +203,7 @@ features:
 segments:
   - id: relaxation
     moves: [diagonalize, solve-modes, slowest-dominates, crossing, keep-dependence]
-    inputs: [mod.grokking.effective-representation.representation_flow, hessian, quality-tracks-slow-mode]
+    inputs: [{id: mod.grokking.effective-representation, unit: representation_flow}, hessian, quality-tracks-slow-mode]
     outputs: [delay-law]
     applies: design.grokking.slowest-mode-relaxation
     within:
@@ -212,7 +212,7 @@ consequences:
   - id: scale-law
     answers: delay-scale
     from: delay-law
-    record: mod.grokking.effective-representation.representation_time
+    record: {id: mod.grokking.effective-representation, unit: representation_time}
     gain: "the delay is read from one spectral quantity of the effective Hessian, and a vanishing rate predicts persistent memorization"
     principle: rate-variation
     pattern: "the slowest positive mode of a stable linear relaxation sets its time of relaxation"

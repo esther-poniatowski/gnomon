@@ -442,7 +442,8 @@ properties:
 
             [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/target-system.md).'
           examples:
-          - RECORD.UNIT
+          - id: RECORD.ID
+            unit: UNIT
         reading:
           description: 'the expression of the variable in words
 
@@ -581,7 +582,8 @@ properties:
 
             [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/target-system.md).'
           examples:
-          - RECORD.UNIT
+          - id: RECORD.ID
+            unit: UNIT
         reading:
           description: 'the expression of the parameter in words
 

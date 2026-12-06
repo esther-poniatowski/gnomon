@@ -1,7 +1,7 @@
 # specification: `docs/specification/question.md`, `docs/specification/question-subject.md`, `docs/specification/question-task.md`, `docs/specification/question-virtues.md`; one file per question
 # commitment of the slots: `docs/epistemology/objects/question/question.md`
 # symbols and expressions: `docs/specification/expressions.md`
-# name a quantity of another record by source identifier and symbol: `system.TOPIC.SYMBOL`
+# name a quantity of another record by its logical target: `{id: system.TOPIC, unit: SYMBOL}`
 # replace every UPPERCASE placeholder; leave a field empty while it is not filled
 # fix the question before evaluating any candidate answer
 
@@ -48,7 +48,7 @@ subject:
     restrictions:                # one entry per restriction the question imposes on the specification
       - id: RESTRICTION          # unique within the question; a ground with the role `condition` cites the restriction by it
         name: "NAME OF THE RESTRICTION"   # required when no quantity names the entry
-        of: system.TOPIC.SYMBOL   # quantity held; omit when no single quantity carries the restriction
+        of: {id: system.TOPIC, unit: SYMBOL}   # quantity held; omit when no single quantity carries the restriction
         restriction:             # clamped (a fixed value replaces the rule that determines the variable) | restricted (the variable is held within a stated set of values, by no more specific mode) | initial (only the initial values of the variable are restricted) | stationary (the variable is held to courses whose law is invariant under shifts along the course) | without-event (the variable is held to courses on which a stated event does not occur); only where the entry names a variable, since a parameter is already fixed
         event: "THE EVENT THAT THE ADMITTED COURSES EXCLUDE"   # required with the restriction `without-event`; omit otherwise
         values: "SET EXPRESSION OVER DECLARED SYMBOLS"   # set the quantity is held to
@@ -71,13 +71,13 @@ task:
   required_accuracy:
     standard:                    # qualitative (agreement in kind with the target, with no tolerance) | order-of-magnitude (the larger of the two values is at most ten times the smaller) | numeric-bound (a stated metric of the difference must not exceed a bound) | structural-only (only structures of the target must correspond, with no values) | not-applicable (the answer is compared with no data of the target)
     outputs_to_match:            # name only the target side; the answer reproduces each output
-      - target: phen.TOPIC.NAME.SYMBOL
+      - target: {id: phen.TOPIC.NAME, unit: SYMBOL}
         tolerance:               # omit when the standard is `qualitative`, `structural-only` or `order-of-magnitude`, which fixes its own
           metric: "EXPRESSION OVER `answer` AND `target`"   # measure the difference between `answer` and `target`
           bound: "EXPRESSION THAT THE METRIC MUST NOT EXCEED"
         justification: "WHY THE QUESTION DEMANDS THAT THE ANSWER REPRODUCE THIS OUTPUT"
     structures_to_match:
-      - target: phen.TOPIC.NAME.SYMBOL
+      - target: {id: phen.TOPIC.NAME, unit: SYMBOL}
         justification: "WHY THE QUESTION DEMANDS THAT THE ANSWER REPRODUCE THIS STRUCTURE"
   proof_obligations:             # fill when the answer must derive a statement rather than match a measurement
     - id: OBLIGATION

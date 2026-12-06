@@ -14,7 +14,7 @@ grounds:
   - id: no-noise
     role: idealization
     content: "The stochastic increments are neglected, so the model is deterministic whereas the target is stochastic."
-    record: mod.nonreciprocal-active-matter.near-onset.drop-noise
+    record: {id: mod.nonreciprocal-active-matter.near-onset, unit: drop-noise}
     distortion: "The target fields fluctuate, and the model fields do not."
     motive: tractability
     gain: "A deterministic bifurcation problem, whose stationary and oscillatory instabilities separate in the spectrum."
@@ -22,14 +22,14 @@ grounds:
   - id: near-onset
     role: condition
     content: "The claim holds near the onset of instability, where the linearization about the homogeneous ordered state is admitted."
-    record: mod.nonreciprocal-active-matter.near-onset.weak-amplitude
+    record: {id: mod.nonreciprocal-active-matter.near-onset, unit: weak-amplitude}
   - id: nonreciprocal-coupling
     role: condition
     content: "The cross-coupling is nonreciprocal: G differs from its adjoint."
   - id: onset-law
     role: warrant
     content: "The homogeneous ordered state loses stability where the largest growth rate crosses zero."
-    record: mod.nonreciprocal-active-matter.near-onset.onset
+    record: {id: mod.nonreciprocal-active-matter.near-onset, unit: onset}
 
 dependence:
   - kind: minimal-set

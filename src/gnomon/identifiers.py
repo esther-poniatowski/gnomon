@@ -1,13 +1,15 @@
 """
-Identifiers of records and of their units, in the dotted form that the decision on dotted
-identifiers fixes.
+Identifiers of records, in the dotted form that the decision on dotted identifiers fixes, and the
+logical targets of Anagraphe that name a record or a unit of a record.
 
 A record identifier opens on a prefix that names its record type, and the prefix fixes how many
 dot-separated segments the identifier holds. Each segment after the prefix is written in lowercase
 letters and digits, its words joined by hyphens, and the first of them is the topic of the record.
-One further segment names a unit of the record: the symbol of a declared element, or the identifier
-of a unit without a symbol, such as a step of an itinerary. A resolver therefore splits a reference
-from its prefix alone.
+
+A field that names a unit of another record holds a logical target ``{id, unit}``, the mapping
+that Anagraphe defines and checks. A field may also hold a string, which names a unit of the same
+record or a symbol that the record sees, so the form of a value, a string or a mapping, tells the
+two readings apart, and no identifier is split at its dots.
 
 See Also
 --------
@@ -17,6 +19,9 @@ gnomon.vocabulary : the resolution of the symbols that a reference names.
 from __future__ import annotations
 
 import re
+from typing import Any, Mapping
+
+from anagraphe_read import InvalidTarget, Target
 
 #: The number of segments of a record identifier, keyed by the prefix that names its record type.
 RECORD_SEGMENTS: dict[str, int] = {
@@ -68,20 +73,77 @@ def topic(identifier: str) -> str | None:
     return parts[1] if len(parts) > 1 and parts[0] in RECORD_SEGMENTS and parts[1] else None
 
 
-def split_reference(text: str) -> tuple[str, str] | None:
-    """Return the record identifier and the unit that a reference names, or None when it names none.
+def target_of(value: Any) -> Target | None:
+    """Return the logical target that a value writes, or None when the value writes none.
 
-    >>> split_reference("phen.grokking.delay.tgen")
-    ('phen.grokking.delay', 'tgen')
-    >>> split_reference("system.turbulence.u")
-    ('system.turbulence', 'u')
-    >>> split_reference("phen.grokking.delay") is None
-    True
-    >>> split_reference("tgen") is None
+    >>> target_of({"id": "phen.grokking.delay", "unit": "tgen"})
+    Target(repository=None, id='phen.grokking.delay', unit='tgen')
+    >>> target_of("phen.grokking.delay.tgen") is None
     True
     """
-    parts = text.split(".")
-    count = RECORD_SEGMENTS.get(parts[0])
-    if count is None or len(parts) != count + 1 or not all(parts):
+    if not isinstance(value, Mapping):
         return None
-    return ".".join(parts[:count]), parts[count]
+    try:
+        return Target.parse(dict(value))
+    except InvalidTarget:
+        return None
+
+
+def named_target(value: Any) -> Target | None:
+    """Return the logical target of a value that names a record or a unit of a record: a target
+    as written, or the whole record that a string identifier names.
+
+    >>> named_target("quest.a.b")
+    Target(repository=None, id='quest.a.b', unit=None)
+    >>> named_target({"id": "bg.a.b", "unit": "law"}) == Target(id="bg.a.b", unit="law")
+    True
+    """
+    if isinstance(value, Target):
+        return value
+    if isinstance(value, str):
+        return Target(id=value) if value.strip() else None
+    return target_of(value)
+
+
+def unit_of(value: Any) -> tuple[str, str] | None:
+    """Return the record identifier and the unit that a logical target names, or None when the
+    value names no unit of a record.
+
+    >>> unit_of({"id": "system.turbulence", "unit": "u"})
+    ('system.turbulence', 'u')
+    >>> unit_of({"id": "phen.grokking.delay"}) is None
+    True
+    >>> unit_of("tgen") is None
+    True
+    """
+    target = value if isinstance(value, Target) else target_of(value)
+    if target is None or target.id is None or target.unit is None:
+        return None
+    return target.id, target.unit
+
+
+def record_of(value: Any) -> str | None:
+    """Return the record that a value names: the identifier of a string, else the record of a
+    logical target, or None.
+
+    >>> record_of("quest.a.b"), record_of({"id": "bg.a.b", "unit": "law"}), record_of(3)
+    ('quest.a.b', 'bg.a.b', None)
+    """
+    if isinstance(value, str):
+        return value
+    target = target_of(value)
+    return target.id if target is not None else None
+
+
+def label(value: Any) -> str:
+    """Return the text by which a message or a view names a reference: a string as it stands, and
+    a logical target as the flow mapping that a record writes.
+
+    >>> label("mode-decay"), label({"id": "bg.a.b", "unit": "law"}), label({"id": "quest.a.b"})
+    ('mode-decay', '{id: bg.a.b, unit: law}', '{id: quest.a.b}')
+    """
+    target = value if isinstance(value, Target) else target_of(value)
+    if target is None:
+        return str(value)
+    parts = (("repository", target.repository), ("id", target.id), ("unit", target.unit))
+    return "{" + ", ".join(f"{key}: {held}" for key, held in parts if held) + "}"

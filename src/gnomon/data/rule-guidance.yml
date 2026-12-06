@@ -513,10 +513,7 @@ rules:
     repair_condition: Each record uses the topic of its problem, or the topic of its target system when the record is stated directly against that target.
     documentation_target: docs/adr/dotted-identifiers.md#^identifier-form
   vocabulary/unknown-record:
-    repair_condition: Every dotted record reference names a record declared in the workspace.
-    documentation_target: docs/adr/dotted-identifiers.md#^identifier-form
-  vocabulary/unknown-unit:
-    repair_condition: Every dotted unit reference names a symbol or unit identifier declared by its record.
+    repair_condition: Every record identifier written as a string names a record declared in the workspace; a logical target is checked by `anagraphe targets check`.
     documentation_target: docs/adr/dotted-identifiers.md#^identifier-form
   vocabulary/repeated-symbol:
     repair_condition: Each symbol is declared at most once within a record.

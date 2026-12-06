@@ -9,7 +9,7 @@ id: derivation.TOPIC.NAME
 type: derivation
 status: provisional              # provisional (the record is written and still under revision) | stabilized (the inquiry expects no further revision of the record) | retracted (the record is withdrawn, with all its specifications)
 
-serves: quest.TOPIC.NAME         # optional; empty for a derivation that constructs its result
+serves: {id: quest.TOPIC.NAME}   # optional; empty for a derivation that constructs its result
 runs_on:                         # the models, the backgrounds, the target system or the answer that hold the premises
   - RECORD
 uses:                            # optional; one entry per derivation whose consequences are used
@@ -115,7 +115,7 @@ consequences:                    # one entry per statement established
   - id: CONSEQUENCE-NAME
     answers: SOUGHT-NAME
     from: OBJECT-NAME
-    record: RECORD.UNIT          # required for a consequence of the root sought, unless the derivation serves the law or the operation that states it; for a lemma, filled once the lemma holds beyond the derivation
+    record: {id: RECORD.ID, unit: UNIT}   # required for a consequence of the root sought, unless the derivation serves the law or the operation that states it; for a lemma, filled once the lemma holds beyond the derivation
     gain: "THE GAIN OBTAINED"    # optional
     principle: INTERPRETATION-NAME   # optional
     pattern: "THE PATTERN OF THE DERIVATION"   # optional

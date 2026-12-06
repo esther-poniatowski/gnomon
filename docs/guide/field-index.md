@@ -125,7 +125,7 @@ Looks up each field of each record by its path, with its title, its description 
 | `relations[].members` | Members | for a relation of a set, such as an incompatibility, the other members; omit otherwise | [Relations](../specification/answer.md) |
 | `relations[].relation` | Relation | how this answer stands to the other answers, one relation of the relation registry | [Relations](../specification/answer.md) |
 | `relations[].respect` | Respect | for `contrasts-with` only, the symbols named by both claims in which they differ | [Relations](../specification/answer.md) |
-| `relations[].target` | Target | the other answer, or one of its grounds by its dotted identifier; omit for a relation of a set | [Relations](../specification/answer.md) |
+| `relations[].target` | Target | the other answer, or one of its grounds by its logical target; omit for a relation of a set | [Relations](../specification/answer.md) |
 | `relations[].warrant` | Warrant | optional, for `supports` and `tests` only; the mode of inference of the link, with a reading | [Relations](../specification/answer.md) |
 | `relations[].warrant.kind` | Kind | a mode of inference, such as `deductive` or `abductive` | [Relations](../specification/answer.md) |
 | `relations[].warrant.reading` | Reading | why the claim supports or tests the other answer | [Relations](../specification/answer.md) |
@@ -298,7 +298,7 @@ Looks up each field of each record by its path, with its title, its description 
 | `laws[].origin` | origin | a pointer to the publication, the data set or the derivation from which the law is taken | [Laws: origin](../specification/background.md) |
 | `laws[].range` | range | an expression over declared symbols that bounds the conditions under which the law is established | [Laws: range](../specification/background.md) |
 | `laws[].reading` | Reading | the law in words | [Laws](../specification/background.md) |
-| `laws[].requires` | Requires | The units on which the law rests, each by its dotted identifier, an assumption or an operation of a model, a law of a background or of a model, or a posit or a consequence of a derivation; a law whose descent a derivation records leaves its premises to that derivation. | [Laws: requires](../specification/background.md) |
+| `laws[].requires` | Requires | The units on which the law rests, each by its logical target, an assumption or an operation of a model, a law of a background or of a model, or a posit or a consequence of a derivation; a law whose descent a derivation records leaves its premises to that derivation. | [Laws: requires](../specification/background.md) |
 | `laws[].rests_on` | Rests on | What the warrant of the law refers to beyond the units that it requires, in words, such as a source or a data set. | [Laws](../specification/background.md) |
 | `laws[].role` | Role | the role of the law: evolution, input-output, measurement, state-constraint, distribution or admissibility | [Laws](../specification/background.md) |
 | `laws[].signature` | Signature | one entry per place of the claim; empty for a claim about the system as a whole | [Laws](../specification/background.md) |
@@ -642,7 +642,7 @@ Looks up each field of each record by its path, with its title, its description 
 | `laws[].origin` | Origin | a pointer to the source of the law: a publication, a data set or a derivation | [Laws or structural relations](../specification/model.md) |
 | `laws[].range` | Range | omit when the law is established across the whole model | [Laws or structural relations](../specification/model.md) |
 | `laws[].reading` | Reading | the law in words | [Laws or structural relations](../specification/model.md) |
-| `laws[].requires` | Requires | The units on which the law rests, each by its dotted identifier, an assumption or an operation of a model, a law of a background or of a model, or a posit or a consequence of a derivation; a law whose descent a derivation records leaves its premises to that derivation. | [Laws: requires](../specification/model.md) |
+| `laws[].requires` | Requires | The units on which the law rests, each by its logical target, an assumption or an operation of a model, a law of a background or of a model, or a posit or a consequence of a derivation; a law whose descent a derivation records leaves its premises to that derivation. | [Laws: requires](../specification/model.md) |
 | `laws[].rests_on` | Rests on | What the warrant of the law refers to beyond the units that it requires, in words, such as a source or a data set. | [Laws or structural relations](../specification/model.md) |
 | `laws[].role` | Role | the role of the law: evolution, input-output, measurement, state-constraint, distribution or admissibility | [Laws or structural relations](../specification/model.md) |
 | `laws[].signature` | Signature | places the claim ranges over; empty for a claim about the model as a whole | [Laws or structural relations](../specification/model.md) |

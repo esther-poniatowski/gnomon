@@ -456,7 +456,7 @@ properties:
 
                 [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/itinerary.md).'
               examples:
-              - RECORD
+              - id: RECORD.ID
             kind:
               description: 'how the revision changes the revised record: its retraction, its scope, its
                 framing, its classification or its content

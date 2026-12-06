@@ -14,7 +14,7 @@ grounds:
   - id: normal-forms
     role: idealization
     content: "Each subsystem is replaced by the normal form of a fold."
-    record: mod.earth-tipping-subsystems.four-element-network.normal_form
+    record: {id: mod.earth-tipping-subsystems.four-element-network, unit: normal_form}
     distortion: "The actual subsystems follow high-dimensional physical dynamics, which the normal form does not resolve."
     motive: tractability
     gain: "An ensemble forecast over the uncertainty of the thresholds, the timescales and the couplings."
@@ -22,7 +22,7 @@ grounds:
   - id: one-way-forcing
     role: idealization
     content: "The prescribed warming receives no feedback from the transitions of the elements."
-    record: mod.earth-tipping-subsystems.four-element-network.gmt_m
+    record: {id: mod.earth-tipping-subsystems.four-element-network, unit: gmt_m}
     distortion: "The transitions of the subsystems feed back on the global mean temperature."
     motive: tractability
     gain: "Paired simulations, with and without overshoot, in which the forcing is held fixed from outside."
@@ -30,15 +30,15 @@ grounds:
   - id: directed-coupling
     role: assumption
     content: "The subsystems interact along the directed links that the ensemble of networks samples."
-    record: mod.earth-tipping-subsystems.four-element-network.network_coupling
+    record: {id: mod.earth-tipping-subsystems.four-element-network, unit: network_coupling}
   - id: element-correspondence
     role: warrant
     content: "Each element of the network stands for one selected subsystem, by its label."
-    record: bind.earth-tipping-subsystems.four-element-network.subsystems
+    record: {id: bind.earth-tipping-subsystems.four-element-network, unit: subsystems}
   - id: risk-law
     role: warrant
     content: "Within the studied scenarios, an overshoot raises the probability that some element tips."
-    record: mod.earth-tipping-subsystems.four-element-network.overshoot_risk
+    record: {id: mod.earth-tipping-subsystems.four-element-network, unit: overshoot_risk}
 
 dependence:
   - kind: minimal-set
@@ -66,9 +66,9 @@ binding:
 aim_block:
   prediction:
     outputs:
-      - target: phen.earth-tipping-subsystems.transition-sequences.pi
+      - target: {id: phen.earth-tipping-subsystems.transition-sequences, unit: pi}
         condition: "peak > conv"
         value: "p_tip(node, \"overshoot\")"
-      - target: phen.earth-tipping-subsystems.transition-sequences.Fi
+      - target: {id: phen.earth-tipping-subsystems.transition-sequences, unit: Fi}
         condition: "peak > conv"
         value: "mean_{member}( tev_m <= time )"

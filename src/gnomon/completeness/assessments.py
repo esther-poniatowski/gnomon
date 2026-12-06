@@ -8,7 +8,7 @@ from typing import Any, Iterable, Mapping
 
 from .. import findings as rules
 from ..findings import Entry, Finding, finding
-from ..identifiers import split_reference
+from ..identifiers import label, record_of, unit_of
 from .paths import at, is_unfilled
 
 
@@ -458,7 +458,7 @@ def scope_narrowings(records: Mapping[str, Mapping[str, Any]]) -> list[dict[str,
       'holds_on': 'g < 1'}]
     """
     revised = {
-        str(entry.get("target"))
+        record_of(entry.get("target"))
         for record in records.values()
         if record.get("type") == "answer"
         for entry in record.get("relations") or []
@@ -494,9 +494,10 @@ def scope_narrowings(records: Mapping[str, Mapping[str, Any]]) -> list[dict[str,
     return found
 
 
-def _step(reference: str, records: Mapping[str, Mapping[str, Any]]) -> Mapping[str, Any] | None:
-    """Return the step of an itinerary that a reference ``itin.TOPIC.NAME.STEP`` names."""
-    split = split_reference(reference)
+def _step(reference: Any, records: Mapping[str, Mapping[str, Any]]) -> Mapping[str, Any] | None:
+    """Return the step of an itinerary that a logical target ``{id: itin.TOPIC.NAME, unit: STEP}``
+    names."""
+    split = unit_of(reference)
     if split is None:
         return None
     itinerary = records.get(split[0]) or {}
@@ -520,7 +521,7 @@ def _computed_laws(
     for ground in answer.get("grounds") or []:
         if not isinstance(ground, Mapping):
             continue
-        split = split_reference(str(ground.get("record") or ""))
+        split = unit_of(ground.get("record"))
         laws = (records.get(split[0]) or {}).get("laws") if split else None
         if any(
             isinstance(law, Mapping)
@@ -551,15 +552,18 @@ def _entry_findings(
         reference = entry.get("step")
         if not reference:
             continue
-        step = _step(str(reference), records)
+        step = _step(reference, records)
         if step is None:
-            text = f"grounds: {ident}: {reference} names no step of an itinerary"
+            text = f"grounds: {ident}: {label(reference)} names no step of an itinerary"
             found.append(
                 finding(rules.COMPLETENESS_UNKNOWN_EVIDENCE_STEP, text, "grounds", index, "step")
             )
         elif entry.get("verdict") == "pass" and (step.get("norm") or {}).get("verdict") != "pass":
             norm = (step.get("norm") or {}).get("verdict")
-            text = f"grounds: {ident} passes on the evidence of {reference}, whose norm is {norm}"
+            text = (
+                f"grounds: {ident} passes on the evidence of {label(reference)}, whose norm is"
+                f" {norm}"
+            )
             found.append(
                 finding(rules.COMPLETENESS_UNSETTLED_EVIDENCE, text, "grounds", index, "step")
             )
@@ -576,7 +580,8 @@ def ground_verdict_findings(
     once an entry fails, and it passes only when every entry passes or does not apply. A ground
     that names a law marked ``computed`` has an entry that names the step of its computation.
 
-    >>> records = {"ans.a": {"type": "answer", "grounds": [{"id": "g", "record": "mod.a.m.l"}]},
+    >>> ground = {"id": "g", "record": {"id": "mod.a.m", "unit": "l"}}
+    >>> records = {"ans.a": {"type": "answer", "grounds": [ground]},
     ...            "mod.a.m": {"type": "model", "laws": [{"symbol": "l", "warrant": "computed"}]}}
     >>> tests = {"warrant": {"law-warrant": {"verdict": "pass"}}}
     >>> assessment = {"assesses": "ans.a", "tests": tests,

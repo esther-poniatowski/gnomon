@@ -492,11 +492,10 @@ properties:
           - 'null'
           properties:
             record:
-              type:
-              - string
-              - 'null'
-              x-template: RECORD
-              x-kind: label
+              anyOf:
+              - type: 'null'
+              - $ref: '#/$defs/record-target'
+              x-template: '{id: RECORD.ID}'
               title: Record
               description: the record that the step revises
             kind:
@@ -556,3 +555,17 @@ properties:
     type: object
     title: Metadata
     description: The fields of the consumer of the record. Gnomon does not read them.
+$defs:
+  # A unit of another record, named by a logical target of Anagraphe without its repository, so
+  # that Anagraphe checks the record and the unit, and Gnomon reads the record in its workspace.
+  unit-target:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id, unit]
+    not:
+      required: [repository]
+  # A record, or a unit of a record, named by a logical target of Anagraphe without its repository.
+  record-target:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id]
+    not:
+      required: [repository]
