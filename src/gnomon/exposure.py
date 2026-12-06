@@ -12,8 +12,9 @@ on in turn. This module walks that dependence from each answer:
 - a consequence of a derivation rests on the moves and the segments upstream of the object stating
   it, on the posits and the premises among their inputs, on the models on which the derivation runs,
   and on the derivations that it uses;
-- a presupposition of a claim reaches the statement that holds it, or exposes the answer while no
-  statement holds it; a claim of another answer that holds it reaches that answer, as a relation
+- a presupposition of a claim reaches the statement that discharges it, or exposes the answer
+  while no statement discharges it; a claim of another answer that discharges it reaches that
+  answer, as a relation
   ``presupposes`` to another answer does.
 
 The walk fails closed: a unit whose state the record does not state, such as a warrant that names
@@ -321,14 +322,14 @@ class _Walk:
 
     def existence(self, text: Any, owner: str, via: str) -> None:
         """Walk the existence that the condition of each quantity named by an expression
-        presupposes: to the statement that holds it, or expose it while it stays undischarged.
+        presupposes: to the statement that discharges it, or expose it while it stays undischarged.
         """
         if not isinstance(text, str) or not text.strip():
             return
         quantities = self._conditioned(owner)
         for name in sorted(identifiers(text) & set(quantities)):
             declared, entry = quantities[name]
-            holder = named_target(entry.get("held_by"))
+            holder = named_target(entry.get("discharged_by"))
             if holder is not None:
                 self.reference(holder, f"existence of {declared}.{name}")
                 continue
@@ -449,9 +450,9 @@ class _Walk:
                     self.reference(derivation, f"assessment {ident}")
 
     def presupposition(self, answer: str, entry: Mapping[str, Any]) -> None:
-        """Walk a presupposition: to the statement that holds it when one is named, and otherwise
-        expose the answer to it while it stays undischarged."""
-        holder = named_target(entry.get("held_by"))
+        """Walk a presupposition: to the statement that discharges it when one is named, and
+        otherwise expose the answer to it while it stays undischarged."""
+        holder = named_target(entry.get("discharged_by"))
         if holder is not None:
             self.reference(holder, f"presupposition {entry.get('id')}")
         else:

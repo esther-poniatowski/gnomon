@@ -648,10 +648,10 @@ def _record_input(s: _Step, index: int, item: Mapping[str, Any]) -> list[Finding
     """
     kind = str(item.get("type"))
     named = input_reference(item, "")
-    held_by = (s.itinerary.types.get(kind) or {}).get("record")
-    if held_by == EXTERNAL:
+    home = (s.itinerary.types.get(kind) or {}).get("record")
+    if home == EXTERNAL:
         return []
-    if held_by == TO_CREATE:
+    if home == TO_CREATE:
         text = (
             f"{s.where}: no record holds a {kind}, so its input names a step, and {named} is none"
         )

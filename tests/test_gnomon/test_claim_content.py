@@ -1,9 +1,9 @@
 """The content of a claim: its presuppositions and its interventions.
 
-A presupposition of a claim is held by a law of a background or a model, by a consequence of a
-derivation, or by the claim of another answer, named by its identifier. A claim inherits the
+A presupposition of a claim is discharged by a law of a background or a model, by a consequence
+of a derivation, or by the claim of another answer, named by its identifier. A claim inherits the
 presuppositions of its question and does not restate them. An undischarged presupposition exposes
-the answer, and a held one passes on the exposure of its holder. The
+the answer, and a discharged one passes on the exposure of the statement that discharges it. The
 interventions of a counterfactual claim name experiments, simulation runs or quantities of a model.
 Each rule is shown on a planted case.
 """
@@ -55,17 +55,18 @@ def _answer(**claim: Any) -> dict[str, Any]:
     return {"type": "answer", "id": "ans.a.b", "claim": claim}
 
 
-def _held(holder: Any) -> dict[str, Any]:
+def _discharged(holder: Any) -> dict[str, Any]:
     return _answer(
-        id="claim", presuppositions=[{"id": "p", "reading": "a commitment", "held_by": holder}]
+        id="claim",
+        presuppositions=[{"id": "p", "reading": "a commitment", "discharged_by": holder}],
     )
 
 
-def test_a_presupposition_is_held_by_a_law_a_consequence_or_another_claim() -> None:
+def test_a_presupposition_is_discharged_by_a_law_a_consequence_or_another_claim() -> None:
     records = _records()
     assert records[ANSWER]["claim"]["id"] == CLAIM["unit"]
     for holder in (POSITED, DERIVED, CONSEQUENCE, CLAIM):
-        assert not misheld_presuppositions(_held(holder), records), holder
+        assert not misheld_presuppositions(_discharged(holder), records), holder
     misheld: list[Any] = [
         {"id": CONCEPT, "unit": "term"},
         {"id": ANSWER, "unit": "g"},
@@ -73,24 +74,24 @@ def test_a_presupposition_is_held_by_a_law_a_consequence_or_another_claim() -> N
         "free text",
     ]
     for holder in misheld:
-        texts = [f.text for f in misheld_presuppositions(_held(holder), records)]
+        texts = [f.text for f in misheld_presuppositions(_discharged(holder), records)]
         assert texts == [
-            f"claim.presuppositions.p.held_by: {label(holder)} is no law, no consequence of a"
+            f"claim.presuppositions.p.discharged_by: {label(holder)} is no law, no consequence of a"
             " derivation and no claim of another answer"
         ], holder
 
 
 def test_the_claim_of_an_answer_holds_no_existence_of_a_quantity() -> None:
-    quantity = {"symbol": "r", "condition": "r = min(S)", "held_by": CLAIM}
+    quantity = {"symbol": "r", "condition": "r = min(S)", "discharged_by": CLAIM}
     record = {"id": "mod.a.b", "variables": [quantity]}
     texts = [f.text for f in misheld_existence(record, _records())]
     assert texts == [
-        f"variables.r.held_by: {label(CLAIM)} is no law and no consequence of a derivation"
+        f"variables.r.discharged_by: {label(CLAIM)} is no law and no consequence of a derivation"
     ]
 
 
-def test_an_undischarged_presupposition_needs_no_holder() -> None:
-    assert not misheld_presuppositions(_held(None), _records())
+def test_an_undischarged_presupposition_names_no_statement() -> None:
+    assert not misheld_presuppositions(_discharged(None), _records())
 
 
 def test_a_claim_does_not_restate_a_presupposition_of_its_question() -> None:
@@ -122,19 +123,21 @@ def test_interventions_name_a_design_or_a_quantity_of_a_model() -> None:
 
 def _exposure(records: dict[str, dict[str, Any]], holder: Any) -> dict[str, str]:
     answer = records[ANSWER]
-    answer["claim"]["presuppositions"] = [{"id": "p", "reading": "a commitment", "held_by": holder}]
+    answer["claim"]["presuppositions"] = [
+        {"id": "p", "reading": "a commitment", "discharged_by": holder}
+    ]
     return {f.unit: f.via for f in answer_exposure(records, ANSWER) if f.kind != "existence"}
 
 
-def test_a_presupposition_exposes_the_answer_until_a_statement_holds_it() -> None:
+def test_a_presupposition_exposes_the_answer_until_a_statement_discharges_it() -> None:
     records = _records()
     records[ANSWER]["grounds"] = []
     records[ANSWER]["route"]["derivations"] = []
     assert _exposure(records, None) == {f"{ANSWER}.claim.presuppositions.p": "claim"}
-    held_by_law = _exposure(records, POSITED)
-    assert held_by_law[POSITED_KEY] == "presupposition p"
+    by_law = _exposure(records, POSITED)
+    assert by_law[POSITED_KEY] == "presupposition p"
     operation = f"{MODEL}.effective-law"
-    assert held_by_law == {POSITED_KEY: "presupposition p", operation: f"law {POSITED_KEY}"}
+    assert by_law == {POSITED_KEY: "presupposition p", operation: f"law {POSITED_KEY}"}
     held = _exposure(records, DERIVED)
     assert f"{ANSWER}.claim.presuppositions.p" not in held
     assert POSITED_KEY in held
@@ -161,7 +164,7 @@ def test_the_claim_of_another_answer_passes_on_the_exposure_of_that_answer() -> 
             "type": "answer",
             "id": "ans.a.other",
             "grounds": [],
-            "claim": {"presuppositions": [{"id": "p", "held_by": holder}]},
+            "claim": {"presuppositions": [{"id": "p", "discharged_by": holder}]},
         }
         records[other["id"]] = other
         return {f.unit for f in answer_exposure(records, "ans.a.other")}

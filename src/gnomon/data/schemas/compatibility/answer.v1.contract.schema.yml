@@ -42,7 +42,7 @@ properties:
             - id
             - reading
             - expression
-            - held_by
+            - discharged_by
   grounds:
     items:
       propertyNames:

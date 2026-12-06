@@ -27,7 +27,7 @@ claim:                           # over the symbols of the model on which the ro
     - id: PRESUPPOSITION-NAME
       reading: "WHAT THE CLAIM TAKES FOR GRANTED"
       expression: "EXPRESSION OVER DECLARED SYMBOLS"   # optional; empty while the presupposition is not formalized
-      held_by: {id: RECORD.ID, unit: UNIT}   # empty while undischarged; a law of a background or a model, a consequence of a derivation, or the claim of another answer
+      discharged_by: {id: RECORD.ID, unit: UNIT}   # empty while undischarged; a law of a background or a model, a consequence of a derivation, or the claim of another answer
   interventions:                 # for a counterfactual claim, which naming them marks; one entry per intervention admitted
     - REFERENCE
 

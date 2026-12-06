@@ -291,7 +291,7 @@ properties:
         - expression
         - condition
         - selects
-        - held_by
+        - discharged_by
         - reading
         - shared
       properties:
@@ -389,7 +389,7 @@ properties:
           - any
           - all
           - null
-        held_by:
+        discharged_by:
           description: 'The law of a background or of a model, or the consequence of a derivation, that
             establishes a value satisfying the condition; empty while the existence that the condition
             presupposes is undischarged.
@@ -432,7 +432,7 @@ properties:
         - expression
         - condition
         - selects
-        - held_by
+        - discharged_by
         - reading
         - shared
       properties:
@@ -520,7 +520,7 @@ properties:
           - any
           - all
           - null
-        held_by:
+        discharged_by:
           description: 'The law of a background or of a model, or the consequence of a derivation, that
             establishes a value satisfying the condition; empty while the existence that the condition
             presupposes is undischarged.

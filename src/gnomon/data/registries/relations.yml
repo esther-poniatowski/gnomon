@@ -182,8 +182,8 @@ fields:
       targets: [binding]
       flags: source
       warrant: model-based
-    claim.presuppositions[].held_by:
-      name: takes the presupposition as held by the unit
+    claim.presuppositions[].discharged_by:
+      name: takes the presupposition as discharged by the unit
       flags: source
       warrant: dependent
   assessment:

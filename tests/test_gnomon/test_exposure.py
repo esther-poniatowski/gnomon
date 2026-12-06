@@ -145,7 +145,7 @@ def test_the_existence_that_a_condition_presupposes_exposes_the_answer() -> None
     assert found[LAMBDA] == ("existence", "existence and uniqueness not discharged")
     model = records["mod.grokking.effective-representation"]
     entry = next(v for v in model["variables"] if v["symbol"] == "lambda3")
-    entry["held_by"] = FLOW_TARGET
+    entry["discharged_by"] = FLOW_TARGET
     held = {f.unit: f.via for f in answer_exposure(records, ANSWER)}
     assert LAMBDA not in held
     assert held[FLOW] in ("direct", f"existence of {LAMBDA}")

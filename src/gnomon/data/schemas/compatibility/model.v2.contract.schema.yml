@@ -99,7 +99,7 @@ properties:
         - expression
         - condition
         - selects
-        - held_by
+        - discharged_by
         - reading
         - shared
       properties:
@@ -138,7 +138,7 @@ properties:
         - expression
         - condition
         - selects
-        - held_by
+        - discharged_by
         - reading
         - shared
       properties:

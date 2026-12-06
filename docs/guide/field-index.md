@@ -85,11 +85,11 @@ Looks up each field of each record by its path, with its title, its description 
 | `claim` | Claim | "[the claim of the answer]", as a reading, and, once formalized, an expression over declared symbols | [Claim](../specification/answer.md) |
 | `claim.caveat` | Caveat | the content of the claim that the record leaves unstated, and the reason for the omission | [Claim](../specification/answer.md) |
 | `claim.expression` | Expression | empty while the claim is not formalized, with a caveat naming the gap | [Claim](../specification/answer.md) |
-| `claim.id` | Id | A descriptive identifier of the claim, unique within the record, by which a presupposition of another answer names the claim as its holder. | [Claim](../specification/answer.md) |
+| `claim.id` | Id | A descriptive identifier of the claim, unique within the record, by which a presupposition of another answer names the claim as the statement that discharges it. | [Claim](../specification/answer.md) |
 | `claim.interventions` | Interventions | For a counterfactual claim, the admissible interventions, each named by an experiment or a simulation run whose protocol states it, or by the parameter or the variable of a model that it sets; naming them marks the claim as counterfactual. | [Claim](../specification/answer.md) |
 | `claim.presuppositions` | Presuppositions | optional; one entry per commitment that the claim takes for granted beyond the presuppositions of its question and the existence that the conditions of its quantities presuppose | [Claim](../specification/answer.md) |
+| `claim.presuppositions[].discharged_by` | Discharged by | The law of a background or of a model, the consequence of a derivation, or the claim of another answer, that establishes the presupposition; empty while it is undischarged. | [Claim](../specification/answer.md) |
 | `claim.presuppositions[].expression` | Expression | The presupposition in the expression syntax, over declared symbols. | [Claim](../specification/answer.md) |
-| `claim.presuppositions[].held_by` | Held by | The law of a background or of a model, the consequence of a derivation, or the claim of another answer, that establishes the presupposition; empty while it is undischarged. | [Claim](../specification/answer.md) |
 | `claim.presuppositions[].id` | Id | A descriptive identifier of the presupposition, unique within the record. | [Claim](../specification/answer.md) |
 | `claim.presuppositions[].reading` | Reading | The commitment that the claim and every other direct answer of its question take for granted. | [Claim](../specification/answer.md) |
 | `claim.reading` | Reading | the claim in words | [Claim](../specification/answer.md) |
@@ -676,8 +676,8 @@ Looks up each field of each record by its path, with its title, its description 
 | `parameters` | Parameters | the same content as for a variable, for each quantity that the model holds fixed while the phenomenon unfolds | [Parameters](../specification/model.md) |
 | `parameters[].condition` | Condition | give when no map builds the quantity | [Parameters](../specification/model.md) |
 | `parameters[].dimensional_formula` | dimensional formula | optional; a monomial over the base dimensions and the base scales of the problem, such as M L T^-2, or 1 for a pure number | [Parameters](../specification/model.md) |
+| `parameters[].discharged_by` | Discharged by | The law of a background or of a model, or the consequence of a derivation, that establishes a value satisfying the condition; empty while the existence that the condition presupposes is undischarged. | [Parameters](../specification/model.md) |
 | `parameters[].expression` | Expression | give for a derived parameter | [Parameters](../specification/model.md) |
-| `parameters[].held_by` | Held by | The law of a background or of a model, or the consequence of a derivation, that establishes a value satisfying the condition; empty while the existence that the condition presupposes is undischarged. | [Parameters](../specification/model.md) |
 | `parameters[].name` | Name | the words that designate the parameter | [Parameters](../specification/model.md) |
 | `parameters[].reading` | Reading | the expression of the parameter in words | [Parameters](../specification/model.md) |
 | `parameters[].scale` | Scale | the scale of measurement of the parameter: nominal, ordinal, interval, ratio or absolute, or not applicable when the values form no scale | [Parameters](../specification/model.md) |
@@ -695,8 +695,8 @@ Looks up each field of each record by its path, with its title, its description 
 | `variables[].condition` | Condition | give when no map builds the quantity | [Variables](../specification/model.md) |
 | `variables[].determined` | Determined | whether the model determines the variable (within) or receives it from outside | [Variables](../specification/model.md) |
 | `variables[].dimensional_formula` | dimensional formula | optional; a monomial over the base dimensions and the base scales of the problem, such as M L T^-2, or 1 for a pure number | [Variables: dimensional formula](../specification/model.md) |
+| `variables[].discharged_by` | Discharged by | The law of a background or of a model, or the consequence of a derivation, that establishes a value satisfying the condition; empty while the existence that the condition presupposes is undischarged. | [Variables](../specification/model.md) |
 | `variables[].expression` | Expression | an expression over the symbols of the model, or a map other than the identity from quantities of the target | [Variables](../specification/model.md) |
-| `variables[].held_by` | Held by | The law of a background or of a model, or the consequence of a derivation, that establishes a value satisfying the condition; empty while the existence that the condition presupposes is undischarged. | [Variables](../specification/model.md) |
 | `variables[].name` | Name | the words that designate the variable | [Variables](../specification/model.md) |
 | `variables[].reading` | Reading | the expression of the variable in words | [Variables](../specification/model.md) |
 | `variables[].scale` | Scale | the scale of measurement of the variable: nominal, ordinal, interval, ratio or absolute, or not applicable when the values form no scale | [Variables](../specification/model.md) |
@@ -802,7 +802,7 @@ Looks up each field of each record by its path, with its title, its description 
 | `manifestations[].features[].caveat` | Caveat | the content of the feature that the record leaves unstated, and the reason for the omission | [Manifestations: features](../specification/phenomenon.md) |
 | `manifestations[].features[].condition` | Condition | give when the measurement constrains the feature without fixing its value | [Manifestations: features](../specification/phenomenon.md) |
 | `manifestations[].features[].dimensional_formula` | dimensional formula | optional; a monomial over the base dimensions and the base scales of the problem, such as M L T^-2, or 1 for a pure number | [Manifestations: features](../specification/phenomenon.md) |
-| `manifestations[].features[].held_by` | Held by | The law of a background or of a model, or the consequence of a derivation, that establishes a value satisfying the condition; empty while the existence that the condition presupposes is undischarged. | [Manifestations: features](../specification/phenomenon.md) |
+| `manifestations[].features[].discharged_by` | Discharged by | The law of a background or of a model, or the consequence of a derivation, that establishes a value satisfying the condition; empty while the existence that the condition presupposes is undischarged. | [Manifestations: features](../specification/phenomenon.md) |
 | `manifestations[].features[].name` | Name | the words that designate the feature | [Manifestations: features](../specification/phenomenon.md) |
 | `manifestations[].features[].observed` | Observed | the value of the feature observed, one element of its value set | [Manifestations: features](../specification/phenomenon.md) |
 | `manifestations[].features[].procedure` | Procedure | only content beyond the name and the value set | [Manifestations: features](../specification/phenomenon.md) |
@@ -818,6 +818,7 @@ Looks up each field of each record by its path, with its title, its description 
 | `observables` | Observables | a reference to a quantity that the target declares, or "[symbol] ∈ [set expression]" with a reading naming it in words | [Observables](../specification/phenomenon.md) |
 | `observables[].condition` | Condition | give when no map builds the quantity | [Observables](../specification/phenomenon.md) |
 | `observables[].dimensional_formula` | dimensional formula | optional; a monomial over the base dimensions and the base scales of the problem, such as M L T^-2, or 1 for a pure number | [Observables: dimensional formula](../specification/phenomenon.md) |
+| `observables[].discharged_by` | Discharged by | The law of a background or of a model, or the consequence of a derivation, that establishes a value satisfying the condition; empty while the existence that the condition presupposes is undischarged. | [Observables](../specification/phenomenon.md) |
 | `observables[].estimator` | estimator | the estimator that computes the values from the data, the version of the data on which it runs, and the uncertainty that it reports; the estimates themselves are computed from these entries, not recorded | [Observables: estimator](../specification/phenomenon.md) |
 | `observables[].estimator.data_version` | Data version | the version of the data on which the estimator runs | [Observables: estimator](../specification/phenomenon.md) |
 | `observables[].estimator.method` | Method | the estimator that computes the values from the data | [Observables: estimator](../specification/phenomenon.md) |
@@ -829,7 +830,6 @@ Looks up each field of each record by its path, with its title, its description 
 | `observables[].event.origin` | Origin | an expression fixing the origin from which the clock of the event starts | [Observables: event](../specification/phenomenon.md) |
 | `observables[].event.reading` | Reading | the event in words, and the value recorded when it is not observed | [Observables: event](../specification/phenomenon.md) |
 | `observables[].expression` | expression | "[expression over declared symbols]", whose binders consume the indices that it aggregates | [Observables: expression](../specification/phenomenon.md) |
-| `observables[].held_by` | Held by | The law of a background or of a model, or the consequence of a derivation, that establishes a value satisfying the condition; empty while the existence that the condition presupposes is undischarged. | [Observables](../specification/phenomenon.md) |
 | `observables[].name` | Name | the words that designate the observable | [Observables](../specification/phenomenon.md) |
 | `observables[].reading` | Reading | the expression of the observable in words | [Observables](../specification/phenomenon.md) |
 | `observables[].reference` | Reference | for an observable the target already declares as a quantity, give only this reference | [Observables](../specification/phenomenon.md) |
@@ -1040,8 +1040,8 @@ Looks up each field of each record by its path, with its title, its description 
 | `parameters` | Parameters | "[symbol] ∈ [set expression]", with its reading and the signature that it takes, one entry per place. A flag states whether one value is shared by every tuple. The set is written without restriction, because a restriction of it belongs to $D$ | [Parameters](../specification/target-system.md) |
 | `parameters[].condition` | Condition | give when no map builds the quantity | [Parameters](../specification/target-system.md) |
 | `parameters[].dimensional_formula` | dimensional formula | optional; a monomial over the base dimensions and the base scales of the problem, such as M L T^-2, or 1 for a pure number | [Parameters](../specification/target-system.md) |
+| `parameters[].discharged_by` | Discharged by | The law of a background or of a model, or the consequence of a derivation, that establishes a value satisfying the condition; empty while the existence that the condition presupposes is undischarged. | [Parameters](../specification/target-system.md) |
 | `parameters[].expression` | Expression | give for a derived parameter | [Parameters](../specification/target-system.md) |
-| `parameters[].held_by` | Held by | The law of a background or of a model, or the consequence of a derivation, that establishes a value satisfying the condition; empty while the existence that the condition presupposes is undischarged. | [Parameters](../specification/target-system.md) |
 | `parameters[].name` | Name | the words that designate the parameter | [Parameters](../specification/target-system.md) |
 | `parameters[].of` | Of | external system the entry characterizes; omit when the entry belongs to the target | [Parameters](../specification/target-system.md) |
 | `parameters[].reading` | Reading | the expression of the parameter in words | [Parameters](../specification/target-system.md) |
@@ -1069,8 +1069,8 @@ Looks up each field of each record by its path, with its title, its description 
 | `variables[].condition` | Condition | give when no map builds the quantity | [Variables](../specification/target-system.md) |
 | `variables[].determined` | determined (side of the boundary that sets the value) | within, when the system fixes its value, or outside, when it is set externally and still varies | [Variables: determined (side of the boundary that sets the value)](../specification/target-system.md) |
 | `variables[].dimensional_formula` | dimensional formula | optional; a monomial over the base dimensions and the base scales of the problem, such as M L T^-2, or 1 for a pure number | [Variables: dimensional formula](../specification/target-system.md) |
+| `variables[].discharged_by` | Discharged by | The law of a background or of a model, or the consequence of a derivation, that establishes a value satisfying the condition; empty while the existence that the condition presupposes is undischarged. | [Variables](../specification/target-system.md) |
 | `variables[].expression` | Expression | give when a map builds the quantity from declared symbols | [Variables](../specification/target-system.md) |
-| `variables[].held_by` | Held by | The law of a background or of a model, or the consequence of a derivation, that establishes a value satisfying the condition; empty while the existence that the condition presupposes is undischarged. | [Variables](../specification/target-system.md) |
 | `variables[].name` | Name | the words that designate the variable | [Variables](../specification/target-system.md) |
 | `variables[].of` | Of | external system the entry characterizes; omit when the entry belongs to the target | [Variables](../specification/target-system.md) |
 | `variables[].reading` | Reading | the expression of the variable in words | [Variables](../specification/target-system.md) |

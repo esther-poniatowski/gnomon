@@ -27,9 +27,9 @@ The claim of an answer holds a reading and, once formalized, an expression. The 
 
 - a question records its presuppositions, and every direct answer inherits them;
 - a quantity defined by a condition carries the existence that the condition presupposes;
-- a claim records the further presuppositions that its own terms incur, including a commitment that another answer establishes, each with its reading, its expression once formalized, and the statement that holds it.
+- a claim records the further presuppositions that its own terms incur, including a commitment that another answer establishes, each with its reading, its expression once formalized, and the statement that discharges it.
 
-A presupposition of a claim is held by a law of a background or of a model, by a consequence of a derivation, or by the claim of another answer. The claim carries an identifier, so that a logical target names it as a unit of its answer. An undischarged presupposition exposes the answer, and a held presupposition passes on the exposure of its holder.
+A presupposition of a claim is discharged by a law of a background or of a model, by a consequence of a derivation, or by the claim of another answer. The claim carries an identifier, so that a logical target names it as a unit of its answer. An undischarged presupposition exposes the answer, and a discharged presupposition passes on the exposure of the statement that discharges it.
 
 **A conditional claim is an implication.** Its expression is written with `implies`, read as a material implication, and its attitude applies to the whole implication, as the [conditional claim](../epistemology/vocabulary/representations/claim-and-hypothesis.md#^conditional-claim) states. No field marks the conditional, since the expression already states it.
 
@@ -38,8 +38,8 @@ A presupposition of a claim is held by a law of a background or of a model, by a
 ## Constraints that decide the content
 
 - **A silent commitment is a hidden dependency.** When the truth of a claim rests on an unstated presupposition, the claim stays exposed to it, and the exposure is reported only once the record states the presupposition.
-- **One field per fact.** The expression states a conditional, and the list of interventions states a counterfactual. The question states its own presuppositions, and the field `held_by` of a presupposition names the claim of another answer that holds it. Therefore, no field restates these facts, as the decision on a [single field per fact](single-field-per-fact.md) requires.
-- **No inference at run time.** A presupposition is discharged by an authored change of the record only, so no tool infers that a statement holds it.
+- **One field per fact.** The expression states a conditional, and the list of interventions states a counterfactual. The question states its own presuppositions, and the field `discharged_by` of a presupposition names the claim of another answer that discharges it. Therefore, no field restates these facts, as the decision on a [single field per fact](single-field-per-fact.md) requires.
+- **No inference at run time.** A presupposition is discharged by an authored change of the record only, so no tool infers that a statement discharges it.
 
 ## Options weighed
 
@@ -48,7 +48,7 @@ A presupposition of a claim is held by a law of a background or of a model, by a
 | A data type of propositional content apart from the expression syntax | Pattern matching on constructors named for logic | The tree of an expression is already that type, with its head symbols as constructors, so a second type would duplicate it |
 | An operator of approximate equality | A short form for "of the order of" | An approximation without a stated error asserts nothing checkable; the error belongs to a warrant or a tolerance |
 | Presuppositions as grounds of the role `assumption` | No new field | A ground supports the truth of the claim, whereas the failure of a presupposition leaves neither the claim nor its negation correct |
-| A strength of each presupposition: a local role, a provisional commitment or an axiom | The scope of a commitment is read from one field | The strength separates no check: the failure of a local role leaves the claim describing no situation, as the failure of a provisional commitment does, and an axiom is a presupposition held by a law, so the holder states it |
+| A strength of each presupposition: a local role, a provisional commitment or an axiom | The scope of a commitment is read from one field | The strength separates no check: the failure of a local role leaves the claim describing no situation, as the failure of a provisional commitment does, and an axiom is a presupposition discharged by a law, so the field `discharged_by` states it |
 | Every presupposition recorded on the claim that it concerns | One place to read them | A presupposition of a question, or the existence that a condition presupposes, would be restated on every claim that inherits it |
 | A field `modality` with the values `asserted`, `conditional` and `counterfactual` | The modality is read from one field | A conditional is already stated by its expression, and a counterfactual by the list of its interventions |
 | The interventions stated in prose | No reference to another record | No check can verify that an intervention is admissible, nor that an experiment, a simulation or a model carries it out |
@@ -58,8 +58,8 @@ A presupposition of a claim is held by a law of a background or of a model, by a
 - The claim of an answer gains the fields `presuppositions` and `interventions`, with their specification and their schema.
 - The canonical operators gain the binders `forall` and `exists`, each yielding a statement under the rules of dimension.
 - The checks gain three reports:
-	- a presupposition held by no law, no consequence of a derivation and no claim of another answer;
+	- a presupposition discharged by no law, no consequence of a derivation and no claim of another answer;
 	- a presupposition restating one of the question;
 	- an intervention that names no experiment, no simulation run stating an intervention and no quantity of a model.
-- The view of exposure gains the undischarged presuppositions of each answer, the holders of the others, and the answers that each answer presupposes.
+- The view of exposure gains the undischarged presuppositions of each answer, the statements that discharge the others, and the answers that each answer presupposes.
 - The two remaining entries of the proposals for the derivation framework are settled, and the note of those proposals is retired.

@@ -58,7 +58,7 @@ variables:                       # part of V: quantities that vary in the model
     expression: "EXPRESSION OVER DECLARED SYMBOLS"   # an expression over the symbols of the model, or a map other than the identity from quantities of the target
     condition: "EXPRESSION THAT THE QUANTITY SATISFIES"   # give when no map builds the quantity
     selects:                     # unique (the record presupposes exactly one value satisfying the condition) | any (the claim holds of each value satisfying the condition) | all (the quantity is the set of values satisfying the condition); required with a condition
-    held_by: {id: RECORD.ID, unit: UNIT}   # optional, with a condition; the law or the consequence of a derivation that establishes a value satisfying the condition
+    discharged_by: {id: RECORD.ID, unit: UNIT}   # optional, with a condition; the law or the consequence of a derivation that establishes a value satisfying the condition
     reading: "THE EXPRESSION IN WORDS"
     shared: false                # true when one value holds for every tuple of the signature
 
@@ -73,7 +73,7 @@ parameters:                      # part of V: quantities that the model holds fi
     expression: "EXPRESSION OVER DECLARED SYMBOLS"   # give for a derived parameter
     condition: "EXPRESSION THAT THE QUANTITY SATISFIES"   # give when no map builds the quantity
     selects:                     # unique (the record presupposes exactly one value satisfying the condition) | any (the claim holds of each value satisfying the condition) | all (the quantity is the set of values satisfying the condition); required with a condition
-    held_by: {id: RECORD.ID, unit: UNIT}   # optional, with a condition; the law or the consequence of a derivation that establishes a value satisfying the condition
+    discharged_by: {id: RECORD.ID, unit: UNIT}   # optional, with a condition; the law or the consequence of a derivation that establishes a value satisfying the condition
     reading: "THE EXPRESSION IN WORDS"
     shared: false                # true when one value holds for every tuple of the signature
 

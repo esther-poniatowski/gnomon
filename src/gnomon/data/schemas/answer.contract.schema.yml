@@ -53,7 +53,7 @@ properties:
     properties:
       id:
         description: 'A descriptive identifier of the claim, unique within the record, by which a presupposition
-          of another answer names the claim as its holder.
+          of another answer names the claim as the statement that discharges it.
 
 
           [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/answer.md).'
@@ -134,7 +134,7 @@ properties:
             - id
             - reading
             - expression
-            - held_by
+            - discharged_by
           properties:
             id:
               description: 'A descriptive identifier of the presupposition, unique within the record.
@@ -154,7 +154,7 @@ properties:
                 [Read the canonical specification](https://github.com/esther-poniatowski/gnomon/blob/main/docs/specification/answer.md).'
               examples:
               - EXPRESSION OVER DECLARED SYMBOLS
-            held_by:
+            discharged_by:
               description: 'The law of a background or of a model, the consequence of a derivation, or
                 the claim of another answer, that establishes the presupposition; empty while it is undischarged.
 

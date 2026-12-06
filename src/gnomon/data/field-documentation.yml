@@ -16,7 +16,7 @@ answer:
   claim.presuppositions[].id: specification/answer.md
   claim.presuppositions[].reading: specification/answer.md
   claim.presuppositions[].expression: specification/answer.md
-  claim.presuppositions[].held_by: specification/answer.md
+  claim.presuppositions[].discharged_by: specification/answer.md
   claim.interventions: specification/answer.md
   grounds: specification/answer.md
   grounds[].id: specification/answer.md
@@ -571,7 +571,7 @@ model:
   variables[].expression: specification/model.md
   variables[].condition: specification/model.md
   variables[].selects: specification/model.md
-  variables[].held_by: specification/model.md
+  variables[].discharged_by: specification/model.md
   variables[].reading: specification/model.md
   variables[].shared: specification/model.md
   parameters: specification/model.md
@@ -585,7 +585,7 @@ model:
   parameters[].expression: specification/model.md
   parameters[].condition: specification/model.md
   parameters[].selects: specification/model.md
-  parameters[].held_by: specification/model.md
+  parameters[].discharged_by: specification/model.md
   parameters[].reading: specification/model.md
   parameters[].shared: specification/model.md
   laws: specification/model.md
@@ -660,7 +660,7 @@ phenomenon:
   observables[].expression: specification/phenomenon.md
   observables[].condition: specification/phenomenon.md
   observables[].selects: specification/phenomenon.md
-  observables[].held_by: specification/phenomenon.md
+  observables[].discharged_by: specification/phenomenon.md
   observables[].reading: specification/phenomenon.md
   observables[].event: specification/phenomenon.md
   observables[].event.origin: specification/phenomenon.md
@@ -687,7 +687,7 @@ phenomenon:
   manifestations[].features[].observed: specification/phenomenon.md
   manifestations[].features[].condition: specification/phenomenon.md
   manifestations[].features[].selects: specification/phenomenon.md
-  manifestations[].features[].held_by: specification/phenomenon.md
+  manifestations[].features[].discharged_by: specification/phenomenon.md
   manifestations[].features[].procedure: specification/phenomenon.md
   manifestations[].features[].caveat: specification/phenomenon.md
   scope_over_instances: specification/phenomenon.md
@@ -925,7 +925,7 @@ target-system:
   variables[].expression: specification/target-system.md
   variables[].condition: specification/target-system.md
   variables[].selects: specification/target-system.md
-  variables[].held_by: specification/target-system.md
+  variables[].discharged_by: specification/target-system.md
   variables[].reading: specification/target-system.md
   variables[].shared: specification/target-system.md
   parameters: specification/target-system.md
@@ -940,7 +940,7 @@ target-system:
   parameters[].expression: specification/target-system.md
   parameters[].condition: specification/target-system.md
   parameters[].selects: specification/target-system.md
-  parameters[].held_by: specification/target-system.md
+  parameters[].discharged_by: specification/target-system.md
   parameters[].reading: specification/target-system.md
   parameters[].shared: specification/target-system.md
   external_systems: specification/target-system.md

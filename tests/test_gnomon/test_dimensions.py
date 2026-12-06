@@ -414,17 +414,17 @@ def test_the_coordinates_of_a_map_are_its_domain(tmp_path: Path) -> None:
     assert len(texts) == 1 and "whose values reals are not the domain of F, G" in texts[0], texts
 
 
-def test_an_existence_is_held_by_a_statement(tmp_path: Path) -> None:
+def test_an_existence_is_discharged_by_a_statement(tmp_path: Path) -> None:
     folder = tmp_path / GROKKING.name
     shutil.copytree(GROKKING, folder)
 
     def concept(record: dict[str, Any]) -> None:
         entry = next(v for v in record["variables"] if v["symbol"] == "lambda3")
-        entry["held_by"] = "mod.grokking.effective-representation.Hrep"
+        entry["discharged_by"] = "mod.grokking.effective-representation.Hrep"
 
     _edit("model.yml", concept)(folder)
     texts = [located.finding.text for located in check_workspace(load_workspace(folder))]
     assert (
-        "variables.lambda3.held_by: mod.grokking.effective-representation.Hrep is no law and no"
-        " consequence of a derivation" in texts
+        "variables.lambda3.discharged_by: mod.grokking.effective-representation.Hrep is no law"
+        " and no consequence of a derivation" in texts
     ), texts
