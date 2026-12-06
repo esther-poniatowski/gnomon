@@ -12,20 +12,21 @@ the record by its identifier and the unit by its symbol. It omits the repository
 unit of the repository that reads the document; a caller that knows the identifier of the
 repository may supply it, and every target then carries it.
 
-The contract states three facts of a unit, none of them typographic: ``arguments``, the number of
-its arguments; ``bound``, the slot, counted from 1, of the argument binding a variable; and
-``list``, the slot of the argument taking a list of items. The facts follow from the signature of
-the unit, as the specification of expressions states the arguments of a call:
+The contract states facts of a unit, none of them typographic. Gnomon writes two of them:
+``arguments``, the number of its arguments, and ``bound``, the slot, counted from 1, of the argument
+binding a variable. The facts follow from the signature of the unit, as the specification of
+expressions states the arguments of a call:
 
 - a quantity, declared in the block ``variables``, ``parameters`` or ``observables``, takes one
   argument per entry of its signature, and none when its signature is empty or left open;
-- an operator, declared in the block ``operators``, takes one argument per entry of its signature,
-  or the stated arity of an operator without signature. A binder also takes the indices that it
-  consumes, written ``#0`` before the arguments in its template, so its binding argument comes
-  first, at slot 1. The last argument of a variadic operator repeats, so its items travel in the
-  last slot as one list. An operator whose signature is left open states no arity, so it is not
+- an operator, declared in the block ``operators``, takes one argument per entry of its signature.
+  A binder also takes the indices that it consumes, before its arguments, so its binding argument
+  comes first, at slot 1. An operator whose signature is left open states no arity, so it is not
   listed, and Onomasia gives it no argument, as it does for any unit absent from the document;
 - every other unit, such as an index set, a constituent or a law, takes no argument.
+
+A signature states no argument that repeats, so Gnomon writes no fact ``list``, the slot of an
+argument taking a list of items.
 
 Gnomon checks no identifier against the pattern of a logical target: Anagraphe reports an
 identifier outside the pattern, and Onomasia skips an invalid item with a finding. The document
@@ -61,7 +62,6 @@ from typing import Any
 from .dimensions import QUANTITY_BLOCKS
 from .findings import VOCABULARY_REPEATED_TARGET, Finding, finding
 from .schemas import contract_bases
-from .vocabulary.operators import operator_arity
 
 #: The contract of the document, published by Onomasia.
 CONTRACT = "onomasia:denotes-targets@3"
@@ -75,9 +75,9 @@ OPERATOR_BLOCK = "operators"
 #: The kind of an operator that consumes the indices that it binds.
 BINDER_KIND = "binder"
 
-#: The facts of the arguments of a unit: their number, the slot of the argument binding a variable
-#: or None, and the slot of the argument taking a list of items or None.
-Arguments = tuple[int, int | None, int | None]
+#: The facts of the arguments of a unit: their number, and the slot of the argument binding a
+#: variable or None.
+Arguments = tuple[int, int | None]
 
 
 @dataclass(frozen=True, order=True)
@@ -97,8 +97,6 @@ class UnitArguments:
         The number of arguments of the unit.
     bound : int or None
         The slot, counted from 1, of the argument binding a variable, or None.
-    list_slot : int or None
-        The slot, counted from 1, of the argument taking a list of items, or None.
     """
 
     repository: str | None
@@ -106,11 +104,10 @@ class UnitArguments:
     unit: str
     arguments: int
     bound: int | None = None
-    list_slot: int | None = None
 
     def item(self) -> dict[str, Any]:
         """Return the item of the document: the target and the number of arguments, with the
-        repository, the bound slot and the list slot only when they hold.
+        repository and the bound slot only when they hold.
 
         >>> UnitArguments("lab", "ops.a", "sum", 2, bound=1).item()
         {'target': {'repository': 'lab', 'id': 'ops.a', 'unit': 'sum'}, 'arguments': 2, 'bound': 1}
@@ -123,45 +120,42 @@ class UnitArguments:
         found: dict[str, Any] = {"target": target, "arguments": self.arguments}
         if self.bound is not None:
             found["bound"] = self.bound
-        if self.list_slot is not None:
-            found["list"] = self.list_slot
         return found
+
+
+def _places(entry: Mapping[str, Any]) -> list[str] | None:
+    """Return the entries of the signature of a unit, or None when the signature is left open."""
+    signature = entry.get("signature")
+    return [s for s in signature if isinstance(s, str)] if isinstance(signature, list) else None
 
 
 def macro_arguments(block: str, entry: Mapping[str, Any]) -> Arguments | None:
     """Return the facts of the arguments of a unit, from the block and the entry that declare it,
-    or None when the entry states no arity.
+    or None for an operator whose signature is left open.
 
-    A binder takes its indices at slot 1, before the arguments of its signature. A variadic
-    operator takes the items of its repeated last argument as one list, at its last slot.
+    The facts follow from the signature alone. A binder takes its indices at slot 1, before the
+    arguments of its signature.
 
     >>> macro_arguments("variables", {"symbol": "u", "signature": ["x", "t"]})
-    (2, None, None)
+    (2, None)
     >>> macro_arguments("operators", {"symbol": "avg", "kind": "binder", "signature": ["S"]})
-    (2, 1, None)
-    >>> macro_arguments("operators", {"symbol": "set", "arity": 1, "variadic": True})
-    (1, None, 1)
-    >>> macro_arguments("operators", {"symbol": "union", "kind": "binder", "arity": 1,
-    ...                               "variadic": True})
-    (2, 1, 2)
+    (2, 1)
     >>> macro_arguments("operators", {"symbol": "flow", "signature": None}) is None
     True
+    >>> macro_arguments("operators", {"symbol": "set", "arity": 1, "variadic": True}) is None
+    True
     >>> macro_arguments("laws", {"symbol": "onset", "signature": ["i"]})
-    (0, None, None)
+    (0, None)
     """
     if block == OPERATOR_BLOCK:
-        stated = operator_arity(entry)
-        if stated is None:
+        places = _places(entry)
+        if places is None:
             return None
-        count, variadic = stated
         bound = 1 if entry.get("kind") == BINDER_KIND else None
-        arguments = count + (1 if bound is not None else 0)
-        return arguments, bound, arguments if variadic and count > 0 else None
+        return len(places) + (1 if bound is not None else 0), bound
     if block in QUANTITY_BLOCKS:
-        signature = entry.get("signature")
-        places = [s for s in signature if isinstance(s, str)] if isinstance(signature, list) else []
-        return len(places), None, None
-    return 0, None, None
+        return len(_places(entry) or []), None
+    return 0, None
 
 
 def _symbol_blocks(node: Mapping[str, Any], path: tuple[str, ...]) -> list[tuple[str, ...]]:
@@ -210,7 +204,7 @@ def record_units(record: Mapping[str, Any]) -> list[tuple[str, Arguments | None]
 
     >>> record_units({"_schema": "gnomon:target-system@2", "index_sets": [{"symbol": "i"}],
     ...               "variables": [{"symbol": "u", "signature": ["i"]}]})
-    [('i', (0, None, None)), ('u', (1, None, None))]
+    [('i', (0, None)), ('u', (1, None))]
     >>> record_units({"index_sets": [{"symbol": "i"}]})
     []
     """
@@ -288,8 +282,8 @@ def document(
     ``_schema``, the repositories of the records under ``sources``, and the units under
     ``targets``.
 
-    >>> document([UnitArguments("lab", "ops.a", "set", 1, list_slot=1)], [])["targets"]
-    [{'target': {'repository': 'lab', 'id': 'ops.a', 'unit': 'set'}, 'arguments': 1, 'list': 1}]
+    >>> document([UnitArguments("lab", "ops.a", "pair", 2)], [])["targets"]
+    [{'target': {'repository': 'lab', 'id': 'ops.a', 'unit': 'pair'}, 'arguments': 2}]
     """
     return {
         "_schema": CONTRACT,

@@ -1,8 +1,9 @@
 """The denotes targets: each unit that a notation may denote, as a logical target, with the
 facts of its arguments, in the contract ``onomasia:denotes-targets@3`` of Onomasia.
 
-A quantity takes one argument per place of its signature, a binder takes its indices at slot 1,
-and a variadic operator takes the items of its last argument as one list. A target omits the
+A quantity and an operator take one argument per place of their signature, and a binder takes
+its indices at slot 1. A stated arity, which the record format declares nowhere, is not read, so no
+item carries a list slot. A target omits the
 repository unless the caller supplies it, and a record lying in a nested Git repository is left
 out and reported. An identifier outside the pattern of a logical target is written as it stands.
 Each document is checked against the schema of Onomasia, which Kleisis materializes.
@@ -81,7 +82,7 @@ def _write(folder: Path, name: str, record: dict[str, Any]) -> Path:
 
 def test_a_unit_of_each_denotable_kind_is_listed_with_its_normalized_target() -> None:
     items = _items([SYSTEM, PHENOMENON, OPERATORS])
-    assert set(items) == {"cell", "x", "t", "u", "nu", "L", "E", "avg", "pair", "set"}
+    assert set(items) == {"cell", "x", "t", "u", "nu", "L", "E", "avg", "pair"}
     assert items["E"]["target"] == {"repository": "flow-lab", "id": "phen.flow.decay", "unit": "E"}
 
 
@@ -92,7 +93,7 @@ def test_a_quantity_takes_one_argument_per_place_of_its_signature() -> None:
     assert "bound" not in items["u"] and "list" not in items["u"]
 
 
-def test_a_binder_takes_its_indices_first_and_a_variadic_operator_a_last_list() -> None:
+def test_a_binder_takes_its_indices_first_and_no_operator_takes_a_list() -> None:
     items = _items([OPERATORS])
     assert items["avg"] == {
         "target": {"repository": "flow-lab", "id": "ops.flow", "unit": "avg"},
@@ -100,7 +101,13 @@ def test_a_binder_takes_its_indices_first_and_a_variadic_operator_a_last_list() 
         "bound": 1,
     }
     assert (items["pair"]["arguments"], "bound" in items["pair"]) == (2, False)
-    assert (items["set"]["arguments"], items["set"]["list"]) == (2, 2)
+    assert not [item for item in items.values() if "list" in item]
+
+
+def test_a_stated_arity_without_signature_is_not_read() -> None:
+    """An operator record declares no arity and no variadic flag, so an entry stating them
+    without a signature states no arity, as an open signature does."""
+    assert "set" not in {unit.unit for unit in denotes_targets([OPERATORS])}
 
 
 def test_an_operator_whose_signature_is_open_and_a_step_are_not_listed() -> None:
@@ -156,7 +163,7 @@ def test_the_document_names_its_contract_its_sources_and_its_targets() -> None:
 def test_the_document_follows_the_schema_of_onomasia() -> None:
     source = {"repository": "/lab", "commit": "0" * 40, "dirty": False}
     written = document(denotes_targets([SYSTEM, PHENOMENON, OPERATORS], "flow-lab"), [source])
-    assert {"bound", "list"} <= {key for item in written["targets"] for key in item}
+    assert "bound" in {key for item in written["targets"] for key in item}
     assert not _violations(written)
 
 

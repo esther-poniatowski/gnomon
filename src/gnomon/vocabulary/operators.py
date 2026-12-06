@@ -46,11 +46,13 @@ def canonical_operators(source: Path | None = None) -> frozenset[str]:
 
 
 def operator_arity(entry: Mapping[str, Any]) -> tuple[int, bool] | None:
-    """Return the arity of an operator entry and whether its last argument repeats.
+    """Return the arity of a canonical operator and whether its last argument repeats.
 
-    The arity counts the arguments apart from the indices that a binder consumes. An entry with a
-    signature takes one argument per entry of it; any other entry states its arity. An entry that
-    states both, or neither, has no arity, and the registry check reports it.
+    The arity counts the arguments apart from the indices that a binder consumes. An entry of the
+    registry with a signature takes one argument per entry of it; any other entry states its arity.
+    An entry that states both, or neither, has no arity, and the registry check reports it. An
+    operator of a problem takes its arity from its signature alone, as :func:`arities` reads it,
+    since its record declares no stated arity.
 
     >>> operator_arity({"symbol": "dot", "signature": ["vectors(S, n)", "vectors(S, n)"]})
     (2, False)
@@ -106,23 +108,39 @@ def mismatched_arity(
     return found
 
 
+def _signature_arity(entry: Mapping[str, Any]) -> tuple[int, bool] | None:
+    """Return the number of arguments of an operator from its signature alone, with no argument
+    that repeats, or None when the signature is left open or holds an entry that is no set."""
+    signature = entry.get("signature")
+    if not (isinstance(signature, list) and all(isinstance(s, str) for s in signature)):
+        return None
+    return len(signature), False
+
+
 def arities(*records: Mapping[str, Any], source: Path | None = None) -> dict[str, tuple[int, bool]]:
     """Return the number of arguments that each operator takes, and whether its last argument
-    repeats, from its signature or from its stated arity; an open signature states none.
+    repeats: a canonical operator from its signature or from its stated arity, and an operator of
+    a problem from its signature alone; an open signature states none.
+
+    >>> found = arities({"operators": [{"symbol": "pair", "signature": ["S", "S"]},
+    ...                                {"symbol": "set", "arity": 1, "variadic": True}]})
+    >>> found["pair"], "set" in found, found["enum"]
+    ((2, False), False, (1, True))
     """
     registry = yaml.safe_load((source or OPERATOR_REGISTRY).read_text(encoding="utf-8"))
     found = {}
-    for entry in list(registry.get("operators") or []) + [
-        e for record in records for e in entries(record, "operators")
-    ]:
+    for entry in registry.get("operators") or []:
         signature = entry.get("signature")
-        if signature is not None and not (
-            isinstance(signature, list) and all(isinstance(s, str) for s in signature)
-        ):
+        if signature is not None and _signature_arity(entry) is None:
             continue
         arity = operator_arity(entry)
         if arity is not None:
             found[str(entry.get("symbol"))] = arity
+    for record in records:
+        for entry in entries(record, "operators"):
+            arity = _signature_arity(entry)
+            if arity is not None:
+                found[str(entry.get("symbol"))] = arity
     return found
 
 

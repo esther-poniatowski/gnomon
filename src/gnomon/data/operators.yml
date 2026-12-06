@@ -4,8 +4,9 @@
 #
 # The arity of an operator is the number of its arguments, apart from the indices that a binder
 # consumes. An operator with a `signature` takes one argument per entry of it; any other operator
-# states its `arity`, so that no arity is read from a template. `variadic: true` lets the last
-# argument repeat, and the arity is then the least number of arguments.
+# of this registry states its `arity`, since the type language states no signature of a set
+# constructor or of a connective. `variadic: true` lets the last argument repeat, and the arity is
+# then the least number of arguments. An operator of a problem takes its arity from its signature.
 #
 # The coordinates of a derivative take the type variable `C`, a factor of the domain `A` of its
 # argument, which the type language cannot state; the check of coordinates
