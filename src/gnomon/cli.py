@@ -826,8 +826,9 @@ def cli_source_state(
     """Print the source identifier that current views of a workspace must carry.
 
     This command is the integration boundary for freshness checks. A consumer calls Gnomon instead
-    of reproducing its record selection, cleanup and canonical serialization. The command exits
-    with status 1 without printing an identifier when a record cannot be read.
+    of reproducing its record selection, cleanup and canonical serialization. The identifier leaves
+    out the open blocks of each record, such as ``metadata``, which no view reads. The command
+    exits with status 1 without printing an identifier when a record cannot be read.
     """
     from .check import load_workspace
     from .source_state import source_state

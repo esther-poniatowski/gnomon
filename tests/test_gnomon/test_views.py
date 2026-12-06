@@ -5,6 +5,7 @@ from __future__ import annotations
 import datetime
 import doctest
 import json
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -447,6 +448,25 @@ def test_the_source_state_command_publishes_the_digest_used_by_views(
     assert views_result.exit_code == 0
     view = yaml.safe_load((target / "problem-state.yml").read_text(encoding="utf-8"))
     assert state_result.stdout.strip() == view["source_state"]
+
+
+def test_an_edit_of_the_block_metadata_leaves_the_views_current(tmp_path: Path) -> None:
+    """No view reads an open block, so the digest of the records ignores the block ``metadata``,
+    whereas an edit of a field of Gnomon changes it."""
+    inquiry = tmp_path / "grokking-delayed-generalization"
+    shutil.copytree(EXAMPLES / inquiry.name, inquiry)
+    runner = CliRunner()
+    before = runner.invoke(app, ["source-state", str(inquiry)]).stdout.strip()
+    problem = inquiry / "problem.yml"
+    text = problem.read_text(encoding="utf-8")
+    problem.write_text(text + "metadata:\n  tags: [reviewed]\n", encoding="utf-8")
+    tagged = runner.invoke(app, ["source-state", str(inquiry)]).stdout.strip()
+    problem.write_text(text.replace("status: posed", "status: refined"), encoding="utf-8")
+    edited = runner.invoke(app, ["source-state", str(inquiry)]).stdout.strip()
+
+    assert before.startswith("sha256:")
+    assert tagged == before
+    assert edited != before
 
 
 def test_the_source_state_command_prints_no_digest_after_a_read_failure(

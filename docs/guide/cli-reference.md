@@ -261,7 +261,7 @@ With `--format sarif`, the [findings output](../adr/findings-output.md#^command-
 
 ## `source-state`
 
-The command supplies the identifier of the current authored records. A presentation tool can compare this identifier with the one stored in a generated view to determine whether that view is current. This command is the integration boundary for record selection, template cleanup and canonical serialization; a consumer must not reproduce that algorithm. ^cli-source-state
+The command supplies the identifier of the current authored records. A presentation tool can compare this identifier with the one stored in a generated view to determine whether that view is current. This command is the integration boundary for record selection, template cleanup and canonical serialization; a consumer must not reproduce that algorithm. The identifier leaves out the open blocks of each record, such as `metadata`, since no view reads them. Therefore, an edit of such a block leaves every view current. ^cli-source-state
 
 ```sh
 gnomon source-state <directory>

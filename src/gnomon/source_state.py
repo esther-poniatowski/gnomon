@@ -1,5 +1,9 @@
 """Deterministic identifiers of the authored records behind a generated view.
 
+The identifier covers every field that a view may read. An open block of a record, such as
+``metadata``, holds the fields of the consumers of the record, which no view reads. Therefore, the
+identifier leaves the open blocks out, and an edit of such a block leaves every view current.
+
 Functions
 ---------
 source_state
@@ -15,6 +19,8 @@ import json
 import math
 from collections.abc import Mapping
 from typing import Any
+
+from .schemas import without_open_blocks
 
 
 def _sort_key(value: Any) -> str:
@@ -68,7 +74,8 @@ def _canonical(value: Any) -> list[Any]:
 
 
 def source_state(records: Mapping[str, Mapping[str, Any]]) -> str:
-    """Return a deterministic identifier of the complete authored-record mapping.
+    """Return a deterministic identifier of the complete authored-record mapping, without the open
+    blocks of each record.
 
     Each safe-YAML value receives a typed representation. Mapping keys and set entries are sorted,
     so filesystem order and YAML order do not affect the identifier. Types remain distinct: a
@@ -97,9 +104,16 @@ def source_state(records: Mapping[str, Mapping[str, Any]]) -> str:
     >>> second = {"prob.a": {"type": "problem", "status": "posed"}}
     >>> source_state(first) == source_state(second)
     True
+    >>> tagged = {"prob.a": {"status": "posed", "type": "problem", "metadata": {"tags": ["x"]}}}
+    >>> source_state(tagged) == source_state(first)
+    True
     """
+    read = {
+        name: without_open_blocks(record) if isinstance(record, Mapping) else record
+        for name, record in records.items()
+    }
     canonical = json.dumps(
-        _canonical(records),
+        _canonical(read),
         ensure_ascii=False,
         separators=(",", ":"),
     ).encode("utf-8")
