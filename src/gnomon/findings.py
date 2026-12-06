@@ -16,9 +16,6 @@ See Also
 gnomon.sarif : the writer of a findings log.
 """
 
-# The finding catalogue remains one registry so rule identities and their guidance cannot drift.
-# pylint: disable=too-many-lines
-
 from __future__ import annotations
 
 import difflib
