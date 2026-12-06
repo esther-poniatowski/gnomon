@@ -55,3 +55,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 ### Fixed
 
 - The description of the field `held_by` of a presupposition of an answer admits the unit of another answer as the statement that establishes the presupposition, as its `x-target-contract` already did. The current and the retained base schemas of an answer change in place, with the contract, the template, the field index and the specification of the answer.
+- The specification of an itinerary, the guide to a first inquiry and the tutorial state that an input names the step that produces it by the identifier of the step alone, under the field `step`, as the forms of an input already stated. The decision on dotted identifiers marks its consequence on the references between steps as amended.

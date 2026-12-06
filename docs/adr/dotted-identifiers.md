@@ -45,5 +45,5 @@ A reference to a unit of another record is the logical target `{id, unit}` of An
 
 - The notes on [symbols and expressions](../specification/expressions.md) and the flat symbol table state the dotted reference form, and the templates, checkers and fixtures follow.
 - Idealizations, abstractions and explanans factors gain an `id`, under the task `research-corrections`.
-- The itinerary check resolves each step by its full identifier, and the references between steps take the full form.
+- The itinerary check resolves each step by its full identifier, and the references between steps take the full form. Amended on 2026-12-06: an input names a step of its own itinerary by the identifier of the step alone, as the section "Amendment of 2026-12-06" states.
 - A new record type declares the number of segments of its identifier with its prefix.

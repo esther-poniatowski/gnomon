@@ -224,7 +224,7 @@ Reopen the itinerary form and append the step `formulate`. Its output is the typ
     mode: non-inferential
 ```
 
-The input of the step names the step `pose` by its full identifier, the identifier of the itinerary followed by the identifier of the step. The check reads three records:
+The input of the step names the step `pose` under the field `step`, by the identifier of the step alone, since both steps belong to the same itinerary. The check reads three records:
 
 ```text
 3 records checked in 1 folders, 0 findings, 0 warnings, 0 templates not yet filled

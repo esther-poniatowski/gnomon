@@ -96,7 +96,7 @@ The two sparse records keep the placeholder identifiers projected from their tem
 
 The worked [question record](../../examples/grokking-delayed-generalization/question.yml) first serves as a [question schema](../epistemology/objects/question/question.md#^question-schema), which types the answer before the subject slots name records. Its task fixes the aim `explanation`, the requested relation `mathematical` and the modal strength `actual`, and its contrast names the two foils of the problem.
 
-The step `formulate` records the act. The step instantiates the activity `question-formulation`, and takes the problem by the full identifier of the step that produced it, `itin.grokking.explain-delay.pose`. Its output states the type `question-schema` without a record: the schema became the question once its slots were identified, so no record holds the schema any longer.
+The step `formulate` records the act. The step instantiates the activity `question-formulation`, and takes the problem from the step that produced it, named by its identifier `pose` under the field `step`. Its output states the type `question-schema` without a record: the schema became the question once its slots were identified, so no record holds the schema any longer.
 
 The command `gnomon itinerary` checks the steps of the itinerary, as the [command reference](cli-reference.md) states:
 
