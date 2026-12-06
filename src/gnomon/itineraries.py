@@ -803,12 +803,32 @@ def _stated(block: Mapping[str, Any], key: str) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 
+def _alternative(s: _Step, branch: Mapping[str, Any]) -> list[Finding]:
+    """Check the step that a branch takes when its condition fails: the branch names one, and that
+    step produces the output type of the branched step.
+
+    Anagraphe reports a step that the itinerary does not hold, since the field ``otherwise``
+    declares ``x-units``, so such a branch is left to it.
+    """
+    named = branch.get("otherwise")
+    if not isinstance(named, str) or not named.strip():
+        text = f"{s.where}: the branch names no step taken otherwise"
+        return [finding(rules.ITINERARY_MALFORMED_CONSTRUCTOR, text, *s.at, "branch", "otherwise")]
+    other = s.itinerary.by_id.get(named)
+    if other is None:
+        return []
+    made = (other.get("output") or {}).get("type")
+    if made == s.act.output:
+        return []
+    text = f"{s.where}: the step {named} taken otherwise produces {made}, not {s.act.output}"
+    return [finding(rules.ITINERARY_MALFORMED_CONSTRUCTOR, text, *s.at, "branch", "otherwise")]
+
+
 def _constructors(s: _Step) -> list[Finding]:
     """Check the branch and the iteration of a step, which construct the order of the steps."""
     act, found = s.act, []
     branch = _block(s.step, "branch")
     if branch is not None:
-        other = s.itinerary.by_id.get(str(branch.get("otherwise")))
         if not _stated(branch, "condition"):
             text = f"{s.where}: the branch states no condition"
             found.append(
@@ -820,17 +840,7 @@ def _constructors(s: _Step) -> list[Finding]:
                     "condition",
                 )
             )
-        if other is None or ((other.get("output") or {}).get("type")) != act.output:
-            text = f"{s.where}: the branch names no step that produces {act.output} otherwise"
-            found.append(
-                finding(
-                    rules.ITINERARY_MALFORMED_CONSTRUCTOR,
-                    text,
-                    *s.at,
-                    "branch",
-                    "otherwise",
-                )
-            )
+        found.extend(_alternative(s, branch))
     iterate = _block(s.step, "iterate")
     if iterate is not None:
         if not _stated(iterate, "until"):

@@ -504,6 +504,7 @@ properties:
               title: Condition
               description: the condition under which the step is taken
             otherwise:
+              x-units: [steps]
               type:
               - string
               - 'null'

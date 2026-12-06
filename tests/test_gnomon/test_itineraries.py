@@ -658,10 +658,21 @@ def test_a_branch_names_a_condition_and_an_alternative_of_the_same_output() -> N
     )
     assert texts(itinerary_problems(served(itinerary), RECORDS)) == [
         "steps.derive: the branch states no condition",
-        "steps.derive: the branch names no step that produces consequence otherwise",
+        "steps.derive: the step observe taken otherwise produces data, not consequence",
         "steps.derive: derivation takes no input of its output type consequence, so it cannot"
         " repeat on it",
     ]
+
+
+def test_a_branch_names_the_step_taken_otherwise() -> None:
+    """A step that the itinerary does not hold is left to Anagraphe, which checks `x-units`."""
+    condition = {"condition": "a closed form is found"}
+    unnamed = planted(derive={"branch": condition})
+    assert texts(itinerary_problems(served(unnamed), RECORDS)) == [
+        "steps.derive: the branch names no step taken otherwise"
+    ]
+    unknown = planted(derive={"branch": {**condition, "otherwise": "missing"}})
+    assert not itinerary_problems(served(unknown), RECORDS)
 
 
 def test_a_well_formed_branch_passes() -> None:
@@ -745,6 +756,18 @@ def test_an_input_names_what_supplies_it_in_one_form(item: dict[str, Any]) -> No
 )
 def test_an_input_naming_no_supplier_or_several_breaks_the_contract(item: dict[str, Any]) -> None:
     assert _input_errors(item), item
+
+
+def test_the_step_taken_otherwise_is_a_unit_of_the_itinerary_at_every_version() -> None:
+    """Anagraphe checks that a branch names a step of its itinerary, since the field declares
+    `x-units`, in each version of the schema that Gnomon reads."""
+    for kind in ("itinerary", "itinerary.v1", "itinerary.v2"):
+        folder = ROOT / "src/gnomon/data/schemas"
+        path = folder / f"{kind}.base.schema.yml"
+        path = path if path.exists() else folder / "compatibility" / path.name
+        schema = yaml.safe_load(path.read_text(encoding="utf-8"))
+        branch = schema["properties"]["steps"]["items"]["properties"]["branch"]["properties"]
+        assert branch["otherwise"]["x-units"] == ["steps"], kind
 
 
 def test_the_record_of_an_input_admits_every_version_of_each_kind_holding_a_product_type() -> None:
