@@ -734,6 +734,41 @@ def test_a_record_under_a_retained_contract_keeps_its_previous_validation() -> N
     assert schemas.record_errors(record) == []
 
 
+RETAINED_CONTRACTS = sorted(schemas.COMPATIBILITY.glob("*.contract.schema.yml"))
+
+
+def _allowed_keys(node: Any, path: str = "") -> dict[str, set[str]]:
+    """Return the keys that `propertyNames` allows at each node of a schema, keyed by the path of
+    the node through every keyword, so that a closure written anywhere is compared."""
+    found: dict[str, set[str]] = {}
+    if isinstance(node, Mapping):
+        names = node.get("propertyNames")
+        if isinstance(names, Mapping) and isinstance(names.get("enum"), list):
+            found[path] = {str(name) for name in names["enum"]}
+        for key, value in node.items():
+            found |= _allowed_keys(value, f"{path}/{key}")
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            found |= _allowed_keys(value, f"{path}/{index}")
+    return found
+
+
+@pytest.mark.parametrize("path", RETAINED_CONTRACTS, ids=lambda path: path.name)
+def test_each_retained_contract_allows_the_keys_that_its_retained_base_derives(path: Path) -> None:
+    """A retained contract is no longer generated, so a change of its retained base schema, or of
+    the contract itself, could leave the two apart. The contract allows, at every node, exactly the
+    keys that the generator derives from the base schema that it composes."""
+    retained = yaml.safe_load(path.read_text(encoding="utf-8"))
+    name = str(retained["properties"]["_schema"]["const"])
+    kind = name.split(":", 1)[1].split("@", 1)[0]
+    base = schemas.contract_bases()[name]
+    assert base["$id"].endswith(f"/compatibility/{path.name.replace('.contract.', '.base.')}")
+    derived = schemas.contract(kind, base, schemas.vocabulary_options(kind), {})
+    expected = _allowed_keys(derived)
+    assert "" in expected
+    assert _allowed_keys(retained) == expected
+
+
 def test_comparison_rules_and_act_names_are_authored_only_under_itinerary_version_3() -> None:
     """The current itinerary declares a comparison; retained versions keep their prior shape."""
     appraisal = {
