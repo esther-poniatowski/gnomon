@@ -40,16 +40,16 @@ from .completeness import (
 )
 from .exposure import exposure_rows
 from .exposure_graph import exposure_graph
+from .expressions import parse_expression
 from .findings import where as field_path
 from .inquiry_graph import inquiry_graph
 from .itineraries import type_classes, type_holders
 from .itinerary_progress import itinerary_progress_graph
-from .latex import canonical_notations, declared_notations, to_latex
 from .schemas import shared_vocabulary_options
 from .source_state import source_state as records_source_state
 from .stages import itinerary_stage
 from .statement import compose_statement, load_statement_registry
-from .vocabulary import formulas, upstream_of, visible_records
+from .vocabulary import formulas
 
 Records = Mapping[str, Mapping[str, Any]]
 
@@ -500,48 +500,23 @@ def question_statements(records: Records, *, state: str | None = None) -> dict[s
     }
 
 
-# Expression rendering combines the visible record closure, local operators and canonical notation.
-# pylint: disable-next=too-many-locals
 def expression_forms(records: Records, *, state: str | None = None) -> dict[str, Any]:
-    """Return the LaTeX form of each expression of each record, composed from the notations of
-    the symbols that the record sees and of the operators of its target system, as the module
-    :mod:`gnomon.latex` states."""
-    local: dict[str, dict[str, str]] = {}
-    for record in records.values():
-        if record.get("type") == "operators" and isinstance(record.get("target_system"), str):
-            ops = local.setdefault(str(record["target_system"]), {})
-            for op in record.get("operators") or []:
-                if isinstance(op, Mapping) and op.get("symbol") and op.get("notation"):
-                    ops.setdefault(str(op["symbol"]), str(op["notation"]))
-    rows: list[dict[str, str]] = []
-    for name in sorted(records):
-        record = records[name]
-        if record.get("type") in ("view", "vocabulary"):
-            continue
-        seen = [record, *visible_records(record, records), upstream_of(record, records)]
-        seen += [upstream_of(other, records) for other in seen]
-        targets = {str(r.get("id")) for r in seen if r and r.get("type") == "target-system"}
-        if isinstance(record.get("target_system"), str):
-            targets.add(str(record["target_system"]))
-        operators = dict(canonical_notations())
-        for target in sorted(targets):
-            operators.update(local.get(target, {}))
-        symbols = declared_notations(r for r in seen if r and r.get("type") != "operators")
-        for _, place, text, _ in formulas(record):
-            form = to_latex(text, operators, symbols)
-            if form is not None:
-                rows.append(
-                    {
-                        "record": name,
-                        "field": field_path(place),
-                        "expression": str(text),
-                        "latex": form,
-                    }
-                )
+    """Return each expression of each record, by its record and its field, as written.
+
+    The view prints no form of an expression: a notation of Onomasia prints the symbols that a
+    record declares, as the specification of expressions states. A text that does not parse as an
+    expression, such as a prose condition, is left out."""
+    rows = [
+        {"record": name, "field": field_path(place), "expression": str(text)}
+        for name in sorted(records)
+        if records[name].get("type") not in ("view", "vocabulary")
+        for _, place, text, _ in formulas(records[name])
+        if parse_expression(text) is not None
+    ]
     return {
         **_header(
             "expressions",
-            "LaTeX form of each expression",
+            "Expressions of each record",
             _source_state(records, state),
             2,
         ),

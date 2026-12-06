@@ -16,7 +16,6 @@ import yaml
 from .. import findings as rules
 from ..findings import Finding, Segment, finding
 from ..identifiers import PLACEHOLDER_SEGMENT, split_reference
-from ..latex import declared_notations, symbol_form
 from ..leftovers import strip_leftovers
 from ..schemas import without_open_blocks
 from ..source_state import source_state as records_source_state
@@ -53,8 +52,6 @@ class Problem:
         The operators the problem declares, each mapped to its name.
     relations : list of dict
         The directed relation graph its target system states, one entry per edge.
-    notations : dict
-        The LaTeX notation that each declared symbol states, empty when it states none.
     source_state : str
         Identifier of the authored records from which the vocabulary was generated.
     """
@@ -64,7 +61,6 @@ class Problem:
     canonical: frozenset[str] = frozenset()
     local: dict[str, str] = field(default_factory=dict)
     relations: list[dict[str, Any]] = field(default_factory=list)
-    notations: dict[str, str] = field(default_factory=dict)
     source_state: str = ""
 
     @property
@@ -211,7 +207,6 @@ def load_problem(directory: Path, registry: Path | None = None) -> Problem:
         canonical=canonical_operators(registry),
         source_state=records_source_state(by_id),
     )
-    problem.notations = declared_notations(r for r in records if r.get("type") != "operators")
     for record in records:
         problem.declarations.extend(declarations(record))
         problem.local.update(local_operators(record))
@@ -236,7 +231,6 @@ def as_data(problem: Problem) -> dict[str, Any]:
                 "block": entry.block,
                 "signature": list(entry.signature),
                 "name": entry.name,
-                "latex": symbol_form(entry.symbol, problem.notations),
             }
             for entry in sorted(problem.declarations, key=lambda d: (d.record, d.block, d.symbol))
         ],

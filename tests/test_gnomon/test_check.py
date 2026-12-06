@@ -32,7 +32,6 @@ from gnomon.check import (
 )
 from gnomon.cli import app
 from gnomon.findings import Finding, texts
-from gnomon.latex import declared_notations
 from gnomon.report import render_yaml_report
 from gnomon.scaffold import (
     CORE_KINDS,
@@ -481,7 +480,6 @@ def test_a_value_of_the_block_metadata_produces_no_finding(tmp_path: Path) -> No
     assert not found, texts([item.finding for item in found])
     record = {"type": "answer", "id": "ans.grokking.a", "metadata": CONSUMER_FIELDS}
     assert symbol_uses([record]) == (set(), set())
-    assert "zz" not in declared_notations([record])
 
 
 def test_the_scaffold_writes_no_block_metadata_and_no_index(tmp_path: Path) -> None:

@@ -810,6 +810,12 @@ def _view_for_retained_contract(name: str, version: int, view: dict[str, Any]) -
             for edge in graph["edges"]
             if edge["kind"] == "step-dependency"
         ]
+    if name == "expressions" and version < 2:
+        # The retained contract requires a printed form, which no current view holds; the expression
+        # stands in for it, since the check concerns the shape of a row.
+        retained["expressions"] = [
+            {**row, "latex": row["expression"]} for row in retained["expressions"]
+        ]
     if name == "next-act" and version < 7:
         retained.pop("comparisons")
     if name == "next-act" and version < 6:

@@ -63,4 +63,5 @@ def test_the_vocabulary_of_each_example_is_its_generated_form(name: str) -> None
     previous_errors = [
         e.message for e in Draft202012Validator(previous_schema).iter_errors(previous)
     ]
-    assert not previous_errors, previous_errors
+    # The current version prints no form of a symbol, whereas version 2 requires its field `latex`.
+    assert set(previous_errors) <= {"'latex' is a required property"}, previous_errors

@@ -434,7 +434,6 @@ def test_a_quantity_that_no_other_field_mentions_is_reported(tmp_path: Path) -> 
     assert [(ident, f.text) for ident, f in found] == [
         ("system.demo", "variables.w: declared and never used")
     ]
-    assert "ghost" not in load_problem(tmp_path).notations
 
 
 def test_a_quantity_named_only_in_prose_is_reported(tmp_path: Path) -> None:

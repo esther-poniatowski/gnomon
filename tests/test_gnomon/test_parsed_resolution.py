@@ -19,7 +19,6 @@ from gnomon.completeness import misstated_limit
 from gnomon.dimensions import Formula, evaluate
 from gnomon.expressions import parse_expression
 from gnomon.findings import texts
-from gnomon.latex import to_latex
 from gnomon.vocabulary import contradicted_signatures, free_indices, unresolved_names
 
 from .paths import EXAMPLES
@@ -36,8 +35,6 @@ def test_a_limit_and_a_scaling_are_relations() -> None:
     limit = parse_expression("limit_{t -> infinity}( E(t) )")
     assert limit is not None and limit[4] == (("cmp", "->", ("sym", "t"), ("sym", "infinity")),)
     assert parse_expression("S ~ ~ r") is None
-    assert to_latex("m -> infinity", {"infinity": r"\infty"}) == r"m \to \infty"
-    assert to_latex("S ~ r", {}) == r"S \sim r"
 
 
 def test_a_fresh_index_resolves_only_inside_its_binder() -> None:

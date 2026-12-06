@@ -192,7 +192,7 @@ gnomon status <directory> [--format text|yaml] [--output PATH]
 
 ## `vocabulary`
 
-An author choosing a symbol for a new quantity needs every symbol and operator that the records of one problem already declare. The `vocabulary` command collects them from the filled records of a problem folder into a vocabulary record, with the LaTeX form of each symbol. The record is a YAML view bound to the schema `gnomon:view.vocabulary@3` of the [view schemas](../../src/gnomon/data/schemas/views/_index.md), so a renderer displays it as it displays the other views. Its `source_state` identifies the authored records from which it was generated. The command below writes it into the problem folder: ^cli-vocabulary
+An author choosing a symbol for a new quantity needs every symbol and operator that the records of one problem already declare. The `vocabulary` command collects them from the filled records of a problem folder into a vocabulary record. The record is a YAML view bound to the schema `gnomon:view.vocabulary@3` of the [view schemas](../../src/gnomon/data/schemas/views/_index.md), so a renderer displays it as it displays the other views. Its `source_state` identifies the authored records from which it was generated. The command below writes it into the problem folder: ^cli-vocabulary
 
 ```sh
 gnomon vocabulary <directory>
@@ -282,7 +282,9 @@ A researcher who proceeds by local increments needs the global state of the rese
 - the maturity of each record and of its marked fields;
 - the operational inquiry graph: typed activity nodes connect the products that they consume and produce, while typed inquiry relations connect each starting problem to its questions, answers and assessments;
 - the statement of each question, authored and composed from its subject and its aim in the [statement frame](../epistemology/objects/subject/subject-of-inquiry.md#^question-statement), with the slots left unfilled by its fields;
-- the LaTeX form of each expression of each record, composed from the notations of its symbols and of the operators of its target system.
+- the expressions of each record, by their record and their field, as written.
+
+No view prints a form of a symbol or of an expression. A notation of Onomasia prints them, and the command [`denotes-targets`](#^cli-denotes-targets) supplies the arguments of its macros.
 
 The graphs of the exposure, the assembly, the itinerary progress and the inquiry graph name the record opened from a node by a logical target of Anagraphe in the field `link`, such as `{id: prob.topic.name}`. The renderer resolves the target to the file of the record. A source node of the inquiry graph holds a web address instead, and a node without a record holds an empty string. The schema of each of these views takes the definition of the target from the addressing schema of Anagraphe, which a vault maps as the [installation guide](installation.md#^addressing-resource) states.
 
