@@ -7,7 +7,7 @@ aliases:
 ---
 # Stating an inquiry in an abstract of Ekthesis
 
-Leads a researcher from the records of an inquiry to the content of each section of the [abstract skeleton of Ekthesis](https://github.com/esther-poniatowski/ekthesis/blob/97611eed6563bd43758d156ebca0272c962d37f8/src/ekthesis/data/skeletons/abstract.md). Each subsection below carries the heading of one section of the skeleton, and names the fields that supply its content and the form of that content in the abstract.
+Leads a researcher from the records of an inquiry to the content of each section of the [abstract skeleton of Ekthesis](https://github.com/esther-poniatowski/ekthesis/blob/abda45dc4a44a9286bf6671d55e6b760856ec5ca/src/ekthesis/data/skeletons/abstract.md). Each subsection below carries the heading of one section of the skeleton, and names the fields that supply its content and the form of that content in the abstract.
 
 > [!IMPORTANT] Prerequisites
 > The inquiry holds at least its question and the answer that holds the central claim. The [field index](field-index.md) documents each field path named below.
@@ -24,16 +24,17 @@ The strategic question is a question record of the inquiry.
 | Entry of the skeleton | Supplied by | Stated as |
 | --- | --- | --- |
 | Source of the question | the question record | its target, `{id: <question>}` |
-| Presupposition(s) | the entries of `presuppositions` of the question, each entry of its `links` whose `relation` is `presupposes`, and the field `evidential_status` of the phenomenon named in `subject.phenomenon` | each presupposition in words from its `reading`, cited by `{id: <question>, unit: <presupposition>}`; a presupposed question or the phenomenon by its target |
+| Object of study | the phenomenon record named in the field `subject.phenomenon` of the question, which is the explanandum under the aim `explanation`, and the target system record named in its field `subject.target_system` | each record by its target, `{id: <phenomenon>}` and `{id: <target system>}` |
+| Presupposition(s) | the entries of `presuppositions` of the question, each entry of its `links` whose `relation` is `presupposes`, and the field `evidential_status` of the phenomenon named in `subject.phenomenon` | each presupposition in words from its `reading`, cited by `{id: <question>, unit: <presupposition>}`; a presupposed question by its target; the phenomenon by its target, with its `evidential_status` as the record holds it |
+| Demonstrability | the entries of `answerability` of the question, one per condition whose state the inquiry asserts | for each entry, its `condition`, its `route` and its `state` as the record holds them; each entry of its `pointers` by its target when it names a record or a step, in words otherwise; the question by its target, `{id: <question>}`, since an entry holds no identifier |
+| Reach | the field `subject.domain` of the question, its domain of conditions | each entry of `restrictions` in words from its `name` and its `values` or `expression`, cited by `{id: <question>, unit: <restriction>}`; the `limit` in words from its `expression` |
 | Relation to the project's question | the entry of `links` of the question whose field `question` names the question of the project | its `relation`, one of `subquestion-of`, `explanans-from`, `presupposes` and `enables`, with the target of the question of the project; in words when no entry links the two questions |
-
-The explanans, the demonstrability and the reach are written in words.
 
 ### Motivation
 
 The gap is stated by the problem record named in the field `addresses` of the question, when the question names one. The field `statement` of the problem states the result sought and the obstacle to obtaining it. Each entry of `knowledge_obstacles` names one obstacle in its field `obstacle`, with the records or the publications that establish it in `pointers`. The kind of the gap may state the value of `obstacle` as the record holds it, such as `conflict` or `open-gap`. The description is written in words from these fields, and the problem is cited by its target, `{id: <problem>}`.
 
-In the table of contexts, the column *Recorded phenomenon* names the phenomenon record of the field `subject.phenomenon` of the question by its target, `{id: <phenomenon>}`. The domain and the instantiation are written in words.
+In the table of contexts, the column *Recorded phenomenon* names a phenomenon record by its target, `{id: <phenomenon>}`. In the context in which the strategic question is posed, that record is the phenomenon named in the field `subject.phenomenon` of the question. In another context, it is a phenomenon record of the inquiry whose field `target_system` names a system of that domain, when the inquiry holds one. The domain and the instantiation are written in words.
 
 ### Target answers
 
@@ -99,7 +100,7 @@ A new prediction is held by an answer whose question has the aim `prediction`. W
 
 ### Comparison with data (existing)
 
-Each row is a ground of an answer with the value `datum` in its field `role`, cited by `{id: <answer>, unit: <ground>}`. The field `record` of the ground names the phenomenon, and its field `version` names the version of the data. The state is the verdict of the assessment record whose field `assesses` names the answer and whose field `against` names its question. That verdict is the field `verdict` of the entry of `grounds` of the assessment that names the same ground: `pending`, `pass`, `fail`, `inconclusive` or `not-applicable`.
+Each row is a ground of an answer with the value `datum` in its field `role`, cited by `{id: <answer>, unit: <ground>}`. The field `record` of the ground names the phenomenon, and its field `version` names the version of the data. The state is the verdict of the test of fidelity, `tests.warrant.fidelity.verdict`, of the assessment record whose field `assesses` names the answer and whose field `against` names its question. That verdict is written as the record holds it: `pending`, `pass`, `fail`, `inconclusive` or `not-applicable`. A row takes that verdict only when the field `evidence` of the test cites an entry of `comparisons` of the assessment whose field `data_version` names the version of the datum. Otherwise, the row has no recorded state, and the author states it in words. The entry of `grounds` of the assessment that names the datum holds another verdict: that verdict judges only whether the datum names a version of the data, as the test of law warrant requires.
 
 ## Figures
 

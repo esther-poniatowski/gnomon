@@ -7,7 +7,7 @@ aliases:
 ---
 # Stating an inquiry in the claim boundaries of Ekthesis
 
-Leads a researcher from the records of an inquiry to the content of each section of the [claim-boundaries skeleton of Ekthesis](https://github.com/esther-poniatowski/ekthesis/blob/97611eed6563bd43758d156ebca0272c962d37f8/src/ekthesis/data/skeletons/claim-boundaries.md). Each subsection below carries the heading of one section of the skeleton, and names the fields that supply its content and the form of that content in the claim boundaries.
+Leads a researcher from the records of an inquiry to the content of each section of the [claim-boundaries skeleton of Ekthesis](https://github.com/esther-poniatowski/ekthesis/blob/abda45dc4a44a9286bf6671d55e6b760856ec5ca/src/ekthesis/data/skeletons/claim-boundaries.md). Each subsection below carries the heading of one section of the skeleton, and names the fields that supply its content and the form of that content in the claim boundaries. The [outline skeleton of Ekthesis](https://github.com/esther-poniatowski/ekthesis/blob/abda45dc4a44a9286bf6671d55e6b760856ec5ca/src/ekthesis/data/skeletons/outline.md) cites each claim of the claim boundaries by its identifier, and cites its supports and its evidence in the [forms of a statement](ekthesis-abstract.md#^statement-forms).
 
 > [!IMPORTANT] Prerequisites
 > The inquiry holds the answer that holds the central claim. The [field index](field-index.md) documents each field path named below. Each section states the content of a record in the [forms of a statement](ekthesis-abstract.md#^statement-forms) defined for the abstract: a logical target, a value as the record holds it, or words.
