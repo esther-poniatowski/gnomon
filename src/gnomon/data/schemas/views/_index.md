@@ -11,6 +11,5 @@ The schemas of this folder declare the views that `gnomon views` generates from 
 - [Maturity of each record](maturity.schema.yml): to read which parts of the research are settled
 - [Operational inquiry graph](inquiry-graph.schema.yml): follows research products through the activities that consume and produce them
 - [Statement of each question](question-statements.schema.yml): to compare the authored statement of each question with the statement composed from its fields
-- [Expressions of each record](expressions.schema.yml): finds each expression that a record states, by its record and its field
 - [Vocabulary of a problem](vocabulary.schema.yml): to choose a new symbol without colliding with one that the records of a problem already declare
 - [Compatible view contracts](compatibility/_index.md): resolves published view contracts retained for existing artifacts and consumers

@@ -40,8 +40,6 @@ from .completeness import (
 )
 from .exposure import exposure_rows
 from .exposure_graph import exposure_graph
-from .expressions import parse_expression
-from .findings import where as field_path
 from .inquiry_graph import inquiry_graph
 from .itineraries import type_classes, type_holders
 from .itinerary_progress import itinerary_progress_graph
@@ -49,7 +47,6 @@ from .schemas import shared_vocabulary_options
 from .source_state import source_state as records_source_state
 from .stages import itinerary_stage
 from .statement import compose_statement, load_statement_registry
-from .vocabulary import formulas
 
 Records = Mapping[str, Mapping[str, Any]]
 
@@ -500,30 +497,6 @@ def question_statements(records: Records, *, state: str | None = None) -> dict[s
     }
 
 
-def expression_forms(records: Records, *, state: str | None = None) -> dict[str, Any]:
-    """Return each expression of each record, by its record and its field, as written.
-
-    The view prints no form of an expression: a notation of Onomasia prints the symbols that a
-    record declares, as the specification of expressions states. A text that does not parse as an
-    expression, such as a prose condition, is left out."""
-    rows = [
-        {"record": name, "field": field_path(place), "expression": str(text)}
-        for name in sorted(records)
-        if records[name].get("type") not in ("view", "vocabulary")
-        for _, place, text, _ in formulas(records[name])
-        if parse_expression(text) is not None
-    ]
-    return {
-        **_header(
-            "expressions",
-            "Expressions of each record",
-            _source_state(records, state),
-            2,
-        ),
-        "expressions": rows,
-    }
-
-
 def all_views(
     records: Records,
     diagnosis_document: Mapping[str, Any],
@@ -545,6 +518,5 @@ def all_views(
         maturity_map(records, state=state),
         inquiry_graph_view(records, state=state),
         question_statements(records, state=state),
-        expression_forms(records, state=state),
     ]
     return {str(view["id"]).removeprefix("view."): view for view in built}

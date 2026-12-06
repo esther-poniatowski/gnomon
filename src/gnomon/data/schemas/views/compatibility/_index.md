@@ -9,6 +9,7 @@ Preserves published view contracts while maintained artifacts or consumers requi
 - [Exposure, version 4](exposure.v4.schema.yml): validates an exposure view without selected-target coverage
 - [Exposure, version 5](exposure.v5.schema.yml): preserves the tabular exposure view for existing generated views
 - [Expressions, version 1](expressions.v1.schema.yml): validates an expression view without `source_state`
+- [Expressions, version 2](expressions.v2.schema.yml): preserves the view of the expressions for views written before its retirement
 - [Itinerary progress, version 2](itinerary-progress.v2.schema.yml): validates itinerary progress without `source_state`
 - [Itinerary progress, version 3](itinerary-progress.v3.schema.yml): preserves the tabular step dependencies for existing generated views
 - [Maturity, version 1](maturity.v1.schema.yml): validates a maturity view without `source_state`

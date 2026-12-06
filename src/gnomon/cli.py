@@ -873,13 +873,12 @@ def cli_views(
 
     The views are the state of each problem, the open conditions, the ready acts and their declared
     comparisons, the exposure of each answer, the assembly of each level, the progress of each
-    itinerary, the maturity of each record, the operational inquiry graph, the statement of each
-    question composed from its fields, and the expressions of each record as written. No view
-    prints a form of a symbol. Each view identifies the canonical authored records used to generate
-    it and holds no date or absolute path, so two runs on unchanged records write the same files. A
-    named scope writes only the primary view for the research task associated with that completion
-    target. The command exits with status 1 when a scope is unknown or a file cannot be read, and 2
-    when a view cannot be written.
+    itinerary, the maturity of each record, the operational inquiry graph and the statement of each
+    question composed from its fields. No view prints a form of a symbol. Each view identifies the
+    canonical authored records used to generate it and holds no date or absolute path, so two runs
+    on unchanged records write the same files. A named scope writes only the primary view for the
+    research task associated with that completion target. The command exits with status 1 when a
+    scope is unknown or a file cannot be read, and 2 when a view cannot be written.
     """
     from .answerability import as_document
     from .check import future_record_requirements

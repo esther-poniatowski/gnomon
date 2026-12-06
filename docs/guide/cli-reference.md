@@ -271,7 +271,7 @@ gnomon source-state <directory>
 
 ## `views`
 
-A researcher who proceeds by local increments needs the global state of the research. The `views` command writes nine views of a directory tree of records, each as a YAML record that a renderer such as Ekphrasis displays as a read-only form: ^cli-views
+A researcher who proceeds by local increments needs the global state of the research. The `views` command writes eight views of a directory tree of records, each as a YAML record that a renderer such as Ekphrasis displays as a read-only form: ^cli-views
 
 - the state of each problem: its demand met, its accepted answers and its candidates, and its obstacles, stated and shown;
 - the open conditions, with separate tables for required predecessors and unranked ready acts, followed by comparisons that show each supplied input and relation derived through ordinal dominance;
@@ -280,8 +280,7 @@ A researcher who proceeds by local increments needs the global state of the rese
 - the progress of each itinerary: the itinerary-derived state of each named output, with dependencies formed when one step names another step's output;
 - the maturity of each record and of its marked fields;
 - the operational inquiry graph: typed activity nodes connect the products that they consume and produce, while typed inquiry relations connect each starting problem to its questions, answers and assessments;
-- the statement of each question, authored and composed from its subject and its aim in the [statement frame](../epistemology/objects/subject/subject-of-inquiry.md#^question-statement), with the slots left unfilled by its fields;
-- the expressions of each record, by their record and their field, as written.
+- the statement of each question, authored and composed from its subject and its aim in the [statement frame](../epistemology/objects/subject/subject-of-inquiry.md#^question-statement), with the slots left unfilled by its fields.
 
 No view prints a form of a symbol or of an expression. A notation of Onomasia prints them, and the command [`denotes-targets`](#^cli-denotes-targets) supplies the arguments of its macros.
 

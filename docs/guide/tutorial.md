@@ -234,10 +234,9 @@ gnomon views ../grokking --output ../grokking-views
 ../grokking-views/maturity.yml: written
 ../grokking-views/inquiry-graph.yml: written
 ../grokking-views/question-statements.yml: written
-../grokking-views/expressions.yml: written
 ```
 
-Two of the nine views serve this stage. Under the [propagation of itinerary verdicts](../epistemology/processes/inquiry/choice-of-act.md#^itinerary-verdict-propagation), the steps `admit` and `delimit` are impeached because `delimit` takes the laws that `admit` failed to warrant, while the steps `derive`, `check` and `test` are conditional. The view `exposure.yml` lists the revisable units supporting each answer. The candidate answer is exposed through eleven units. Seven belong to the model: three operations, two laws, and the existence of `lambda3` and of `Rstar`, two quantities fixed by a condition. Four belong to the derivation: two consequences, one move and one posit.
+Two of the eight views serve this stage. Under the [propagation of itinerary verdicts](../epistemology/processes/inquiry/choice-of-act.md#^itinerary-verdict-propagation), the steps `admit` and `delimit` are impeached because `delimit` takes the laws that `admit` failed to warrant, while the steps `derive`, `check` and `test` are conditional. The view `exposure.yml` lists the revisable units supporting each answer. The candidate answer is exposed through eleven units. Seven belong to the model: three operations, two laws, and the existence of `lambda3` and of `Rstar`, two quantities fixed by a condition. Four belong to the derivation: two consequences, one move and one posit.
 
 ## What the itinerary leaves out
 

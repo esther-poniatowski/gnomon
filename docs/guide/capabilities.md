@@ -42,7 +42,7 @@ Each row states the usable boundary and the first guide or command to use.
 | Diagnose open conditions and ready acts | `supported` | The status report derives answerability conditions and acts from the current records | [Inquiry diagnosis](cli-reference.md#^cli-status) |
 | Print the question hierarchy | `supported` | The command prints the problem, question, answer and assessment hierarchy as text | [Question tree](cli-reference.md#^cli-tree) |
 | Generate the operational inquiry graph | `experimental` | The generated view connects typed research products through typed activity nodes and directed relations; the Obsidian protocol confirms root-focused navigation, while filters and keyboard navigation remain open | [Inquiry views](cli-reference.md#^cli-views) |
-| Generate computed inquiry views | `supported` | Nine schema-bound views expose computed state without changing records | [Inquiry views](cli-reference.md#^cli-views) |
+| Generate computed inquiry views | `supported` | Eight schema-bound views expose computed state without changing records | [Inquiry views](cli-reference.md#^cli-views) |
 | Compute the source identifier of a view | `supported` | Gnomon computes the identifier that a presentation tool can compare with the value stored in a view | [View source identifier](cli-reference.md#^cli-source-state) |
 | Inspect the installed package | `supported` | The root flag prints the package release; the info command also prints the operating system and Python release | [Package diagnostics](cli-reference.md#^cli-info) |
 | Compare a model with data | `planned` | Binding records hold inputs, but no command compares model outputs with data | [Model-design proposal](../proposals/model-design.md) |

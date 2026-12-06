@@ -157,6 +157,34 @@ def test_the_question_tree_maps_research_fields_to_generic_tree_roles() -> None:
     )
 
 
+def test_a_view_of_the_expressions_written_before_its_retirement_stays_readable() -> None:
+    """No command writes the view of the expressions; its contract stays retained, so that a view
+    written earlier keeps its schema."""
+    registry = yaml.safe_load(
+        (Path(__file__).resolve().parents[2] / "specs/schema-registry.yml").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert registry["schemas"]["gnomon:view.expressions@2"] == (
+        "src/gnomon/data/schemas/views/compatibility/expressions.v2.schema.yml"
+    )
+    assert not hasattr(gnomon.views, "expression_forms")
+    view = {
+        "_schema": "gnomon:view.expressions@2",
+        "id": "view.expressions",
+        "type": "view",
+        "title": "Expressions of each record",
+        "generated_by": "gnomon views",
+        "source_state": "sha256:" + "0" * 64,
+        "expressions": [
+            {"record": "phen.a.b", "field": "observables.F.expression", "expression": "E + 1"}
+        ],
+    }
+    validator = Draft202012Validator(_view_schema("expressions", 2))
+    assert not list(validator.iter_errors(view))
+    assert list(validator.iter_errors({**view, "expressions": [{"record": "phen.a.b"}]}))
+
+
 def test_the_inquiry_graph_connects_products_through_typed_activities() -> None:
     records = {
         **RECORDS,
@@ -829,12 +857,6 @@ def _view_for_retained_contract(name: str, version: int, view: dict[str, Any]) -
             }
             for edge in graph["edges"]
             if edge["kind"] == "step-dependency"
-        ]
-    if name == "expressions" and version < 2:
-        # The retained contract requires a printed form, which no current view holds; the expression
-        # stands in for it, since the check concerns the shape of a row.
-        retained["expressions"] = [
-            {**row, "latex": row["expression"]} for row in retained["expressions"]
         ]
     if name == "next-act" and version < 7:
         retained.pop("comparisons")
