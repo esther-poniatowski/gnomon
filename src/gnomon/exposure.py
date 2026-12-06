@@ -328,9 +328,9 @@ class _Walk:
         quantities = self._conditioned(owner)
         for name in sorted(identifiers(text) & set(quantities)):
             declared, entry = quantities[name]
-            holder = named_target(entry.get("discharged_by"))
-            if holder is not None:
-                self.reference(holder, f"existence of {declared}.{name}")
+            discharger = named_target(entry.get("discharged_by"))
+            if discharger is not None:
+                self.reference(discharger, f"existence of {declared}.{name}")
                 continue
             unique = " and uniqueness" if entry.get("selects") == "unique" else ""
             self.expose(
@@ -447,9 +447,9 @@ class _Walk:
     def presupposition(self, answer: str, entry: Mapping[str, Any]) -> None:
         """Walk a presupposition: to the statement that discharges it when one is named, and
         otherwise expose the answer to it while it stays undischarged."""
-        holder = named_target(entry.get("discharged_by"))
-        if holder is not None:
-            self.reference(holder, f"presupposition {entry.get('id')}")
+        discharger = named_target(entry.get("discharged_by"))
+        if discharger is not None:
+            self.reference(discharger, f"presupposition {entry.get('id')}")
         else:
             unit = f"{answer}.claim.presuppositions.{entry.get('id') or '?'}"
             self.expose(unit, "presupposition", "not discharged", "claim")

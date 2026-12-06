@@ -243,7 +243,7 @@ def _claim(answer: Mapping[str, Any]) -> Mapping[str, Any]:
     return claim if isinstance(claim, Mapping) else {}
 
 
-def _holds_statement(
+def _can_discharge(
     reference: Any,
     record: Mapping[str, Any],
     records: Mapping[str, Mapping[str, Any]],
@@ -281,7 +281,7 @@ def _presuppositions(record: Mapping[str, Any]) -> list[tuple[int, Mapping[str, 
     return [(i, e) for i, e in enumerate(entries or []) if isinstance(e, Mapping)]
 
 
-def misheld_presuppositions(
+def misdischarged_presuppositions(
     answer: Mapping[str, Any], records: Mapping[str, Mapping[str, Any]]
 ) -> list[Finding]:
     """Return the presuppositions of a claim whose field ``discharged_by`` names no statement:
@@ -292,29 +292,29 @@ def misheld_presuppositions(
     >>> held = [{"id": "p", "discharged_by": {"id": "ans.a.c", "unit": "rate"}},
     ...         {"id": "q", "discharged_by": {"id": "ans.a.c", "unit": "g"}}]
     >>> answer = {"id": "ans.a.b", "claim": {"presuppositions": held}}
-    >>> records = {"ans.a.c": other}
-    >>> [f.text for f in misheld_presuppositions(answer, records)]  # doctest: +NORMALIZE_WHITESPACE
+    >>> found = misdischarged_presuppositions(answer, {"ans.a.c": other})
+    >>> [f.text for f in found]  # doctest: +NORMALIZE_WHITESPACE
     ['claim.presuppositions.q.discharged_by: {id: ans.a.c, unit: g} is no law, no consequence of a
       derivation and no claim of another answer']
     """
     found = []
     for index, entry in _presuppositions(answer):
-        holder = entry.get("discharged_by")
-        if named_target(holder) is None:
+        discharger = entry.get("discharged_by")
+        if named_target(discharger) is None:
             continue
-        if _holds_statement(holder, answer, records, claims=True):
+        if _can_discharge(discharger, answer, records, claims=True):
             continue
         found.append(
             finding(
-                rules.COMPLETENESS_MISHELD_PRESUPPOSITION,
+                rules.COMPLETENESS_MISDISCHARGED_PRESUPPOSITION,
                 f"claim.presuppositions.{entry.get('id') or index}.discharged_by:"
-                f" {shown(holder)} is no law, no consequence of a derivation and no claim of"
+                f" {shown(discharger)} is no law, no consequence of a derivation and no claim of"
                 " another answer",
                 "claim",
                 "presuppositions",
                 Entry(index, entry),
                 "discharged_by",
-                value=shown(holder),
+                value=shown(discharger),
             )
         )
     return found
@@ -395,7 +395,7 @@ CONDITIONED: tuple[tuple[str, ...], ...] = (
 )
 
 
-def misheld_existence(
+def misdischarged_existence(
     record: Mapping[str, Any], records: Mapping[str, Mapping[str, Any]]
 ) -> list[Finding]:
     """Return the quantities defined by a condition whose field ``discharged_by`` names no statement
@@ -405,7 +405,7 @@ def misheld_existence(
     >>> quantity = {"symbol": "r", "condition": "r = min(S)",
     ...             "discharged_by": {"id": "concept.a.b", "unit": "t"}}
     >>> record = {"id": "mod.a.b", "variables": [quantity]}
-    >>> [f.text for f in misheld_existence(record, {})]  # doctest: +NORMALIZE_WHITESPACE
+    >>> [f.text for f in misdischarged_existence(record, {})]  # doctest: +NORMALIZE_WHITESPACE
     ['variables.r.discharged_by: {id: concept.a.b, unit: t} is no law and no consequence of a
       derivation']
     """
@@ -425,19 +425,19 @@ def misheld_existence(
                 else:
                     targets = [((*locus, Entry(i, entry)), entry)]
                 for place, quantity in targets:
-                    holder = quantity.get("discharged_by")
-                    if named_target(holder) is None:
+                    discharger = quantity.get("discharged_by")
+                    if named_target(discharger) is None:
                         continue
-                    if _holds_statement(holder, record, records):
+                    if _can_discharge(discharger, record, records):
                         continue
                     found.append(
                         finding(
-                            rules.COMPLETENESS_MISHELD_PRESUPPOSITION,
-                            f"{place_of(place)}.discharged_by: {shown(holder)} is no law and no"
+                            rules.COMPLETENESS_MISDISCHARGED_PRESUPPOSITION,
+                            f"{place_of(place)}.discharged_by: {shown(discharger)} is no law and no"
                             " consequence of a derivation",
                             *place,
                             "discharged_by",
-                            value=shown(holder),
+                            value=shown(discharger),
                         )
                     )
     return found

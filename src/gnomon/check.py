@@ -516,7 +516,7 @@ def _answer(record: Mapping[str, Any], ctx: _Context) -> list[Finding]:
         c.unclassified_operations(record, by_id)
         + c.unbound_outputs(record, ctx.record(record.get("answers")), by_id)
         + c.mismatched_status_pairs(record, by_id)
-        + c.misheld_presuppositions(record, by_id)
+        + c.misdischarged_presuppositions(record, by_id)
         + c.inherited_presuppositions(record, ctx.record(record.get("answers")))
         + c.misdirected_interventions(record, by_id)
         + c.unstated_domain(record, by_id)
@@ -615,7 +615,7 @@ def _coordinates(record: Mapping[str, Any], ctx: _Context) -> list[Finding]:
     """
     return foreign_coordinates(
         record, ctx.signatures, ctx.dimension_rules, ctx.value_sets
-    ) + c.misheld_existence(record, ctx.workspace.by_id)
+    ) + c.misdischarged_existence(record, ctx.workspace.by_id)
 
 
 def _signatures(record: Mapping[str, Any], ctx: _Context) -> list[Finding]:

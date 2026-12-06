@@ -21,8 +21,8 @@ from gnomon.check import check_workspace, load_workspace
 from gnomon.completeness import (
     inherited_presuppositions,
     misdirected_interventions,
-    misheld_existence,
-    misheld_presuppositions,
+    misdischarged_existence,
+    misdischarged_presuppositions,
 )
 from gnomon.exposure import answer_exposure
 from gnomon.identifiers import label
@@ -56,43 +56,45 @@ def _answer(**claim: Any) -> dict[str, Any]:
     return {"type": "answer", "id": "ans.a.b", "claim": claim}
 
 
-def _discharged(holder: Any) -> dict[str, Any]:
+def _discharged(discharger: Any) -> dict[str, Any]:
     return _answer(
         id="claim",
-        presuppositions=[{"id": "p", "reading": "a commitment", "discharged_by": holder}],
+        presuppositions=[{"id": "p", "reading": "a commitment", "discharged_by": discharger}],
     )
 
 
 def test_a_presupposition_is_discharged_by_a_law_a_consequence_or_another_claim() -> None:
     records = _records()
     assert records[ANSWER]["claim"]["id"] == CLAIM["unit"]
-    for holder in (POSITED, DERIVED, CONSEQUENCE, CLAIM):
-        assert not misheld_presuppositions(_discharged(holder), records), holder
-    misheld: list[Any] = [
+    for discharger in (POSITED, DERIVED, CONSEQUENCE, CLAIM):
+        assert not misdischarged_presuppositions(_discharged(discharger), records), discharger
+    misdischarged: list[Any] = [
         {"id": CONCEPT, "unit": "term"},
         {"id": ANSWER, "unit": "g"},
         {"id": "ans.a.b", "unit": "claim"},
         "free text",
     ]
-    for holder in misheld:
-        texts = [f.text for f in misheld_presuppositions(_discharged(holder), records)]
+    for discharger in misdischarged:
+        found = misdischarged_presuppositions(_discharged(discharger), records)
+        assert [f.rule.id for f in found] == ["completeness/misdischarged-presupposition"]
+        texts = [f.text for f in found]
         assert texts == [
-            f"claim.presuppositions.p.discharged_by: {label(holder)} is no law, no consequence of a"
-            " derivation and no claim of another answer"
-        ], holder
+            f"claim.presuppositions.p.discharged_by: {label(discharger)} is no law, no consequence"
+            " of a derivation and no claim of another answer"
+        ], discharger
 
 
 def test_the_claim_of_an_answer_holds_no_existence_of_a_quantity() -> None:
     quantity = {"symbol": "r", "condition": "r = min(S)", "discharged_by": CLAIM}
     record = {"id": "mod.a.b", "variables": [quantity]}
-    texts = [f.text for f in misheld_existence(record, _records())]
+    texts = [f.text for f in misdischarged_existence(record, _records())]
     assert texts == [
         f"variables.r.discharged_by: {label(CLAIM)} is no law and no consequence of a derivation"
     ]
 
 
 def test_an_undischarged_presupposition_names_no_statement() -> None:
-    assert not misheld_presuppositions(_discharged(None), _records())
+    assert not misdischarged_presuppositions(_discharged(None), _records())
 
 
 def test_a_claim_does_not_restate_a_presupposition_of_its_question() -> None:
@@ -122,10 +124,10 @@ def test_interventions_name_a_design_or_a_quantity_of_a_model() -> None:
     assert misdirected_interventions(_answer(interventions=[{"id": CONCEPT}]), records)
 
 
-def _exposure(records: dict[str, dict[str, Any]], holder: Any) -> dict[str, str]:
+def _exposure(records: dict[str, dict[str, Any]], discharger: Any) -> dict[str, str]:
     answer = records[ANSWER]
     answer["claim"]["presuppositions"] = [
-        {"id": "p", "reading": "a commitment", "discharged_by": holder}
+        {"id": "p", "reading": "a commitment", "discharged_by": discharger}
     ]
     return {f.unit: f.via for f in answer_exposure(records, ANSWER) if f.kind != "existence"}
 
@@ -164,12 +166,12 @@ def test_no_relation_presupposes_links_two_answers() -> None:
 def test_the_claim_of_another_answer_passes_on_the_exposure_of_that_answer() -> None:
     records = _records()
 
-    def units(holder: Any) -> set[str]:
+    def units(discharger: Any) -> set[str]:
         other: dict[str, Any] = {
             "type": "answer",
             "id": "ans.a.other",
             "grounds": [],
-            "claim": {"presuppositions": [{"id": "p", "discharged_by": holder}]},
+            "claim": {"presuppositions": [{"id": "p", "discharged_by": discharger}]},
         }
         records[other["id"]] = other
         return {f.unit for f in answer_exposure(records, "ans.a.other")}

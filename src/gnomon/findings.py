@@ -403,8 +403,8 @@ COMPLETENESS_MISMATCHED_STATUS_PAIR = _rule(
     "completeness/mismatched-status-pair",
     "A factor of an explanation names no pair of the type that its target status requires.",
 )
-COMPLETENESS_MISHELD_PRESUPPOSITION = _rule(
-    "completeness/misheld-presupposition",
+COMPLETENESS_MISDISCHARGED_PRESUPPOSITION = _rule(
+    "completeness/misdischarged-presupposition",
     "A presupposition, of a claim or of the condition of a quantity, names under `discharged_by`"
     " neither a law of a background or a model nor a consequence of a derivation, nor, for a"
     " presupposition of a claim, the claim of another answer.",

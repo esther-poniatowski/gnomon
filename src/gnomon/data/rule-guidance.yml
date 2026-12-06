@@ -215,7 +215,7 @@ rules:
   completeness/mismatched-status-pair:
     repair_condition: Every explanatory factor cites a binding pair whose type is required by the factor's target status.
     documentation_target: docs/specification/answer.md
-  completeness/misheld-presupposition:
+  completeness/misdischarged-presupposition:
     repair_condition: Every presupposition names under `discharged_by` a law of a background or model, or a consequence of a derivation; a presupposition of a claim may also name the claim of another answer.
     documentation_target: docs/adr/claim-content.md
   completeness/misdirected-requirement:
