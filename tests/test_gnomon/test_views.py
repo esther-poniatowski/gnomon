@@ -30,38 +30,38 @@ from .paths import EXAMPLES
 from .resources import registry_resources
 
 RECORDS: dict[str, dict[str, Any]] = {
-    "prob.geometry.readout": {
+    "prob.bridge.load": {
         "type": "problem",
-        "title": "Readout",
+        "title": "Load",
         "statement": (
-            "The readout changes with geometry. "
-            "The geometry that permits a readout is not yet identified."
+            "The load changes with the bridge. "
+            "The bridge that carries a load is not yet identified."
         ),
         "status": "posed",
     },
-    "quest.geometry.capacity": {
+    "quest.bridge.capacity": {
         "type": "question",
-        "addresses": "prob.geometry.readout",
+        "addresses": "prob.bridge.load",
         "statement": (
-            "Which geometry permits the required readout? "
-            "The answer must state the capacity of the readout."
+            "Which bridge carries the required load? "
+            "The answer must state the capacity of the bridge."
         ),
         "status": "posed",
     },
-    "quest.geometry.dimension": {
+    "quest.bridge.deck": {
         "type": "question",
-        "addresses": "prob.geometry.readout",
-        "links": [{"question": "quest.geometry.capacity", "relation": "subquestion-of"}],
+        "addresses": "prob.bridge.load",
+        "links": [{"question": "quest.bridge.capacity", "relation": "subquestion-of"}],
     },
-    "quest.geometry.loose": {"type": "question"},
-    "ans.geometry.kernel": {
+    "quest.bridge.loose": {"type": "question"},
+    "ans.bridge.truss": {
         "type": "answer",
-        "answers": "quest.geometry.capacity",
+        "answers": "quest.bridge.capacity",
         "status": "entertained",
     },
-    "assess.geometry.kernel": {
+    "assess.bridge.truss": {
         "type": "assessment",
-        "assesses": "ans.geometry.kernel",
+        "assesses": "ans.bridge.truss",
         "tests": {
             "warrant": {
                 "closure": {"verdict": "fail"},
@@ -69,8 +69,8 @@ RECORDS: dict[str, dict[str, Any]] = {
             }
         },
     },
-    "design.geometry.sweep": {"type": "design", "serves": "quest.geometry.capacity"},
-    "design.geometry.method": {"type": "design", "serves": "prob.geometry.readout"},
+    "design.bridge.sweep": {"type": "design", "serves": "quest.bridge.capacity"},
+    "design.bridge.method": {"type": "design", "serves": "prob.bridge.load"},
 }
 
 
@@ -78,14 +78,14 @@ def test_a_problem_governs_its_questions_and_a_question_its_subquestions_answers
     None
 ):
     assert render_tree(question_tree(RECORDS)) == (
-        "problem prob.geometry.readout: Readout [posed]\n"
-        "  question quest.geometry.capacity [posed]\n"
-        "    question quest.geometry.dimension\n"
-        "    answer ans.geometry.kernel [entertained]\n"
-        "      assessment assess.geometry.kernel\n"
-        "    design design.geometry.sweep\n"
-        "  design design.geometry.method\n"
-        "question quest.geometry.loose\n"
+        "problem prob.bridge.load: Load [posed]\n"
+        "  question quest.bridge.capacity [posed]\n"
+        "    question quest.bridge.deck\n"
+        "    answer ans.bridge.truss [entertained]\n"
+        "      assessment assess.bridge.truss\n"
+        "    design design.bridge.sweep\n"
+        "  design design.bridge.method\n"
+        "question quest.bridge.loose\n"
     )
 
 
@@ -188,20 +188,20 @@ def test_a_view_of_the_expressions_written_before_its_retirement_stays_readable(
 def test_the_inquiry_graph_connects_products_through_typed_activities() -> None:
     records = {
         **RECORDS,
-        "itin.geometry.readout": {
+        "itin.bridge.load": {
             "type": "itinerary",
-            "addresses": "prob.geometry.readout",
+            "addresses": "prob.bridge.load",
             "steps": [
                 {
                     "id": "pose",
                     "activity": "problematization",
-                    "inputs": [{"type": "source", "source": "paper:readout"}],
+                    "inputs": [{"type": "source", "source": "paper:load"}],
                     "output": {
                         "type": "problem",
-                        "ref": "prob.geometry.readout",
+                        "ref": "prob.bridge.load",
                     },
                     "norm": {"verdict": "pass"},
-                    "rationale": {"serves": "prob.geometry.readout"},
+                    "rationale": {"serves": "prob.bridge.load"},
                 },
                 {
                     "id": "propose",
@@ -214,10 +214,10 @@ def test_the_inquiry_graph_connects_products_through_typed_activities() -> None:
                     ],
                     "output": {
                         "type": "target-claim",
-                        "ref": "ans.geometry.kernel",
+                        "ref": "ans.bridge.truss",
                     },
                     "norm": {"verdict": "pending"},
-                    "rationale": {"serves": "quest.geometry.capacity"},
+                    "rationale": {"serves": "quest.bridge.capacity"},
                 },
             ],
         },
@@ -249,27 +249,27 @@ def test_the_inquiry_graph_connects_products_through_typed_activities() -> None:
         "provenance",
         "state-origin",
     }
-    assert nodes["prob.geometry.readout"]["root"] is True
+    assert nodes["prob.bridge.load"]["root"] is True
     assert {
         nodes[identifier]["marker"]
         for identifier in (
-            "prob.geometry.readout",
-            "quest.geometry.capacity",
-            "ans.geometry.kernel",
-            "assess.geometry.kernel",
+            "prob.bridge.load",
+            "quest.bridge.capacity",
+            "ans.bridge.truss",
+            "assess.bridge.truss",
         )
     } == {"!", "?", "✦", "⚖"}
     assert {
         nodes[identifier]["shape"]
         for identifier in (
-            "prob.geometry.readout",
-            "quest.geometry.capacity",
-            "ans.geometry.kernel",
-            "assess.geometry.kernel",
+            "prob.bridge.load",
+            "quest.bridge.capacity",
+            "ans.bridge.truss",
+            "assess.bridge.truss",
         )
     } == {"rectangle"}
-    assert nodes["itin.geometry.readout.pose"] == {
-        "id": "itin.geometry.readout.pose",
+    assert nodes["itin.bridge.load.pose"] == {
+        "id": "itin.bridge.load.pose",
         "category": "activity",
         "category_label": "Research activity",
         "shape": "capsule",
@@ -283,40 +283,38 @@ def test_the_inquiry_graph_connects_products_through_typed_activities() -> None:
         "root": False,
         "root_label": "",
     }
-    assert len([node for node in graph["nodes"] if node["id"] == "ans.geometry.kernel"]) == 1
+    assert len([node for node in graph["nodes"] if node["id"] == "ans.bridge.truss"]) == 1
     source = next(node["id"] for node in graph["nodes"] if node["category"] == "source")
     assert (
         source,
-        "itin.geometry.readout.pose",
+        "itin.bridge.load.pose",
         "takes",
         "input",
     ) in edges
     assert (
-        "itin.geometry.readout.pose",
-        "prob.geometry.readout",
+        "itin.bridge.load.pose",
+        "prob.bridge.load",
         "produces",
         "output",
     ) in edges
     assert (
-        "prob.geometry.readout",
-        "itin.geometry.readout.propose",
+        "prob.bridge.load",
+        "itin.bridge.load.propose",
         "takes",
         "input",
     ) in edges
-    assert nodes["prob.geometry.readout"]["label"] == (
-        "The geometry that permits a readout is not yet identified"
+    assert nodes["prob.bridge.load"]["label"] == (
+        "The bridge that carries a load is not yet identified"
     )
-    assert nodes["quest.geometry.capacity"]["label"] == (
-        "Which geometry permits the required readout?"
+    assert nodes["quest.bridge.capacity"]["label"] == ("Which bridge carries the required load?")
+    assert nodes["assess.bridge.truss"]["label"] == (
+        "The assessment records 1 failed test and 1 passed test for ans.bridge.truss"
     )
-    assert nodes["assess.geometry.kernel"]["label"] == (
-        "The assessment records 1 failed test and 1 passed test for ans.geometry.kernel"
-    )
-    assert nodes["prob.geometry.readout"]["link"] == {"id": "prob.geometry.readout"}
+    assert nodes["prob.bridge.load"]["link"] == {"id": "prob.bridge.load"}
     assert not [edge for edge in graph["edges"] if edge["label"] == "served by activity"]
     assert (
-        "prob.geometry.readout",
-        "quest.geometry.capacity",
+        "prob.bridge.load",
+        "quest.bridge.capacity",
         "addresses",
         "addressed by",
     ) in edges

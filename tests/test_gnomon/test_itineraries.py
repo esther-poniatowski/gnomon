@@ -198,23 +198,23 @@ def test_the_registry_lists_the_product_types_of_the_overview() -> None:
 
 # An itinerary that passes every check, over records that the planted cases modify one at a time.
 RECORDS: dict[str, dict[str, Any]] = {
-    "prob.geometry": {"type": "problem"},
-    "quest.geometry": {"type": "question", "request": "one"},
+    "prob.bridge": {"type": "problem"},
+    "quest.bridge": {"type": "question", "request": "one"},
     "system.networks": {"type": "target-system"},
-    "phen.readout": {"type": "phenomenon", "data": [{"pointer": "doi:10.1000/recordings"}]},
+    "phen.load": {"type": "phenomenon", "data": [{"pointer": "doi:10.1000/measurements"}]},
     "ans.kernel": {"type": "answer"},
     "mod.kernel": {"type": "model"},
 }
 ITINERARY: dict[str, Any] = {
-    "id": "itin.geometry.route",
+    "id": "itin.bridge.route",
     "type": "itinerary",
-    "addresses": "prob.geometry",
+    "addresses": "prob.bridge",
     "steps": [
         {
             "id": "pose",
             "activity": "problematization",
             "inputs": [{"type": "source", "source": "doi:10.1000/anomaly"}],
-            "output": {"type": "problem", "ref": "prob.geometry"},
+            "output": {"type": "problem", "ref": "prob.bridge"},
             "norm": {
                 "test": "norm.problematization",
                 "verdict": "pass",
@@ -235,7 +235,7 @@ ITINERARY: dict[str, Any] = {
             "id": "design",
             "activity": "experimental-design",
             "inputs": [
-                {"type": "question", "record": {"id": "quest.geometry"}},
+                {"type": "question", "record": {"id": "quest.bridge"}},
                 {"type": "model", "record": {"id": "mod.kernel"}},
             ],
             "output": {"type": "design"},
@@ -282,7 +282,7 @@ def test_an_unregistered_activity_is_reported() -> None:
 
 
 def test_input_types_that_do_not_fill_the_activity_are_reported() -> None:
-    itinerary = planted(derive={"inputs": [{"type": "data", "record": {"id": "phen.readout"}}]})
+    itinerary = planted(derive={"inputs": [{"type": "data", "record": {"id": "phen.load"}}]})
     assert texts(itinerary_problems(served(itinerary), RECORDS)) == [
         "steps.derive: derivation takes one input of admitted-laws or model or target-claim, and"
         " the step gives 0",
@@ -296,7 +296,7 @@ def test_a_slot_taking_several_inputs_counts_them() -> None:
         "activity": "model-selection",
         "inputs": [
             {"type": "model", "record": {"id": "mod.kernel"}},
-            {"type": "data", "record": {"id": "phen.readout"}},
+            {"type": "data", "record": {"id": "phen.load"}},
         ],
         "output": {"type": "ranking"},
         "norm": {"test": "norm.model-selection", "verdict": "pending"},
@@ -321,9 +321,9 @@ def test_an_output_type_other_than_the_activity_output_is_reported() -> None:
 def test_an_input_of_the_wrong_kind_or_in_the_wrong_form_is_reported() -> None:
     """A record or a step that does not exist is left to Anagraphe, which checks the logical
     target and the units of `x-units`; a source given for a type that a record holds is not."""
-    wrong = planted(derive={"inputs": [{"type": "model", "record": {"id": "phen.readout"}}]})
+    wrong = planted(derive={"inputs": [{"type": "model", "record": {"id": "phen.load"}}]})
     assert texts(itinerary_problems(served(wrong), RECORDS)) == [
-        "steps.derive: phen.readout holds data or phenomenon, not model"
+        "steps.derive: phen.load holds data or phenomenon, not model"
     ]
     absent = planted(derive={"inputs": [{"type": "model", "record": {"id": "mod.missing"}}]})
     assert not itinerary_problems(served(absent), RECORDS)
@@ -352,11 +352,9 @@ def unrecorded_design() -> dict[str, Any]:
 
 
 def test_a_type_that_no_record_holds_is_reached_only_through_a_step() -> None:
-    itinerary = planted(
-        observe={"inputs": [{"type": "design", "record": {"id": "quest.geometry"}}]}
-    )
+    itinerary = planted(observe={"inputs": [{"type": "design", "record": {"id": "quest.bridge"}}]})
     assert texts(itinerary_problems(served(itinerary), RECORDS, types=unrecorded_design())) == [
-        "steps.observe: no record holds a design, so its input names a step, and quest.geometry is"
+        "steps.observe: no record holds a design, so its input names a step, and quest.bridge is"
         " none"
     ]
 
@@ -364,21 +362,21 @@ def test_a_type_that_no_record_holds_is_reached_only_through_a_step() -> None:
 def test_an_output_whose_value_the_activity_does_not_produce_is_reported() -> None:
     """Experimental design outputs protocols; a design of the kind `method` comes from method
     design."""
-    records = {**RECORDS, "design.geometry.protocol": {"type": "design", "kind": "method"}}
-    itinerary = planted(design={"output": {"type": "design", "ref": "design.geometry.protocol"}})
+    records = {**RECORDS, "design.bridge.protocol": {"type": "design", "kind": "method"}}
+    itinerary = planted(design={"output": {"type": "design", "ref": "design.bridge.protocol"}})
     assert texts(itinerary_problems(served(itinerary), records)) == [
-        "steps.design: design.geometry.protocol has the kind method, and experimental-design"
+        "steps.design: design.bridge.protocol has the kind method, and experimental-design"
         " produces"
         " a design of the kind experiment or simulation-run"
     ]
-    records["design.geometry.protocol"] = {"type": "design", "kind": "simulation-run"}
+    records["design.bridge.protocol"] = {"type": "design", "kind": "simulation-run"}
     assert itinerary_problems(served(itinerary), records) == []
 
 
 def test_an_output_reference_of_the_wrong_kind_is_reported() -> None:
-    itinerary = planted(pose={"output": {"type": "problem", "ref": "quest.geometry"}})
+    itinerary = planted(pose={"output": {"type": "problem", "ref": "quest.bridge"}})
     assert texts(itinerary_problems(served(itinerary), RECORDS)) == [
-        "steps.pose: quest.geometry holds question, not problem"
+        "steps.pose: quest.bridge holds question, not problem"
     ]
 
 
@@ -398,7 +396,7 @@ def test_a_cycle_among_the_steps_is_reported() -> None:
     itinerary = planted(
         design={
             "inputs": [
-                {"type": "question", "record": {"id": "quest.geometry"}},
+                {"type": "question", "record": {"id": "quest.bridge"}},
                 {"type": "model", "record": {"id": "mod.kernel"}},
                 {"type": "data", "step": "observe"},
             ]
@@ -411,10 +409,10 @@ def test_a_cycle_among_the_steps_is_reported() -> None:
 
 def test_a_itinerary_addressing_no_problem_or_question_and_a_repeated_step_are_reported() -> None:
     itinerary = copy.deepcopy(ITINERARY)
-    itinerary["addresses"] = "phen.readout"
+    itinerary["addresses"] = "phen.load"
     itinerary["steps"].append(copy.deepcopy(itinerary["steps"][0]))
     assert texts(itinerary_problems(served(itinerary), RECORDS))[:2] == [
-        "addresses: phen.readout is no problem or question record",
+        "addresses: phen.load is no problem or question record",
         "steps: the identifier pose names several steps",
     ]
 
@@ -613,7 +611,7 @@ def test_a_judged_verdict_states_its_evidence_and_its_date() -> None:
 
 def test_a_step_serves_a_question_or_a_problem_and_names_what_it_acts_on() -> None:
     itinerary = planted(
-        derive={"rationale": {"serves": "quest.geometry"}},
+        derive={"rationale": {"serves": "quest.bridge"}},
         design={"rationale": {"serves": "mod.kernel", "acts_on": "access"}},
     )
     assert texts(itinerary_problems(served(itinerary), RECORDS)) == [
@@ -688,7 +686,7 @@ def test_a_well_formed_branch_passes() -> None:
                 {"type": "design", "step": "design"},
             ],
             "output": {"type": "consequence"},
-            "rationale": {"serves": "prob.geometry"},
+            "rationale": {"serves": "prob.bridge"},
             "norm": {"test": "norm.simulation", "verdict": "pending"},
         }
     )
@@ -707,7 +705,7 @@ def test_a_change_of_knowledge_state_differs_from_the_status_before_it() -> None
         "inputs": [{"type": "verdict", "record": {"id": "assess.kernel"}}],
         "output": {"type": "knowledge-state-change", "ref": "ans.kernel", "before": "abc123"},
         "norm": {"test": "norm.belief-revision", "verdict": "pending"},
-        "rationale": {"serves": "prob.geometry"},
+        "rationale": {"serves": "prob.bridge"},
     }
     itinerary = served(copy.deepcopy(ITINERARY))
     itinerary["steps"].append(step)

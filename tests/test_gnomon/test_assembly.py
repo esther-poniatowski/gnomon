@@ -62,7 +62,7 @@ def _records() -> dict[str, dict[str, Any]]:
         "addresses": "prob.a.p",
         "version": "1",
         "status": "posed",
-        "subject": {"domain": {"restrictions": [{"name": "gain", "values": "g > 0"}]}},
+        "subject": {"domain": {"restrictions": [{"name": "deck", "values": "d > 0"}]}},
         "excludes": [
             {
                 "id": "noise",
@@ -79,7 +79,7 @@ def _records() -> dict[str, dict[str, Any]]:
             },
         ],
     }
-    geometry = {**_part("geometry"), "addresses": "prob.a.p"}
+    frame = {**_part("frame"), "addresses": "prob.a.p"}
     records: list[dict[str, Any]] = [
         {
             "type": "problem",
@@ -89,8 +89,8 @@ def _records() -> dict[str, dict[str, Any]]:
             "associated_question": "quest.a.goal",
         },
         goal,
-        geometry,
-        _part("gain"),
+        frame,
+        _part("deck"),
         _part("noise"),
         {
             "type": "question",
@@ -98,17 +98,17 @@ def _records() -> dict[str, dict[str, Any]]:
             "links": [{"question": "quest.a.goal", "relation": "enables"}],
         },
         _answer(
-            "geometry",
+            "frame",
             relations=[{"relation": "supports", "target": "ans.a.goal"}],
         ),
         _answer(
-            "gain",
-            grounds=[{"id": "shape", "role": "warrant", "record": "ans.a.geometry"}],
-            domain="g < 2",
+            "deck",
+            grounds=[{"id": "shape", "role": "warrant", "record": "ans.a.frame"}],
+            domain="d < 2",
         ),
         _answer("goal", status="hypothesized"),
-        _assessment("geometry"),
-        _assessment("gain"),
+        _assessment("frame"),
+        _assessment("deck"),
     ]
     return {str(r["id"]): r for r in records}
 
@@ -124,8 +124,8 @@ def test_a_subquestion_that_addresses_the_problem_is_no_question_of_the_problem(
 def test_the_components_of_a_question_carry_the_relation_of_their_link() -> None:
     found = [(c.question, c.link, c.supplies) for c in components("quest.a.goal", _records())]
     assert found == [
-        ("quest.a.gain", "subquestion-of", True),
-        ("quest.a.geometry", "subquestion-of", True),
+        ("quest.a.deck", "subquestion-of", True),
+        ("quest.a.frame", "subquestion-of", True),
         ("quest.a.noise", "subquestion-of", True),
         ("quest.a.reduced", "enables", False),
     ]
@@ -148,13 +148,13 @@ def test_the_accepted_synthesis_meets_the_demand() -> None:
 
 def test_a_part_assessed_against_an_earlier_version_is_not_settled() -> None:
     records = _records()
-    records["quest.a.gain"]["version"] = "2"
-    assert not settled("quest.a.gain", records)
+    records["quest.a.deck"]["version"] = "2"
+    assert not settled("quest.a.deck", records)
     gaps = assembly_tables(records)["gaps"]
     assert {
         "level": "quest.a.goal",
         "gap": "unassessed-part",
-        "subject": "ans.a.gain",
+        "subject": "ans.a.deck",
         "detail": "assessment: void",
     } in gaps
 
@@ -178,16 +178,16 @@ def test_each_citation_names_the_edge_or_the_link_that_states_it() -> None:
         for c in assembly_tables(_records())["citations"]
     }
     assert (
-        "quest.a.gain",
-        "quest.a.geometry",
+        "quest.a.deck",
+        "quest.a.frame",
         "grounds[].record",
-        "ans.a.gain -> ans.a.geometry",
+        "ans.a.deck -> ans.a.frame",
     ) in cited
     assert (
-        "quest.a.geometry",
+        "quest.a.frame",
         "quest.a.goal",
         "supports",
-        "ans.a.geometry -> ans.a.goal",
+        "ans.a.frame -> ans.a.goal",
     ) in cited
     assert (
         "quest.a.reduced",
@@ -200,8 +200,8 @@ def test_each_citation_names_the_edge_or_the_link_that_states_it() -> None:
 def test_the_limits_are_listed_and_never_combined() -> None:
     limits = {(row["limit"], row["statement"]) for row in assembly_tables(_records())["limits"]}
     assert {
-        ("question-domain", "g > 0"),
-        ("domain", "g < 2"),
+        ("question-domain", "d > 0"),
+        ("domain", "d < 2"),
         ("out-of-scope", "the course of learning"),
     } <= limits
 
@@ -219,17 +219,17 @@ def test_the_assembly_graph_connects_levels_components_and_parts() -> None:
     assert any(state.endswith(": deferred") for state in nodes["quest.a.noise"]["assembly_states"])
     assert (
         "quest.a.goal",
-        "quest.a.gain",
+        "quest.a.deck",
         "assembly-component",
         "has subquestion",
     ) in edges
     assert (
-        "quest.a.gain",
-        "ans.a.gain",
+        "quest.a.deck",
+        "ans.a.deck",
         "assembly-part",
         "answered by",
     ) in edges
-    assert nodes["ans.a.gain"]["status_axis"] == "Attitude"
+    assert nodes["ans.a.deck"]["status_axis"] == "Attitude"
     assert not any(edge["kind"] == "assembly-citation" for edge in graph["edges"])
     assert assembly_tables(records)["citations"]
 
@@ -249,7 +249,7 @@ def test_a_deferral_of_no_subquestion_and_a_component_out_of_scope_are_misplaced
     records = _records()
     excludes = records["quest.a.goal"]["excludes"]
     excludes[0]["question"] = "quest.a.reduced"
-    excludes[1]["question"] = "quest.a.gain"
+    excludes[1]["question"] = "quest.a.deck"
     assert _rules(records, "quest.a.goal") == ["completeness/misplaced-exclusion"] * 2
 
 

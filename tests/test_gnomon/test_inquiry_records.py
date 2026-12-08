@@ -56,7 +56,7 @@ def test_a_slot_without_an_identified_record_or_a_typed_placeholder_is_reported(
         "target_system": "system.b",
         "phenomenon": {
             "placeholder": "phenomenon",
-            "description": "the geometry of the representation",
+            "description": "the frame of the bridge",
         },
     }
     assert texts(unresolved_slots(question, records, TYPES)) == [
@@ -153,7 +153,7 @@ def test_a_placeholder_whose_type_does_not_fit_its_slot_is_reported() -> None:
     """The target-system slot awaits a system, and the phenomenon slot a phenomenon."""
     question = {
         "subject": {
-            "target_system": {"placeholder": "phenomenon", "description": "a readout"},
+            "target_system": {"placeholder": "phenomenon", "description": "a load"},
             "phenomenon": {"placeholder": "system", "description": "a network"},
         }
     }
@@ -165,7 +165,7 @@ def test_a_placeholder_whose_type_does_not_fit_its_slot_is_reported() -> None:
     ]
     question["subject"] = {
         "target_system": {"placeholder": "system", "description": "networks of the benchmark"},
-        "phenomenon": {"placeholder": "phenomenon", "description": "their geometry"},
+        "phenomenon": {"placeholder": "phenomenon", "description": "their frame"},
     }
     assert unresolved_slots(question, {}, TYPES) == []
 
