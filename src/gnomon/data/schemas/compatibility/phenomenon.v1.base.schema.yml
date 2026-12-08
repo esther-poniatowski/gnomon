@@ -65,8 +65,8 @@ properties:
     title: Commitment
     description: 'how far the record fixes the phenomenon: `identified`: a definite description and pointers fix the referent · `specified`: the observables and the manifestations are written, and their symbols resolve'
     examples:
-    - the geometry of the fixed points of the benchmark networks, named before any kernel is written (identified);
-      the same geometry stated by a kernel over the inputs (specified)
+    - the frequency of the oscillation of the benchmark networks, named before any spectrum is computed (identified);
+      the same frequency stated by the peak of a power spectrum (specified)
   target_system:
     type:
     - string

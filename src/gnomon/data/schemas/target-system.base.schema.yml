@@ -99,7 +99,7 @@ properties:
     title: Identification
     description: 'what fixes the referent before any quantity is declared: a definite description, with pointers to the data, the results or the publications that fix the referent'
     examples:
-    - the networks of the mixture-encoding benchmark, a class of possible systems that encompasses artificial
+    - the networks of a pattern-completion benchmark, a class of possible systems that encompasses artificial
       and biological networks
   reference_class:
     x-blank: true

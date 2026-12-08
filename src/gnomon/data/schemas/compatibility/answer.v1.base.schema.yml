@@ -218,14 +218,14 @@ properties:
           experiment or a simulation run whose protocol states it, or by the parameter or the
           variable of a model that it sets; naming them marks the claim as counterfactual.
         examples:
-        - - {id: design.mixture.subspace-ablation}
+        - - {id: design.gamma.inhibition-ablation}
     x-comment: over the symbols of the model on which the route runs, or over those of the target and
       the phenomenon when the route runs on the target
     title: Claim
     description: '"[the claim of the answer]", as a reading, and, once formalized, an expression over
       declared symbols'
     examples:
-    - '"unequal amplification of the activity modes makes the population synchronous rather than asynchronous"'
+    - '"unequal coupling of the two populations makes the activity synchronous rather than asynchronous"'
   grounds:
     x-blank: true
     type:

@@ -158,7 +158,7 @@ properties:
           title: question
           description: the identifier of the other question record
           examples:
-          - the question that describes the representation geometry of a network
+          - the question that describes the connectivity of a network
         relation:
           x-vocabulary: links.relation
           type:
@@ -167,7 +167,7 @@ properties:
           title: relation
           description: subquestion-of · explanans-from · presupposes · enables
           examples:
-          - '`explanans-from`, for a question that explains a readout capacity by that geometry'
+          - '`explanans-from`, for a question that explains an oscillation frequency by that connectivity'
         via:
           type:
           - string
@@ -178,7 +178,7 @@ properties:
           title: via
           description: the identifier of the shared record, such as a phenomenon
           examples:
-          - the phenomenon record of the geometry
+          - the phenomenon record of the connectivity
     x-comment: questions linked to this question by one of four relations; empty when none
     title: Links
     description: per link, the other question, the relation, and the record shared by the two questions

@@ -287,9 +287,9 @@ def unlinked_explanans(
     phenomenon that the link shares with the linked question, so that the factor names a symbol
     declared by that phenomenon or a reference into its record. Each finding concerns the answer.
 
-    >>> question = {"links": [{"question": "quest.a.geometry", "relation": "explanans-from",
-    ...                        "via": "phen.a.geometry"}]}
-    >>> records = {"phen.a.geometry": {"type": "phenomenon", "observables": [{"symbol": "D"}]}}
+    >>> question = {"links": [{"question": "quest.a.frame", "relation": "explanans-from",
+    ...                        "via": "phen.a.frame"}]}
+    >>> records = {"phen.a.frame": {"type": "phenomenon", "observables": [{"symbol": "D"}]}}
     >>> factor = {"id": "dim", "holds": "D > 3"}
     >>> unlinked_explanans(question, {"aim_block": {"explanation": {"factors": [factor]}}}, records)
     []
