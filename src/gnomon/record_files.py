@@ -60,7 +60,7 @@ def parse_file(path: Path) -> tuple[Any, str | None]:
 
 
 def _contract_to_name(content: Mapping[str, Any]) -> str | None:
-    """Return the current contract of a record that names none of Gnomon, or None for a foreign file.
+    """Return the contract to write in a record that names none of Gnomon, None for a foreign file.
 
     Such a record is recognized by two fields together: a type of Gnomon, and an identifier that
     opens on the prefix of that type. The type alone is not enough, since another tool may also
