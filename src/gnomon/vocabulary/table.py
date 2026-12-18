@@ -17,6 +17,7 @@ from .. import findings as rules
 from ..findings import Finding, Segment, finding
 from ..identifiers import PLACEHOLDER_SEGMENT, unit_of
 from ..leftovers import strip_leftovers
+from ..record_files import record_files
 from ..schemas import without_open_blocks
 from ..source_state import source_state as records_source_state
 from .declarations import Declaration, declarations
@@ -92,7 +93,8 @@ def problem_records(directory: Path) -> list[Mapping[str, Any]]:
     started are left out, and a started record is read without its leftovers of the template.
     """
     loaded = [
-        yaml.safe_load(path.read_text(encoding="utf-8")) for path in sorted(directory.glob("*.yml"))
+        yaml.safe_load(path.read_text(encoding="utf-8"))
+        for path in record_files(directory, recursive=False)
     ]
     return [
         strip_leftovers(record)[0]

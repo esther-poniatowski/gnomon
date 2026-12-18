@@ -22,6 +22,8 @@ gnomon init ./my-problem
 
 The option `--with` adds a sparse record kind when required for the current inquiry. For example, the argument `--with question` adds the first question. The arguments `--with answer --with assessment` add the records needed to state and assess a candidate. In an existing folder, the command writes only missing records. Optional branches remain absent, so Ekphrasis places them behind *+ Add a field*. For source-based authoring, `--full-template` writes the [complete commented templates](../../src/gnomon/data/templates/_index.md). A problem may hold one file per target system, phenomenon or candidate answer. To create another record of the same kind, copy its complete template to the problem folder.
 
+A file that holds a record ends in `.yml` or `.yaml`, as the [command reference](cli-reference.md#^record-files) states.
+
 ## Distinguish editable records
 
 Inquiry records are the only files that hold authored research. Researchers create inquiry records with `gnomon init` or Ekphrasis. Alternatively, researchers can copy a canonical template. Researchers may edit these records in Ekphrasis or in a source editor. By contrast, every other file belongs to one of three non-editable classes:

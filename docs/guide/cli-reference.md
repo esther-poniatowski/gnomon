@@ -22,6 +22,18 @@ A command that states paths from a root resolves that root through [Hodegos](htt
 
 The configuration file is optional. The file names its format under its first key, `_schema: gnomon:configuration@1`, and this format declares no setting. A file that names another format or holds another key stops the command with status 2. ^cli-root
 
+## Files of records
+
+Every command that reads a folder of records searches it by one rule: ^record-files
+
+- A file ending in `.yml` or `.yaml` is read. A file under another suffix is not.
+- A file or a folder whose name opens on a dot, such as `.gnomon-backup`, is left out without a message.
+- The files are read in the order of their paths. Two files of one folder that differ by their suffix alone, such as `question.yaml` and `question.yml`, are both read.
+
+The commands `itinerary` and `vocabulary` search the folder of one problem without its subfolders. The other commands search the subfolders as well. When two files of one folder carry the same identifier, each command that gathers the records by identifier, such as `status` or `views`, keeps the record read last. The command `gnomon check` reports the two records only when they declare a common unit, under the rule `vocabulary/repeated-target`.
+
+The files that Gnomon writes end in `.yml`.
+
 ## `info`
 
 Print version and platform diagnostics. ^cli-info
@@ -52,7 +64,7 @@ gnomon init <directory> [--start-with problem|question] [--with KIND]... [--full
 | `--dry-run`        | List every file that would be written or backed up without changing the folder.                                                           |
 | `--yes`, `-y`      | Proceed without asking before files are backed up and replaced.                                                                           |
 
-In a folder that already holds records, the command writes only the missing records. With the force option `--force`, the command copies each existing target under `.gnomon-backup` before replacing it. The command asks before replacing files unless the yes option `--yes` is present. An existing backup stops the command.
+In a folder that already holds records, the command writes only the missing records. The record of a kind exists when the folder holds a file named after the kind under either suffix of the [files of records](#^record-files), such as `question.yaml`. With the force option `--force`, the command copies each existing target under `.gnomon-backup` before replacing it, and the replaced file keeps its name. When a folder holds both `question.yml` and `question.yaml`, only `question.yml` is replaced, and the other file is counted among the files kept. The command asks before replacing files unless the yes option `--yes` is present. An existing backup stops the command.
 
 **Output:** the command reports each file written or backed up. The output also states the number of existing files kept and the next step. A dry run reports the complete write set without writing. The command exits with code 1 when a kind has no template or the command cannot create a safe backup.
 
@@ -69,6 +81,8 @@ gnomon validate <paths...>
 | Argument   | Description                                  |
 | ---------- | -------------------------------------------- |
 | `<paths>`  | One or more record files or directories.     |
+
+A directory is searched with its subfolders, as the rule on the [files of records](#^record-files) states. A file named on the command line is read whatever its name.
 
 ## `check`
 
@@ -164,7 +178,7 @@ contracts:
   - {from: 'gnomon:problem@1', to: 'gnomon:problem@3'}
 ```
 
-Next, `anagraphe records migrate --plan PATH` rewrites the field `_schema` of each record naming a `from`, as the [guide to the targets of Anagraphe](https://github.com/esther-poniatowski/anagraphe/blob/main/docs/guide/targets.md#migrate-the-contracts-of-the-records) states. Each record keeps every other byte. Anagraphe writes no file when one record cannot be rewritten. Anagraphe also rejects a plan whose `to` is absent from the schema registry of the records. In a vault, the registry written by Kleisis can serve as that registry, when the configuration of Kleisis selects the current contracts, as the [installation guide](installation.md#^vault-contracts) states. The command ignores hidden directories, foreign YAML files and generated views. Each view command regenerates its own views.
+Next, `anagraphe records migrate --plan PATH` rewrites the field `_schema` of each record naming a `from`, as the [guide to the targets of Anagraphe](https://github.com/esther-poniatowski/anagraphe/blob/main/docs/guide/targets.md#migrate-the-contracts-of-the-records) states. Each record keeps every other byte. Anagraphe writes no file when one record cannot be rewritten. Anagraphe also rejects a plan whose `to` is absent from the schema registry of the records. In a vault, the registry written by Kleisis can serve as that registry, when the configuration of Kleisis selects the current contracts, as the [installation guide](installation.md#^vault-contracts) states. Among the [files of records](#^record-files), the command ignores foreign YAML files and generated views. Each view command regenerates its own views.
 
 **Output:** one line per record to migrate, of the form `<record>: would update <former> -> <current>`. A final line counts the contracts, the records, the blocked records and the unreadable files, and states whether the plan was written. Standard error names each blocked record with its failing fields, and each unreadable file. When the plan takes standard output, the other lines also go to standard error. The command exits with code 0 when it writes the plan, or when no record needs a migration. It exits with code 1 when the directory does not exist, or when a record is blocked or cannot be read. It exits with code 2 when the plan cannot be written.
 

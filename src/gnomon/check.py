@@ -82,6 +82,7 @@ from .itineraries import (
     type_holders,
 )
 from .leftovers import strip_leftovers
+from .record_files import record_files
 from .relations import relation_findings, workspace_relation_findings
 from .sarif import Located
 from .schemas import contract_violations, identifier_prefixes
@@ -196,20 +197,19 @@ def parse_file(path: Path) -> tuple[Any, str | None]:
 def load_workspace(root: Path) -> Workspace:
     """Read the records of a directory tree, folder by folder.
 
-    A file that does not parse is reported and skipped, so the other records are still checked. A
-    file that holds no mapping with an identifier and a type is not a record, and a generated
-    record is left out. A started record is read without the values that it still holds from its
-    template, which the workspace keeps as findings. A later file carrying an identifier already
-    read in its folder replaces the earlier record, which the workspace keeps apart.
+    The files are those of :func:`gnomon.record_files.record_files`. A file that does not parse is
+    reported and skipped, so the other records are still checked. A file that holds no mapping
+    with an identifier and a type is not a record, and a generated record is left out. A started
+    record is read without the values that it still holds from its template, which the workspace
+    keeps as findings. A later file carrying an identifier already read in its folder replaces the
+    earlier record, which the workspace keeps apart.
     """
     folders: dict[Path, Problem] = {}
     replaced: list[tuple[Path, Mapping[str, Any]]] = []
     failures: list[str] = []
     unfilled: list[Path] = []
     leftovers: dict[str, tuple[Finding, ...]] = {}
-    for path in sorted(root.rglob("*.yml")):
-        if any(part.startswith(".") for part in path.relative_to(root).parts):
-            continue
+    for path in record_files(root):
         record, failure = parse_file(path)
         if failure is not None:
             failures.append(failure)

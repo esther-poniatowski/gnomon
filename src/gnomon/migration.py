@@ -35,6 +35,7 @@ from typing import Any
 
 import yaml
 
+from .record_files import record_files
 from .schemas import (
     identifier,
     load_base,
@@ -132,16 +133,6 @@ class MigrationOutput:
 
     output: tuple[str, ...]
     errors: tuple[str, ...]
-
-
-def _yaml_paths(root: Path) -> list[Path]:
-    """Return visible YAML files of ``root`` in stable relative-path order."""
-    paths = {*root.rglob("*.yml"), *root.rglob("*.yaml")}
-    return sorted(
-        path
-        for path in paths
-        if not any(part.startswith(".") for part in path.relative_to(root).parts)
-    )
 
 
 def _load(path: Path) -> tuple[Mapping[str, Any] | None, str | None]:
@@ -269,7 +260,7 @@ def plan_migration(root: Path) -> MigrationPlan:
     blocked: list[MigrationBlock] = []
     failures: list[str] = []
 
-    for path in _yaml_paths(root):
+    for path in record_files(root):
         record, failure = _load(path)
         if failure is not None:
             failures.append(failure)

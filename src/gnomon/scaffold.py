@@ -7,8 +7,9 @@ first operational stage, while optional branches remain absent. The complete gen
 remains available for source-based authoring. The scaffold writes no index.
 
 A scaffold never overwrites a filled record by default. In a folder that already holds records, it
-writes only the missing templates. A forced scaffold first preserves every replaced file under
-``.gnomon-backup``.
+writes only the missing templates. The record of a kind exists when a file named after the kind
+ends in ``.yml`` or ``.yaml``; a missing record is written under ``.yml``. A forced scaffold first
+preserves every replaced file under ``.gnomon-backup``.
 
 Constants
 ---------
@@ -46,6 +47,7 @@ from .completeness.requirements import (
     requirements_by_commitment,
     requirements_by_scope,
 )
+from .record_files import kind_file, kind_files
 from .schemas import TEMPLATES
 
 #: The starting record is the only difference between the two initialization routes.
@@ -216,7 +218,10 @@ def plan_scaffold(
     """Return the write set for a scaffold without changing the filesystem.
 
     A forced plan assigns every existing target a deterministic backup. An existing backup makes
-    the plan invalid, because replacing it would destroy the recoverable prior state.
+    the plan invalid, because replacing it would destroy the recoverable prior state. When two
+    files of one kind differ by their suffix alone, a forced plan replaces the first in the order
+    of :data:`gnomon.record_files.RECORD_SUFFIXES` and keeps the other, since two new records of
+    one kind would carry the same identifier.
 
     Raises
     ------
@@ -247,10 +252,12 @@ def plan_scaffold(
             backups.append((path, _backup_path(folder, path)))
 
     for kind in chosen:
-        path = folder / f"{kind}.yml"
-        if path.exists() and not force:
-            kept.append(path)
+        existing = kind_files(folder, kind)
+        if existing and not force:
+            kept += existing
             continue
+        path = kind_file(folder, kind)
+        kept += [other for other in existing if other != path]
         schedule(path, scaffold_text(kind, full_template))
         written.append(path)
 

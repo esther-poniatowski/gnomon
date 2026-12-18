@@ -40,6 +40,7 @@ from . import info as pkg_info
 from .findings import RULES, Finding, Rule, close_match_hint
 from .history import git_states
 from .itineraries import itinerary_problems
+from .record_files import kind_file, kind_files, record_files
 from .sarif import Located, sarif_log
 from .views import question_tree, render_tree
 from .vocabulary import load_problem, render_yaml
@@ -69,7 +70,7 @@ def _starting_kind(folder: Path, requested: StartKind | None) -> StartKind:
     """Return an explicit starting kind or preserve an existing question-only route."""
     if requested is not None:
         return requested
-    if (folder / "question.yml").exists() and not (folder / "problem.yml").exists():
+    if kind_files(folder, "question") and not kind_files(folder, "problem"):
         return StartKind.QUESTION
     return StartKind.PROBLEM
 
@@ -127,11 +128,12 @@ def cli_init(
     that ``--with`` names. The command writes no index. A new folder defaults to a problem. An
     existing folder that holds a question but no problem retains that starting kind when
     ``--start-with`` is omitted. In a folder that already holds records, only the missing records
-    are written. The default record omits optional branches; ``--full-template`` writes the
-    complete commented template for source-based authoring. With ``--force``, every existing target
-    is preserved under ``.gnomon-backup`` before its replacement; an existing backup stops the
-    command. ``--dry-run`` lists the complete write set without changing the folder. The command
-    exits with status 1 when a kind has no template or a safe backup cannot be made.
+    are written; a record exists under the suffix ``.yml`` or ``.yaml``. The default record omits
+    optional branches; ``--full-template`` writes the complete commented template for source-based
+    authoring. With ``--force``, every existing target is preserved under ``.gnomon-backup`` before
+    its replacement; an existing backup stops the command. ``--dry-run`` lists the complete write
+    set without changing the folder. The command exits with status 1 when a kind has no template or
+    a safe backup cannot be made.
     """
     from .scaffold import STARTING_KINDS, apply_scaffold, plan_scaffold
 
@@ -170,23 +172,25 @@ def cli_init(
     if outcome.kept:
         typer.echo(f"{len(outcome.kept)} existing files kept")
     written_kinds = {path.stem for path in outcome.written}
+    question = kind_file(folder, "question")
+    itinerary = kind_file(folder, "itinerary")
     if effective_start is StartKind.QUESTION and written_kinds & {
         "target-system",
         "phenomenon",
     }:
         typer.echo(
-            f"Fill the new subject records, then update {folder / 'question.yml'} to name "
-            f"them. Run: gnomon check {directory}"
+            f"Fill the new subject records, then update {question} to name them. "
+            f"Run: gnomon check {directory}"
         )
     elif effective_start is StartKind.QUESTION and "question" in written_kinds:
         typer.echo(
-            f"Fill {folder / 'question.yml'} first, then record subsequent acts in "
-            f"{folder / 'itinerary.yml'}. Run: gnomon check {directory}"
+            f"Fill {question} first, then record subsequent acts in {itinerary}. "
+            f"Run: gnomon check {directory}"
         )
     elif effective_start is StartKind.QUESTION and outcome.written:
         typer.echo(
             f"Fill the new records in the order of specification, then record subsequent acts "
-            f"in {folder / 'itinerary.yml'}. Run: gnomon check {directory}"
+            f"in {itinerary}. Run: gnomon check {directory}"
         )
     else:
         typer.echo(
@@ -200,6 +204,9 @@ def cli_validate(
 ) -> None:
     """Validate each record against the contract that it names, skipping the kinds that have no
     schema and the templates not yet started, whose identifier still holds a placeholder.
+
+    A directory is searched recursively for the files ending in ``.yml`` or ``.yaml``, without the
+    hidden files and folders. A file named on the command line is read whatever its name.
     """
     from .identifiers import PLACEHOLDER_SEGMENT
     from .schemas import record_errors, record_kinds
@@ -209,7 +216,7 @@ def cli_validate(
         if not given.exists():
             typer.echo(f"no such file or directory: {given}", err=True)
             raise typer.Exit(code=1)
-        files += sorted(given.rglob("*.yml")) if given.is_dir() else [given]
+        files += record_files(given) if given.is_dir() else [given]
     known, failed, checked, unfilled = record_kinds(), 0, 0, 0
     for path in files:
         record = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -596,22 +603,23 @@ class OutputFormat(str, Enum):
 
 
 def _read_records(
-    source: Path, tolerant: bool, pattern: str = "*.yml"
+    source: Path, tolerant: bool, recursive: bool = False
 ) -> tuple[dict[str, Mapping[str, Any]], dict[str, Path], list[str]]:
     """Return the records of ``source`` keyed by identifier, the file of each, and the read
     failures.
 
-    The files are those that ``pattern`` matches, such as ``**/*.yml`` for a whole tree. A later
-    file carrying an identifier already read replaces the earlier one. When ``tolerant`` is
-    false, a file that cannot be read or parsed raises its error; otherwise the failure is returned
-    as a line naming the file, and the remaining files are read.
+    The files are those of :func:`gnomon.record_files.record_files`, searched in the subfolders
+    as well when ``recursive`` is true. A later file carrying an identifier already read replaces
+    the earlier one. When ``tolerant`` is false, a file that cannot be read or parsed raises its
+    error; otherwise the failure is returned as a line naming the file, and the remaining files
+    are read.
     """
     from .check import parse_file
 
     records: dict[str, Mapping[str, Any]] = {}
     files: dict[str, Path] = {}
     failures: list[str] = []
-    for path in sorted(source.glob(pattern)):
+    for path in record_files(source, recursive):
         if tolerant:
             record, failure = parse_file(path)
             if failure is not None:
@@ -952,7 +960,7 @@ def cli_tree(
 ) -> None:
     """Print the question tree of a project, from its problems to the assessments of its answers."""
     source = _directory(directory)
-    records, _, failures = _read_records(source, tolerant=True, pattern="**/*.yml")
+    records, _, failures = _read_records(source, tolerant=True, recursive=True)
     for failure in failures:
         typer.echo(failure, err=True)
     typer.echo(render_tree(question_tree(records)), nl=False)
