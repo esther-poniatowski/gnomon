@@ -10,11 +10,11 @@ dependencies:
   - jsonschema             # validation of records against their contracts
   - types-jsonschema       # type stubs for jsonschema
   # Development tools
-  - black                  # code formatting
-  - mypy                   # static type checking
+  - black==26.10.1         # code formatting
+  - mypy==2.4.1            # static type checking
   - mypy_extensions
-  - pylint                 # code linting
-  - ruff                   # code linting
+  - pylint==4.1.3          # code linting
+  - ruff==0.17.6           # code linting
   - pyright                # static type analysis
   # Testing
   - pytest

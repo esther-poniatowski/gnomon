@@ -25,7 +25,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install $(grep -oE 'git\+https://[^ ]+' environment.yml)
           pip install -e .
-          pip install black pylint ruff mypy pytest pytest-cov types-PyYAML types-jsonschema
+          # environment.yml pins the checkers; pip and conda both read the form `name==version`.
+          pip install $(grep -oE '(black|pylint|ruff|mypy)==[0-9.]+' environment.yml)
+          pip install pytest pytest-cov types-PyYAML types-jsonschema
       - name: Materialize the schema dependencies (kleisis)
         run: |
           python -m kleisis materialize --root .
