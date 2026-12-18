@@ -502,10 +502,10 @@ def contract(
         or {}
     )
     if "properties" in added:
-        for name, annotations in added["properties"].items():
+        for name, documentation in added["properties"].items():
             schema["properties"][name] = {
                 **schema["properties"].get(name, {}),
-                **annotations,
+                **documentation,
             }
     if prefix in RECORD_SEGMENTS:
         schema["properties"]["id"]["examples"] = [identifier_example(str(prefix))]
