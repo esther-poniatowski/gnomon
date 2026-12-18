@@ -98,6 +98,72 @@ def test_each_command_leaves_out_hidden_files_and_folders(tmp_path: Path, comman
     assert _outcome(command, folder) == expected
 
 
+#: Files of other tools that hold the fields ``id`` and ``type``, the second one with a type that
+#: Gnomon also uses, and a file that declares a contract of another tool.
+FOREIGN = {
+    "reference.yaml": "id: smith2020\ntype: article-journal\n",
+    "network.yml": "id: resnet-50\ntype: model\nlayers: 50\n",
+    "plan.yml": "_schema: anagraphe:migration-plan@1\nid: plan\ntype: problem\n",
+    "gnomon.yml": "_schema: gnomon:configuration@1\n",
+    "type-only.yaml": "type: question\n",
+}
+
+
+@pytest.mark.parametrize("command", SEARCHING)
+def test_each_command_leaves_out_the_files_of_other_tools(tmp_path: Path, command: str) -> None:
+    """The fields ``id`` and ``type`` make no record: the contract under ``_schema`` does."""
+    expected = _outcome(command, _inquiry(tmp_path / "plain", (".yml",)))
+    folder = _inquiry(tmp_path / "foreign", (".yml",))
+    for name, text in FOREIGN.items():
+        (folder / name).write_text(text, encoding="utf-8")
+
+    assert _outcome(command, folder) == expected
+
+
+#: A defect of one file, with the words that every command writes about it.
+UNREADABLE = {
+    "unbound": (
+        "type: question\nid: quest.grokking.unbound\n",
+        "the record quest.grokking.unbound has no _schema; write _schema: gnomon:question@3",
+    ),
+    "misnamed": (
+        "_schema: gnomn:question@3\ntype: question\nid: quest.grokking.misnamed\n",
+        "_schema names gnomn:question@3, no contract of gnomon; write _schema: gnomon:question@3",
+    ),
+    "anonymous": (
+        "_schema: gnomon:question@3\ntype: question\n",
+        "the record declares no identifier; write it in the field id",
+    ),
+    "unparsed": ("type: [\n", "while parsing a flow"),
+}
+
+
+@pytest.mark.parametrize("command", SEARCHING)
+@pytest.mark.parametrize("defect", UNREADABLE)
+def test_each_command_names_a_record_that_it_cannot_read(
+    tmp_path: Path, command: str, defect: str
+) -> None:
+    """The command names the file and stops on no traceback; ``tree`` alone keeps its status 0."""
+    text, words = UNREADABLE[defect]
+    folder = _inquiry(tmp_path, (".yml",))
+    (folder / f"{defect}.yaml").write_text(text, encoding="utf-8")
+
+    status, output, _ = _outcome(command, folder)
+
+    assert f"FOLDER/{defect}.yml: " in output and words in output
+    assert status == (0 if command == "tree" else 1)
+
+
+def test_the_vocabulary_is_written_from_the_records_that_can_be_read(tmp_path: Path) -> None:
+    _, _, complete = _outcome("vocabulary", _inquiry(tmp_path / "plain", (".yml",)))
+    folder = _inquiry(tmp_path / "broken", (".yml",))
+    (folder / "broken.yml").write_text("type: [\n", encoding="utf-8")
+
+    status, _, written = _outcome("vocabulary", folder)
+
+    assert (status, written) == (1, complete)
+
+
 def test_a_mixed_folder_keeps_one_order(tmp_path: Path) -> None:
     """The order follows the paths, whatever the order in which the files were created."""
     names = ["b.yml", "sub/a.yml", "a.yml", "c.yaml", "a.yaml", "sub/a.yaml"]
@@ -124,6 +190,29 @@ def test_one_stem_under_both_suffixes_is_read_twice(tmp_path: Path) -> None:
     }
 
     assert reported == {"target-system.yaml", "target-system.yml"}
+
+
+@pytest.mark.parametrize("second", ["problem.yaml", "other/problem.yml"])
+def test_two_records_under_one_identifier_are_both_reported(tmp_path: Path, second: str) -> None:
+    """A problem declares no unit, so the check of repeated targets reports neither file."""
+    for name in ("problem.yml", second):
+        (tmp_path / name).parent.mkdir(exist_ok=True)
+        shutil.copy(CASE / "problem.yml", tmp_path / name)
+
+    reported = {
+        str(located.file): located.finding.text
+        for located in check_workspace(load_workspace(tmp_path))
+        if located.finding.rule.id == "vocabulary/repeated-record"
+    }
+
+    assert set(reported) == {"problem.yml", second}
+    assert all(text.endswith(": carried by 2 records") for text in reported.values())
+
+
+def test_the_worked_inquiries_repeat_no_identifier() -> None:
+    rules = {x.finding.rule.id for x in check_workspace(load_workspace(EXAMPLES))}
+
+    assert "vocabulary/repeated-record" not in rules
 
 
 def test_a_validated_file_is_read_whatever_its_name(tmp_path: Path) -> None:

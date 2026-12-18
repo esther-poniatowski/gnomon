@@ -515,6 +515,9 @@ rules:
   vocabulary/repeated-symbol:
     repair_condition: Each symbol is declared at most once within a record.
     documentation_target: docs/specification/expressions.md
+  vocabulary/repeated-record:
+    repair_condition: Each record identifier is carried by one record of the workspace.
+    documentation_target: docs/adr/one-source-per-unit.md#^non-redundancy-scope
   vocabulary/repeated-target:
     repair_condition: Each unit target, a record identifier with a symbol, is declared by one record of the workspace.
     documentation_target: docs/adr/one-source-per-unit.md#^non-redundancy-scope

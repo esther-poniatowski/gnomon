@@ -229,8 +229,8 @@ def test_a_path_outside_the_repository_is_refused(path: str) -> None:
 # --- The command ----------------------------------------------------------------------------------
 
 RECORDS: dict[str, dict[str, Any]] = {
-    "problem.yml": {"id": "prob.demo", "type": "problem"},
-    "model.yml": {"id": "mod.demo", "type": "model"},
+    "problem.yml": {"_schema": "gnomon:problem@3", "id": "prob.demo", "type": "problem"},
+    "model.yml": {"_schema": "gnomon:model@3", "id": "mod.demo", "type": "model"},
     "itinerary.yml": {
         "_schema": "gnomon:itinerary@3",
         "id": "itin.demo",

@@ -33,9 +33,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import yaml
-
-from .record_files import record_files
+from .record_files import read_records
 from .schemas import (
     identifier,
     load_base,
@@ -43,7 +41,6 @@ from .schemas import (
     record_errors,
     record_kinds,
 )
-from .vocabulary.layout import GENERATED_KINDS
 
 #: The contract of the migration plan, published by Anagraphe.
 PLAN_CONTRACT = "anagraphe:migration-plan@1"
@@ -135,15 +132,6 @@ class MigrationOutput:
     errors: tuple[str, ...]
 
 
-def _load(path: Path) -> tuple[Mapping[str, Any] | None, str | None]:
-    """Return a parsed mapping, or an actionable read failure."""
-    try:
-        value = yaml.safe_load(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, yaml.YAMLError) as error:
-        return None, f"{path}: {error}"
-    return value if isinstance(value, Mapping) else None, None
-
-
 def _contract_type(contract: Mapping[str, Any]) -> str | None:
     """Return the record type fixed by a published contract."""
     properties = contract.get("properties")
@@ -158,51 +146,25 @@ def _migration_target(
     contracts: Mapping[str, Mapping[str, Any]],
     kinds_by_type: Mapping[str, str],
 ) -> tuple[str, str] | MigrationBlock | None:
-    """Return the binding transition, a binding defect, or None for an irrelevant record."""
-    record_type = str(record["type"])
-    result: tuple[str, str] | MigrationBlock | None = None
-    if record_type not in GENERATED_KINDS:
-        previous_value = record.get("_schema")
-        previous = str(previous_value) if previous_value is not None else None
-        kind = kinds_by_type.get(record_type)
-        if kind is None:
-            if previous and previous.startswith("gnomon:"):
-                result = MigrationBlock(
-                    path,
-                    previous,
-                    None,
-                    (f"record type {record_type!r} has no current Gnomon contract",),
-                )
-        else:
-            current = identifier(kind, int(load_base(kind).get("x-version", 1)))
-            published = contracts.get(previous or "")
-            if previous == current:
-                result = None
-            elif previous is None:
-                result = MigrationBlock(path, None, current, ("record names no _schema contract",))
-            elif published is None:
-                result = MigrationBlock(
-                    path,
-                    previous,
-                    current,
-                    (f"{previous} is not a published Gnomon contract",),
-                )
-            else:
-                published_type = _contract_type(published)
-                result = (
-                    (previous, current)
-                    if published_type == record_type
-                    else MigrationBlock(
-                        path,
-                        previous,
-                        current,
-                        (
-                            f"{previous} is a contract for {published_type!r}, "
-                            f"not {record_type!r}",
-                        ),
-                    )
-                )
-    return result
+    """Return the binding transition, a binding defect, or None for a record already current."""
+    previous = str(record["_schema"])
+    record_type = str(record.get("type", ""))
+    kind = kinds_by_type.get(record_type)
+    if kind is None:
+        reason = f"record type {record_type!r} has no current Gnomon contract"
+        return MigrationBlock(path, previous, None, (reason,))
+    current = identifier(kind, int(load_base(kind).get("x-version", 1)))
+    if previous == current:
+        return None
+    published = contracts.get(previous)
+    if published is None:
+        reason = f"{previous} is not a published Gnomon contract"
+        return MigrationBlock(path, previous, current, (reason,))
+    published_type = _contract_type(published)
+    if published_type != record_type:
+        reason = f"{previous} is a contract for {published_type!r}, not {record_type!r}"
+        return MigrationBlock(path, previous, current, (reason,))
+    return previous, current
 
 
 def render_migration_plan(plan: MigrationPlan) -> MigrationOutput:
@@ -258,15 +220,9 @@ def plan_migration(root: Path) -> MigrationPlan:
     kinds_by_type = record_kinds()
     mappings: dict[tuple[str, str], list[Path]] = {}
     blocked: list[MigrationBlock] = []
-    failures: list[str] = []
+    records, failures = read_records(root)
 
-    for path in record_files(root):
-        record, failure = _load(path)
-        if failure is not None:
-            failures.append(failure)
-            continue
-        if record is None or "type" not in record:
-            continue
+    for path, record in records:
         target = _migration_target(path, record, contracts, kinds_by_type)
         if isinstance(target, MigrationBlock):
             blocked.append(target)

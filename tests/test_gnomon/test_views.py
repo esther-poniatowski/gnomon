@@ -124,7 +124,8 @@ def test_the_command_prints_the_tree_of_a_directory_read_recursively(
     (tmp_path / "sub").mkdir()
     for key, record in RECORDS.items():
         (tmp_path / "sub" / f"{key}.yml").write_text(
-            yaml.safe_dump({"id": key, **record}), encoding="utf-8"
+            yaml.safe_dump({"_schema": f"gnomon:{record['type']}@1", "id": key, **record}),
+            encoding="utf-8",
         )
     result = CliRunner().invoke(app, ["tree", str(tmp_path)])
     assert result.exit_code == 0
@@ -634,7 +635,7 @@ def test_a_selected_view_names_its_authored_records_and_absent_later_kinds(
     inquiry = tmp_path / "inquiry"
     inquiry.mkdir()
     (inquiry / "problem.yml").write_text(
-        yaml.safe_dump({"id": "prob.a", "type": "problem"}), encoding="utf-8"
+        "_schema: gnomon:problem@3\nid: prob.a\ntype: problem\n", encoding="utf-8"
     )
     target = tmp_path / "views"
 

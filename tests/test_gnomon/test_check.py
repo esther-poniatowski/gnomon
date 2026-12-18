@@ -406,7 +406,7 @@ def test_narrow_future_record_requirements_match_the_full_scoped_check(
 ) -> None:
     """A view obtains missing record kinds without changing their scoped classification."""
     (tmp_path / "problem.yml").write_text(
-        yaml.safe_dump({"id": "prob.a", "type": "problem"}), encoding="utf-8"
+        "_schema: gnomon:problem@3\nid: prob.a\ntype: problem\n", encoding="utf-8"
     )
     workspace = load_workspace(tmp_path)
 

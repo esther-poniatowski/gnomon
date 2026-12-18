@@ -32,11 +32,6 @@ DECLARING: Mapping[str, tuple[str, ...]] = {
 }
 
 
-#: The record kinds that a tool generates from the others: a check reads none of them, as the
-#: decision on the inputs of checks states.
-GENERATED_KINDS: frozenset[str] = frozenset({"vocabulary", "view"})
-
-
 #: The record kinds the checkers read. A kind declaring no symbol still carries expressions, so
 #: this set is wider than the keys of :data:`DECLARING`.
 RECORD_KINDS: frozenset[str] = frozenset(

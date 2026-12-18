@@ -123,10 +123,11 @@ def test_unknown_contract_missing_binding_and_malformed_yaml_are_reported(
 
     plan = plan_migration(tmp_path)
 
-    assert len(plan.blocked) == 2
-    assert any("not a published" in reason for block in plan.blocked for reason in block.reasons)
-    assert any("no _schema" in reason for block in plan.blocked for reason in block.reasons)
-    assert len(plan.failures) == 1
+    assert len(plan.blocked) == 1
+    assert "not a published" in plan.blocked[0].reasons[0]
+    broken, missing = plan.failures
+    assert "broken.yml" in broken
+    assert missing.endswith("quest.topic.missing has no _schema; write _schema: gnomon:question@3")
     assert not plan.writable
 
 

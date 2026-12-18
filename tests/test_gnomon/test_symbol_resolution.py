@@ -403,6 +403,7 @@ def test_a_quantity_that_no_other_field_mentions_is_reported(tmp_path: Path) -> 
     (tmp_path / "target-system.yml").write_text(
         yaml.safe_dump(
             {
+                "_schema": "gnomon:target-system@2",
                 "id": "system.demo",
                 "type": "target-system",
                 "variables": [
@@ -417,6 +418,7 @@ def test_a_quantity_that_no_other_field_mentions_is_reported(tmp_path: Path) -> 
     (tmp_path / "phenomenon.yml").write_text(
         yaml.safe_dump(
             {
+                "_schema": "gnomon:phenomenon@2",
                 "id": "phen.demo.decay",
                 "type": "phenomenon",
                 "observables": [{"name": "terminal", "symbol": "obs"}],
@@ -427,6 +429,7 @@ def test_a_quantity_that_no_other_field_mentions_is_reported(tmp_path: Path) -> 
     (tmp_path / "vocabulary.yml").write_text(
         yaml.safe_dump(
             {
+                "_schema": "gnomon:view.vocabulary@3",
                 "id": "vocab.demo",
                 "type": "vocabulary",
                 "symbols": [{"symbol": "w", "expression": "w"}],
@@ -447,6 +450,7 @@ def test_a_quantity_named_only_in_prose_is_reported(tmp_path: Path) -> None:
     (tmp_path / "target-system.yml").write_text(
         yaml.safe_dump(
             {
+                "_schema": "gnomon:target-system@2",
                 "id": "system.demo",
                 "type": "target-system",
                 "variables": [
@@ -460,6 +464,7 @@ def test_a_quantity_named_only_in_prose_is_reported(tmp_path: Path) -> None:
     (tmp_path / "phenomenon.yml").write_text(
         yaml.safe_dump(
             {
+                "_schema": "gnomon:phenomenon@2",
                 "id": "phen.demo.decay",
                 "type": "phenomenon",
                 "target_system": "system.demo",

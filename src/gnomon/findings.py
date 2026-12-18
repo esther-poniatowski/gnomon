@@ -833,6 +833,10 @@ VOCABULARY_UNKNOWN_RECORD = _rule(
 VOCABULARY_REPEATED_SYMBOL = _rule(
     "vocabulary/repeated-symbol", "A record declares one symbol more than once."
 )
+VOCABULARY_REPEATED_RECORD = _rule(
+    "vocabulary/repeated-record",
+    "Two records of the workspace carry one identifier, so every other command keeps one of them.",
+)
 VOCABULARY_REPEATED_TARGET = _rule(
     "vocabulary/repeated-target",
     "Two records declare a unit under one target: the same record identifier and the same symbol.",

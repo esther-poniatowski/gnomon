@@ -17,12 +17,11 @@ from .. import findings as rules
 from ..findings import Finding, Segment, finding
 from ..identifiers import PLACEHOLDER_SEGMENT, unit_of
 from ..leftovers import strip_leftovers
-from ..record_files import record_files
+from ..record_files import read_records
 from ..schemas import without_open_blocks
 from ..source_state import source_state as records_source_state
 from .declarations import Declaration, declarations
 from .layout import (
-    GENERATED_KINDS,
     PATH_REFERENCE,
     TYPE_PATH_REFERENCE,
     cited,
@@ -55,6 +54,8 @@ class Problem:
         The directed relation graph its target system states, one entry per edge.
     source_state : str
         Identifier of the authored records from which the vocabulary was generated.
+    failures : tuple of str
+        One line per file whose record could not be read, and is absent from the vocabulary.
     """
 
     name: str
@@ -63,6 +64,7 @@ class Problem:
     local: dict[str, str] = field(default_factory=dict)
     relations: list[dict[str, Any]] = field(default_factory=list)
     source_state: str = ""
+    failures: tuple[str, ...] = ()
 
     @property
     def operators(self) -> frozenset[str]:
@@ -87,22 +89,20 @@ class Problem:
 REACHED: frozenset[str] = frozenset({"constituents", "index_sets", "variables", "parameters"})
 
 
-def problem_records(directory: Path) -> list[Mapping[str, Any]]:
-    """Return the records that fill the problem of ``directory``, as the checks read them: the
-    records of a generated kind, such as its table ``vocabulary.yml``, and the templates not yet
+def problem_records(directory: Path) -> tuple[list[Mapping[str, Any]], tuple[str, ...]]:
+    """Return the records that fill the problem of ``directory``, as the checks read them, and one
+    line per file whose record cannot be read.
+
+    A generated view, such as the table ``vocabulary.yml``, is no record. The templates not yet
     started are left out, and a started record is read without its leftovers of the template.
     """
-    loaded = [
-        yaml.safe_load(path.read_text(encoding="utf-8"))
-        for path in record_files(directory, recursive=False)
-    ]
-    return [
+    records, failures = read_records(directory, recursive=False)
+    started: list[Mapping[str, Any]] = [
         strip_leftovers(record)[0]
-        for record in loaded
-        if isinstance(record, Mapping)
-        and record.get("type") not in GENERATED_KINDS
-        and not PLACEHOLDER_SEGMENT.search(str(record.get("id", "")))
+        for _, record in records
+        if not PLACEHOLDER_SEGMENT.search(str(record["id"]))
     ]
+    return started, tuple(failures)
 
 
 def _named_units(node: Any) -> Iterator[tuple[str, str]]:
@@ -164,8 +164,8 @@ def unused_declarations(directory: Path, registry: Path | None = None) -> list[t
     Only the blocks of :data:`REACHED` are reported. A manifestation or an observable is terminal
     by design, since a question reaches it from outside the problem or nothing reaches it at all.
     """
-    records = problem_records(directory)
-    by_id = {str(record.get("id", "")): record for record in records}
+    records, _ = problem_records(directory)
+    by_id = {str(record["id"]): record for record in records}
     bare, targets = symbol_uses(records)
     return [
         (
@@ -199,12 +199,13 @@ def _declared_at(record: Mapping[str, Any], declaration: Declaration) -> tuple[S
 
 def load_problem(directory: Path, registry: Path | None = None) -> Problem:
     """Collect the vocabulary of the problem whose records fill ``directory``."""
-    records = problem_records(directory)
-    by_id = {str(record["id"]): record for record in records if "id" in record}
+    records, failures = problem_records(directory)
+    by_id = {str(record["id"]): record for record in records}
     problem = Problem(
         name=directory.resolve().name,
         canonical=canonical_operators(registry),
         source_state=records_source_state(by_id),
+        failures=failures,
     )
     for record in records:
         problem.declarations.extend(declarations(record))

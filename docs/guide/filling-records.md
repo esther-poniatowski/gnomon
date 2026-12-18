@@ -57,7 +57,7 @@ A field of another record names a unit of this record by a logical target of Ana
 
 ## Keep the field `_schema`
 
-The field `_schema`, at the top of each template, names the contract followed by the record, such as `gnomon:question@3`: the type of the record and the version of its contract. The template writes it, and the researcher leaves it as written. The command `gnomon validate` checks each record against that contract, and Ekphrasis opens the record as a form through it, as the [decision on record schemas](../adr/record-schemas.md) states.
+The field `_schema`, at the top of each template, names the contract followed by the record, such as `gnomon:question@3`: the type of the record and the version of its contract. The template writes it, and the researcher leaves it as written. Every command recognizes a record by this field, as the rule on the [files of records](cli-reference.md#^record-files) states. The command `gnomon validate` checks each record against that contract, and Ekphrasis opens the record as a form through it, as the [decision on record schemas](../adr/record-schemas.md) states.
 
 ## Mark the maturity of a field
 

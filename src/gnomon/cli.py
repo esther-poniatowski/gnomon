@@ -40,7 +40,7 @@ from . import info as pkg_info
 from .findings import RULES, Finding, Rule, close_match_hint
 from .history import git_states
 from .itineraries import itinerary_problems
-from .record_files import kind_file, kind_files, record_files
+from .record_files import kind_file, kind_files, read_record, read_records, record_files
 from .sarif import Located, sarif_log
 from .views import question_tree, render_tree
 from .vocabulary import load_problem, render_yaml
@@ -202,14 +202,15 @@ def cli_init(
 def cli_validate(
     paths: list[str] = typer.Argument(..., help="Record files or directories to validate."),
 ) -> None:
-    """Validate each record against the contract that it names, skipping the kinds that have no
-    schema and the templates not yet started, whose identifier still holds a placeholder.
+    """Validate each record against the contract that it names, skipping the files that hold no
+    record and the templates not yet started, whose identifier still holds a placeholder.
 
     A directory is searched recursively for the files ending in ``.yml`` or ``.yaml``, without the
-    hidden files and folders. A file named on the command line is read whatever its name.
+    hidden files and folders. A file named on the command line is read whatever its name. A record
+    that cannot be read is named on standard error and counts as an error.
     """
     from .identifiers import PLACEHOLDER_SEGMENT
-    from .schemas import record_errors, record_kinds
+    from .schemas import record_errors
 
     files: list[Path] = []
     for given in map(Path, paths):
@@ -217,12 +218,15 @@ def cli_validate(
             typer.echo(f"no such file or directory: {given}", err=True)
             raise typer.Exit(code=1)
         files += record_files(given) if given.is_dir() else [given]
-    known, failed, checked, unfilled = record_kinds(), 0, 0, 0
+    failed, checked, unfilled = 0, 0, 0
     for path in files:
-        record = yaml.safe_load(path.read_text(encoding="utf-8"))
-        if not isinstance(record, dict) or record.get("type") not in known:
+        record, failure = read_record(path)
+        if failure is not None:
+            failed += 1
+            typer.echo(failure, err=True)
+        if record is None:
             continue
-        if PLACEHOLDER_SEGMENT.search(str(record.get("id", ""))):
+        if PLACEHOLDER_SEGMENT.search(str(record["id"])):
             unfilled += 1
             continue
         checked += 1
@@ -516,9 +520,15 @@ def cli_vocabulary(
     ),
 ) -> None:
     """Collect the symbols and operators of one problem into its vocabulary record, a YAML view
-    that a renderer displays through the schema ``gnomon:view.vocabulary@3``."""
+    that a renderer displays through the schema ``gnomon:view.vocabulary@3``.
+
+    The table is written from the records that can be read. The command names each other record on
+    standard error, and then exits with status 1.
+    """
     source = _directory(directory)
     problem = load_problem(source)
+    for line in problem.failures:
+        typer.echo(line, err=True)
     target = source / output
     target.write_text(render_yaml(problem), encoding="utf-8")
     repeated = problem.collisions()
@@ -527,6 +537,8 @@ def cli_vocabulary(
         f"{len(problem.local)} operators of the problem, "
         f"{len(repeated)} symbols reused across records"
     )
+    if problem.failures:
+        raise typer.Exit(code=1)
 
 
 @app.command("denotes-targets")
@@ -603,33 +615,17 @@ class OutputFormat(str, Enum):
 
 
 def _read_records(
-    source: Path, tolerant: bool, recursive: bool = False
+    source: Path, recursive: bool = False
 ) -> tuple[dict[str, Mapping[str, Any]], dict[str, Path], list[str]]:
-    """Return the records of ``source`` keyed by identifier, the file of each, and the read
-    failures.
+    """Return the records of ``source`` keyed by identifier, the file of each, and one line per
+    file whose record cannot be read.
 
-    The files are those of :func:`gnomon.record_files.record_files`, searched in the subfolders
-    as well when ``recursive`` is true. A later file carrying an identifier already read replaces
-    the earlier one. When ``tolerant`` is false, a file that cannot be read or parsed raises its
-    error; otherwise the failure is returned as a line naming the file, and the remaining files
-    are read.
+    The records are those of :func:`gnomon.record_files.read_records`. A later file carrying an
+    identifier already read replaces the earlier one.
     """
-    from .check import parse_file
-
-    records: dict[str, Mapping[str, Any]] = {}
-    files: dict[str, Path] = {}
-    failures: list[str] = []
-    for path in record_files(source, recursive):
-        if tolerant:
-            record, failure = parse_file(path)
-            if failure is not None:
-                failures.append(failure)
-                continue
-        else:
-            record = yaml.safe_load(path.read_text(encoding="utf-8"))
-        if isinstance(record, Mapping) and "id" in record:
-            records[str(record["id"])] = record
-            files[str(record["id"])] = path
+    read, failures = read_records(source, recursive)
+    records = {str(record["id"]): record for _, record in read}
+    files = {str(record["id"]): path for path, record in read}
     return records, files, failures
 
 
@@ -750,8 +746,10 @@ def cli_itinerary(
     if output is not None and not sarif:
         raise typer.BadParameter("requires --format sarif", param_hint="--output")
     folder = _log_folder(source, _root(root, config)) if sarif else PurePosixPath(".")
-    records, files, unreadable = _read_records(source, tolerant=sarif)
-    checked, found, stopped = _check_itineraries(records, files, sarif)
+    records, files, unreadable = _read_records(source)
+    checked, found, stopped = _check_itineraries(records, files)
+    if stopped is not None:
+        typer.echo(stopped, err=True)
     if unreadable and stopped is None:
         stopped = (
             f"{len(unreadable)} record files could not be read, so the itineraries naming their"
@@ -805,13 +803,10 @@ def _log_folder(source: Path, root: Path) -> PurePosixPath:
 
 
 def _check_itineraries(
-    records: dict[str, Mapping[str, Any]], files: dict[str, Path], sarif: bool
+    records: dict[str, Mapping[str, Any]], files: dict[str, Path]
 ) -> tuple[int, list[tuple[str, Finding]], str | None]:
-    """Return the number of itineraries checked, their problems, and the error that stopped them.
-
-    An error of reading stops the check; with ``sarif`` it is returned for the log, and otherwise
-    it is raised.
-    """
+    """Return the number of itineraries checked, their problems, and the error of reading that
+    stopped the check, if one did."""
     itineraries = [record for record in records.values() if record.get("type") == "itinerary"]
     found: list[tuple[str, Finding]] = []
     try:
@@ -819,8 +814,6 @@ def _check_itineraries(
             problems = itinerary_problems(itinerary, records, states=git_states(files))
             found += [(str(itinerary["id"]), problem) for problem in problems]
     except (OSError, ValueError, yaml.YAMLError) as error:
-        if not sarif:
-            raise
         return len(itineraries), found, f"the check stopped on an error: {error}"
     return len(itineraries), found, None
 
@@ -960,7 +953,7 @@ def cli_tree(
 ) -> None:
     """Print the question tree of a project, from its problems to the assessments of its answers."""
     source = _directory(directory)
-    records, _, failures = _read_records(source, tolerant=True, recursive=True)
+    records, _, failures = _read_records(source, recursive=True)
     for failure in failures:
         typer.echo(failure, err=True)
     typer.echo(render_tree(question_tree(records)), nl=False)

@@ -23,8 +23,6 @@ Workspace
 
 Functions
 ---------
-parse_file
-    Return the content of a YAML file, or the line that reports why it cannot be read.
 load_workspace
     Read the records of a directory tree, folder by folder.
 check_workspace
@@ -37,12 +35,12 @@ future_record_requirements
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import Path, PurePosixPath
 from typing import Any, Callable, Iterable, Mapping
 
-import yaml
 from anagraphe_read import Target, print_field_path
 
 from . import completeness as c
@@ -70,6 +68,7 @@ from .dimensions import (
 from .findings import (
     CHECK_FAILED,
     CONTRACT_VIOLATION,
+    VOCABULARY_REPEATED_RECORD,
     Finding,
     finding,
 )
@@ -82,7 +81,7 @@ from .itineraries import (
     type_holders,
 )
 from .leftovers import strip_leftovers
-from .record_files import record_files
+from .record_files import read_records
 from .relations import relation_findings, workspace_relation_findings
 from .sarif import Located
 from .schemas import contract_violations, identifier_prefixes
@@ -97,7 +96,6 @@ from .scope_classification import (
     future_record_requirements as classify_future_record_requirements,
 )
 from .vocabulary.coordinates import foreign_coordinates
-from .vocabulary.layout import GENERATED_KINDS
 
 __all__ = ["FutureWork"]
 
@@ -138,7 +136,7 @@ class Workspace:
     problems : tuple of Problem
         One problem per folder that holds records, in the order of the folders.
     failures : tuple of str
-        One line per file that could not be read or parsed.
+        One line per file whose record could not be read.
     unfilled : tuple of Path
         The files whose record is still a template, which no check reads.
     leftovers : dict
@@ -146,7 +144,8 @@ class Workspace:
         records of the problems are read without these values.
     replaced : tuple of tuple of Path and mapping
         Each record whose identifier a later file of the same folder carries, with its file; the
-        problem keeps the later record, and the check of repeated targets reads both.
+        problem keeps the later record, and the checks of repeated records and of repeated
+        targets read both.
     """
 
     root: Path
@@ -183,41 +182,21 @@ class Workspace:
         return git_states(self.files)
 
 
-def parse_file(path: Path) -> tuple[Any, str | None]:
-    """Return the content of a YAML file, or None and the line that reports why it cannot be read.
-
-    The line names the file and the error, so that a command lists each unreadable file apart.
-    """
-    try:
-        return yaml.safe_load(path.read_text(encoding="utf-8")), None
-    except (OSError, ValueError, yaml.YAMLError) as error:
-        return None, f"{path}: {error}"
-
-
 def load_workspace(root: Path) -> Workspace:
     """Read the records of a directory tree, folder by folder.
 
-    The files are those of :func:`gnomon.record_files.record_files`. A file that does not parse is
-    reported and skipped, so the other records are still checked. A file that holds no mapping
-    with an identifier and a type is not a record, and a generated record is left out. A started
-    record is read without the values that it still holds from its template, which the workspace
+    The records are those of :func:`gnomon.record_files.read_records`. A record that cannot be read
+    is reported and skipped, so the other records are still checked. A started record is read
+    without the values that it still holds from its template, which the workspace
     keeps as findings. A later file carrying an identifier already read in its folder replaces the
     earlier record, which the workspace keeps apart.
     """
     folders: dict[Path, Problem] = {}
     replaced: list[tuple[Path, Mapping[str, Any]]] = []
-    failures: list[str] = []
     unfilled: list[Path] = []
     leftovers: dict[str, tuple[Finding, ...]] = {}
-    for path in record_files(root):
-        record, failure = parse_file(path)
-        if failure is not None:
-            failures.append(failure)
-            continue
-        if not isinstance(record, Mapping) or "id" not in record or "type" not in record:
-            continue
-        if record.get("type") in GENERATED_KINDS:
-            continue
+    records, failures = read_records(root)
+    for path, record in records:
         if PLACEHOLDER_SEGMENT.search(str(record["id"])):
             unfilled.append(path)
             continue
@@ -815,7 +794,29 @@ def _run_checks(workspace: Workspace, registries: _Registries, scope: str | None
                         problem.records[ident],
                     )
                 )
-    return found + _repeated_targets(workspace)
+    return found + _repeated_records(workspace) + _repeated_targets(workspace)
+
+
+def _repeated_records(workspace: Workspace) -> list[Located]:
+    """Return a finding on each record whose identifier another record of the workspace also
+    carries, the records replaced in their folder included."""
+    held = workspace.held()
+    carriers = Counter(str(record["id"]) for _, record in held)
+    return [
+        Located(
+            finding(
+                VOCABULARY_REPEATED_RECORD,
+                f"{record['id']}: carried by {carriers[str(record['id'])]} records",
+                "id",
+                value=str(record["id"]),
+            ),
+            PurePosixPath(path.relative_to(workspace.root).as_posix()),
+            str(record["id"]),
+            record,
+        )
+        for path, record in held
+        if carriers[str(record["id"])] > 1
+    ]
 
 
 def _repeated_targets(workspace: Workspace) -> list[Located]:

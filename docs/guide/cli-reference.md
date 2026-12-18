@@ -29,8 +29,10 @@ Every command that reads a folder of records searches it by one rule: ^record-fi
 - A file ending in `.yml` or `.yaml` is read. A file under another suffix is not.
 - A file or a folder whose name opens on a dot, such as `.gnomon-backup`, is left out without a message.
 - The files are read in the order of their paths. Two files of one folder that differ by their suffix alone, such as `question.yaml` and `question.yml`, are both read.
+- A file holds a record when its field `_schema` names a record contract of Gnomon, such as `gnomon:question@3`. A file of another tool, a generated view and the configuration file are left out without a message, whatever their fields `id` and `type` hold.
+- A record that cannot be read is named on standard error with its repair. Three defects have this effect: the file does not parse, the record declares no `id`, or the `type` and the `id` are those of a record of Gnomon while `_schema` is absent or names no contract of Gnomon. The command still reads the other records, then exits with code 1, except `tree`.
 
-The commands `itinerary` and `vocabulary` search the folder of one problem without its subfolders. The other commands search the subfolders as well. When two files of one folder carry the same identifier, each command that gathers the records by identifier, such as `status` or `views`, keeps the record read last. The command `gnomon check` reports the two records only when they declare a common unit, under the rule `vocabulary/repeated-target`.
+The commands `itinerary` and `vocabulary` search the folder of one problem without its subfolders. The other commands search the subfolders as well. When two files of one folder carry the same identifier, each command that gathers the records by identifier, such as `status` or `views`, keeps the record read last. The command `gnomon check` reports every record whose identifier another record of the directory carries, under the rule `vocabulary/repeated-record`.
 
 The files that Gnomon writes end in `.yml`.
 
@@ -70,7 +72,7 @@ In a folder that already holds records, the command writes only the missing reco
 
 ## `validate`
 
-Validate each record against the contract that its field `_schema` names, such as `gnomon:answer@3`. A record whose type has no schema, such as a generated vocabulary, is skipped, and a template not yet started, whose identifier still holds its placeholder, is counted apart. The command prints each violation with the path of its field, then one line counting the records checked, the errors found and the templates not yet filled. The command exits with a nonzero code when any record breaks its contract. ^cli-validate
+Validate each record against the contract that its field `_schema` names, such as `gnomon:answer@3`. A file that holds no record, such as a generated vocabulary, is skipped, and a template not yet started, whose identifier still holds its placeholder, is counted apart. The command prints each violation with the path of its field, then one line counting the records checked, the errors found and the templates not yet filled. The command exits with a nonzero code when any record breaks its contract or cannot be read. ^cli-validate
 
 Each schema defect has the result class `contract validation`. A clean result establishes only that the record follows its schema. The validation establishes no truth or warrant for the claims.
 
@@ -220,7 +222,7 @@ gnomon vocabulary <directory>
 | ------------------ | ---------------- | --------------------------------------------------------------------------- |
 | `--output`, `-o`   | `vocabulary.yml` | Name of the vocabulary record written inside the problem folder.           |
 
-**Output:** one line with the number of symbols, the number of operators that the problem declares, and the number of symbols reused across its records. The command exits with an error, before writing any file, when the problem folder does not exist.
+**Output:** one line with the number of symbols, the number of operators that the problem declares, and the number of symbols reused across its records. The command exits with an error, before writing any file, when the problem folder does not exist. When a record cannot be read, the command writes the vocabulary of the other records and exits with code 1.
 
 ## `denotes-targets`
 
@@ -269,7 +271,7 @@ gnomon itinerary <directory> [--format text|sarif] [--output PATH] [--root PATH]
 | `--root`, `-r`     | With `sarif`, root against which the log states every path, resolved as [the root](#^cli-root) states. |
 | `--config`, `-c`   | Configuration file kept outside the places of the root.                                           |
 
-**Output:** each defect occupies one line. The line states the itinerary identifier, rule identifier and message. A warning inserts the mark `warning:` before the rule identifier. The rule identifier can be passed to the `explain` command. The final line gives the number of itineraries checked and defects found. The command exits with code 1 when it finds a defect, or when the folder does not exist, and with code 2 when the root or the configuration is invalid.
+**Output:** each defect occupies one line. The line states the itinerary identifier, rule identifier and message. A warning inserts the mark `warning:` before the rule identifier. The rule identifier can be passed to the `explain` command. The final line gives the number of itineraries checked and defects found. The command exits with code 1 when it finds a defect, when a record cannot be read, or when the folder does not exist, and with code 2 when the root or the configuration is invalid.
 
 With `--format sarif`, the [findings output](../adr/findings-output.md#^command-output) states the content of the log and the exit statuses. When the log takes standard output, the text lines go to standard error.
 
