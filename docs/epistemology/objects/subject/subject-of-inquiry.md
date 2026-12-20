@@ -42,14 +42,12 @@ The frame holds only the subject and the aim. For instance, a why-question is a 
 
 **Inclusion criterion**: ^inclusion-test
 
-> A specification is admitted only if its value *changes the possible answers* of the question, that is their type or their schema, or the *presuppositions* of the question.
-> A specification that fails this test is at most an optional remark.
+> A specification is admitted only if its value *changes the possible answers* of the question, that is their type or their schema, or the *presuppositions* of the question. A specification that fails this test is at most an optional remark.
 
 The possible answers and the presuppositions of a question are defined with the [answers of a question](../question/question.md#^answer-sets).
 
 > [!QUOTE] Logic of questions, the source of the inclusion test
-> To know a question is to know the statements that count as its answers [hamblin1958], and those answers are built from its possible answers [hamblin1973].
-> A question presupposes every statement that must be true for it to have a true direct answer [belnap1976].
+> To know a question is to know the statements that count as its answers [hamblin1958], and those answers are built from its possible answers [hamblin1973]. A question presupposes every statement that must be true for it to have a true direct answer [belnap1976].
 
 ## Safeguards against rigidity
 

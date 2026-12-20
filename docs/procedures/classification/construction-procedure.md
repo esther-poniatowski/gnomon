@@ -165,8 +165,7 @@ So, each method provides at least one set of candidate attributes. Selecting the
 ### Reducing and deriving dependencies
 
 > [!NOTE] Two reduction routes
-> At this stage, the pipeline divides into [two routes that answer distinct questions](#^two-reduction-routes): a feature system that needs a small vocabulary takes the Rough Sets route, while one that needs the binary concept structure takes the FCA route.
-> Both routes rejoin when a single vocabulary must be selected among the candidate sets.
+> At this stage, the pipeline divides into [two routes that answer distinct questions](#^two-reduction-routes): a feature system that needs a small vocabulary takes the Rough Sets route, while one that needs the binary concept structure takes the FCA route. Both routes rejoin when a single vocabulary must be selected among the candidate sets.
 
 **By preserving discernibility**:
 
@@ -331,8 +330,7 @@ The intersection of all reducts is the **core**: it contains the attributes that
 > A [reduct](#^def-reduct) is minimal for *set inclusion*, not for *cardinality*: no proper subset of a reduct still discriminates the objects, but another reduct may be strictly smaller.
 
 > [!WARNING] Minimal cardinality alone is vacuous
-> To discriminate all pairs among $n$ objects, $\lceil \log_2 n \rceil$ _arbitrary_ binary attributes suffice. Discrimination with minimal cardinality is therefore *trivially achievable* and carries *no epistemic content*.
-> The operative desideratum is not minimality but **projectibility** — the capacity of the attributes to classify objects that the universe does not yet contain. Projectibility is demonstrably underdetermined by any finite universe (Goodman, _Fact, Fiction, and Forecast_, 1955).
+> To discriminate all pairs among $n$ objects, $\lceil \log_2 n \rceil$ _arbitrary_ binary attributes suffice. Discrimination with minimal cardinality is therefore *trivially achievable* and carries *no epistemic content*. The operative desideratum is not minimality but **projectibility** — the capacity of the attributes to classify objects that the universe does not yet contain. Projectibility is demonstrably underdetermined by any finite universe (Goodman, _Fact, Fiction, and Forecast_, 1955).
 
 #### Procedure
 
@@ -377,9 +375,7 @@ $$f_{\mathcal{A}} = (b \vee d) \wedge (b \vee c \vee d) \wedge (c \vee d) \wedge
 - The core is $\{c\}$ alone: no vocabulary separates $s_2$ from $s_3$ without the color, since the two species differ on no other property. 
 
 > [!WARNING] Complexity
-> Obtaining _one reduct_ costs a **polynomial** removal of attributes (one at a time).
-> Obtaining one of *minimum cardinality* is **NP-hard** (Wong & Ziarko, 1985): no polynomial-time algorithm is known, and none exists unless $P = NP$. 
-> Singling out the smallest set is therefore a further step, and not what the route delivers.
+> Obtaining _one reduct_ costs a **polynomial** removal of attributes (one at a time). Obtaining one of *minimum cardinality* is **NP-hard** (Wong & Ziarko, 1985): no polynomial-time algorithm is known, and none exists unless $P = NP$. Singling out the smallest set is therefore a further step, and not what the route delivers.
 
 ### Reducing by preserving the conceptual structure
 
@@ -478,13 +474,10 @@ This procedure operates on the [cross-table](#^def-object-attribute-matrix) of a
 - *Reduction*: after deleting *insects* and *nectar*, the reduced context retains *shallow*, *deep*, *red* and *blue*.
 
 > [!IMPORTANT] Order of the steps
-> The *Clarification step* must run *before* the *Reduction step*. Indeed, two attributes sharing an extent are each *reducible* with respect to the other: deleting reducible attributes on an unclarified table could remove both and lose the extent they share. In the table above, *deep* and *seeds* are exactly such a pair.
-> In the *Clarification step*, merging duplicate rows and merging duplicate columns are independent, since objects with identical rows agree on every attribute and removing one cannot separate two columns, and dually.
+> The *Clarification step* must run *before* the *Reduction step*. Indeed, two attributes sharing an extent are each *reducible* with respect to the other: deleting reducible attributes on an unclarified table could remove both and lose the extent they share. In the table above, *deep* and *seeds* are exactly such a pair. In the *Clarification step*, merging duplicate rows and merging duplicate columns are independent, since objects with identical rows agree on every attribute and removing one cannot separate two columns, and dually.
 
 > [!CHECK] Canonicity
-> The result is *unique* up to isomorphism for finite context $\mathbb{K}$: no other reduced context carries the same lattice.
-> Deleting any retained attribute changes the lattice, so the retained set is minimal for *set inclusion*, not for cardinality. 
-> *Warning*: minimality by inclusion holds for the *lattice* rather than the indiscernibility relation for the [reducts](#^def-reduct). The retained set is therefore not the smallest feature vocabulary, since [a reduct is generally smaller](#^reduced-set-versus-reduct).
+> The result is *unique* up to isomorphism for finite context $\mathbb{K}$: no other reduced context carries the same lattice. Deleting any retained attribute changes the lattice, so the retained set is minimal for *set inclusion*, not for cardinality. *Warning*: minimality by inclusion holds for the *lattice* rather than the indiscernibility relation for the [reducts](#^def-reduct). The retained set is therefore not the smallest feature vocabulary, since [a reduct is generally smaller](#^reduced-set-versus-reduct).
 
 **Computing the implication basis** (Ganter's **Next-Closure** algorithm): ^next-closure
 
@@ -545,8 +538,7 @@ Context reduction and Rough Set reduction support different statements about dis
 ==FIX: [dependency-recovery · implemented-review] The earlier claim that one closure derivation recovers discarded attributes from either reduction route has been separated into table-relative functional dependence and context-relative Horn implication. A later phase must define any executable recovery map.==
 
 > [!WARNING] Complexity
-> Each individual closure $B \mapsto B''$ runs in time **polynomial** in the size of the context $\mathbb{K}$. 
-> However, the basis itself carries no polynomial bound: its cardinality can grow **exponentially** with the size of the context, so enumerating the pseudo-closed sets is the expensive step.
+> Each individual closure $B \mapsto B''$ runs in time **polynomial** in the size of the context $\mathbb{K}$. However, the basis itself carries no polynomial bound: its cardinality can grow **exponentially** with the size of the context, so enumerating the pseudo-closed sets is the expensive step.
 
 ### Selecting among competing reducts
 

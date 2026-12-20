@@ -121,5 +121,4 @@ For setting up an environment, verifying a change or registering a new note, con
 
 ## License
 
-This project is licensed under the terms of the
-[GNU General Public License v3.0](LICENSE).
+This project is licensed under the terms of the [GNU General Public License v3.0](LICENSE).
