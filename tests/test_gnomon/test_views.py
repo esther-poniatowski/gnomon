@@ -33,9 +33,10 @@ from .resources import registry_resources
 #: The folder of the view schemas, each named by its view and the version of its contract.
 VIEW_SCHEMAS = Path(__file__).resolve().parents[2] / "src/gnomon/data/schemas/views"
 
-#: The name of a view schema file: the view and the major version of its contract.
+#: The name of a view schema file: the contract name ``view.<name>`` and the major version of its
+#: contract, as in ``view.next-act.v8.schema.yml`` for ``gnomon:view.next-act@8``.
 VIEW_SCHEMA_FILE = re.compile(
-    r"(?P<name>[a-z0-9]+(?:-[a-z0-9]+)*)\.v(?P<version>[1-9][0-9]*)\.schema\.yml"
+    r"view\.(?P<name>[a-z0-9]+(?:-[a-z0-9]+)*)\.v(?P<version>[1-9][0-9]*)\.schema\.yml"
 )
 
 
@@ -43,7 +44,7 @@ def _current_view_schema_path(name: str) -> Path:
     """Return the file of the newest version of the schema of a view."""
     versions = {
         int(named["version"]): path
-        for path in VIEW_SCHEMAS.glob(f"{name}.v*.schema.yml")
+        for path in VIEW_SCHEMAS.glob(f"view.{name}.v*.schema.yml")
         if (named := VIEW_SCHEMA_FILE.fullmatch(path.name)) and named["name"] == name
     }
     return versions[max(versions)]
