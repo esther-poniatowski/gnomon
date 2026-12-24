@@ -33,12 +33,13 @@ import yaml
 from anagraphe_read import Target
 
 from ..identifiers import label, target_of
+from ..schemas import base_path
 
 #: The registry of the rules of a derivation.
 REGISTRY = Path(__file__).parent.parent / "data" / "registries" / "derivations.yml"
 
 #: The schema of the derivation record, whose fields declare the units that they name.
-SCHEMA = Path(__file__).parent.parent / "data" / "schemas" / "derivation.base.schema.yml"
+SCHEMA = base_path("derivation")
 
 #: The lists of a derivation whose entries are units named by the key ``id``.
 UNIT_LISTS: tuple[str, ...] = (

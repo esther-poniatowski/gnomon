@@ -139,7 +139,7 @@ def test_the_next_act_contract_displays_a_complete_comparison() -> None:
     itinerary = _itinerary(_appraisal())
     view = next_act({}, "sha256:" + "0" * 64, {"itin.demo.cause": itinerary})
     schema_path = (
-        Path(__file__).resolve().parents[2] / "src/gnomon/data/schemas/views/next-act.schema.yml"
+        Path(__file__).resolve().parents[2] / "src/gnomon/data/schemas/views/next-act.v8.schema.yml"
     )
     schema = yaml.safe_load(schema_path.read_text(encoding="utf-8"))
 

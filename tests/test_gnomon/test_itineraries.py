@@ -759,7 +759,7 @@ def test_an_input_naming_no_supplier_or_several_breaks_the_contract(item: dict[s
 def test_the_step_taken_otherwise_is_a_unit_of_the_itinerary_at_every_version() -> None:
     """Anagraphe checks that a branch names a step of its itinerary, since the field declares
     `x-units`, in each version of the schema that Gnomon reads."""
-    for kind in ("itinerary", "itinerary.v1", "itinerary.v2"):
+    for kind in ("itinerary.v3", "itinerary.v1", "itinerary.v2"):
         folder = ROOT / "src/gnomon/data/schemas"
         path = folder / f"{kind}.base.schema.yml"
         path = path if path.exists() else folder / "compatibility" / path.name
@@ -774,7 +774,7 @@ def test_the_record_of_an_input_admits_every_version_of_each_kind_holding_a_prod
     reads, since the check reads the state of the record."""
     kinds = set().union(*type_holders(TYPES).values())
     admitted = sorted(c for c in published_contracts() if c.split(":", 1)[1].split("@")[0] in kinds)
-    for kind in ("itinerary", "itinerary.v1", "itinerary.v2"):
+    for kind in ("itinerary.v3", "itinerary.v1", "itinerary.v2"):
         folder = ROOT / "src/gnomon/data/schemas"
         path = folder / f"{kind}.base.schema.yml"
         path = path if path.exists() else folder / "compatibility" / path.name

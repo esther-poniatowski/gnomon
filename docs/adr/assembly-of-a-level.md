@@ -44,7 +44,7 @@ A component is settled once an accepted answer to it, or a stabilized construct 
 
 The graph connects each level to its components and each component to its parts. Each record has one node even when it serves more than one role or level. The tables retain citation provenance, counts and gaps. The tables also list limits and exclusions. In the complex Obsidian fixture, combining the component edges with every citation made the graph unreadable. Ekphrasis cannot declare the citation layer hidden initially. Therefore, the graph omits citations. The graph makes no claim about joint sufficiency or causation. Its edges encode no chronological, proof, or reading order.
 
-The exposure of each part is not repeated: the [exposure view](../../src/gnomon/data/schemas/views/exposure.schema.yml) reports it by answer.
+The exposure of each part is not repeated: the [exposure view](../../src/gnomon/data/schemas/views/exposure.v6.schema.yml) reports it by answer.
 
 Three checks read the decomposition of a question: ^decomposition-checks
 

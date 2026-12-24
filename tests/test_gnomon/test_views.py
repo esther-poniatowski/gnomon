@@ -5,6 +5,7 @@ from __future__ import annotations
 import datetime
 import doctest
 import json
+import re
 import shutil
 from pathlib import Path
 from typing import Any
@@ -28,6 +29,25 @@ from gnomon.views import question_tree, render_tree
 
 from .paths import EXAMPLES
 from .resources import registry_resources
+
+#: The folder of the view schemas, each named by its view and the version of its contract.
+VIEW_SCHEMAS = Path(__file__).resolve().parents[2] / "src/gnomon/data/schemas/views"
+
+#: The name of a view schema file: the view and the major version of its contract.
+VIEW_SCHEMA_FILE = re.compile(
+    r"(?P<name>[a-z0-9]+(?:-[a-z0-9]+)*)\.v(?P<version>[1-9][0-9]*)\.schema\.yml"
+)
+
+
+def _current_view_schema_path(name: str) -> Path:
+    """Return the file of the newest version of the schema of a view."""
+    versions = {
+        int(named["version"]): path
+        for path in VIEW_SCHEMAS.glob(f"{name}.v*.schema.yml")
+        if (named := VIEW_SCHEMA_FILE.fullmatch(path.name)) and named["name"] == name
+    }
+    return versions[max(versions)]
+
 
 RECORDS: dict[str, dict[str, Any]] = {
     "prob.bridge.load": {
@@ -548,18 +568,14 @@ def test_a_named_scope_writes_only_its_primary_view(tmp_path: Path, scope: str, 
     document = yaml.safe_load((target / f"{view}.yml").read_text(encoding="utf-8"))
     assert document["coverage"]["scope"] == scope
     assert list(document).index("coverage") == list(document).index("source_state") + 1
-    schema = yaml.safe_load(
-        (
-            Path(__file__).resolve().parents[2] / f"src/gnomon/data/schemas/views/{view}.schema.yml"
-        ).read_text(encoding="utf-8")
-    )
+    schema = yaml.safe_load(_current_view_schema_path(view).read_text(encoding="utf-8"))
     assert schema["properties"]["coverage"]["$ref"].endswith(
-        "/schemas/views/components/coverage.schema.yml"
+        "/schemas/views/components/coverage.v1.schema.yml"
     )
     coverage_schema = yaml.safe_load(
         (
             Path(__file__).resolve().parents[2]
-            / "src/gnomon/data/schemas/views/components/coverage.schema.yml"
+            / "src/gnomon/data/schemas/views/components/coverage.v1.schema.yml"
         ).read_text(encoding="utf-8")
     )
     registry = Registry().with_resource(
@@ -941,22 +957,23 @@ def test_every_view_of_the_worked_inquiries_follows_its_schema_and_is_stable(
     assert runner.invoke(app, ["views", str(EXAMPLES), "--output", str(second)]).exit_code == 0
     written = sorted(p.name for p in first.glob("*.yml"))
     assert written == sorted(
-        p.name.replace(".schema", "")
-        for p in schemas.glob("*.schema.yml")
-        if p.name != "vocabulary.schema.yml"
+        {
+            f"{named['name']}.yml"
+            for p in schemas.glob("*.schema.yml")
+            if (named := VIEW_SCHEMA_FILE.fullmatch(p.name)) and named["name"] != "vocabulary"
+        }
     )
     for name in written:
         assert (first / name).read_text() == (second / name).read_text()
         view = yaml.safe_load((first / name).read_text())
         assert view["source_state"].startswith("sha256:")
-        schema = yaml.safe_load((schemas / name.replace(".yml", ".schema.yml")).read_text())
+        schema_path = _current_view_schema_path(name.removesuffix(".yml"))
+        schema = yaml.safe_load(schema_path.read_text())
         validator = Draft202012Validator(schema, registry=resource_registry)
         errors = [e.message for e in validator.iter_errors(view)]
         assert not errors, f"{name}: {errors}"
         family = view["_schema"].rsplit("@", 1)[0]
-        assert registry["schemas"][view["_schema"]] == str(
-            Path("src/gnomon/data/schemas/views") / name.replace(".yml", ".schema.yml")
-        )
+        assert registry["schemas"][view["_schema"]] == str(schema_path.relative_to(root))
         missing_state = {**view}
         missing_state.pop("source_state")
         current_rejections = [e.message for e in validator.iter_errors(missing_state)]
@@ -1012,11 +1029,10 @@ LABEL_SUCCESSORS = {"exposure": 4, "question-statements": None}
 
 def _view_schema(name: str, version: int | None = None) -> dict[str, Any]:
     """Return the current schema of a view, or the retained schema of one version."""
-    folder = Path(__file__).resolve().parents[2] / "src/gnomon/data/schemas/views"
     path = (
-        folder / f"{name}.schema.yml"
+        _current_view_schema_path(name)
         if version is None
-        else folder / "compatibility" / f"{name}.v{version}.schema.yml"
+        else VIEW_SCHEMAS / "compatibility" / f"{name}.v{version}.schema.yml"
     )
     loaded: dict[str, Any] = yaml.safe_load(path.read_text(encoding="utf-8"))
     return loaded

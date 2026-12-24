@@ -38,7 +38,7 @@ def test_the_vocabulary_of_each_example_is_its_generated_form(name: str) -> None
         pytest.skip("the example keeps no vocabulary")
     text = (folder / "vocabulary.yml").read_text(encoding="utf-8")
     assert text == render_yaml(load_problem(folder))
-    schema = yaml.safe_load((VIEWS / "vocabulary.schema.yml").read_text(encoding="utf-8"))
+    schema = yaml.safe_load((VIEWS / "vocabulary.v3.schema.yml").read_text(encoding="utf-8"))
     view = yaml.safe_load(text)
     errors = [e.message for e in Draft202012Validator(schema).iter_errors(view)]
     assert not errors, errors

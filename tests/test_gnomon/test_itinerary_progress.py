@@ -163,7 +163,7 @@ def test_progress_graph_links_an_unrecorded_schema_to_its_realized_question() ->
 def test_current_contract_validates_the_graph_and_retains_the_tabular_predecessor() -> None:
     schema_root = ROOT / "src" / "gnomon" / "data" / "schemas" / "views"
     current = yaml.safe_load(
-        (schema_root / "itinerary-progress.schema.yml").read_text(encoding="utf-8")
+        (schema_root / "itinerary-progress.v4.schema.yml").read_text(encoding="utf-8")
     )
     retained = yaml.safe_load(
         (schema_root / "compatibility" / "itinerary-progress.v3.schema.yml").read_text(
