@@ -3,7 +3,7 @@ tags:
   - decision
 status: accepted
 created: 2026-11-09
-revised: 2026-11-13
+revised: 2026-12-24
 index: "[Architecture decisions](docs/adr/_index.md)"
 aliases:
   - Schema contract compatibility
@@ -21,15 +21,28 @@ This rule governs changes accepted after this decision. A logical contract versi
 - the set of documents admitted by the schema changes;
 - a renderer must interpret an admitted document differently, including a change to a control selected by an extension keyword such as `x-kind`.
 
-An editorial correction to a title, description or example retains the version only when the correction leaves the field meaning and renderer behavior unchanged.
+An editorial correction to a title, description or example retains the version only when the correction leaves the field meaning and renderer behavior unchanged. Amended on 2026-12-24: the correction does not rewrite a published file, as the section "Amendment of 2026-12-24" states.
 
-The current schema file owns the newest logical version. Each earlier published version remains available as an immutable compatibility schema and remains listed among the exported contracts. Gnomon removes an earlier contract only through a later accepted decision that identifies the contract and establishes three facts: current Gnomon can regenerate or migrate its documents, every maintained consumer accepts the replacement, and no maintained artifact still requires the earlier contract.
+The current schema file owns the newest logical version. Each earlier published version remains available as an immutable compatibility schema and remains listed among the exported contracts. Gnomon removes an earlier contract only through a later accepted decision that identifies the contract and establishes three facts: current Gnomon can regenerate or migrate its documents, every maintained consumer accepts the replacement, and no maintained artifact still requires the earlier contract. Amended on 2026-12-24: each version keeps the numbered file of its publication, and the compatibility folders receive no new file, as the section "Amendment of 2026-12-24" states.
 
 The required compatibility direction is backward reading. An updated consumer must open a document bound to an earlier exported contract. The retained schemas make this behavior possible. Consumer support and cross-repository tests remain separate implementation requirements. A consumer pinned to an earlier schema closure need not accept a document emitted under a later contract.
 
 ## Contract and resource identities
 
-The `_schema` value is the stable contract identity. The `$id` value identifies one physical schema resource inside a commit-pinned closure. Therefore, the unversioned path of a current schema can advance between commits, while a compatibility schema receives a distinct physical path and preserves its earlier logical contract. A consumer resolves both resources through the registry from the pinned commit instead of dereferencing the repository default branch.
+The `_schema` value is the stable contract identity. The `$id` value identifies one physical schema resource inside a commit-pinned closure. Therefore, the unversioned path of a current schema can advance between commits, while a compatibility schema receives a distinct physical path and preserves its earlier logical contract. A consumer resolves both resources through the registry from the pinned commit instead of dereferencing the repository default branch. Amended on 2026-12-24: a commit-pinned closure does not protect an unversioned path whose bytes advance. Therefore, the path of a published schema no longer advances, as the section "Amendment of 2026-12-24" states.
+
+## Amendment of 2026-12-24
+
+The researcher decided on 2026-12-24 that the name of a schema file states the version that the file serves. The rule covers every schema file that binds a contract version and every support file reached by such a file. Each of these files is named `<unit>.v<N>[.<role>].schema.yml`. For a contract or a view, `N` is the major version after `@` in the constant of `_schema`. For a base schema, `N` is its key `x-version`. A support file carries its own counter from 1, as the coverage component of the views does. A published numbered file is never renamed, moved or rewritten, so a new major version adds a file. The conventions of Keystone state this rule, and Kleisis checks it through an optional key of its configuration. ^numbered-files
+
+The rule corrects the reasoning of the section on contract and resource identities. A closure pinned at one commit protects a consumer only while that closure is read alone. Two closures pinned at different commits of Gnomon can be combined in one registry, such as the registry of a vault that imports Gnomon at one commit and a child project that pins another. In that registry, Kleisis rejects different bytes for one absolute `$id` and for one shared contract. Therefore, when the bytes of an unversioned path advance between commits, that path produces the conflict, and the commit pin cannot prevent the conflict. By contrast, the bytes of a numbered file never change, so its `$id` denotes one content at every commit.
+
+The rule has four consequences for a change to a schema file:
+
+- Each current file is renamed to its numbered form, and its `$id` changes only in the path segment that names the file. The references, code, tests and links that name the file change in the same commit.
+- An editorial correction to a title, a description or an example does not rewrite a published file. The correction can enter only the file of the next major version.
+- The compatibility folders keep their files and their paths, and receive no new file, since a superseded numbered file is never moved. The registry, not the folder, maps each logical version to its file.
+- A retained file keeps its bytes. Therefore, the retained file also keeps its `$id`, even when that `$id` no longer names its path. When a retained file reaches a support file by its former `$id`, that support file also keeps its path and bytes, beside the numbered file referenced by the current contracts.
 
 ## Migration rule
 
