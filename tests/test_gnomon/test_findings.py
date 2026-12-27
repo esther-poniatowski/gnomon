@@ -246,14 +246,14 @@ def test_the_keys_of_a_list_are_those_its_schema_declares_by_x_entry_key() -> No
     """Each list takes the key of its own schema, so one list name keys by different fields in two
     record types; a list named in words is keyed by `name`, and an entry without its key keeps its
     index."""
-    derivation = {"_schema": "gnomon:derivation@2", "features": [{"id": "kink"}]}
+    derivation = {"_schema": "gnomon:derivation-use@1", "orientations": [{"id": "kink"}]}
     phenomenon = {
         "_schema": "gnomon:phenomenon@2",
         "manifestations": [{"symbol": "m", "features": [{"symbol": "T_c"}]}],
         "detection_criterion": [{"name": "stationary solution"}],
     }
     model = {"_schema": "gnomon:model@3", "variables": [{"name": "the rate"}]}
-    assert entry_keys_of(derivation).locus(["features", 0]) == "/features/id=kink"
+    assert entry_keys_of(derivation).locus(["orientations", 0]) == "/orientations/id=kink"
     assert (
         entry_keys_of(phenomenon).locus(["manifestations", 0, "features", 0])
         == "/manifestations/symbol=m/features/symbol=T_c"

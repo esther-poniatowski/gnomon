@@ -16,6 +16,18 @@ The activity `derivation` outputs a consequence. The [records of a consequence](
 
 ## Decision
 
+### Shared argument records
+
+The [migration to Logismos](../proposals/shared-argument-migration.md) supersedes the single-record binding below. The [derivation specification](../specification/derivation.md) maps the three authored records to the derivation that Gnomon checks.
+
+- The Logismos argument graph records the premises and conclusion of each reasoning.
+- The Logismos derivation details identify the proof units, the warrants and the segments. Logismos reconstructs the dependencies from the graph.
+- The Gnomon inquiry use identifies the goal, the kernel, the orientations and the registration of each result. Gnomon checks the reconstructed proof against the inquiry, including cycles among producers.
+
+Gnomon has retired `gnomon:derivation@1` and `gnomon:derivation@2` and their combined template. The original decision below describes the former combined record. The [current checks](../specification/derivation.md#^derivation-checks) apply to the reconstructed proof and its inquiry use. Logismos derives segment boundaries from the moves. The argument graph records tests and refutations as reasonings. Gnomon reports a premise introduced on trial as unconfirmed because the exposure calculation receives no evaluator verdict for it.
+
+### Original decision
+
 **A derivation record holds the reasoning below the grain of a product.** The [criterion of the units of research work](../epistemology/processes/units-of-work.md#^work-unit-criterion) assigns to it the intermediate objects cited by no other record. The record states:
 
 - the [sought](../epistemology/objects/derivation/sought.md): a root sought read from the record served, or declared by the derivation when it serves no record, and the subordinate soughts set by the derivation; the type and the condition stated by a sought fix its degree of determinacy, so no field restates that degree;

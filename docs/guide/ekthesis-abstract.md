@@ -74,7 +74,7 @@ The identifier, the role and the relation of a row belong to Ekthesis, and are w
 
 ### Consequences
 
-A consequence of the central claim is an entry of `consequences` of a derivation record whose field `runs_on` names the answer of the central claim. The row cites the entry by `{id: <derivation>, unit: <consequence>}`. The field `record` of that entry names the law, the answer or the obligation that states the consequence. The label, the nature, the scope, the distinguishing properties and the statement of the consequence are written in words.
+Find the inquiry use whose `runs_on` names the answer holding the central claim. Its field `derivation.id` identifies the proof. Select a consequence of that claim from the proof's `consequences` and cite it by `{id: <derivation>, unit: <consequence>}`. The entry with the same identifier in `result_uses` names the registered law or operation under `record`, or the obligation, law or operation served under `answers`. Write the label, nature, scope, distinguishing properties and statement of the consequence in words.
 
 ### Excluded claims
 

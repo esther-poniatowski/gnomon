@@ -50,6 +50,9 @@ def admitted_values(kind: str, source: Path | None = None) -> dict[str, frozense
     empty field holds no value, so no vocabulary bears on it.
     """
     values = vocabularies(kind, source)
+    if kind == "derivation":
+        # The assembled proof combines Logismos fields and the inquiry use in memory.
+        return {**values, **admitted_values("derivation-use", source)}
     if kind in kinds():
         return {
             path: values[key]

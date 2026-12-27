@@ -3,7 +3,7 @@
 # each step instantiates one registered activity; its inputs and its output take the types fixed by the activity
 # replace every UPPERCASE placeholder; leave a field empty while it is not filled
 
-_schema: gnomon:itinerary@3
+_schema: gnomon:itinerary@4
 title: "SHORT NAME OF THE ITINERARY"
 id: itin.TOPIC.NAME
 type: itinerary

@@ -11,7 +11,6 @@ Each rule is shown on a planted case.
 from __future__ import annotations
 
 import copy
-import shutil
 from pathlib import Path
 from typing import Any
 
@@ -28,7 +27,8 @@ from gnomon.exposure import answer_exposure
 from gnomon.identifiers import label
 from gnomon.relation_registry import load_relation_registry
 
-ROOT = Path(__file__).resolve().parents[2]
+from .paths import ROOT, copy_inquiry
+
 GROKKING = ROOT / "examples" / "grokking-delayed-generalization"
 ANSWER = "ans.grokking.slow-structured-representation"
 CLAIM = {"id": ANSWER, "unit": "delay-scaling"}
@@ -183,7 +183,7 @@ def test_the_claim_of_another_answer_passes_on_the_exposure_of_that_answer() -> 
 
 def test_an_undeclared_symbol_of_a_presupposition_is_reported(tmp_path: Path) -> None:
     folder = tmp_path / GROKKING.name
-    shutil.copytree(GROKKING, folder)
+    copy_inquiry(GROKKING, folder)
     path = folder / "answer.yml"
     answer = yaml.safe_load(path.read_text(encoding="utf-8"))
     answer["claim"]["presuppositions"] = [

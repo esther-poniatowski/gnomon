@@ -745,7 +745,7 @@ vocabularies:
       name: a procedure that solves a task
     - value: scheme
       name: a reusable way of deriving, which the segments of derivations apply
-  derivation:
+  derivation-use:
     .status:
     - value: provisional
       name: the record is written and still under revision
@@ -753,6 +753,38 @@ vocabularies:
       name: the inquiry expects no further revision of the record
     - value: retracted
       name: the record is withdrawn, with all its specifications
+    orientations.change:
+    - value: eliminate
+      name: a named term or unknown absent from the objects yielded, the other items kept
+    - value: decouple
+      name: a coupled system rewritten as subsystems that share no unknown
+    - value: isolate
+      name: the components that govern a stated behavior kept, the others set aside
+    - value: reduce
+      name: fewer unknowns, equations or independent variables, or an equation of lower order
+    - value: expose
+      name: an equivalent form that shows a structure or a dependence
+    - value: close
+      name: a system with more unknowns than relations completed by an added relation
+    - value: match
+      name: two approximations valid in separate regions made to agree where both are valid
+    orientations.reason:
+    - value: inapplicable
+      name: the conditions of the move do not hold for these objects
+    - value: inconsistent
+      name: the move can be carried out, and its result would contradict a premise or a posit
+    - value: costlier
+      name: the move would reach the same end with more moves, computation or content to carry
+    - value: losing-information
+      name: the move would discard information needed by the end
+    - value: tried-without-success
+      name: the move was already attempted at this point and failed
+    orientations.provenance:
+    - value: contemporaneous
+      name: written while the derivation was carried out
+    - value: reconstructed
+      name: written afterwards from a source
+  derivation:
     sought.type:
     - value: law
       name: a law over declared quantities
@@ -800,31 +832,6 @@ vocabularies:
       name: a design of kind scheme that prescribes the posit
     - value: none
       name: an insight that left no record
-    posits.tests.kind:
-    - value: consistency
-      name: the neglected terms stay smaller than the terms kept
-    - value: limit
-      name: the consequence recovers a known result in a limit
-    - value: exact
-      name: a proof that the posited form or relation holds
-    - value: approximation
-      name: a bound on the distance to the exact object
-    - value: empirical
-      name: a comparison of the consequence with data
-    - value: computation
-      name: a computation, certified or numerical, of the posited object
-    posits.tests.verdict:
-    - value: supports
-      name: the result of the test agrees with the posit
-    - value: refutes
-      name: the result contradicts the posit, which loses its support
-    - value: inconclusive
-      name: the result neither agrees with the posit nor contradicts it
-    posits.tests.standard:
-    - value: certified
-      name: a computation whose result is proved, such as interval arithmetic
-    - value: numerical
-      name: a computation with an error that no proof bounds
     moves.kind:
     - value: substitute
       name: transformation
@@ -864,7 +871,7 @@ vocabularies:
       name: computation
     - value: compare
       name: comparison
-    moves.source:
+    moves.warrant.source:
     - value: definition
       name: a definition
     - value: theorem
@@ -875,46 +882,6 @@ vocabularies:
       name: a computation
     - value: act-verdict
       name: the verdict of the norm of an act whose output the move imports
-    moves.error:
-    - value: exact
-      name: no error
-    - value: controlled
-      name: a bound on the error is known
-    - value: uncontrolled
-      name: no bound on the error is known
-    - value: singular
-      name: no bound can contain the error near the limit
-    orientations.change:
-    - value: eliminate
-      name: a named term or unknown absent from the objects yielded, the other items kept
-    - value: decouple
-      name: a coupled system rewritten as subsystems that share no unknown
-    - value: isolate
-      name: the components that govern a stated behavior kept, the others set aside
-    - value: reduce
-      name: fewer unknowns, equations or independent variables, or an equation of lower order
-    - value: expose
-      name: an equivalent form that shows a structure or a dependence
-    - value: close
-      name: a system with more unknowns than relations completed by an added relation
-    - value: match
-      name: two approximations valid in separate regions made to agree where both are valid
-    orientations.reason:
-    - value: inapplicable
-      name: the conditions of the move do not hold for these objects
-    - value: inconsistent
-      name: the move can be carried out, and its result would contradict a premise or a posit
-    - value: costlier
-      name: the move would reach the same end with more moves, computation or content to carry
-    - value: losing-information
-      name: the move would discard information needed by the end
-    - value: tried-without-success
-      name: the move was already attempted at this point and failed
-    orientations.provenance:
-    - value: contemporaneous
-      name: written while the derivation was carried out
-    - value: reconstructed
-      name: written afterwards from a source
     interpretations.kind:
     - value: referential
       name: what the item denotes among declared symbols, not in the target
@@ -930,19 +897,6 @@ vocabularies:
       name: how a consequence changes as an item varies in a declared family
     - value: analogical
       name: a known object of the same form, whose behavior transfers
-    - value: diagnostic
-      name: a failed move or posit, or a singular limit, that a feature reveals
-    features.kind:
-    - value: divergence
-      name: an expression grows without bound
-    - value: secular-term
-      name: a correction term that grows without bound until it rivals a term of lower order
-    - value: zero-mode
-      name: an eigenvector of eigenvalue zero of a linear operator of the calculation
-    - value: sign-change
-      name: a quantity or a coefficient passes through zero and changes sign
-    - value: crossing
-      name: two quantities, or a quantity and a threshold, become equal
   operators:
     .status:
     - value: provisional

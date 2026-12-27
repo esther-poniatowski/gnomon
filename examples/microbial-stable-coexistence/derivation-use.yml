@@ -1,0 +1,35 @@
+_schema: gnomon:derivation-use@1
+type: derivation-use
+id: derivation-use.microbial.nonnegative-abundances
+derivation:
+  id: derivation.microbial.nonnegative-abundances
+status: provisional
+serves:
+  id: bg.microbial-formal-population-models.population-dynamics
+  unit: abundance_nonneg
+runs_on:
+- bg.microbial-formal-population-models.population-dynamics
+- system.microbial-formal-population-models
+kernel: invariance
+orientations:
+- id: show-face-invariance
+  of: invariance
+  purpose: to show that no trajectory leaves the face on which an abundance vanishes
+  determines: face-invariance
+  change: null
+  occasion: factor-form
+  means: apply the uniqueness of solutions to the trajectory that stays on the face
+  alternatives:
+  - move: solve the growth law in closed form
+    reason: inapplicable
+  provenance: reconstructed
+  expected_gain: the bound for every per-capita rate at once, with no solution of
+    the dynamics
+result_uses:
+- id: bound-law
+  answers:
+    id: bg.microbial-formal-population-models.population-dynamics
+    unit: abundance_nonneg
+  gain: the bound holds for any per-capita rate, so it constrains no choice of interaction
+  pattern: a rate that carries its state as a factor leaves the face where the state
+    vanishes invariant

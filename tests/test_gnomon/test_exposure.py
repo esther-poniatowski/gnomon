@@ -2,7 +2,7 @@
 
 Each rule of the walk is shown on a planted case: the premise laws of a derivation expose the
 answer once the derivation stands for its ground, a unit whose state is not stated counts as
-exposed, a refutation removes the support of a posit, and a posit exposes only the consequences
+exposed, a graph challenge supplies no verdict, and a posit exposes only the consequences
 resting on it.
 """
 
@@ -12,9 +12,13 @@ import copy
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 from gnomon.check import load_workspace
 from gnomon.exposure import answer_exposure, exposure_rows
 from gnomon.views import exposure
+
+from .paths import copy_inquiry
 
 ROOT = Path(__file__).resolve().parents[2]
 GROKKING = ROOT / "examples" / "grokking-delayed-generalization"
@@ -51,6 +55,26 @@ def test_the_premise_laws_of_a_derivation_expose_the_answer() -> None:
     assert f"{DERIVATION}.slowest-dominates" in found
 
 
+def test_a_posit_used_only_by_a_warrant_exposes_the_answer(tmp_path: Path) -> None:
+    folder = tmp_path / GROKKING.name
+    copy_inquiry(GROKKING, folder)
+    path = folder / "derivation.yml"
+    detail = yaml.safe_load(path.read_text(encoding="utf-8"))
+    detail["posits"].append(
+        {"id": "gap-assumption", "statement": "The first positive rate is separated from the next."}
+    )
+    gap = next(i for i in detail["interpretations"] if i["id"] == "spectral-gap")
+    gap["grounds"].append("gap-assumption")
+    path.write_text(yaml.safe_dump(detail, sort_keys=False), encoding="utf-8")
+
+    workspace = load_workspace(folder)
+    assert not workspace.failures
+    rows = answer_exposure(workspace.by_id, ANSWER)
+    assert [
+        (row.kind, row.reason) for row in rows if row.unit == f"{DERIVATION}.gap-assumption"
+    ] == [("posit", "not confirmed")]
+
+
 def test_a_move_without_an_error_counts_as_exposed() -> None:
     records = _records()
     move = next(m for m in records[DERIVATION]["moves"] if m["id"] == "crossing")
@@ -58,13 +82,29 @@ def test_a_move_without_an_error_counts_as_exposed() -> None:
     assert _units(records)[f"{DERIVATION}.crossing"] == "warrant error not stated"
 
 
-def test_a_refuted_posit_stays_exposed_whatever_its_tests() -> None:
-    records = _records()
-    posit = records[DERIVATION]["posits"][0]
-    posit["tests"] = [{"kind": "computation", "verdict": "supports", "standard": "certified"}]
-    assert f"{DERIVATION}.{posit['id']}" not in _units(records)
-    records[DERIVATION]["refutations"] = [{"id": "r", "target": posit["id"]}]
-    assert _units(records)[f"{DERIVATION}.{posit['id']}"] == "refuted"
+def test_graph_tests_and_refutations_do_not_supply_a_verdict(tmp_path: Path) -> None:
+    folder = tmp_path / GROKKING.name
+    copy_inquiry(GROKKING, folder)
+    path = folder / "argument.yml"
+    graph = yaml.safe_load(path.read_text(encoding="utf-8"))
+    graph["claims"].append({"id": "trial", "kind": "observation", "statement": "A test result."})
+    for relation, target in (
+        ("tests", "quality-tracks-slow-mode"),
+        ("refutes", "quality-tracks-slow-mode"),
+        ("refutes", "scale-law"),
+    ):
+        graph["reasonings"].append(
+            {
+                "id": f"{relation}-{target}",
+                "relation": relation,
+                "premises": ["trial"],
+                "conclusion": {"id": DERIVATION, "unit": target},
+            }
+        )
+    path.write_text(yaml.safe_dump(graph, sort_keys=False), encoding="utf-8")
+    workspace = load_workspace(folder)
+    assert not workspace.failures
+    assert answer_exposure(workspace.by_id, ANSWER) == answer_exposure(_records(), ANSWER)
 
 
 def test_a_posit_exposes_only_the_consequences_resting_on_it() -> None:

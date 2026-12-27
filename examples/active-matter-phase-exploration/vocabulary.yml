@@ -6,7 +6,7 @@ type: vocabulary
 title: Vocabulary of active-matter-phase-exploration
 problem: active-matter-phase-exploration
 generated_by: gnomon vocabulary
-source_state: sha256:c8e159a69a2ac1923944f0fac73a5902287dc768ae7f2efef01beba733176de5
+source_state: sha256:8e7bb3cb3ee17327bed5b1d4a9f53150ce1b7bd88c2b0961a6d806eb166a3a79
 symbols:
 - symbol: evolve
   declared_in: bg.nonreciprocal-active-matter.local-dynamics

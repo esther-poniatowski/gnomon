@@ -16,6 +16,7 @@ import pytest
 import yaml
 from anagraphe_read import print_field_path
 
+from gnomon.check import load_workspace
 from gnomon.findings import texts
 from gnomon.itineraries import (
     activities,
@@ -26,7 +27,7 @@ from gnomon.itineraries import (
     record_types,
     type_holders,
 )
-from gnomon.schemas import contract_violations, published_contracts
+from gnomon.schemas import contract_bases, contract_violations, load_base, published_contracts
 
 from .paths import EXAMPLES, ROOT
 
@@ -270,6 +271,21 @@ def planted(**changes: Any) -> dict[str, Any]:
 
 def test_a_well_formed_itinerary_passes() -> None:
     assert itinerary_problems(served(ITINERARY), RECORDS) == []
+
+
+def test_a_derivation_step_accepts_the_law_served_by_its_proof() -> None:
+    workspace = load_workspace(EXAMPLES / "microbial-stable-coexistence")
+    assert not workspace.failures
+    background = "bg.microbial-formal-population-models.population-dynamics"
+    itinerary = planted(
+        derive={
+            "inputs": [{"type": "admitted-laws", "record": {"id": background}}],
+            "output": {"type": "consequence", "ref": background},
+            "derivation": "derivation.microbial.nonnegative-abundances",
+        }
+    )
+    records = {**RECORDS, **workspace.by_id}
+    assert itinerary_problems(served(itinerary), records) == []
 
 
 def test_an_unregistered_activity_is_reported() -> None:
@@ -759,11 +775,9 @@ def test_an_input_naming_no_supplier_or_several_breaks_the_contract(item: dict[s
 def test_the_step_taken_otherwise_is_a_unit_of_the_itinerary_at_every_version() -> None:
     """Anagraphe checks that a branch names a step of its itinerary, since the field declares
     `x-units`, in each version of the schema that Gnomon reads."""
-    for kind in ("itinerary.v3", "itinerary.v1", "itinerary.v2"):
-        folder = ROOT / "src/gnomon/data/schemas"
-        path = folder / f"{kind}.base.schema.yml"
-        path = path if path.exists() else folder / "compatibility" / path.name
-        schema = yaml.safe_load(path.read_text(encoding="utf-8"))
+    for kind, schema in contract_bases().items():
+        if not kind.startswith("gnomon:itinerary@"):
+            continue
         branch = schema["properties"]["steps"]["items"]["properties"]["branch"]["properties"]
         assert branch["otherwise"]["x-units"] == ["steps"], kind
 
@@ -773,14 +787,19 @@ def test_the_record_of_an_input_admits_every_version_of_each_kind_holding_a_prod
     of the record kinds that the registry of product types names, at every version that Gnomon
     reads, since the check reads the state of the record."""
     kinds = set().union(*type_holders(TYPES).values())
-    admitted = sorted(c for c in published_contracts() if c.split(":", 1)[1].split("@")[0] in kinds)
-    for kind in ("itinerary.v3", "itinerary.v1", "itinerary.v2"):
-        folder = ROOT / "src/gnomon/data/schemas"
-        path = folder / f"{kind}.base.schema.yml"
-        path = path if path.exists() else folder / "compatibility" / path.name
-        schema = yaml.safe_load(path.read_text(encoding="utf-8"))
+    admitted = {c for c in published_contracts() if c.split(":", 1)[1].split("@")[0] in kinds}
+    current = load_base("itinerary")
+    for kind, schema in contract_bases().items():
+        if not kind.startswith("gnomon:itinerary@"):
+            continue
         item = schema["properties"]["steps"]["items"]
         fields = item["properties"]["inputs"]["items"]["properties"]
-        assert sorted(fields["record"]["x-target-contract"]) == admitted, kind
+        declared = set(fields["record"]["x-target-contract"])
+        if schema["$id"] == current["$id"]:
+            assert declared == admitted, kind
+        else:
+            # Retained itineraries keep the target versions available at publication.
+            assert declared <= admitted, kind
+            assert {c.split(":", 1)[1].split("@")[0] for c in declared} == kinds, kind
         assert fields["step"]["x-units"] == ["steps"] and item["x-identifier"] == "id", kind
         assert "ref" not in fields, kind

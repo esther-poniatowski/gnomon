@@ -6,7 +6,6 @@ import datetime
 import doctest
 import json
 import re
-import shutil
 from pathlib import Path
 from typing import Any
 
@@ -27,7 +26,7 @@ from gnomon.view_coverage import attach_view_coverage
 from gnomon.view_routes import view_routes
 from gnomon.views import question_tree, render_tree
 
-from .paths import EXAMPLES
+from .paths import EXAMPLES, copy_inquiry
 from .resources import registry_resources
 
 #: The folder of the view schemas, each named by its view and the version of its contract.
@@ -502,7 +501,7 @@ def test_an_edit_of_the_block_metadata_leaves_the_views_current(tmp_path: Path) 
     """No view reads an open block, so the digest of the records ignores the block ``metadata``,
     whereas an edit of a field of Gnomon changes it."""
     inquiry = tmp_path / "grokking-delayed-generalization"
-    shutil.copytree(EXAMPLES / inquiry.name, inquiry)
+    copy_inquiry(EXAMPLES / inquiry.name, inquiry)
     runner = CliRunner()
     before = runner.invoke(app, ["source-state", str(inquiry)]).stdout.strip()
     problem = inquiry / "problem.yml"

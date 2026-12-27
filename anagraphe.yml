@@ -1,0 +1,8 @@
+_schema: anagraphe:configuration@4
+repository:
+  id: gnomon
+targets:
+  exclude:
+    paths: [/src/, /docs/, /tests/, /specs/, /config/, /.schema-resources/, /.obsidian/]
+  records:
+    registry: specs/schema-registry.yml

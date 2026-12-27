@@ -1,0 +1,50 @@
+_schema: logismos:argument-graph@1
+id: argument.microbial-stable-coexistence
+claims: []
+reasonings:
+- id: vanishing-rate
+  relation: supports
+  method: analytical
+  premises:
+  - premise: {id: bg.microbial-formal-population-models.population-dynamics, unit: grow_resource}
+  - premise: {id: bg.microbial-formal-population-models.population-dynamics, unit: grow_direct}
+  conclusion:
+    id: derivation.microbial.nonnegative-abundances
+    unit: face-flow
+  justification: substitution of a vanishing abundance in the growth law of each variant
+- id: invariance
+  relation: supports
+  method: analytical
+  premises:
+  - premise: {id: derivation.microbial.nonnegative-abundances, unit: face-flow}
+  - premise: {id: bg.microbial-formal-population-models.population-dynamics, unit: regular_rates}
+  conclusion:
+    id: derivation.microbial.nonnegative-abundances
+    unit: invariant-face
+  justification: uniqueness of the solutions of a differential equation whose rate
+    is locally Lipschitz
+- id: no-crossing
+  relation: supports
+  method: analytical
+  premises:
+  - premise: {id: derivation.microbial.nonnegative-abundances, unit: invariant-face}
+  - premise: {id: system.microbial-formal-population-models, unit: N}
+  conclusion:
+    id: derivation.microbial.nonnegative-abundances
+    unit: bound
+  justification: 'continuity of the trajectories: a change of sign of an abundance
+    crosses the invariant face'
+- id: bound-law
+  relation: supports
+  premises:
+  - premise: {id: derivation.microbial.nonnegative-abundances, unit: bound}
+  conclusion:
+    id: derivation.microbial.nonnegative-abundances
+    unit: bound-law
+- id: face-lemma
+  relation: supports
+  premises:
+  - premise: {id: derivation.microbial.nonnegative-abundances, unit: invariant-face}
+  conclusion:
+    id: derivation.microbial.nonnegative-abundances
+    unit: face-lemma

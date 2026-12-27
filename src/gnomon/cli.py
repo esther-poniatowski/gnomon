@@ -98,7 +98,7 @@ def cli_init(
         "-w",
         help="A further record kind to scaffold, such as question, target-system, phenomenon, "
         "background, operators, model, binding, key, answer, assessment, concept, design or "
-        "derivation; repeat the option for several.",
+        "derivation-use; repeat the option for several.",
     ),
     full_template: bool = typer.Option(
         False,
@@ -209,6 +209,11 @@ def cli_validate(
     hidden files and folders. A file named on the command line is read whatever its name. A record
     that cannot be read is named on standard error and counts as an error.
     """
+    from anagraphe_read import ConfigurationError
+
+    from logismos.reconstruction import GRAPH
+
+    from .derivations.composition import DETAIL, load_proof, validate_graph
     from .identifiers import PLACEHOLDER_SEGMENT
     from .schemas import record_errors
 
@@ -220,7 +225,7 @@ def cli_validate(
         files += record_files(given) if given.is_dir() else [given]
     failed, checked, unfilled = 0, 0, 0
     for path in files:
-        record, failure = read_record(path)
+        record, failure = read_record(path, include_graph=True)
         if failure is not None:
             failed += 1
             typer.echo(failure, err=True)
@@ -230,6 +235,14 @@ def cli_validate(
             unfilled += 1
             continue
         checked += 1
+        if record.get("_schema") in (DETAIL, GRAPH):
+            try:
+                validate = load_proof if record["_schema"] == DETAIL else validate_graph
+                validate(path, str(record["id"]))
+            except (ConfigurationError, OSError, ValueError) as error:
+                failed += 1
+                typer.echo(f"{path}: {error}", err=True)
+            continue
         for message in record_errors(record):
             failed += 1
             typer.echo(f"{path}: {message}")

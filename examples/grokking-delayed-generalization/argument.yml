@@ -1,0 +1,68 @@
+_schema: logismos:argument-graph@1
+id: argument.grokking-delayed-generalization
+claims: []
+reasonings:
+- id: diagonalize
+  relation: supports
+  method: analytical
+  premises:
+  - premise: {id: mod.grokking.effective-representation, unit: representation_flow}
+  - premise: {id: derivation.grokking.delay-scale, unit: hessian}
+  conclusion:
+    id: derivation.grokking.delay-scale
+    unit: modal-flow
+  justification: spectral theorem for a real symmetric matrix
+- id: solve-modes
+  relation: supports
+  method: analytical
+  premises:
+  - premise: {id: derivation.grokking.delay-scale, unit: modal-flow}
+  conclusion:
+    id: derivation.grokking.delay-scale
+    unit: mode-decay
+  justification: solution of a linear differential equation with a constant coefficient
+- id: slowest-dominates
+  relation: supports
+  method: analytical
+  premises:
+  - premise: {id: derivation.grokking.delay-scale, unit: mode-decay}
+  conclusion:
+    id: derivation.grokking.delay-scale
+    unit: slowest-mode
+  justification: dominance of the slowest positive mode of a stable linear relaxation
+  applies_when: times long compared with the inverse of the gap between lambda3 and
+    the next positive rate
+- id: crossing
+  relation: supports
+  method: analytical
+  premises:
+  - premise: {id: derivation.grokking.delay-scale, unit: slowest-mode}
+  - premise: {id: derivation.grokking.delay-scale, unit: quality-tracks-slow-mode}
+  conclusion:
+    id: derivation.grokking.delay-scale
+    unit: crossing-time
+  justification: the decay of one exponential by a fixed factor
+- id: keep-dependence
+  relation: supports
+  method: analytical
+  premises:
+  - premise: {id: derivation.grokking.delay-scale, unit: crossing-time}
+  conclusion:
+    id: derivation.grokking.delay-scale
+    unit: delay-law
+  justification: the operator depends_on, which states a dependence up to a constant
+    factor
+- id: scale-law
+  relation: supports
+  premises:
+  - premise: {id: derivation.grokking.delay-scale, unit: delay-law}
+  conclusion:
+    id: derivation.grokking.delay-scale
+    unit: scale-law
+- id: threshold-lemma
+  relation: supports
+  premises:
+  - premise: {id: derivation.grokking.delay-scale, unit: crossing-time}
+  conclusion:
+    id: derivation.grokking.delay-scale
+    unit: threshold-lemma

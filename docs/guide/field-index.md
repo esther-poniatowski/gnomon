@@ -393,110 +393,40 @@ Looks up each field of each record by its path, with its title, its description 
 | `title` | Title | A short name of the record, as a label. | — |
 | `type` | Record type | The record type, which fixes the contract that the record follows. | — |
 
-## `derivation`
+## `derivation-use`
 
 | Path | Title | Description | Documented in |
 | ---- | ----- | ----------- | ------------- |
-| `consequences` | Consequences | The statements that the derivation establishes; a consequence answering a subordinate sought is a lemma. | [Consequences](../specification/derivation.md) |
-| `consequences[].answers` | Answers | The identifier of the sought that the consequence answers, or the record served for the root sought of a derivation that serves one. | [Consequences: answers](../specification/derivation.md) |
-| `consequences[].from` | From | The identifier of the object that states the consequence. | [Consequences: from](../specification/derivation.md) |
-| `consequences[].gain` | Gain | The gain that the derivation actually brought. | [Consequences: gain](../specification/derivation.md) |
-| `consequences[].id` | Identifier | A descriptive identifier of the consequence, unique within the record. | [Consequences: id](../specification/derivation.md) |
-| `consequences[].pattern` | Pattern | The scheme applied, with the other problems within its reach. | [Consequences: pattern](../specification/derivation.md) |
-| `consequences[].principle` | Principle | The identifier of the variation interpretation that names the property making the consequence hold. | [Consequences: principle](../specification/derivation.md) |
-| `consequences[].record` | Record | The identifier of the law, the answer or the obligation that states the consequence; a law named here is marked derived. | [Consequences: record](../specification/derivation.md) |
-| `features` | Features of the calculation | The events that the calculation exhibits, which only a diagnostic interpretation reads. | [Features of the calculation](../specification/derivation.md) |
-| `features[].at` | At | The identifier of the object at which the event occurs. | [Features: at](../specification/derivation.md) |
-| `features[].id` | Identifier | A descriptive identifier of the feature, unique within the record. | [Features: id](../specification/derivation.md) |
-| `features[].kind` | Kind | Which event the calculation exhibits at the object, such as a divergence or a secular term. | [Features: kind](../specification/derivation.md) |
-| `id` | Identifier | The identifier of the record, in the dotted form whose prefix names the record type. | — |
-| `impasses` | Impasses | The obstacles left by the derivation, each leaving a sought without answer. | [Impasses](../specification/derivation.md) |
-| `impasses[].obstacle` | Obstacle | The identifier of the diagnostic interpretation that names the obstacle. | [Impasses: obstacle](../specification/derivation.md) |
-| `impasses[].sought` | Sought | The identifier of the sought left without answer. | [Impasses: sought](../specification/derivation.md) |
-| `interpretations` | Interpretations | The meanings assigned to the items of the derivation, each with its ground. | [Interpretations](../specification/derivation.md) |
-| `interpretations[].grounds` | Grounds | The references on which the meaning rests, of the type that its kind requires. | [Interpretations: grounds](../specification/derivation.md) |
-| `interpretations[].id` | Identifier | A descriptive identifier of the interpretation, unique within the record. | [Interpretations: id](../specification/derivation.md) |
-| `interpretations[].kind` | Kind | Which content the reading assigns to its item, which fixes the ground that the interpretation must cite. | [Interpretations: kind](../specification/derivation.md) |
-| `interpretations[].of` | Of | The identifier of the item interpreted: an object, a move, a feature, a segment or a consequence. | [Interpretations: of](../specification/derivation.md) |
-| `interpretations[].reading` | Reading | The meaning assigned, in one sentence. | [Interpretations: reading](../specification/derivation.md) |
-| `kernel` | Kernel | The identifier of the move declared as the kernel of the derivation. | [Kernel](../specification/derivation.md) |
-| `maturity` | Maturity | optional; one maturity per specification: open \| provisional \| stabilized; the record status applies to every specification left out | [Maturity of a field](../specification/maturity.md) |
-| `moves` | Moves | The steps that the record states: every non-routine move, and the routine moves that no segment bridges. | [Moves](../specification/derivation.md) |
-| `moves[].binds` | Binds | The slots that the move binds, by symbol. | [Moves: binds](../specification/derivation.md) |
-| `moves[].id` | Identifier | A descriptive identifier of the move, unique within the record. | [Moves: id](../specification/derivation.md) |
-| `moves[].inputs` | Inputs | The objects, posits or premises that the move takes, by identifier. | [Moves: inputs](../specification/derivation.md) |
-| `moves[].kind` | Kind | The atomic operation that the move performs on the objects it takes. | [Moves: kind](../specification/derivation.md) |
-| `moves[].outputs` | Outputs | The objects that the move yields, by identifier. | [Moves: outputs](../specification/derivation.md) |
-| `moves[].warrant` | Warrant | What licenses the move: its source, the class of its error, its regime and the property that makes it apply. | [Moves: warrant](../specification/derivation.md) |
-| `moves[].warrant.applies_because` | Applies because | The identifier of the structural or magnitude interpretation that makes the warrant apply at this point. | [Moves: warrant: applies because](../specification/derivation.md) |
-| `moves[].warrant.cites` | Cites | The definition, the theorem, the record or the step that licenses the move. | [Moves: warrant: cites](../specification/derivation.md) |
-| `moves[].warrant.error` | Class of error | Whether the error introduced by the move is absent, bounded, unbounded, or singular near a limit. | [Moves: warrant: error](../specification/derivation.md) |
-| `moves[].warrant.regime` | Regime | The regime in which the warrant holds, for an approximation, a limit or a truncation. | [Moves: warrant: regime](../specification/derivation.md) |
-| `moves[].warrant.source` | Source | What licenses the move: a definition, a theorem, an approximation, a computation, or the verdict of an act. | [Moves: warrant: source](../specification/derivation.md) |
-| `objects` | Intermediate objects | The intermediate objects that the moves take and yield, cited by no other record. | [Objects](../specification/derivation.md) |
-| `objects[].expression` | Expression | The object, written in the expression syntax over the symbols that the derivation sees. | [Objects: expression](../specification/derivation.md) |
-| `objects[].form` | Form | Whether the object is a symbol, a quantity or a term, or an equation, an inequality or a condition. | [Objects: form](../specification/derivation.md) |
-| `objects[].id` | Identifier | A descriptive identifier of the object, unique within the record. | [Objects: id](../specification/derivation.md) |
-| `objects[].reading` | Reading | The object stated in one phrase. | [Objects: reading](../specification/derivation.md) |
+| `derivation` | Derivation | Select the local proof whose results this inquiry uses. | [Derivation](../specification/derivation.md) |
+| `id` | Identifier | Identify this use within the inquiry. | — |
+| `kernel` | Kernel | Name the step or segment that determines the result. | [Kernel](../specification/derivation.md) |
 | `orientations` | Orientations | The prospective rationale of each non-routine move and of each segment. | [Orientations](../specification/derivation.md) |
 | `orientations[].alternatives` | Alternatives | The moves considered at that point and set aside, each with its reason. | [Orientations: alternatives](../specification/derivation.md) |
 | `orientations[].alternatives[].move` | Move | The move set aside. | [Orientations: alternatives: move](../specification/derivation.md) |
 | `orientations[].alternatives[].reason` | Reason | Why the move considered was set aside: a constraint of validity, or a strategic disadvantage. | [Orientations: alternatives: reason](../specification/derivation.md) |
 | `orientations[].change` | Change | The intended change of state that the purpose brings about. | [Orientations: change](../specification/derivation.md) |
-| `orientations[].determines` | Determines | The identifier of the sought that the purpose determines. | [Orientations: determines](../specification/derivation.md) |
+| `orientations[].determines` | Determines | Name the goal in the linked proof. | [Orientations: determines](../specification/derivation.md) |
 | `orientations[].expected_gain` | Expected gain | The gain that the move is expected to bring. | [Orientations: expected gain](../specification/derivation.md) |
 | `orientations[].id` | Identifier | A descriptive identifier of the orientation, unique within the record. | [Orientations: id](../specification/derivation.md) |
 | `orientations[].means` | Means | The kind of move, the scheme or the act that the purpose calls for. | [Orientations: means](../specification/derivation.md) |
-| `orientations[].occasion` | Occasion | The identifier of the interpretation that makes the purpose relevant now. | [Orientations: occasion](../specification/derivation.md) |
-| `orientations[].of` | Of | The identifier of the move or the segment that the orientation selects. | [Orientations: of](../specification/derivation.md) |
+| `orientations[].occasion` | Occasion | Name the interpretation in the linked proof that motivates this move. | [Orientations: occasion](../specification/derivation.md) |
+| `orientations[].of` | Of | Name a move or segment in the linked proof. | [Orientations: of](../specification/derivation.md) |
 | `orientations[].provenance` | Provenance | Whether the orientation was written while the derivation was carried out, or reconstructed afterwards from a source. | [Orientations: provenance](../specification/derivation.md) |
 | `orientations[].purpose` | Purpose | The end of the move, written as a goal: to determine an unknown, or to bring about a change. | [Orientations: purpose](../specification/derivation.md) |
-| `posits` | Posits | The premises that the derivation introduces on trial, each with its origin and its tests. | [Posits](../specification/derivation.md) |
-| `posits[].id` | Identifier | A descriptive identifier of the posit, unique within the record. | [Posits: id](../specification/derivation.md) |
-| `posits[].kind` | Kind | What the posit guesses: a trial form, a closing relation, the relevant quantities, or a similarity in a limit. | [Posits: kind](../specification/derivation.md) |
-| `posits[].origin` | Origin | Where the guess came from. | [Posits: origin](../specification/derivation.md) |
-| `posits[].origin.kind` | Type | Where the guess comes from: an act of the itinerary, a published source, a scheme, or no record. | [Posits: origin: kind](../specification/derivation.md) |
-| `posits[].origin.ref` | Reference | The act, the source or the scheme from which the guess came. | [Posits: origin: ref](../specification/derivation.md) |
-| `posits[].statement` | Statement | The form or the relation assumed. | [Posits: statement](../specification/derivation.md) |
-| `posits[].tests` | Tests | The tests of the posit, each with its verdict. | [Posits: tests](../specification/derivation.md) |
-| `posits[].tests[].kind` | Test | What the test checks against the posit: the consistency of neglected terms, a known limit, a proof, a bound, data, or a computation. | [Posits: tests: kind](../specification/derivation.md) |
-| `posits[].tests[].move` | Move | The move of the derivation that carries the test. | [Posits: tests: move](../specification/derivation.md) |
-| `posits[].tests[].record` | Record | The record, or the unit of a record, that carries the test, named by its logical target. | [Posits: tests: record](../specification/derivation.md) |
-| `posits[].tests[].source` | Source | The published source that carries the test, in words. | [Posits: tests: source](../specification/derivation.md) |
-| `posits[].tests[].standard` | Standard | For a computation, whether the computation is certified or numerical. | [Posits: tests: standard](../specification/derivation.md) |
-| `posits[].tests[].verdict` | Verdict | Whether the test supports or refutes the posit. | [Posits: tests: verdict](../specification/derivation.md) |
-| `refutations` | Refutations | The statements that the derivation falsifies by a counterexample. | [Refutations](../specification/derivation.md) |
-| `refutations[].by` | By | The object that is the counterexample; a refuting test of a posit is recorded among the tests of that posit. | [Refutations: by](../specification/derivation.md) |
-| `refutations[].target` | Target | The posit, the consequence or the claim refuted, by identifier. | [Refutations: target](../specification/derivation.md) |
-| `runs_on` | Runs on | The records whose laws, assumptions or claims are the premises of the derivation, by identifier. | [Runs on](../specification/derivation.md) |
-| `segments` | Segments | The groups of contiguous moves that serve one sought under one idea, each bridging the moves that it omits. | [Segments](../specification/derivation.md) |
-| `segments[].applies` | Applies | The identifier of the design of kind scheme that the segment applies. | [Segments: applies](../specification/derivation.md) |
-| `segments[].id` | Identifier | A descriptive identifier of the segment, unique within the record. | [Segments: id](../specification/derivation.md) |
-| `segments[].inputs` | Inputs | The objects or premises that the segment consumes. | [Segments: inputs](../specification/derivation.md) |
-| `segments[].moves` | Moves | The moves stated inside the segment, by identifier. | [Segments: moves](../specification/derivation.md) |
-| `segments[].outputs` | Outputs | The objects that the segment produces. | [Segments: outputs](../specification/derivation.md) |
-| `segments[].within` | Within | The identifier of the segment that encloses this one. | [Segments: within](../specification/derivation.md) |
-| `serves` | Serves | The identifier of the record that the derivation serves: a question, a proof obligation, or a law or an operation of a derived model stated in advance; empty for a derivation that constructs its result. | [Serves](../specification/derivation.md) |
-| `slots` | Slots | The symbols introduced by a move or a posit, and bound later by a move. | [Slots](../specification/derivation.md) |
-| `slots[].introduced_by` | Introduced by | The identifier of the move or the posit that introduces the slot. | [Slots: introduced by](../specification/derivation.md) |
-| `slots[].reading` | Reading | What the slot stands for. | [Slots: reading](../specification/derivation.md) |
-| `slots[].symbol` | Symbol | The symbol of the slot, unique within the record. | [Slots: symbol](../specification/derivation.md) |
-| `sought` | Sought | The root sought of a derivation that serves no record: the unknown or the statement that the derivation seeks; its type and its condition fix its degree of determinacy. A derivation that serves a record reads its root sought from that record. | [Sought](../specification/derivation.md) |
-| `sought.condition` | Condition | The condition that the unknown must satisfy; empty for an open or a typed sought. | [Sought: condition](../specification/derivation.md) |
-| `sought.id` | Identifier | A descriptive identifier of the sought, unique within the record. | [Sought: id](../specification/derivation.md) |
-| `sought.statement` | Statement | The unknown or the statement sought, in one phrase. | [Sought: statement](../specification/derivation.md) |
-| `sought.type` | Type | What the unknown is to be: a law, a value or a bound, an object, a classification, or the truth of a claim; empty while the sought stays open. | [Sought: type](../specification/derivation.md) |
-| `status` | Status | The maturity of the record as a whole, or its retraction. | — |
-| `subordinate` | Subordinate soughts | The soughts that the derivation sets for itself, each answered by a lemma or left at an impasse. | [Subordinate soughts](../specification/derivation.md) |
-| `subordinate[].condition` | Condition | The condition that the unknown must satisfy. | [Subordinate: condition](../specification/derivation.md) |
-| `subordinate[].id` | Identifier | A descriptive identifier of the sought, unique within the record. | [Subordinate: id](../specification/derivation.md) |
-| `subordinate[].reason` | Reason | The reason for the replacement. | [Subordinate: reason](../specification/derivation.md) |
-| `subordinate[].replaces` | Replaces | The identifier of the subordinate sought that this one replaces, when the earlier one proved ill-posed. | [Subordinate: replaces](../specification/derivation.md) |
-| `subordinate[].statement` | Statement | The unknown or the statement sought, in one phrase. | [Subordinate: statement](../specification/derivation.md) |
-| `subordinate[].type` | Type | What the unknown is to be: a law, a value or a bound, an object, a classification, or the truth of a claim; empty while the sought stays open. | [Subordinate: type](../specification/derivation.md) |
-| `title` | Title | A short name of the record, as a label. | — |
-| `type` | Record type | The record type, which fixes the contract that the record follows. | — |
-| `uses` | Uses | The derivations whose consequences the derivation uses, by identifier. | [Uses](../specification/derivation.md) |
+| `result_uses` | Result uses | Connect each consequence to the inquiry. | [Result uses](../specification/derivation.md) |
+| `result_uses[].answers` | Inquiry target | Select the obligation discharged or the law or operation served by this result. | [Result uses: answers](../specification/derivation.md) |
+| `result_uses[].gain` | Gain | State what this result establishes for the inquiry. | [Result uses: gain](../specification/derivation.md) |
+| `result_uses[].id` | Label | Name the consequence in the linked proof. | [Result uses: id](../specification/derivation.md) |
+| `result_uses[].pattern` | Pattern | State the pattern that can be reused. | [Result uses: pattern](../specification/derivation.md) |
+| `result_uses[].record` | Registration | Select the law or operation established by this result. | [Result uses: record](../specification/derivation.md) |
+| `runs_on` | Runs on | Name the records that supply the premises by their record identifiers. | [Runs on](../specification/derivation.md) |
+| `segment_uses` | Segment uses | Identify the design applied by each segment. | [Segment uses](../specification/derivation.md) |
+| `segment_uses[].applies` | Design | Name the design used by this segment. | [Segment uses: applies](../specification/derivation.md) |
+| `segment_uses[].id` | Label | Name the segment in the linked proof. | [Segment uses: id](../specification/derivation.md) |
+| `serves` | Serves | Identify the question, obligation, law or operation that calls for the proof. | [Serves](../specification/derivation.md) |
+| `status` | Status | State the maturity of this inquiry use. | [Status](../specification/derivation.md) |
+| `type` | Record type | The inquiry use of one proof. | — |
+| `uses` | Uses | Name other derivations used in this inquiry. | [Uses](../specification/derivation.md) |
 
 ## `design`
 

@@ -60,8 +60,8 @@ Ekphrasis builds the form of a record from the contract that the record names un
        registry: specs/schema-registry.yml
        contracts:
          - gnomon:problem@3
-         - gnomon:question@3
-         - gnomon:itinerary@3
+         - gnomon:question@4
+         - gnomon:itinerary@4
    ```
 
    The list `exports` of the [configuration of Kleisis of Gnomon](../../config/kleisis.yml) names every contract published by Gnomon.
@@ -93,6 +93,8 @@ Ekphrasis builds the form of a record from the contract that the record names un
            - specs/schemas
        registry: specs/schema-registry.yml
    ```
+   For an inquiry that uses a derivation, select `gnomon:derivation-use@1` from Gnomon. Add the Logismos dependency from [the Gnomon configuration](../../config/kleisis.yml), including all three contracts. The proof details refer to the graph, and Logismos uses the full derivation schema to validate the reconstructed proof. In the vault root, set `targets.records.registry` in `anagraphe.yml` to the same registry as Kleisis. The [example configuration](../../anagraphe.yml) shows the required structure.
+
 3. Create the folder named by `owned_schemas`. Kleisis requires this folder, even when the vault owns no schema.
 4. From the root of the vault, materialize the contracts:
 

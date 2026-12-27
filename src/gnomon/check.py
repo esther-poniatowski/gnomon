@@ -42,11 +42,13 @@ from pathlib import Path, PurePosixPath
 from typing import Any, Callable, Iterable, Mapping
 
 from anagraphe_read import Target, print_field_path
+from logismos.reconstruction import DERIVATION
 
 from . import completeness as c
 from . import vocabulary as v
 from .answerability import malformed_answerability
 from .denotes_targets import repeated_targets
+
 from .derivations import (
     derivation_problems,
     misapplied_schemes,
@@ -655,6 +657,9 @@ def _reported_elsewhere(violation: Any, record: Mapping[str, Any]) -> bool:
 def _contract(record: Mapping[str, Any], _ctx: _Context) -> list[Finding]:
     """The violations of the contract that a record names, read without its leftovers, except
     those that another rule reports."""
+    if record.get("_schema") == DERIVATION:
+        # Logismos and the use contract checked the two authored records before composition.
+        return []
     return [
         finding(
             CONTRACT_VIOLATION,

@@ -345,7 +345,7 @@ rules:
     repair_condition: Each relation entry names its relation and required end, carries every required attribute, and carries no undeclared attribute.
     documentation_target: docs/adr/relation-registry.md#^relation-declaration
   derivation/repeated-unit:
-    repair_condition: Every unit of the derivation has an identifier unique within that derivation.
+    repair_condition: Every goal and orientation has an identifier distinct from every other unit of the derivation.
     documentation_target: docs/specification/derivation.md#^derivation-checks
   derivation/unadmitted-pair:
     repair_condition: Every interpretation pairs its item with a kind admitted for that item.
@@ -375,10 +375,10 @@ rules:
     repair_condition: Each consequence of the root sought names its record unless the derivation serves the law or operation that states it.
     documentation_target: docs/specification/derivation.md#^derivation-checks
   derivation/idle-move:
-    repair_condition: Each move yields something beyond its inputs, and its outputs reach an outcome, a posit test, or an interpretation cited by the record.
+    repair_condition: Each move yields something beyond its inputs, and its outputs reach a consequence or an interpretation cited by the record.
     documentation_target: docs/specification/derivation.md#^derivation-checks
   derivation/cyclic-nesting:
-    repair_condition: Segments do not enclose one another through a cycle, and subordinate soughts do not replace one another through a cycle.
+    repair_condition: Segments do not enclose one another through a cycle.
     documentation_target: docs/specification/derivation.md#^derivation-checks
   derivation/unrecorded-descent:
     repair_condition: Each law marked `derived` names a derivation that states it as a consequence, or names a published origin.
@@ -387,10 +387,7 @@ rules:
     repair_condition: A law whose descent is recorded by a derivation leaves its `requires` list empty because the derivation states its premises.
     documentation_target: docs/specification/derivation.md#^derivation-checks
   derivation/unbound-slot:
-    repair_condition: Every slot is bound by a move unless an impasse stops the route opened by that slot.
-    documentation_target: docs/specification/derivation.md#^derivation-checks
-  derivation/broken-bridge:
-    repair_condition: Each move of a segment takes only an input of the segment or an object yielded by one of its moves.
+    repair_condition: Every slot is bound by a move.
     documentation_target: docs/specification/derivation.md#^derivation-checks
   derivation/unreached-consequence:
     repair_condition: Every consequence is stated by an object yielded by a move or a segment.

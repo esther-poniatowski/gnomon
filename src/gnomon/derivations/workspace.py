@@ -30,7 +30,7 @@ from anagraphe_read import Target
 from .. import findings as rules
 from ..findings import Entry, Finding, finding
 from ..identifiers import label, target_of
-from .graph import Derivation, entries, reference, root_sought, served_unit
+from .graph import Derivation, answers_root, entries, root_sought, served_unit
 
 
 def consequence_records(record: Derivation) -> dict[str, Target]:
@@ -48,7 +48,7 @@ def consequence_records(record: Derivation) -> dict[str, Target]:
     found = {}
     for _, c in entries(record, "consequences"):
         stated = target_of(c.get("record"))
-        if stated is None and served is not None and reference(c.get("answers")) == root:
+        if stated is None and served is not None and answers_root(c, root):
             stated = served
         if c.get("id") and stated is not None:
             found[str(c["id"])] = stated

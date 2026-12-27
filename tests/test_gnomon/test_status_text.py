@@ -7,7 +7,6 @@ names a source where a record holds its type is reported with the forms that it 
 
 from __future__ import annotations
 
-import shutil
 from pathlib import Path
 
 from typer.testing import CliRunner
@@ -21,7 +20,7 @@ from gnomon.answerability import (
 from gnomon.check import load_workspace
 from gnomon.cli import app
 
-from .paths import EXAMPLES, ROOT
+from .paths import EXAMPLES, ROOT, copy_inquiry
 
 CASE = "grokking-delayed-generalization"
 
@@ -53,7 +52,7 @@ def test_a_source_given_for_a_type_that_a_record_holds_is_named_with_its_forms(
     tmp_path: Path,
 ) -> None:
     folder = tmp_path / CASE
-    shutil.copytree(EXAMPLES / CASE, folder)
+    copy_inquiry(EXAMPLES / CASE, folder)
     path = folder / "itinerary.yml"
     text = path.read_text(encoding="utf-8")
     named = "record: {id: phen.grokking.delayed-generalization}"

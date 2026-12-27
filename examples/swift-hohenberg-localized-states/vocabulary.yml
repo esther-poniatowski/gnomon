@@ -6,7 +6,7 @@ type: vocabulary
 title: Vocabulary of swift-hohenberg-localized-states
 problem: swift-hohenberg-localized-states
 generated_by: gnomon vocabulary
-source_state: sha256:a508f0b2540344fabe83d9e34519d67b099b267a79f5a219ced19fb70c09438e
+source_state: sha256:b9a241e58ad214a331b92879b6cb81115e69506d8ec730609c42b0d16184ecb2
 symbols:
 - symbol: evolve
   declared_in: bg.swift-hohenberg-localized-states.equation

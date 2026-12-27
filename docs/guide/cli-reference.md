@@ -29,7 +29,7 @@ Every command that reads a folder of records searches it by one rule: ^record-fi
 - A file ending in `.yml` or `.yaml` is read. A file under another suffix is not.
 - A file or a folder whose name opens on a dot, such as `.gnomon-backup`, is left out without a message.
 - The files are read in the order of their paths. Two files of one folder that differ by their suffix alone, such as `question.yaml` and `question.yml`, are both read.
-- A file holds a record when its field `_schema` names a record contract of Gnomon, such as `gnomon:question@3`. A file of another tool, a generated view and the configuration file are left out without a message, whatever their fields `id` and `type` hold.
+- Gnomon reads records that name a Gnomon contract or `logismos:derivation-detail@1` under `_schema`. For a proof, Logismos reads the linked graph through the registry named in the enclosing repository's `anagraphe.yml`. Gnomon combines the reconstructed proof with its `gnomon:derivation-use@1` record for inquiry checks and views. A missing graph or inquiry use prevents the proof from entering those checks and views.
 - A record that cannot be read is named on standard error with its repair. Three defects have this effect: the file does not parse, the record declares no `id`, or the `type` and the `id` are those of a record of Gnomon while `_schema` is absent or names no contract of Gnomon. The command still reads the other records, then exits with code 1, except `tree`.
 
 The commands `itinerary` and `vocabulary` search the folder of one problem without its subfolders. The other commands search the subfolders as well. When two files of one folder carry the same identifier, each command that gathers the records by identifier, such as `status` or `views`, keeps the record read last. The command `gnomon check` reports every record whose identifier another record of the directory carries, under the rule `vocabulary/repeated-record`.
@@ -60,7 +60,7 @@ gnomon init <directory> [--start-with problem|question] [--with KIND]... [--full
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `<directory>`      | Inquiry folder, created when it does not exist.                                                                                           |
 | `--start-with`     | Starting record kind. A new folder defaults to `problem`; a question-only folder retains `question` when this option is omitted.          |
-| `--with`, `-w`     | A further record kind to scaffold, including `question`, `target-system`, `phenomenon`, `background`, `operators`, `model`, `key`, `binding`, `answer`, `assessment`, `concept`, `design` or `derivation`; repeat it for several. |
+| `--with`, `-w`     | A further record kind to scaffold, including `question`, `target-system`, `phenomenon`, `background`, `operators`, `model`, `key`, `binding`, `answer`, `assessment`, `concept`, `design` or `derivation-use`; repeat it for several. |
 | `--full-template`  | Write the complete commented templates instead of sparse records.                                                                         |
 | `--force`          | Preserve and replace records that already exist.                                                                                          |
 | `--dry-run`        | List every file that would be written or backed up without changing the folder.                                                           |
@@ -72,7 +72,9 @@ In a folder that already holds records, the command writes only the missing reco
 
 ## `validate`
 
-Validate each record against the contract that its field `_schema` names, such as `gnomon:answer@3`. A file that holds no record, such as a generated vocabulary, is skipped, and a template not yet started, whose identifier still holds its placeholder, is counted apart. The command prints each violation with the path of its field, then one line counting the records checked, the errors found and the templates not yet filled. The command exits with a nonzero code when any record breaks its contract or cannot be read. ^cli-validate
+Validate each record against the contract that its field `_schema` names, such as `gnomon:question@4`. A file that holds no record, such as a generated vocabulary, is skipped, and a template not yet started, whose identifier still holds its placeholder, is counted apart. The command prints each violation with the path of its field, then one line counting the records checked, the errors found and the templates not yet filled. The command exits with a nonzero code when any record breaks its contract or cannot be read. ^cli-validate
+
+For a shared proof, `validate` checks the details and the linked graph through Logismos. A graph selected directly also counts as a record. Logismos checks the graph's internal references, and Gnomon resolves its references to inquiry records and their units. The command validates the inquiry use separately. The `check` command also checks that the use names units in the selected proof and that its inquiry targets exist.
 
 Each schema defect has the result class `contract validation`. A clean result establishes only that the record follows its schema. The validation establishes no truth or warrant for the claims.
 
@@ -172,7 +174,7 @@ anagraphe records migrate --plan PATH
 | `<directory>` | Directory of authored records, read recursively. |
 | `--output`, `-o` | File receiving the plan, instead of standard output; its missing folders are created. |
 
-The command plans per contract. First, it checks each record naming a retained contract of Gnomon against the current contract of its record type. A record that passes needs only a new value of its field `_schema`. A record that fails is blocked, and the command lists each failing field, since the researcher supplies the research content. When no record is blocked and every file is read, the plan maps each retained contract to its current contract:
+The command plans per contract. For a new proof, use the [three authored records](../specification/derivation.md). The migration command handles retained Gnomon contracts. First, it checks each record naming a retained contract of Gnomon against the current contract of its record type. A record that passes needs only a new value of its field `_schema`. A record that fails is blocked, and the command lists each failing field, since the researcher supplies the research content. When no record is blocked and every file is read, the plan maps each retained contract to its current contract:
 
 ```yaml
 _schema: anagraphe:migration-plan@1

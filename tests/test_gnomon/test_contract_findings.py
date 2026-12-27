@@ -7,7 +7,6 @@ identifier, is reported once, by that rule.
 
 from __future__ import annotations
 
-import shutil
 from pathlib import Path
 
 import pytest
@@ -16,7 +15,7 @@ from typer.testing import CliRunner
 from gnomon.check import check_workspace, load_workspace
 from gnomon.cli import app
 
-from .paths import EXAMPLES
+from .paths import EXAMPLES, copy_inquiry
 
 CASE = "grokking-delayed-generalization"
 
@@ -24,7 +23,7 @@ CASE = "grokking-delayed-generalization"
 def _planted(tmp_path: Path, name: str, old: str, new: str) -> list[str]:
     """Return the findings, as rule and text, of a copy of the grokking inquiry with one change."""
     folder = tmp_path / CASE
-    shutil.copytree(EXAMPLES / CASE, folder)
+    copy_inquiry(EXAMPLES / CASE, folder)
     path = folder / name
     text = path.read_text(encoding="utf-8")
     assert old in text, f"{name}: the text to replace is absent: {old}"

@@ -165,7 +165,8 @@ def vocabulary_options(kind: str, source: Path | None = None) -> dict[str, list[
     ('entertained', 'put forward as a candidate and not yet adopted for evaluation')
     """
     registry = yaml.safe_load((source or VOCABULARY_REGISTRY).read_text(encoding="utf-8")) or {}
-    fields = (registry.get("vocabularies") or {}).get(kind) or {}
+    vocabularies = registry.get("vocabularies") or {}
+    fields = vocabularies.get(kind) or {}
     bound = set(vocabulary_paths(load_base(kind)).values()) if kind in kinds() else set()
     shared = {
         key: values for key, values in shared_vocabulary_options(source).items() if key in bound
@@ -586,7 +587,8 @@ def identifier_prefixes() -> dict[str, str]:
     >>> identifier_prefixes()["target-system"], identifier_prefixes()["question"]
     ('system', 'quest')
     """
-    found: dict[str, str] = {}
+    # Gnomon checks the identifier of the assembled proof in its inquiry.
+    found = {"derivation": "derivation"}
     for kind in kinds():
         base = load_base(kind)
         prefix = identifier_prefix(base)
@@ -670,6 +672,28 @@ def contract_bases() -> dict[str, dict[str, Any]]:
         for part in document.get("allOf") or []
         if str(part.get("$ref")) in bases
     }
+
+
+@cache
+def unit_blocks(contract: str) -> tuple[tuple[tuple[str, ...], str], ...]:
+    """Read the paths and identifier keys of the units declared by a record contract."""
+    blocks: list[tuple[tuple[str, ...], str]] = []
+
+    def walk(node: Mapping[str, Any], path: tuple[str, ...]) -> None:
+        for name, child in (node.get("properties") or {}).items():
+            if not isinstance(child, Mapping):
+                continue
+            here = (*path, str(name))
+            items = child.get("items")
+            if isinstance(items, Mapping):
+                if isinstance(items.get("x-identifier"), str):
+                    blocks.append((here, items["x-identifier"]))
+                walk(items, here)
+            else:
+                walk(child, here)
+
+    walk(contract_bases().get(contract, {}), ())
+    return tuple(blocks)
 
 
 @cache

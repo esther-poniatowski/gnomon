@@ -6,7 +6,7 @@ type: vocabulary
 title: Vocabulary of microbial-stable-coexistence
 problem: microbial-stable-coexistence
 generated_by: gnomon vocabulary
-source_state: sha256:0b1cb1363de88bc23ba5679dc5dbbe88ec8a41c51dc387791cfea58e894b8579
+source_state: sha256:ded34c7181c6c24739ba76fbaf479ef13897aa3427d88dd52fa1bf54133094e1
 symbols:
 - symbol: abundance_nonneg
   declared_in: bg.microbial-formal-population-models.population-dynamics

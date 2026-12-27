@@ -58,7 +58,7 @@ The [itinerary record](../../examples/grokking-delayed-generalization/itinerary.
 | 2. Question schema | `question.yml` | `formulate` | `gnomon itinerary` |
 | 3. Identified subject | `phenomenon.yml` | `identify` | `gnomon validate` |
 | 4. Background and specified subject | `target-system.yml`, `background.yml`, `operators.yml` | `admit`, `delimit` | `gnomon vocabulary`, `gnomon status` |
-| 5. Candidate answer | `answer.yml`, `model.yml`, `derivation.yml`, `design.yml`, `binding.yml`, `assessment.yml` | `propose`, `derive`, `check`, `test` | `gnomon check`, `gnomon views` |
+| 5. Candidate answer | `answer.yml`, `model.yml`, `argument.yml`, `derivation.yml`, `derivation-use.yml`, `design.yml`, `binding.yml`, `assessment.yml` | `propose`, `derive`, `check`, `test` | `gnomon check`, `gnomon views` |
 
 Once presented, a command also serves every later stage; in particular, the command `gnomon check` runs after each stage.
 
@@ -116,7 +116,7 @@ The [subject of a question](../epistemology/objects/subject/subject-of-inquiry.m
 
 The step `identify` records the act. The step instantiates the activity `subject-identification`, takes the question schema produced by the step `formulate`, and outputs the identified subject, held by the phenomenon record. Its norm passed on 2026-10-27.
 
-The command `gnomon validate` checks each record against the contract that its field `_schema` names, such as `gnomon:phenomenon@2`:
+The command `gnomon validate` checks each record against the contract that its field `_schema` names, such as `gnomon:phenomenon@3`:
 
 ```sh
 gnomon validate ../grokking
@@ -126,7 +126,7 @@ gnomon validate ../grokking
 13 records checked, 0 errors found
 ```
 
-For this stage, the result means that the phenomenon record fits the contract `gnomon:phenomenon@2`: for instance, its commitment and its evidential status take admitted values. A contract reads one record at a time, so only the command `gnomon check` compares the records with one another.
+For this stage, the result means that the phenomenon record fits the contract `gnomon:phenomenon@3`: for instance, its commitment and its evidential status take admitted values. A contract reads one record at a time, so only the command `gnomon check` compares the records with one another.
 
 ## Stage 4: specify the target and admit the background
 
@@ -178,7 +178,7 @@ The candidate answer is filled last, with the records supporting it. In the inqu
 
 - the [candidate answer](../../examples/grokking-delayed-generalization/answer.yml), with the status `hypothesized`, attributes the delay to the slow formation of a structured representation, and grounds this claim on the model and the binding;
 - the [model](../../examples/grokking-delayed-generalization/model.yml) derives an effective theory from the target through four operations. Its three laws are a relaxation law with the warrant `posited`, a timescale with the warrant `derived`, and a link to generalization with the warrant `measured`;
-- the [derivation](../../examples/grokking-delayed-generalization/derivation.yml) constructs the timescale in five moves, and states two consequences, a scale law and a threshold lemma;
+- the [derivation](../../examples/grokking-delayed-generalization/derivation.yml) constructs the timescale in five moves, and states two consequences, a scale law and a threshold lemma. The [argument graph](../../examples/grokking-delayed-generalization/argument.yml) connects each move to its premises and conclusion. The [inquiry use](../../examples/grokking-delayed-generalization/derivation-use.yml) identifies the kernel and registers the scale law in the model;
 - the [scheme of relaxation](../../examples/grokking-delayed-generalization/design.yml) states the reusable way of deriving applied by the derivation;
 - the [binding](../../examples/grokking-delayed-generalization/binding.yml) pairs the model with the phenomenon at the grain `qualitative`;
 - the [assessment](../../examples/grokking-delayed-generalization/assessment.yml), with the status `stabilized`, fails three tests of admissibility, the product, the scope and the grain, and three tests of warrant, the closure, the fidelity and the robustness.

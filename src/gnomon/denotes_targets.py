@@ -61,7 +61,7 @@ from typing import Any
 
 from .dimensions import QUANTITY_BLOCKS
 from .findings import VOCABULARY_REPEATED_TARGET, Finding, finding
-from .schemas import contract_bases
+from .schemas import unit_blocks
 
 #: The contract of the document, published by Onomasia.
 CONTRACT = "onomasia:denotes-targets@3"
@@ -158,23 +158,6 @@ def macro_arguments(block: str, entry: Mapping[str, Any]) -> Arguments | None:
     return 0, None
 
 
-def _symbol_blocks(node: Mapping[str, Any], path: tuple[str, ...]) -> list[tuple[str, ...]]:
-    """Return the path of each array of a schema whose items are identified by their symbol."""
-    found: list[tuple[str, ...]] = []
-    for name, child in (node.get("properties") or {}).items():
-        if not isinstance(child, Mapping):
-            continue
-        here = (*path, str(name))
-        items = child.get("items")
-        if isinstance(items, Mapping):
-            if items.get("x-identifier") == SYMBOL_FIELD:
-                found.append(here)
-            found += _symbol_blocks(items, here)
-        else:
-            found += _symbol_blocks(child, here)
-    return found
-
-
 @cache
 def symbol_blocks(contract: str) -> tuple[tuple[str, ...], ...]:
     """Return the path of each array whose items are units identified by their symbol, in the base
@@ -183,8 +166,7 @@ def symbol_blocks(contract: str) -> tuple[tuple[str, ...], ...]:
     >>> symbol_blocks("gnomon:phenomenon@2")[-3:]
     (('manifestations',), ('manifestations', 'features'), ('scope_over_instances',))
     """
-    base = contract_bases().get(contract)
-    return tuple(_symbol_blocks(base, ())) if base is not None else ()
+    return tuple(path for path, key in unit_blocks(contract) if key == SYMBOL_FIELD)
 
 
 def _entries(record: Mapping[str, Any], path: Sequence[str]) -> list[Mapping[str, Any]]:

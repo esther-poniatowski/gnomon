@@ -26,6 +26,7 @@ dependencies:
   - myst-parser            # Markdown support for Sphinx
   - sphinx-rtd-theme       # ReadTheDocs theme
   - sphinx-needs           # for requirements and specifications in Sphinx
+  - minijinja>=2.15,<2.16  # required by sphinx-needs 8.5
   - esbonio                # language server for Sphinx
   # CLI
   - typer                  # command line interface
@@ -34,10 +35,11 @@ dependencies:
   # reference, which a conda dependency cannot name.
   - pip
   - pip:
-      - anagraphe-read @ git+https://github.com/esther-poniatowski/anagraphe.git@d83532af6dcfb74a92564611a6abec6ea07c919c#subdirectory=packages/read-python
-      - hodegos @ git+https://github.com/esther-poniatowski/hodegos.git@a151a28010058fda08a652aea345422037ff0d3c
+      - anagraphe-read @ git+https://github.com/esther-poniatowski/anagraphe.git@7014562f651e82e94b362502abae1d8a226370f1#subdirectory=packages/read-python
+      - logismos @ git+https://github.com/esther-poniatowski/logismos.git@836bf3329ce92296393e4b06d495c09dff5d78c0
+      - hodegos @ git+https://github.com/esther-poniatowski/hodegos.git@8b79ceea43169478ec1210c5670616b0de665b86
       # Kleisis materializes the schema dependencies and generates the registry.
-      - kleisis @ git+https://github.com/esther-poniatowski/kleisis.git@b098f5e4bbabf7a872784fb6974471ad32205269
+      - kleisis @ git+https://github.com/esther-poniatowski/kleisis.git@0611fe0c97aecb136542d3800abe686d0c382d40
       # The profile interface of Elenchos writes the keyed loci of the findings logs, and the
       # tests check the logs with it; Elenchos is installed without its extra `validate`.
       - elenchos @ git+https://github.com/esther-poniatowski/elenchos.git@3f9fad9f820a208cc9db595612c3757f8aaf586a

@@ -4,8 +4,8 @@ The files that hold the records of an inquiry, searched and read by one rule for
 A researcher writes a record in a file ending in ``.yml`` or in ``.yaml``. Every command that
 searches a folder reads it through :func:`read_records`, which takes the files of
 :func:`record_files`, so two commands never read different records of one folder. A file holds a
-record when its field ``_schema`` names a record contract of Gnomon, so a YAML file of another tool
-is never taken for a record, whatever its fields ``id`` and ``type`` hold.
+record when its field ``_schema`` names a Gnomon contract or a Logismos proof detail.
+Logismos reads the linked argument graph when Gnomon composes the inquiry view.
 
 Constants
 ---------
@@ -38,6 +38,9 @@ from typing import Any
 
 import yaml
 
+from logismos.reconstruction import GRAPH
+
+from .derivations.composition import DETAIL, compose_derivations
 from .schemas import NAMESPACE, identifier, identifier_prefixes, load_base, record_kinds
 
 #: The suffixes of a file that may hold a record. Gnomon writes its own files under the first one.
@@ -75,14 +78,18 @@ def _contract_to_name(content: Mapping[str, Any]) -> str | None:
     prefix = identifier_prefixes().get(kind) if isinstance(kind, str) else None
     if prefix is None or not str(content.get("id", "")).startswith(f"{prefix}."):
         return None
+    if kind == "derivation":
+        return DETAIL
     base = record_kinds()[str(kind)]
     return identifier(base, int(load_base(base).get("x-version", 1)))
 
 
-def read_record(path: Path) -> tuple[Mapping[str, Any] | None, str | None]:
+def read_record(
+    path: Path, *, include_graph: bool = False
+) -> tuple[Mapping[str, Any] | None, str | None]:
     """Return the record that a file holds, or None and the line that reports why it cannot be read.
 
-    Both values are None for a file that holds no record: a file of another tool, a generated view
+    Both values are None for a file that holds no record: an unrelated file of another tool, a generated view
     or a configuration. The line reports three defects: the file does not parse, the record
     declares no identifier, or the type and the identifier are those of a record of Gnomon while
     ``_schema`` names no contract of Gnomon.
@@ -91,7 +98,8 @@ def read_record(path: Path) -> tuple[Mapping[str, Any] | None, str | None]:
     if failure is not None or not isinstance(content, Mapping):
         return None, failure
     named = content.get("_schema")
-    if isinstance(named, str) and named.startswith(f"{NAMESPACE}:"):
+    shared = named == DETAIL or (include_graph and named == GRAPH)
+    if isinstance(named, str) and (named.startswith(f"{NAMESPACE}:") or shared):
         if named.startswith(OTHER_CONTRACTS):
             return None, None
         if content.get("id") in (None, ""):
@@ -146,10 +154,11 @@ def record_files(root: Path, recursive: bool = True) -> list[Path]:
 
 
 def read_records(
-    root: Path, recursive: bool = True
+    root: Path, recursive: bool = True, *, compose: bool = True
 ) -> tuple[list[tuple[Path, Mapping[str, Any]]], list[str]]:
     """Return the records of ``root``, each with its file, in the order of :func:`record_files`, and
-    one line per file whose record cannot be read, as :func:`read_record` words it."""
+    one line per file whose record cannot be read. Set ``compose=False`` to read authored records
+    without joining proof details to their inquiry uses."""
     records: list[tuple[Path, Mapping[str, Any]]] = []
     failures: list[str] = []
     for path in record_files(root, recursive):
@@ -158,6 +167,9 @@ def read_records(
             failures.append(failure)
         if record is not None:
             records.append((path, record))
+    if compose:
+        records, errors = compose_derivations(records)
+        failures.extend(errors)
     return records, failures
 
 

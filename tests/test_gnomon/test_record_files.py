@@ -18,7 +18,7 @@ from gnomon.check import check_workspace, load_workspace
 from gnomon.cli import app
 from gnomon.record_files import record_files
 
-from .paths import EXAMPLES
+from .paths import EXAMPLES, copy_proof_registry
 
 CASE = EXAMPLES / "grokking-delayed-generalization"
 
@@ -48,6 +48,7 @@ def _inquiry(parent: Path, suffixes: tuple[str, ...]) -> Path:
     given suffixes in turn, and return its folder."""
     folder = parent / "grokking"
     folder.mkdir(parents=True)
+    copy_proof_registry(parent)
     sources = sorted(path for path in CASE.glob("*.yml") if path.name != "vocabulary.yml")
     for index, source in enumerate(sources):
         shutil.copy(source, folder / f"{source.stem}{suffixes[index % len(suffixes)]}")
@@ -124,11 +125,11 @@ def test_each_command_leaves_out_the_files_of_other_tools(tmp_path: Path, comman
 UNREADABLE = {
     "unbound": (
         "type: question\nid: quest.grokking.unbound\n",
-        "the record quest.grokking.unbound has no _schema; write _schema: gnomon:question@3",
+        "the record quest.grokking.unbound has no _schema; write _schema: gnomon:question@4",
     ),
     "misnamed": (
         "_schema: gnomn:question@3\ntype: question\nid: quest.grokking.misnamed\n",
-        "_schema names gnomn:question@3, no contract of gnomon; write _schema: gnomon:question@3",
+        "_schema names gnomn:question@3, no contract of gnomon; write _schema: gnomon:question@4",
     ),
     "anonymous": (
         "_schema: gnomon:question@3\ntype: question\n",

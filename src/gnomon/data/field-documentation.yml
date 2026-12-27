@@ -341,57 +341,12 @@ concept:
   relations[].members: specification/concept.md
   definition: specification/concept.md
   maturity: specification/maturity.md
-derivation:
+derivation-use:
+  derivation: specification/derivation.md
+  status: specification/derivation.md
   serves: specification/derivation.md
   runs_on: specification/derivation.md
   uses: specification/derivation.md
-  sought: specification/derivation.md
-  sought.id: specification/derivation.md
-  sought.statement: specification/derivation.md
-  sought.type: specification/derivation.md
-  sought.condition: specification/derivation.md
-  subordinate: specification/derivation.md
-  subordinate[].id: specification/derivation.md
-  subordinate[].statement: specification/derivation.md
-  subordinate[].type: specification/derivation.md
-  subordinate[].condition: specification/derivation.md
-  subordinate[].replaces: specification/derivation.md
-  subordinate[].reason: specification/derivation.md
-  slots: specification/derivation.md
-  slots[].symbol: specification/derivation.md
-  slots[].reading: specification/derivation.md
-  slots[].introduced_by: specification/derivation.md
-  objects: specification/derivation.md
-  objects[].id: specification/derivation.md
-  objects[].form: specification/derivation.md
-  objects[].expression: specification/derivation.md
-  objects[].reading: specification/derivation.md
-  posits: specification/derivation.md
-  posits[].id: specification/derivation.md
-  posits[].kind: specification/derivation.md
-  posits[].statement: specification/derivation.md
-  posits[].origin: specification/derivation.md
-  posits[].origin.kind: specification/derivation.md
-  posits[].origin.ref: specification/derivation.md
-  posits[].tests: specification/derivation.md
-  posits[].tests[].kind: specification/derivation.md
-  posits[].tests[].verdict: specification/derivation.md
-  posits[].tests[].standard: specification/derivation.md
-  posits[].tests[].move: specification/derivation.md
-  posits[].tests[].record: specification/derivation.md
-  posits[].tests[].source: specification/derivation.md
-  moves: specification/derivation.md
-  moves[].id: specification/derivation.md
-  moves[].kind: specification/derivation.md
-  moves[].inputs: specification/derivation.md
-  moves[].outputs: specification/derivation.md
-  moves[].binds: specification/derivation.md
-  moves[].warrant: specification/derivation.md
-  moves[].warrant.source: specification/derivation.md
-  moves[].warrant.cites: specification/derivation.md
-  moves[].warrant.error: specification/derivation.md
-  moves[].warrant.regime: specification/derivation.md
-  moves[].warrant.applies_because: specification/derivation.md
   kernel: specification/derivation.md
   orientations: specification/derivation.md
   orientations[].id: specification/derivation.md
@@ -406,38 +361,15 @@ derivation:
   orientations[].alternatives[].reason: specification/derivation.md
   orientations[].provenance: specification/derivation.md
   orientations[].expected_gain: specification/derivation.md
-  interpretations: specification/derivation.md
-  interpretations[].id: specification/derivation.md
-  interpretations[].of: specification/derivation.md
-  interpretations[].kind: specification/derivation.md
-  interpretations[].reading: specification/derivation.md
-  interpretations[].grounds: specification/derivation.md
-  features: specification/derivation.md
-  features[].id: specification/derivation.md
-  features[].kind: specification/derivation.md
-  features[].at: specification/derivation.md
-  segments: specification/derivation.md
-  segments[].id: specification/derivation.md
-  segments[].moves: specification/derivation.md
-  segments[].inputs: specification/derivation.md
-  segments[].outputs: specification/derivation.md
-  segments[].applies: specification/derivation.md
-  segments[].within: specification/derivation.md
-  consequences: specification/derivation.md
-  consequences[].id: specification/derivation.md
-  consequences[].answers: specification/derivation.md
-  consequences[].from: specification/derivation.md
-  consequences[].record: specification/derivation.md
-  consequences[].gain: specification/derivation.md
-  consequences[].principle: specification/derivation.md
-  consequences[].pattern: specification/derivation.md
-  impasses: specification/derivation.md
-  impasses[].sought: specification/derivation.md
-  impasses[].obstacle: specification/derivation.md
-  refutations: specification/derivation.md
-  refutations[].target: specification/derivation.md
-  refutations[].by: specification/derivation.md
-  maturity: specification/maturity.md
+  segment_uses: specification/derivation.md
+  segment_uses[].id: specification/derivation.md
+  segment_uses[].applies: specification/derivation.md
+  result_uses: specification/derivation.md
+  result_uses[].id: specification/derivation.md
+  result_uses[].answers: specification/derivation.md
+  result_uses[].record: specification/derivation.md
+  result_uses[].gain: specification/derivation.md
+  result_uses[].pattern: specification/derivation.md
 design:
   kind: specification/design.md
   serves: specification/design.md

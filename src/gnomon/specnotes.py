@@ -345,13 +345,13 @@ PAIRS: list[Pair] = [
         ELSEWHERE_MATURITY,
     ),
     (
-        "derivation",
+        "derivation-use",
         "specification/derivation.md",
-        "| Specification",
-        "derivation.yml",
+        ("inquiry-use", "| Specification"),
+        "derivation-use.yml",
         None,
         "",
-        ELSEWHERE_MATURITY,
+        {},
     ),
     (
         "itinerary",

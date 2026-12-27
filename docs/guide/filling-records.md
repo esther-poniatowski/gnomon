@@ -40,7 +40,7 @@ The records are filled in the five stages of the [order of specification](../epi
 2. the question schema: each question that serves the problem, typed before its terms are identified, with a placeholder in place of a target system or a phenomenon not yet recorded;
 3. the identified subject: the target system and the phenomenon at the commitment `identified`, each fixed by a definite description and pointers, as the [levels of commitment](../epistemology/objects/question/question.md#^commitment-levels) define it;
 4. the background and the specified subject: the admitted laws, and the formal declarations of a record raised to the commitment `specified` when an open condition of a question requires them;
-5. the candidate answers, with the models, the keys and the bindings on which they rest, the derivations that establish their derived laws, and the assessment of each answer.
+5. the candidate answers, with the models, the keys and the bindings on which they rest, the derivations that establish their derived laws, and the assessment of each answer. Follow the [derivation specification](../specification/derivation.md) to link the graph, proof details and inquiry use.
 
 Each stage takes the records of the earlier stages as given, and a change to an earlier record is made as a revision. A problem that uses dimensional analysis declares the dimensional formula of its quantities and index sets, with the base scales of its operator record. Its laws and conditions are then checked for homogeneity, as the [decision on the dimensional formula](../adr/dimensional-formula.md) states. The itinerary records each act of the inquiry as a step, from the statement of the problem on. A record not yet started keeps the placeholder identifier projected from its template, such as `quest.TOPIC.NAME`; the command `gnomon check` lists it apart and checks only the records already started, so the folder can be checked after each stage. In a started full template, a field still holding its placeholder, or a block left as the template wrote it, is read as empty. The check reports each such leftover once, under the rule `completeness/template-leftover`, to be filled or deleted.
 
@@ -57,7 +57,7 @@ A field of another record names a unit of this record by a logical target of Ana
 
 ## Keep the field `_schema`
 
-The field `_schema`, at the top of each template, names the contract followed by the record, such as `gnomon:question@3`: the type of the record and the version of its contract. The template writes it, and the researcher leaves it as written. Every command recognizes a record by this field, as the rule on the [files of records](cli-reference.md#^record-files) states. The command `gnomon validate` checks each record against that contract, and Ekphrasis opens the record as a form through it, as the [decision on record schemas](../adr/record-schemas.md) states.
+The field `_schema`, at the top of each template, names the contract followed by the record, such as `gnomon:question@4`: the type of the record and the version of its contract. The template writes it, and the researcher leaves it as written. Every command recognizes a record by this field, as the rule on the [files of records](cli-reference.md#^record-files) states. The command `gnomon validate` checks each record against that contract, and Ekphrasis opens the record as a form through it, as the [decision on record schemas](../adr/record-schemas.md) states.
 
 ## Mark the maturity of a field
 

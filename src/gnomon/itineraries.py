@@ -35,6 +35,7 @@ import yaml
 
 from . import findings as rules
 from .act_comparisons import appraisal_findings
+from .derivations import consequence_records
 from .findings import Entry, Finding, finding
 from .identifiers import record_of
 
@@ -889,12 +890,7 @@ def _derivation(s: _Step) -> list[Finding]:
     made = output.get("ref") if isinstance(output, Mapping) else None
     if not isinstance(derivation, Mapping) or not isinstance(made, str) or made.startswith("itin."):
         return []
-    recorded = [
-        record_of(c.get("record"))
-        for c in derivation.get("consequences") or []
-        if isinstance(c, Mapping) and c.get("record")
-    ]
-    if made in recorded:
+    if any(target.id == made for target in consequence_records(derivation).values()):
         return []
     text = f"{s.where}: {named} records none of its consequences in {made}, the output of the step"
     return [finding(rules.ITINERARY_FOREIGN_DERIVATION, text, *s.at, "derivation", value=named)]

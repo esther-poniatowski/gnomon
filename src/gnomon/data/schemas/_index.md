@@ -15,19 +15,28 @@ The schemas of this folder declare the shape of each record type, so that a prog
 > Each entry gives the logical identifier `gnomon:<type>@<version>` of its schema, and is added in the edit that writes the schema.
 
 - [Answer record](answer.v3.base.schema.yml): declares the fields of an answer record, which its [contract](answer.v3.contract.schema.yml) binds as `gnomon:answer@3`
+- [Answer record](answer.v4.base.schema.yml): declares the fields of an answer record, which its [contract](answer.v4.contract.schema.yml) binds as `gnomon:answer@4`
 - [Assessment record](assessment.v2.base.schema.yml): declares the fields of an assessment record, which its [contract](assessment.v2.contract.schema.yml) binds as `gnomon:assessment@2`
+- [Assessment record](assessment.v3.base.schema.yml): declares the fields of an assessment record, which its [contract](assessment.v3.contract.schema.yml) binds as `gnomon:assessment@3`
 - [Background record](background.v2.base.schema.yml): declares the fields of a background record, which its [contract](background.v2.contract.schema.yml) binds as `gnomon:background@2`
+- [Background record](background.v3.base.schema.yml): declares the fields of a background record, which its [contract](background.v3.contract.schema.yml) binds as `gnomon:background@3`
 - [Binding record](binding.v2.base.schema.yml): declares the fields of a binding record, which its [contract](binding.v2.contract.schema.yml) binds as `gnomon:binding@2`
+- [Binding record](binding.v3.base.schema.yml): declares the fields of a binding record, which its [contract](binding.v3.contract.schema.yml) binds as `gnomon:binding@3`
 - [Concept record](concept.v2.base.schema.yml): declares the fields of a concept record, which its [contract](concept.v2.contract.schema.yml) binds as `gnomon:concept@2`
 - [Design record](design.v2.base.schema.yml): declares the fields of a design record, which its [contract](design.v2.contract.schema.yml) binds as `gnomon:design@2`
-- [Derivation record](derivation.v2.base.schema.yml): declares the fields of a derivation record, which its [contract](derivation.v2.contract.schema.yml) binds as `gnomon:derivation@2`
+- [Inquiry use of a derivation](derivation-use.v1.base.schema.yml): links a proof to its inquiry through [gnomon:derivation-use@1](derivation-use.v1.contract.schema.yml)
 - [Itinerary record](itinerary.v3.base.schema.yml): declares the fields of an itinerary record, which its [contract](itinerary.v3.contract.schema.yml) binds as `gnomon:itinerary@3`
+- [Itinerary record](itinerary.v4.base.schema.yml): declares the fields of an itinerary record, which its [contract](itinerary.v4.contract.schema.yml) binds as `gnomon:itinerary@4`
 - [Key record](key.v2.base.schema.yml): declares the fields of a key record, which its [contract](key.v2.contract.schema.yml) binds as `gnomon:key@2`
 - [Model record](model.v3.base.schema.yml): declares the fields of a model record, which its [contract](model.v3.contract.schema.yml) binds as `gnomon:model@3`
+- [Model record](model.v4.base.schema.yml): declares the fields of a model record, which its [contract](model.v4.contract.schema.yml) binds as `gnomon:model@4`
 - [Operators record](operators.v2.base.schema.yml): declares the fields of an operators record, which its [contract](operators.v2.contract.schema.yml) binds as `gnomon:operators@2`
 - [Phenomenon record](phenomenon.v2.base.schema.yml): declares the fields of a phenomenon record, which its [contract](phenomenon.v2.contract.schema.yml) binds as `gnomon:phenomenon@2`
+- [Phenomenon record](phenomenon.v3.base.schema.yml): declares the fields of a phenomenon record, which its [contract](phenomenon.v3.contract.schema.yml) binds as `gnomon:phenomenon@3`
 - [Problem record](problem.v3.base.schema.yml): declares the fields of a problem record, which its [contract](problem.v3.contract.schema.yml) binds as `gnomon:problem@3`
 - [Question record](question.v3.base.schema.yml): declares the fields of a question record, which its [contract](question.v3.contract.schema.yml) binds as `gnomon:question@3`
+- [Question record](question.v4.base.schema.yml): declares the fields of a question record, which its [contract](question.v4.contract.schema.yml) binds as `gnomon:question@4`
 - [Target system record](target-system.v2.base.schema.yml): declares the fields of a target-system record, which its [contract](target-system.v2.contract.schema.yml) binds as `gnomon:target-system@2`
+- [Target system record](target-system.v3.base.schema.yml): declares the fields of a target-system record, which its [contract](target-system.v3.contract.schema.yml) binds as `gnomon:target-system@3`
 - [Compatible record contracts](compatibility/_index.md): resolves earlier published contracts retained for existing records and consumers
 - [View schemas](views/_index.md): declares the shape of each view that `gnomon views` and `gnomon vocabulary` generate, each bound as `gnomon:view.<name>@<version>`

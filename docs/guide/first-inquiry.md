@@ -23,11 +23,11 @@ The inquiry stops at a first candidate answer stated in words. The records stay 
 First, select the contracts of Gnomon in the configuration of Kleisis of the vault, and materialize them, as the [installation guide](installation.md#^vault-contracts) states. The records of this tutorial name these contracts:
 
 - `gnomon:problem@3`;
-- `gnomon:itinerary@3`;
-- `gnomon:question@3`;
-- `gnomon:target-system@2`;
-- `gnomon:phenomenon@2`;
-- `gnomon:answer@3`.
+- `gnomon:itinerary@4`;
+- `gnomon:question@4`;
+- `gnomon:target-system@3`;
+- `gnomon:phenomenon@3`;
+- `gnomon:answer@4`.
 
 Then, create the inquiry folder. The option `--with` adds additional records when the inquiry requires them.
 
@@ -118,7 +118,7 @@ Under the [record-identifier form](../adr/dotted-identifiers.md#^identifier-form
 Open `itinerary.yml` and use the [fields of an itinerary step](../specification/itinerary.md) to record the first tracked act. This step instantiates the activity `problematization`, and its norm carries the judgment of the researcher:
 
 ```yaml
-_schema: gnomon:itinerary@3
+_schema: gnomon:itinerary@4
 title: "Itinerary of the inquiry into the growth of the period"
 id: itin.pendulum.explain-growth
 type: itinerary
@@ -155,12 +155,12 @@ Run *Open primary view* in Obsidian, enter `problem-posed`, then select *Generat
 
 Create a [question schema](../epistemology/objects/question/question.md#^question-schema) for the answer that the problem demands. At this stage, the [target and phenomenon slots](../specification/question-subject.md#^placeholder-slots) hold typed placeholders for the records awaited.
 
-Run *Create instance* in Obsidian, choose *Question record — gnomon:question@3*, and enter `pendulum/question.yml`. Ekphrasis creates and opens the form.
+Run *Create instance* in Obsidian, choose *Question record — gnomon:question@4*, and enter `pendulum/question.yml`. Ekphrasis creates and opens the form.
 
 Fill the new form so that the saved record asks why the period grows rather than keeps its small-swing value:
 
 ```yaml
-_schema: gnomon:question@3
+_schema: gnomon:question@4
 title: "Explanation of the growth of the period"
 statement: "Why does the period of a pendulum grow with its amplitude, rather than stay at its value for small swings?"
 id: quest.pendulum.explain-growth
@@ -255,12 +255,12 @@ Most acts wait for an input. In particular, the activity `abduction`, which prop
 
 Identify the [subject of the question](../epistemology/objects/subject/subject-of-inquiry.md) by replacing its placeholders with records. The target and phenomenon remain at the [commitment `identified`](../epistemology/objects/question/question.md#^commitment-levels), so their descriptions and pointers fix their referents without formal declarations.
 
-Run *Create instance* twice. Choose *Target system record — gnomon:target-system@2* and enter `pendulum/target-system.yml`; then choose *Phenomenon record — gnomon:phenomenon@2* and enter `pendulum/phenomenon.yml`.
+Run *Create instance* twice. Choose *Target system record — gnomon:target-system@3* and enter `pendulum/target-system.yml`; then choose *Phenomenon record — gnomon:phenomenon@3* and enter `pendulum/phenomenon.yml`.
 
 Fill the form of `target-system.yml` so that it identifies the class of rigid pendulums:
 
 ```yaml
-_schema: gnomon:target-system@2
+_schema: gnomon:target-system@3
 title: "Rigid pendulum in a uniform gravitational field"
 id: system.rigid-pendulum
 type: target-system
@@ -284,7 +284,7 @@ The [record-identifier form](../adr/dotted-identifiers.md#^identifier-form) give
 Fill the form of `phenomenon.yml` with this first identification of the growth of the period:
 
 ```yaml
-_schema: gnomon:phenomenon@2
+_schema: gnomon:phenomenon@3
 title: "Growth of the period with the amplitude"
 statement: "the period of a rigid pendulum grows with the amplitude of its swing"
 id: phen.pendulum.period-growth
@@ -350,12 +350,12 @@ Open the primary view for `subject-identified`. The same `next-act` view now ref
 
 ## Stage 5: propose a first candidate answer
 
-The [specified-subject stage](../epistemology/processes/inquiry/specification-order.md#^specification-stages) is entered only when an open condition requires formal declarations. This tutorial therefore passes over stage 4 and proposes a candidate answer in words. Run *Create instance*, choose *Answer record — gnomon:answer@3*, and enter `pendulum/answer.yml`.
+The [specified-subject stage](../epistemology/processes/inquiry/specification-order.md#^specification-stages) is entered only when an open condition requires formal declarations. This tutorial therefore passes over stage 4 and proposes a candidate answer in words. Run *Create instance*, choose *Answer record — gnomon:answer@4*, and enter `pendulum/answer.yml`.
 
 The candidate answer attributes the growth of the period to the restoring torque of gravity, which grows more slowly than the angle of the swing. Its claim stays unformalized: the field `expression` is empty, and the caveat names the gap. Fill the form with this first draft of the claim, its grounds, its route and its explanatory block:
 
 ```yaml
-_schema: gnomon:answer@3
+_schema: gnomon:answer@4
 title: "Restoring torque weaker than linear"
 id: ans.pendulum.weak-restoring-torque
 type: answer

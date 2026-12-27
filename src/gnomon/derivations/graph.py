@@ -3,11 +3,9 @@ The structure of a derivation record: its units, its root sought, and the depend
 through its producers, the moves and the segments.
 
 A derivation names its own units by bare identifiers, and the premises held by other records by
-logical targets ``{id, unit}``, so the form of a value tells the two apart. The fields that name a
-unit of the record declare the lists that they admit in the schema of the record, under the key
-``x-units`` of Anagraphe, and Anagraphe checks each identifier and each target. A producer yields
-its outputs once all of its inputs are available, so a segment bridges the routine moves that the
-record omits.
+logical targets ``{id, unit}``. Logismos checks the graph and the proof references. Gnomon checks
+the inquiry use against the reconstructed proof. A producer yields its outputs once all of its
+inputs are available, so a segment bridges the routine moves that the record omits.
 
 Functions
 ---------
@@ -27,19 +25,15 @@ from __future__ import annotations
 
 from functools import cache
 from pathlib import Path
-from typing import Any, Iterable, Mapping
+from typing import Any, Iterable, Mapping, cast
 
 import yaml
 from anagraphe_read import Target
 
 from ..identifiers import label, target_of
-from ..schemas import base_path
 
 #: The registry of the rules of a derivation.
 REGISTRY = Path(__file__).parent.parent / "data" / "registries" / "derivations.yml"
-
-#: The schema of the derivation record, whose fields declare the units that they name.
-SCHEMA = base_path("derivation")
 
 #: The lists of a derivation whose entries are units named by the key ``id``.
 UNIT_LISTS: tuple[str, ...] = (
@@ -49,7 +43,6 @@ UNIT_LISTS: tuple[str, ...] = (
     "moves",
     "orientations",
     "interpretations",
-    "features",
     "segments",
     "consequences",
 )
@@ -128,6 +121,15 @@ def root_sought(record: Derivation) -> Name | None:
     return str(root["id"]) if isinstance(root, Mapping) and root.get("id") else None
 
 
+def answers_root(consequence: Mapping[str, Any], root: Name | None) -> bool:
+    """Match the inquiry target for a served record and the local goal otherwise."""
+    if root is None:
+        return False
+    if isinstance(root, Target) and "inquiry_target" in consequence:
+        return target_of(consequence["inquiry_target"]) == root
+    return reference(consequence.get("answers")) == root
+
+
 def units(record: Derivation) -> dict[str, set[Name]]:
     """Return the identifiers declared by each list of a derivation, with ``sought`` for the root
     and ``slots`` for the symbols of its slots.
@@ -169,39 +171,38 @@ def held_moves(record: Derivation) -> dict[str, set[str]]:
 
 
 def upstream(record: Derivation, targets: Iterable[Name]) -> tuple[set[str], set[Name]]:
-    """Return the producers (moves and segments) on which a set of objects of a derivation rests,
-    and every input that they take, the objects of the record and the premises of other records
-    alike.
+    """Project the shared dependencies into local labels and external inquiry targets.
 
-    A producer is upstream when it yields an object already needed; its inputs are then needed in
-    turn. A segment upstream brings the moves that it holds, since it bridges them.
+    The first set contains moves and segments. The second contains the remaining
+    units reached through all recorded routes, including warrant prerequisites.
 
     >>> law = {"id": "bg.a.b", "unit": "law"}
-    >>> derivation = {"moves": [{"id": "a", "inputs": ["p"], "outputs": ["x"]},
-    ...                         {"id": "b", "inputs": ["x", law], "outputs": ["y"]},
-    ...                         {"id": "c", "inputs": ["q"], "outputs": ["z"]}]}
+    >>> derivation = {"id": "derivation.a.b", "objects": [{"id": "x"}, {"id": "y"}],
+    ...               "posits": [{"id": "p"}],
+    ...               "moves": [{"id": "a", "inputs": ["p"], "outputs": ["x"]},
+    ...                         {"id": "b", "inputs": ["x", law], "outputs": ["y"]}]}
     >>> producers, needed = upstream(derivation, ["y"])
     >>> sorted(producers), [label(n) for n in ordered(needed)]
     (['a', 'b'], ['p', 'x', 'y', '{id: bg.a.b, unit: law}'])
     """
-    producers, held = producers_of(record), held_moves(record)
-    needed: set[Name] = set(targets)
-    used: set[str] = set()
-    changed = True
-    while changed:
-        changed = False
-        for ident, (ins, outs) in producers.items():
-            if ident not in used and outs & needed:
-                used.add(ident)
-                needed |= ins
-                changed = True
-        for segment in list(used):
-            for move in held.get(segment, set()) - used:
-                if move in producers:
-                    used.add(move)
-                    needed |= producers[move][0]
-                    changed = True
-    return used, needed
+    from logismos import DerivationRecord, derivation_routes
+
+    proof = cast(DerivationRecord, record)
+    graph = derivation_routes({None: [proof]})
+    roots = (
+        Target(id=proof["id"], unit=unit) if isinstance(unit, str) else unit for unit in targets
+    )
+    reached = graph.upstream(roots)
+    producers = {step.unit for step in reached & graph.steps if step.unit is not None}
+    needed: set[Name] = {
+        (
+            unit.unit
+            if unit.repository is None and unit.id == proof["id"] and unit.unit is not None
+            else unit
+        )
+        for unit in reached - graph.steps
+    }
+    return producers, needed
 
 
 def enclosing(record: Derivation, unit: str) -> set[str]:
@@ -238,7 +239,7 @@ def downstream(record: Derivation, unit: str) -> set[Name]:
 
 def concerned(record: Derivation, ident: Name | None) -> set[Name]:
     """Return the objects that a unit concerns: an object itself, the outputs of a move or of a
-    segment, the object of a feature, or the object that states a consequence; a unit of another
+    segment, or the object that states a consequence; a unit of another
     record concerns no object of the record."""
     if not isinstance(ident, str):
         return set()
@@ -247,8 +248,6 @@ def concerned(record: Derivation, ident: Name | None) -> set[Name]:
     for name in ("moves", "segments"):
         if ident in by_id(record, name):
             return set(names(by_id(record, name)[ident].get("outputs")))
-    if ident in by_id(record, "features"):
-        return set(names(by_id(record, "features")[ident].get("at")))
     if ident in by_id(record, "consequences"):
         return set(names(by_id(record, "consequences")[ident].get("from")))
     return set()

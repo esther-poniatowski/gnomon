@@ -9,18 +9,17 @@ inquiry.
 
 from __future__ import annotations
 
-import shutil
 from pathlib import Path
 
 from gnomon.check import check_workspace, load_workspace
 
-from .paths import EXAMPLES
+from .paths import EXAMPLES, copy_inquiry
 
 
 def _rules(tmp_path: Path, case: str, name: str, old: str, new: str) -> list[str]:
     """Return the rule and the text of each finding of a copy of a worked inquiry, changed once."""
     folder = tmp_path / case
-    shutil.copytree(EXAMPLES / case, folder)
+    copy_inquiry(EXAMPLES / case, folder)
     path = folder / name
     text = path.read_text(encoding="utf-8")
     assert old in text, f"{name}: the text to replace is absent: {old}"

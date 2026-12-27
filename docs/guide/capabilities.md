@@ -33,7 +33,7 @@ Each row states the usable boundary and the first guide or command to use.
 | Author models and bindings | `experimental` | Records and checks exist, but open design goals can still change their fields and interpretation | [Record specification](../specification/_index.md) |
 | Record concepts | `supported` | Concept records have a schema, template and checks | [Concept fields](../specification/concept.md) |
 | Represent a question hierarchy | `supported` | Typed links connect each subquestion to its parent, and exclusions record parts outside the inquiry | [Subquestions and exclusions](../specification/question.md) |
-| Record a formal derivation | `supported` | Derivation records have a schema, template and checks | [Moves and posits](../specification/derivation.md) |
+| Record a formal derivation | `supported` | Logismos supplies the argument graph and proof details. Gnomon supplies the inquiry-use template and checks the use of each result | [Recording a derivation](../specification/derivation.md) |
 | Validate record contracts | `supported` | Validation checks each record against the schema named by its `_schema` field | [Contract validation](cli-reference.md#^cli-validate) |
 | Check the research method | `supported` | Checks cover structural, symbolic, epistemic and cross-record rules | [Method checks](cli-reference.md#^cli-check) |
 | Check an inquiry itinerary | `supported` | The checker enforces each itinerary's declared structure and registry constraints | [Itinerary checks](cli-reference.md#^cli-itinerary) |

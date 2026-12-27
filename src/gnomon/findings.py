@@ -591,7 +591,8 @@ COMPLETENESS_INADMISSIBLE_VALUE = _rule(
 # --- Derivations ----------------------------------------------------------------------------------
 
 DERIVATION_REPEATED_UNIT = _rule(
-    "derivation/repeated-unit", "Several units of a derivation share one identifier."
+    "derivation/repeated-unit",
+    "A goal or orientation shares its identifier with another unit of the derivation.",
 )
 DERIVATION_UNADMITTED_PAIR = _rule(
     "derivation/unadmitted-pair",
@@ -636,7 +637,7 @@ DERIVATION_IDLE_MOVE = _rule(
 )
 DERIVATION_CYCLIC_NESTING = _rule(
     "derivation/cyclic-nesting",
-    "Segments, or replacements of soughts, enclose one another in a cycle.",
+    "Segments enclose one another in a cycle.",
 )
 DERIVATION_UNRECORDED_DESCENT = _rule(
     "derivation/unrecorded-descent",
@@ -649,11 +650,7 @@ DERIVATION_RESTATED_PREMISES = _rule(
 )
 DERIVATION_UNBOUND_SLOT = _rule(
     "derivation/unbound-slot",
-    "A slot is bound by no move, and no impasse stops the route that the slot opens.",
-)
-DERIVATION_BROKEN_BRIDGE = _rule(
-    "derivation/broken-bridge",
-    "A move of a segment takes an object that neither the segment takes nor its moves yield.",
+    "A slot is bound by no move.",
 )
 DERIVATION_UNREACHED_CONSEQUENCE = _rule(
     "derivation/unreached-consequence",

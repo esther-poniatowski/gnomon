@@ -48,7 +48,9 @@ A model is filled only when the route of an answer runs on a model other than th
 
 - [Concept](concept.yml): states the meaning of one concept of the research, which any record of the project can use
 - [Design](design.yml): states one plan of acts, whose execution yields the data of a phenomenon or the consequences of a model
-- [Derivation](derivation.yml): states the reasoning that establishes a consequence from its premises, with its moves, orientations and interpretations
+- [Inquiry use of a derivation](derivation-use.yml): relates a Logismos proof to the inquiry goal, the orientations and the registered results
+
+Use the Logismos schemas `logismos:argument-graph@1` and `logismos:derivation-detail@1` to create the graph and proof details in Ekphrasis. For the inquiry use, run `gnomon init <directory> --with derivation-use --full-template` when starting an inquiry. The [derivation specification](../../../../docs/specification/derivation.md) explains how to link the records.
 
 ## Conventions
 

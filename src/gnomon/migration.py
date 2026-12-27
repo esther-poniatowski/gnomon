@@ -33,6 +33,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from .derivations.composition import DETAIL
 from .record_files import read_records
 from .schemas import (
     identifier,
@@ -220,9 +221,11 @@ def plan_migration(root: Path) -> MigrationPlan:
     kinds_by_type = record_kinds()
     mappings: dict[tuple[str, str], list[Path]] = {}
     blocked: list[MigrationBlock] = []
-    records, failures = read_records(root)
+    records, failures = read_records(root, compose=False)
 
     for path, record in records:
+        if record.get("_schema") == DETAIL:
+            continue
         target = _migration_target(path, record, contracts, kinds_by_type)
         if isinstance(target, MigrationBlock):
             blocked.append(target)

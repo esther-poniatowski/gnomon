@@ -7,7 +7,6 @@ the worked inquiries, all at their first version, report none.
 
 from __future__ import annotations
 
-import shutil
 from pathlib import Path
 from typing import Any
 
@@ -20,7 +19,7 @@ from gnomon.completeness import (
 )
 from gnomon.itineraries import itinerary_problems
 
-from .paths import EXAMPLES
+from .paths import EXAMPLES, copy_inquiry
 
 QUESTION = {"id": "quest.a.q", "type": "question", "version": "2", "addresses": "prob.a.p"}
 ANSWER = {
@@ -113,7 +112,7 @@ def test_a_recorded_revision_that_raises_no_version_is_reported() -> None:
 
 def test_a_raised_version_voids_the_assessment_of_a_worked_inquiry(tmp_path: Path) -> None:
     case = "grokking-delayed-generalization"
-    shutil.copytree(EXAMPLES / case, tmp_path / case)
+    copy_inquiry(EXAMPLES / case, tmp_path / case)
     path = tmp_path / case / "question.yml"
     text = path.read_text(encoding="utf-8")
     assert '\nversion: "1"\n' in text

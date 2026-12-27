@@ -1,0 +1,67 @@
+_schema: gnomon:derivation-use@1
+type: derivation-use
+id: derivation-use.grokking.delay-scale
+derivation:
+  id: derivation.grokking.delay-scale
+status: provisional
+runs_on:
+- mod.grokking.effective-representation
+kernel: slowest-dominates
+orientations:
+- id: find-the-law
+  of: relaxation
+  purpose: to find the law that sets the scale of the delay
+  determines: delay-scale
+  change: null
+  occasion: null
+  means: the relaxation of a stable linear system along its eigenmodes
+  alternatives: null
+  provenance: reconstructed
+  expected_gain: a law of the delay in terms of one spectral quantity
+- id: decouple-modes
+  of: diagonalize
+  purpose: to decouple the relaxation of the representation into independent modes
+  determines: null
+  change: decouple
+  occasion: hessian-symmetric
+  means: pass to the basis of the eigenvectors of the effective Hessian
+  alternatives:
+  - move: integrate the coupled linear flow numerically
+    reason: losing-information
+  provenance: reconstructed
+  expected_gain: one scalar equation per mode
+- id: isolate-slow-mode
+  of: slowest-dominates
+  purpose: to isolate the mode that sets the long-time behavior of the representation
+  determines: null
+  change: isolate
+  occasion: spectral-gap
+  means: take the limit of long times
+  alternatives:
+  - move: keep every positive mode and sum their decays
+    reason: costlier
+  provenance: reconstructed
+  expected_gain: one rate in place of the whole spectrum
+- id: time-the-crossing
+  of: crossing
+  purpose: to determine the time at which the quality reaches its threshold
+  determines: threshold-time
+  change: null
+  occasion: symmetry-modes
+  means: solve the decay of the slowest positive mode for the factor that the closure
+    fixes
+  alternatives: null
+  provenance: reconstructed
+  expected_gain: the delay as a time of relaxation
+segment_uses:
+- id: relaxation
+  applies: design.grokking.slowest-mode-relaxation
+result_uses:
+- id: scale-law
+  record:
+    id: mod.grokking.effective-representation
+    unit: representation_time
+  gain: the delay is read from one spectral quantity of the effective Hessian, and
+    a vanishing rate predicts persistent memorization
+  pattern: the slowest positive mode of a stable linear relaxation sets its time of
+    relaxation

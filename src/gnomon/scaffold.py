@@ -133,6 +133,8 @@ def _scaffold_paths(kind: str) -> tuple[str, ...]:
     share a root; duplicates carry no second meaning.
     """
     paths = [*DESIGNATION_FIELDS, *always_required(kind)]
+    if kind == "derivation-use":
+        paths.append("derivation.id")
     if kind == "question":
         typed = requirements_by_scope()["question-typed"]
         paths += list((typed.get("required") or {}).get("question") or [])

@@ -6,7 +6,7 @@ type: vocabulary
 title: Vocabulary of earth-system-tipping-cascades
 problem: earth-system-tipping-cascades
 generated_by: gnomon vocabulary
-source_state: sha256:7be9ed52c46e508926747f5e5bbdc3bba1bff3995728270e59e5682ef27a00e4
+source_state: sha256:91076ba917eb612e90aa125b71db2b68603fe5f320e065d679958b79ee7042d8
 symbols:
 - symbol: detect_law
   declared_in: bg.earth-tipping-subsystems.subsystem-dynamics

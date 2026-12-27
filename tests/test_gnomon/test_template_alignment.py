@@ -20,6 +20,7 @@ from typing import Any, Iterable, Sequence
 import pytest
 import yaml
 
+from gnomon.check import load_workspace
 from gnomon.completeness import requirements_by_scope, validation_scopes
 from gnomon.schemas import load_base, vocabulary_options, vocabulary_paths
 from gnomon.specnotes import (
@@ -155,6 +156,11 @@ def test_every_record_kind_named_by_a_scope_has_a_template() -> None:
         kinds.update(entry.get("required_records") or [])
         kinds.update(entry.get("activate_when_present") or [])
         kinds.update((entry.get("required_unless_aim") or {}).keys())
+        if "derivation" in kinds:
+            kinds.remove("derivation")
+            kinds.add("derivation-use")
+            registry = yaml.safe_load((ROOT / "specs/schema-registry.yml").read_text())
+            assert "logismos:derivation-detail@1" in registry["schemas"]
         missing = [kind for kind in sorted(kinds) if not (TEMPLATES / f"{kind}.yml").is_file()]
         assert not missing, f"{scope}: record kinds without templates: {missing}"
 
@@ -189,6 +195,14 @@ REQUIREMENT_CELLS = {
     "from `identified`": "identified",
     "from `specified`": "specified",
 }
+
+def requirement_paths(tpl: str | None) -> list[str]:
+    if tpl is not None:
+        return flatten(template(tpl))
+    # The proof requirements apply to the reconstructed view of the three records.
+    workspace = load_workspace(ROOT / "examples/grokking-delayed-generalization")
+    return flatten(workspace.by_id["derivation.grokking.delay-scale"])
+
 
 # (registry entry, note, table header, template, prefix): a record kind is read under `always` and
 # `by_commitment`, and the path of an aim block under `by_block`.
@@ -245,8 +259,8 @@ REQUIREMENT_TABLES = [
     (
         "derivation",
         "specification/derivation.md",
-        "| Specification",
-        "derivation.yml",
+        ("proof-requirements", "| Specification"),
+        None,
         "",
     ),
 ]
@@ -258,14 +272,14 @@ REQUIREMENT_TABLES = [
     ids=[table[0] for table in REQUIREMENT_TABLES],
 )
 def test_the_requirement_rows_of_a_note_are_the_registry_entries(
-    entry: str, note: str, header: Header, tpl: str, prefix: str
+    entry: str, note: str, header: Header, tpl: str | None, prefix: str
 ) -> None:
     """A row marked required always, or from a level of commitment, is one the registry lists there.
 
     Each row resolves to the key path of its template, so a list traversed on the way is written
     ``[]``, as the registry writes it; a path inside an aim block is relative to that block.
     """
-    paths = flatten(template(tpl))
+    paths = requirement_paths(tpl)
     documented: dict[str, list[str]] = {section: [] for section in REQUIREMENT_CELLS.values()}
     for line in table_lines(note, header):
         cells = [c.strip() for c in line.strip("|").split("|")]
@@ -298,11 +312,11 @@ def test_the_requirement_rows_of_a_note_are_the_registry_entries(
     ids=[table[0] for table in REQUIREMENT_TABLES],
 )
 def test_the_rows_required_for_a_kind_are_the_registry_entries_by_value(
-    entry: str, note: str, header: Header, tpl: str, prefix: str
+    entry: str, note: str, header: Header, tpl: str | None, prefix: str
 ) -> None:
     """A row required "for the kinds `a` and `b`", or "for the evidential status `a`", is one that
     `by_value` lists under each of those values of its field."""
-    paths = flatten(template(tpl))
+    paths = requirement_paths(tpl)
     documented: dict[str, dict[str, list[str]]] = {}
     for line in table_lines(note, header):
         cells = [c.strip() for c in line.strip("|").split("|")]
@@ -391,7 +405,7 @@ def test_the_rows_required_for_a_root_or_a_derived_model_are_the_registry_entrie
         "key.yml",
         "concept.yml",
         "design.yml",
-        "derivation.yml",
+        "derivation-use.yml",
         "operators.yml",
     ],
 )

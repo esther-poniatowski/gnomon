@@ -8,7 +8,7 @@ the theory own, and the specification of the derivation record lists them as its
 Functions
 ---------
 repeated_units
-    Return the identifiers that several units of a derivation share.
+    Return collisions involving goals or inquiry orientations.
 restated_facts
     Return the root sought and the records of consequences that restate the record served.
 unadmitted_pairs
@@ -18,7 +18,7 @@ mistyped_grounds
 cyclic_moves
     Return the cycles among the producers of a derivation.
 cyclic_nesting
-    Return the cycles of nested segments and of replaced soughts.
+    Return the cycles of nested segments.
 retrospective_orientations
     Return the orientations that cite an object established by their own unit or after it.
 retrospective_licenses
@@ -27,8 +27,6 @@ ambiguous_purposes
     Return the orientations that state both or neither of a sought and a change.
 unoriented_moves
     Return the non-routine moves and the segments that no orientation selects.
-broken_bridges
-    Return the moves of a segment that take what the segment neither takes nor yields.
 failed_kernel
     Return a finding when a route to a consequence of the root sought avoids the kernel.
 unreached_consequences
@@ -38,7 +36,7 @@ idle_moves
 unrecorded_consequences
     Return the consequences of the root sought that name no record.
 unbound_slots
-    Return the slots that no move binds, unless an impasse stops their route.
+    Return the slots that no move binds.
 derivation_problems
     Return every finding of the checks of a derivation.
 """
@@ -54,9 +52,9 @@ from ..findings import Entry, Finding, finding, values_at, where
 from ..identifiers import label, target_of
 from .graph import (
     REFERENCE,
-    UNIT_LISTS,
     Derivation,
     Name,
+    answers_root,
     by_id,
     concerned,
     downstream,
@@ -77,19 +75,29 @@ from .graph import (
 
 
 def repeated_units(record: Derivation) -> list[Finding]:
-    """Return the identifiers that several units of a derivation share.
+    """Check labels outside the shared dependency graph against all proof units.
 
-    >>> [f.text for f in repeated_units({"objects": [{"id": "x"}], "moves": [{"id": "x"}]})]
-    ['x: the identifier names several units, in objects and moves']
+    Logismos checks uniqueness among the graph units, including slot symbols.
+    Goals and inquiry orientations can collide with those units or with each other.
+
+    >>> record = {"objects": [{"id": "x"}], "orientations": [{"id": "x"}]}
+    >>> [f.text for f in repeated_units(record)]
+    ['x: the identifier names several units, in orientations and objects']
     """
     seen: dict[str, list[str]] = {}
     root = record.get("sought")
     if isinstance(root, Mapping) and root.get("id"):
         seen.setdefault(str(root["id"]), []).append("sought")
-    for name in UNIT_LISTS:
+    for name in ("subordinate", "orientations"):
         for _, item in entries(record, name):
             if item.get("id"):
                 seen.setdefault(str(item["id"]), []).append(name)
+    for name, labels in units(record).items():
+        if name in ("sought", "subordinate", "orientations"):
+            continue
+        for ident in labels:
+            if isinstance(ident, str) and ident in seen:
+                seen[ident].append(name)
     return [
         finding(
             rules.DERIVATION_REPEATED_UNIT,
@@ -119,7 +127,6 @@ def _admitted_kinds(
         return str(form), set(pairs.get(form) or [])
     by_list = {
         "moves": "transformation",
-        "features": "feature",
         "segments": "composite",
         "consequences": "composite",
     }
@@ -135,9 +142,9 @@ def unadmitted_pairs(
     """Return the interpretations whose kind their item does not admit.
 
     >>> record = {"moves": [{"id": "m"}],
-    ...           "interpretations": [{"id": "i", "of": "m", "kind": "diagnostic"}]}
+    ...           "interpretations": [{"id": "i", "of": "m", "kind": "variation"}]}
     >>> [f.text for f in unadmitted_pairs(record)]
-    ['interpretations.i: a transformation admits no diagnostic interpretation']
+    ['interpretations.i: a transformation admits no variation interpretation']
     >>> record = {"interpretations": [{"of": {"id": "mod.a.b", "unit": "x"}, "kind": "variation"}]}
     >>> [f.text for f in unadmitted_pairs(record)]
     ['interpretations.0: a premise admits no variation interpretation']
@@ -174,8 +181,8 @@ def mistyped_grounds(
     ...           "moves": [{"id": "m", "warrant": {"applies_because": "i"}}]}
     >>> [f.text for f in mistyped_grounds(record)]
     ['moves.m.warrant.applies_because: i is a process interpretation, not structural or magnitude']
-    >>> [f.text for f in mistyped_grounds({"interpretations": [{"id": "i", "kind": "diagnostic"}]})]
-    ['interpretations.i: a diagnostic interpretation cites no ground among moves, posits']
+    >>> [f.text for f in mistyped_grounds({"interpretations": [{"id": "i", "kind": "magnitude"}]})]
+    ['interpretations.i: a magnitude interpretation cites no ground among reference, objects']
     """
     reg = registry or load_registry()
     kinds = {ident: str(e.get("kind")) for ident, e in by_id(record, "interpretations").items()}
@@ -336,29 +343,6 @@ def retrospective_licenses(record: Derivation) -> list[Finding]:
     return found
 
 
-def _after_impasse(record: Derivation) -> set[Name]:
-    """Return the objects stating the answers of the soughts that replace a sought left by an
-    impasse."""
-    left = {str(i.get("sought")) for _, i in entries(record, "impasses") if i.get("sought")}
-    successors = {
-        ident for ident, s in by_id(record, "subordinate").items() if s.get("replaces") in left
-    }
-    return {
-        str(c.get("from"))
-        for _, c in entries(record, "consequences")
-        if reference(c.get("answers")) in successors and c.get("from")
-    }
-
-
-def _diagnosed(record: Derivation) -> set[Name]:
-    """Return the objects that a diagnostic interpretation reads."""
-    found: set[Name] = set()
-    for _, entry in entries(record, "interpretations"):
-        if entry.get("kind") == "diagnostic":
-            found |= concerned(record, reference(entry.get("of")))
-    return found
-
-
 def _non_routine(record: Derivation, move: Mapping[str, Any], reg: Mapping[str, Any]) -> list[str]:
     """Return the features that make a move non-routine, as the record states them."""
     ident = str(move.get("id"))
@@ -371,8 +355,6 @@ def _non_routine(record: Derivation, move: Mapping[str, Any], reg: Mapping[str, 
             "the slot that it introduces",
         ),
         (bool(inputs & units(record)["posits"]), "the posit that it uses"),
-        (bool(inputs & _diagnosed(record)), "the diagnostic interpretation that it follows"),
-        (bool(downstream(record, ident) & _after_impasse(record)), "the impasse that it follows"),
         (
             move.get("kind") in (reg.get("non_routine_kinds") or []),
             f"its kind {move.get('kind')}",
@@ -451,45 +433,13 @@ def ambiguous_purposes(record: Derivation) -> list[Finding]:
     return found
 
 
-def broken_bridges(record: Derivation) -> list[Finding]:
-    """Return the moves of a segment that take an object which the segment neither takes nor yields
-    through its moves, since a segment bridges its moves from its inputs to its outputs.
-
-    >>> record = {"moves": [{"id": "a", "inputs": ["p"], "outputs": ["x"]},
-    ...                     {"id": "b", "inputs": ["x", "q"], "outputs": ["y"]}],
-    ...           "segments": [{"id": "s", "moves": ["a", "b"], "inputs": ["p"], "outputs": ["y"]}]}
-    >>> [f.text for f in broken_bridges(record)]
-    ['segments.s: the move b takes q, which the segment neither takes nor yields']
-    """
-    moves = by_id(record, "moves")
-    found = []
-    for i, segment in entries(record, "segments"):
-        held = [m for m in names(segment.get("moves")) if m in moves]
-        available = set(names(segment.get("inputs")))
-        available |= {o for m in held for o in names(moves[m].get("outputs"))}
-        for move in held:
-            for missing in ordered(set(names(moves[move].get("inputs"))) - available):
-                found.append(
-                    finding(
-                        rules.DERIVATION_BROKEN_BRIDGE,
-                        f"segments.{segment.get('id') or i}: the move {move} takes"
-                        f" {label(missing)}, which the segment neither takes nor yields",
-                        "segments",
-                        Entry(i, segment),
-                        "inputs",
-                        value=label(missing),
-                    )
-                )
-    return found
-
-
 def _root_consequences(record: Derivation) -> list[tuple[int, Mapping[str, Any]]]:
     """Return the consequences of the root sought, with their indices."""
     root = root_sought(record)
     return [
         (i, c)
         for i, c in entries(record, "consequences")
-        if root and reference(c.get("answers")) == root
+        if answers_root(c, root)
     ]
 
 
@@ -623,27 +573,20 @@ def restated_facts(record: Derivation) -> list[Finding]:
 
 
 def unbound_slots(record: Derivation) -> list[Finding]:
-    """Return the slots that no move binds, unless an impasse stops the route that the slot opens:
-    the unit introducing the slot then reaches the object of no consequence.
+    """Return the slots that no move binds.
 
     >>> [f.text for f in unbound_slots({"slots": [{"symbol": "a"}]})]
-    ['slots.a: no move binds the slot, and no impasse stops the route that it opens']
+    ['slots.a: no move binds the slot']
     """
     bound = {name for _, m in entries(record, "moves") for name in names(m.get("binds"))}
-    stated = {str(c.get("from")) for _, c in entries(record, "consequences") if c.get("from")}
-    stopped = bool(entries(record, "impasses"))
     found = []
     for i, slot in entries(record, "slots"):
         if not slot.get("symbol") or str(slot["symbol"]) in bound:
             continue
-        opener = str(slot.get("introduced_by") or "")
-        if stopped and not downstream(record, opener) & stated:
-            continue
         found.append(
             finding(
                 rules.DERIVATION_UNBOUND_SLOT,
-                f"slots.{slot['symbol']}: no move binds the slot, and no impasse stops the route"
-                " that it opens",
+                f"slots.{slot['symbol']}: no move binds the slot",
                 "slots",
                 Entry(i, slot),
             )
@@ -652,26 +595,17 @@ def unbound_slots(record: Derivation) -> list[Finding]:
 
 
 def _targets(record: Derivation) -> set[Name]:
-    """Return the objects that an outcome or a cited interpretation concerns: the objects stating
-    consequences and counterexamples, the outputs of the moves that carry a test of a posit under
-    its field ``move``, and the objects interpreted by the obstacle of an impasse, by the occasion
-    of an orientation or by the property that a warrant cites."""
+    """Return the objects stating consequences or interpreted by cited orientations and warrants."""
     interpreted = {
         ident: reference(e.get("of")) for ident, e in by_id(record, "interpretations").items()
     }
-    cited = {str(i.get("obstacle")) for _, i in entries(record, "impasses")}
-    cited |= {str(o.get("occasion")) for _, o in entries(record, "orientations")}
+    cited = {str(o.get("occasion")) for _, o in entries(record, "orientations")}
     cited |= {
         str(mapping(m.get("warrant")).get("applies_because")) for _, m in entries(record, "moves")
     }
     found: set[Name] = {
         str(c.get("from")) for _, c in entries(record, "consequences") if c.get("from")
     }
-    found |= {str(r.get("by")) for _, r in entries(record, "refutations") if r.get("by")}
-    tested = values_at(record, ("posits", "tests", "move"))
-    testing = {str(v) for _, v in tested if isinstance(v, str)}
-    for move in testing & set(by_id(record, "moves")):
-        found |= concerned(record, move)
     for name in cited & set(interpreted):
         found |= concerned(record, interpreted[name])
     return found
@@ -722,36 +656,37 @@ def idle_moves(record: Derivation) -> list[Finding]:
 
 
 def cyclic_nesting(record: Derivation) -> list[Finding]:
-    """Return the cycles of the segments that enclose one another, and of the subordinate soughts
-    that replace one another.
+    """Return the cycles of the segments that enclose one another.
 
     >>> record = {"segments": [{"id": "a", "within": "b"}, {"id": "b", "within": "a"}]}
     >>> [f.text for f in cyclic_nesting(record)]
     ['segments: a -> b -> a enclose one another in a cycle']
     """
     found = []
-    for name, key in (("segments", "within"), ("subordinate", "replaces")):
-        parent = {str(e.get("id")): str(e.get(key)) for _, e in entries(record, name) if e.get(key)}
-        reported: set[frozenset[str]] = set()
-        for start in sorted(parent):
-            trail = [start]
-            while trail[-1] in parent and parent[trail[-1]] not in trail:
-                trail.append(parent[trail[-1]])
-            if trail[-1] in parent and parent[trail[-1]] in trail:
-                loop = trail[trail.index(parent[trail[-1]]) :]
-                if frozenset(loop) in reported:
-                    continue
-                reported.add(frozenset(loop))
-                path = " -> ".join([*loop, loop[0]])
-                verb = "enclose" if name == "segments" else "replace"
-                found.append(
-                    finding(
-                        rules.DERIVATION_CYCLIC_NESTING,
-                        f"{name}: {path} {verb} one another in a cycle",
-                        name,
-                        value=path,
-                    )
+    parent = {
+        str(e.get("id")): str(e.get("within"))
+        for _, e in entries(record, "segments")
+        if e.get("within")
+    }
+    reported: set[frozenset[str]] = set()
+    for start in sorted(parent):
+        trail = [start]
+        while trail[-1] in parent and parent[trail[-1]] not in trail:
+            trail.append(parent[trail[-1]])
+        if trail[-1] in parent and parent[trail[-1]] in trail:
+            loop = trail[trail.index(parent[trail[-1]]) :]
+            if frozenset(loop) in reported:
+                continue
+            reported.add(frozenset(loop))
+            path = " -> ".join([*loop, loop[0]])
+            found.append(
+                finding(
+                    rules.DERIVATION_CYCLIC_NESTING,
+                    f"segments: {path} enclose one another in a cycle",
+                    "segments",
+                    value=path,
                 )
+            )
     return found
 
 
@@ -768,7 +703,6 @@ def derivation_problems(record: Derivation) -> list[Finding]:
         *retrospective_licenses(record),
         *ambiguous_purposes(record),
         *unoriented_moves(record),
-        *broken_bridges(record),
         *failed_kernel(record),
         *unreached_consequences(record),
         *idle_moves(record),

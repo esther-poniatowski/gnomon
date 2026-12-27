@@ -9,7 +9,6 @@ none. Each rule is shown to fire on one planted defect.
 
 from __future__ import annotations
 
-import shutil
 from fractions import Fraction
 from pathlib import Path
 from typing import Any, Callable
@@ -27,7 +26,8 @@ from gnomon.dimensions import (
 )
 from gnomon.expressions import Tree, parse_expression
 
-ROOT = Path(__file__).resolve().parents[2]
+from .paths import ROOT, copy_inquiry
+
 CASE = ROOT / "examples" / "turbulence-anomalous-scaling"
 REGISTRY = ROOT / "src" / "gnomon" / "data"
 
@@ -122,7 +122,7 @@ PLANTED: dict[str, Callable[[Path], None]] = {
 @pytest.mark.parametrize("rule", sorted(PLANTED))
 def test_each_rule_fires_on_its_planted_defect(rule: str, tmp_path: Path) -> None:
     folder = tmp_path / CASE.name
-    shutil.copytree(CASE, folder)
+    copy_inquiry(CASE, folder)
     PLANTED[rule](folder)
     assert rule in {located.finding.rule.id for located in check_workspace(load_workspace(folder))}
 
@@ -150,7 +150,7 @@ def test_the_formula_of_the_time_axis_decides_the_momentum_law(
     formula: str | None, rule: str, text: str, tmp_path: Path
 ) -> None:
     folder = tmp_path / CASE.name
-    shutil.copytree(CASE, folder)
+    copy_inquiry(CASE, folder)
     _edit("target-system.yml", lambda r: _index(r, "t").update(dimensional_formula=formula))(folder)
     found = [
         located.finding
@@ -259,7 +259,7 @@ def test_a_list_without_its_commas_is_no_expression(text: str) -> None:
 
 def test_the_operator_of_a_boundary_law_needs_a_rule(tmp_path: Path) -> None:
     folder = tmp_path / CASE.name
-    shutil.copytree(CASE, folder)
+    copy_inquiry(CASE, folder)
 
     def drop(record: dict[str, Any]) -> None:
         next(op for op in record["operators"] if op["symbol"] == "restrict").pop("dimension")
@@ -294,7 +294,7 @@ def test_conditions_and_ranges_are_checked(
     name: str, change: Callable[[dict[str, Any]], None], fragment: str, tmp_path: Path
 ) -> None:
     folder = tmp_path / CASE.name
-    shutil.copytree(CASE, folder)
+    copy_inquiry(CASE, folder)
     _edit(name, change)(folder)
     texts = [located.finding.text for located in check_workspace(load_workspace(folder))]
     assert any(fragment in text for text in texts), texts
@@ -302,7 +302,7 @@ def test_conditions_and_ranges_are_checked(
 
 def test_two_formulas_of_one_symbol_conflict(tmp_path: Path) -> None:
     folder = tmp_path / CASE.name
-    shutil.copytree(CASE, folder)
+    copy_inquiry(CASE, folder)
 
     def rename(record: dict[str, Any]) -> None:
         rmag = next(s for s in record["index_sets"] if s["symbol"] == "rmag")
@@ -326,7 +326,7 @@ def test_a_laplacian_divides_by_the_square_of_its_coordinates() -> None:
 
 def test_a_wrong_pressure_breaks_the_momentum_law(tmp_path: Path) -> None:
     folder = tmp_path / CASE.name
-    shutil.copytree(CASE, folder)
+    copy_inquiry(CASE, folder)
 
     def pressure(record: dict[str, Any]) -> None:
         entry = next(v for v in record["variables"] if v["symbol"] == "pr")
@@ -343,7 +343,7 @@ def test_a_wrong_pressure_breaks_the_momentum_law(tmp_path: Path) -> None:
 
 def test_a_gradient_without_its_coordinates_is_reported(tmp_path: Path) -> None:
     folder = tmp_path / CASE.name
-    shutil.copytree(CASE, folder)
+    copy_inquiry(CASE, folder)
 
     def implicit(record: dict[str, Any]) -> None:
         law = next(entry for entry in record["laws"] if entry["symbol"] == "incompressible")
@@ -387,7 +387,7 @@ def _foreign(folder: Path) -> list[str]:
 
 def test_a_gradient_along_coordinates_outside_its_argument_is_reported(tmp_path: Path) -> None:
     folder = tmp_path / GROKKING.name
-    shutil.copytree(GROKKING, folder)
+    copy_inquiry(GROKKING, folder)
 
     def ill_posed(record: dict[str, Any]) -> None:
         law = next(entry for entry in record["laws"] if entry["symbol"] == "update")
@@ -402,7 +402,7 @@ def test_a_gradient_along_coordinates_outside_its_argument_is_reported(tmp_path:
 
 def test_the_coordinates_of_a_map_are_its_domain(tmp_path: Path) -> None:
     folder = tmp_path / ACTIVE.name
-    shutil.copytree(ACTIVE, folder)
+    copy_inquiry(ACTIVE, folder)
     assert not _foreign(folder)
 
     def other_domain(record: dict[str, Any]) -> None:
@@ -416,7 +416,7 @@ def test_the_coordinates_of_a_map_are_its_domain(tmp_path: Path) -> None:
 
 def test_an_existence_is_discharged_by_a_statement(tmp_path: Path) -> None:
     folder = tmp_path / GROKKING.name
-    shutil.copytree(GROKKING, folder)
+    copy_inquiry(GROKKING, folder)
 
     def concept(record: dict[str, Any]) -> None:
         entry = next(v for v in record["variables"] if v["symbol"] == "lambda3")

@@ -10,7 +10,8 @@ on in turn. This module walks that dependence from each answer:
 - the descent of a derived law is the derivation that records the law as a consequence, walked back
   from that consequence, or the published origin of the law when no derivation records it;
 - a consequence of a derivation rests on the moves and the segments upstream of the object stating
-  it, on the posits and the premises among their inputs, on the models on which the derivation runs,
+  it, on the posits and the premises reached through their inputs and warrants, on the models
+  on which the derivation runs,
   and on the derivations that it uses;
 - a presupposition of a claim reaches the statement that discharges it, or exposes the answer
   while no statement discharges it; a claim of another answer that discharges it reaches that
@@ -52,7 +53,7 @@ from .vocabulary import identifiers, upstream_of, visible_records
 
 Records = Mapping[str, Mapping[str, Any]]
 
-#: The registry of the rules of a derivation, which declares the tests confirming a posit.
+#: The registry of the rules of a derivation, which orders the classes of error.
 REGISTRY = Path(__file__).parent / "data" / "registries" / "derivations.yml"
 
 #: The blocks whose entries are quantities that a condition may define, by their path in a record.
@@ -89,13 +90,6 @@ class Exposure:
 
 
 @cache
-def _confirming() -> tuple[frozenset[str], str | None]:
-    """Return the tests that confirm a posit and the standard of a confirming computation."""
-    registry: dict[str, Any] = yaml.safe_load(REGISTRY.read_text(encoding="utf-8")) or {}
-    return frozenset(registry.get("confirming_tests") or []), registry.get("confirming_computation")
-
-
-@cache
 def _error_order() -> tuple[str, ...]:
     """Return the classes of error of a warrant, from the most to the least favourable."""
     registry: dict[str, Any] = yaml.safe_load(REGISTRY.read_text(encoding="utf-8")) or {}
@@ -107,7 +101,9 @@ def combined_error(record: Mapping[str, Any], consequence: str) -> tuple[str, li
     among the moves upstream of it, and those of its moves whose warrant is not exact, within whose
     regimes the consequence holds. A warrant that states no error counts as the least favourable.
 
-    >>> derivation = {"moves": [{"id": "a", "inputs": ["p"], "outputs": ["x"],
+    >>> derivation = {"id": "derivation.a.b", "posits": [{"id": "p"}],
+    ...               "objects": [{"id": "x"}, {"id": "y"}],
+    ...               "moves": [{"id": "a", "inputs": ["p"], "outputs": ["x"],
     ...                          "warrant": {"error": "controlled"}},
     ...                         {"id": "b", "inputs": ["x"], "outputs": ["y"],
     ...                          "warrant": {"error": "exact"}}],
@@ -117,6 +113,8 @@ def combined_error(record: Mapping[str, Any], consequence: str) -> tuple[str, li
     """
     order = _error_order()
     stated = _by_id(record, "consequences").get(consequence) or {}
+    if not stated.get("from"):
+        return order[0], []
     producers, _ = upstream(record, _names(stated.get("from")))
     worst, inexact = 0, []
     for ident, move in sorted(_by_id(record, "moves").items()):
@@ -171,24 +169,6 @@ def _by_id(record: Mapping[str, Any], name: str) -> dict[str, Mapping[str, Any]]
 def _mapping(value: Any) -> Mapping[str, Any]:
     """Return ``value`` when it is a mapping, and an empty mapping otherwise."""
     return value if isinstance(value, Mapping) else {}
-
-
-def _posit_state(posit: Mapping[str, Any], refuted: bool) -> str | None:
-    """Return the reason for which a posit exposes a consequence resting on it, or None when a
-    confirming test supports it and neither a refuting test nor a counterexample refutes it.
-    """
-    if refuted or any(t.get("verdict") == "refutes" for t in _entries(posit, "tests")):
-        return "refuted"
-    confirming, certified = _confirming()
-    confirmed = any(
-        t.get("verdict") == "supports"
-        and (
-            t.get("kind") in confirming
-            or (t.get("kind") == "computation" and t.get("standard") == certified)
-        )
-        for t in _entries(posit, "tests")
-    )
-    return None if confirmed else "not confirmed"
 
 
 class _Walk:
@@ -269,14 +249,8 @@ class _Walk:
         names one."""
         owner_record = self.records.get(split[0]) or {}
         if owner_record.get("type") == "derivation":
-            posits = _by_id(owner_record, "posits")
-            if split[1] in posits:
-                refuted = split[1] in {
-                    str(r.get("target")) for r in _entries(owner_record, "refutations")
-                }
-                state = _posit_state(posits[split[1]], refuted)
-                if state:
-                    self.expose(reference, "posit", state, via)
+            if split[1] in _by_id(owner_record, "posits"):
+                self.expose(reference, "posit", "not confirmed", via)
             else:
                 self.derivation(split[0], {split[1]})
             return True
@@ -369,10 +343,9 @@ class _Walk:
         via = f"derivation {name}"
         stated = _by_id(record, "consequences")
         chosen = set(stated) if consequences is None else consequences & set(stated)
-        refuted = {str(r.get("target")) for r in _entries(record, "refutations") if r.get("target")}
-        self._consequences(name, record, chosen, refuted)
+        self._consequences(name, record, chosen)
         targets = {str(stated[c].get("from")) for c in chosen if stated[c].get("from")}
-        needed = self._units(name, record, targets, refuted)
+        needed = self._units(name, record, targets)
         for premise in sorted((n for n in needed if isinstance(n, Target)), key=label):
             self.reference(premise, via)
         for model in _names(record.get("runs_on")):
@@ -383,23 +356,16 @@ class _Walk:
                 self.visited.add(used)
                 self.derivation(used, None)
 
-    def _consequences(
-        self, name: str, record: Mapping[str, Any], chosen: set[str], refuted: set[str]
-    ) -> None:
-        """Expose the consequences of a derivation that a counterexample refutes, and those whose
-        moves carry an error that is not exact."""
+    def _consequences(self, name: str, record: Mapping[str, Any], chosen: set[str]) -> None:
+        """Expose consequences whose producing moves carry an inexact error."""
         via = f"derivation {name}"
-        for ident in sorted(chosen & refuted):
-            self.expose(f"{name}.{ident}", "consequence", "refuted", via)
         for ident in sorted(chosen):
             error, inexact = combined_error(record, ident)
             if inexact:
                 reason = f"{error} error, within the regimes of {', '.join(inexact)}"
                 self.expose(f"{name}.{ident}", "consequence", reason, via)
 
-    def _units(
-        self, name: str, record: Mapping[str, Any], targets: set[str], refuted: set[str]
-    ) -> set[Name]:
+    def _units(self, name: str, record: Mapping[str, Any], targets: set[str]) -> set[Name]:
         """Expose the moves and the posits of a derivation upstream of some objects, and return
         every input that those objects rest on."""
         via = f"derivation {name}"
@@ -410,10 +376,9 @@ class _Walk:
             if error != "exact":
                 reason = f"{error} warrant" if error else "warrant error not stated"
                 self.expose(f"{name}.{ident}", "move", reason, via)
-        for ident, posit in sorted(_by_id(record, "posits").items()):
-            state = _posit_state(posit, ident in refuted) if ident in needed else None
-            if state:
-                self.expose(f"{name}.{ident}", "posit", state, via)
+        # A graph test or challenge does not supply an evaluator's verdict.
+        for ident in sorted(_by_id(record, "posits").keys() & needed):
+            self.expose(f"{name}.{ident}", "posit", "not confirmed", via)
         return needed
 
     def answer(self, name: str, via: str) -> None:

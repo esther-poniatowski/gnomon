@@ -3,7 +3,6 @@ exposure of the products of a generation or a decision."""
 
 from __future__ import annotations
 
-import shutil
 from pathlib import Path
 from typing import Any
 
@@ -18,7 +17,7 @@ from gnomon.source_state import source_state
 from gnomon.stages import itinerary_stage
 from gnomon.views import next_act
 
-from .paths import EXAMPLES
+from .paths import EXAMPLES, copy_inquiry
 
 GROKKING = EXAMPLES / "grokking-delayed-generalization"
 
@@ -98,7 +97,7 @@ def test_a_revising_answer_withdraws_the_narrowing() -> None:
 
 def test_holds_on_is_checked_for_its_symbols_and_its_verdict(tmp_path: Path) -> None:
     folder = tmp_path / "grokking"
-    shutil.copytree(GROKKING, folder)
+    copy_inquiry(GROKKING, folder)
     path = folder / "assessment.yml"
     assessment = yaml.safe_load(path.read_text(encoding="utf-8"))
     tests = assessment["tests"]["warrant"]

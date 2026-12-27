@@ -1,4 +1,4 @@
-_schema: gnomon:target-system@2
+_schema: gnomon:target-system@3
 title: "Wide neural networks trained by gradient flow"
 id: system.ntk-gradient-flow
 type: target-system

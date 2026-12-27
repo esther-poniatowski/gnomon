@@ -32,6 +32,7 @@ RECORD_SEGMENTS: dict[str, int] = {
     "concept": 3,
     "design": 3,
     "derivation": 3,
+    "derivation-use": 3,
     "quest": 3,
     "phen": 3,
     "bg": 3,

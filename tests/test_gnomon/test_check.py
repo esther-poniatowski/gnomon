@@ -11,7 +11,6 @@ source-authoring option.
 from __future__ import annotations
 
 import json
-import shutil
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from types import ModuleType
@@ -43,7 +42,7 @@ from gnomon.scaffold import (
 from gnomon.schemas import TEMPLATES, contract_bases
 from gnomon.vocabulary.table import symbol_uses
 
-from .paths import EXAMPLES
+from .paths import EXAMPLES, copy_inquiry
 
 CASE = "grokking-delayed-generalization"
 
@@ -88,7 +87,7 @@ PLANTED = [
 def planted(tmp_path: Path) -> Path:
     """Return a workspace holding a copy of the grokking inquiry with the planted defects."""
     folder = tmp_path / CASE
-    shutil.copytree(EXAMPLES / CASE, folder)
+    copy_inquiry(EXAMPLES / CASE, folder)
     for name, old, new, _ in PLANTED:
         path = folder / name
         text = path.read_text(encoding="utf-8")
@@ -267,7 +266,7 @@ def test_a_missing_field_becomes_a_finding_only_when_its_scope_is_due(
     tmp_path: Path,
 ) -> None:
     folder = tmp_path / CASE
-    shutil.copytree(EXAMPLES / CASE, folder)
+    copy_inquiry(EXAMPLES / CASE, folder)
     binding_path = folder / "binding.yml"
     binding = yaml.safe_load(binding_path.read_text(encoding="utf-8"))
     binding["grain"] = None
@@ -296,7 +295,7 @@ def test_the_scoped_command_serializes_future_work_without_failing(
     tmp_path: Path,
 ) -> None:
     folder = tmp_path / CASE
-    shutil.copytree(EXAMPLES / CASE, folder)
+    copy_inquiry(EXAMPLES / CASE, folder)
     binding_path = folder / "binding.yml"
     binding = yaml.safe_load(binding_path.read_text(encoding="utf-8"))
     binding["grain"] = None
@@ -338,7 +337,7 @@ def test_a_finding_in_a_keyed_list_lies_at_the_keyed_token_of_its_entry(tmp_path
     """The log and the report name the entry of a factor by its `id`, which the schema of the list
     declares by `x-entry-key`; the locus resolves against the record to the offending field."""
     folder = tmp_path / CASE
-    shutil.copytree(EXAMPLES / CASE, folder)
+    copy_inquiry(EXAMPLES / CASE, folder)
     answer = folder / "answer.yml"
     answer.write_text(
         answer.read_text(encoding="utf-8").replace(
@@ -461,7 +460,7 @@ def test_a_value_of_the_block_metadata_produces_no_finding(tmp_path: Path) -> No
     a record reports a value of the block, and the block names no symbol and declares none. The
     block is added to each record whose contract admits it, since a retained contract does not."""
     folder = tmp_path / CASE
-    shutil.copytree(EXAMPLES / CASE, folder)
+    copy_inquiry(EXAMPLES / CASE, folder)
     blocked = 0
     for path in sorted(folder.glob("*.yml")):
         record = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -561,6 +560,19 @@ def test_full_template_scaffolding_preserves_the_canonical_source() -> None:
     assert scaffold_text("problem", full_template=True) == (TEMPLATES / "problem.yml").read_text(
         encoding="utf-8"
     )
+
+
+def test_init_offers_the_inquiry_use_instead_of_the_standalone_derivation(tmp_path: Path) -> None:
+    runner = CliRunner()
+    folder = tmp_path / "inquiry"
+    result = runner.invoke(app, ["init", str(folder), "--with", "derivation-use"])
+    assert result.exit_code == 0, result.output
+    use = yaml.safe_load((folder / "derivation-use.yml").read_text(encoding="utf-8"))
+    assert use["_schema"] == "gnomon:derivation-use@1"
+    assert use["derivation"] == {"id": "derivation.TOPIC.NAME"}
+    result = runner.invoke(app, ["init", str(folder), "--with", "derivation"])
+    assert result.exit_code == 1
+    assert not (folder / "derivation.yml").exists()
 
 
 def test_init_can_request_the_complete_commented_template(tmp_path: Path) -> None:

@@ -8,7 +8,6 @@ both commands set it apart. Each rule is shown on a planted case in a copy of a 
 
 from __future__ import annotations
 
-import shutil
 from pathlib import Path
 
 from typer.testing import CliRunner
@@ -18,7 +17,7 @@ from gnomon.cli import app
 from gnomon.scaffold import CORE_KINDS, scaffold
 from gnomon.schemas import identifier_prefixes, record_errors
 
-from .paths import EXAMPLES
+from .paths import EXAMPLES, copy_inquiry
 
 CASE = "grokking-delayed-generalization"
 
@@ -26,11 +25,15 @@ CASE = "grokking-delayed-generalization"
 def _rules(tmp_path: Path, name: str, old: str, new: str) -> set[str]:
     """Return the rules reported on a copy of the grokking inquiry with one planted change."""
     folder = tmp_path / CASE
-    shutil.copytree(EXAMPLES / CASE, folder)
+    copy_inquiry(EXAMPLES / CASE, folder)
     path = folder / name
     text = path.read_text(encoding="utf-8")
     assert old in text, f"{name}: the text to replace is absent: {old}"
     path.write_text(text.replace(old, new, 1), encoding="utf-8")
+    if name == "derivation.yml":
+        for linked in ("argument.yml", "derivation-use.yml"):
+            target = folder / linked
+            target.write_text(target.read_text().replace(old, new), encoding="utf-8")
     return {located.finding.rule.id for located in check_workspace(load_workspace(tmp_path))}
 
 

@@ -559,6 +559,7 @@ RECORDS = sorted(
     for path in (ROOT / "examples").glob("*/*.yml")
     if isinstance(record := yaml.safe_load(path.read_text(encoding="utf-8")), dict)
     and record.get("type") in schemas.record_kinds()
+    and record.get("_schema", "").startswith("gnomon:")
 )
 
 
@@ -861,8 +862,6 @@ UNREAD_TARGETS = {("problem", "explicanda[].pointer"), ("itinerary", "steps[].re
 
 #: The logical targets read by kind whose record Gnomon reads no field of, so that no version is
 #: pinned.
-UNPINNED_TARGETS = {("derivation", "posits[].tests[].record")}
-
 #: The reference of a field to the definition of a logical target, directly or through a local
 #: definition of a target.
 TARGET_REF = re.compile(
@@ -902,8 +901,11 @@ def test_every_target_read_by_kind_names_every_version_of_the_contracts_that_it_
     """Anagraphe checks the kind of the record that a target names by `x-target-contract`; Gnomon
     reads each version that it publishes, so a pinned list names each version of each kind."""
     published = set(schemas.published_contracts())
+    registry_path = ROOT / "specs/schema-registry.yml"
+    published.update(yaml.safe_load(registry_path.read_text(encoding="utf-8"))["schemas"])
     checked = 0
     for kind, path in _base_schemas():
+        current = path == schemas.base_path(kind)
         base = yaml.safe_load(path.read_text(encoding="utf-8"))
         for field, node in _target_fields(base).items():
             declared = node.get("x-target-contract")
@@ -913,12 +915,25 @@ def test_every_target_read_by_kind_names_every_version_of_the_contracts_that_it_
                 continue
             assert declared, where
             families = {entry.split("@")[0] for entry in declared}
-            if (kind, field) in UNPINNED_TARGETS:
-                assert families == set(declared) and families <= {
-                    c.split("@")[0] for c in published
-                }, where
-                continue
             expected = {c for c in published if c.split("@")[0] in families}
-            assert sorted(declared) == sorted(expected), where
+            if current:
+                assert sorted(declared) == sorted(expected), where
+            else:
+                # Earlier published schemas retain their original target metadata.
+                assert set(declared) <= expected | {"gnomon:derivation@1", "gnomon:derivation@2"}, where
             checked += 1
     assert checked > 100
+
+
+def test_current_schemas_need_only_the_shared_proof_and_its_inquiry_use() -> None:
+    registry = yaml.safe_load((ROOT / "specs/schema-registry.yml").read_text())["schemas"]
+    assert {"logismos:derivation-detail@1", "gnomon:derivation-use@1"} <= registry.keys()
+    assert "derivation" not in schemas.kinds()
+    assert not (schemas.TEMPLATES / "derivation.yml").exists()
+    for name in (*registry, *schemas.published_contracts()):
+        assert not name.startswith("gnomon:derivation@")
+    for kind in schemas.kinds():
+        for path in (schemas.base_path(kind), schemas.contract_path(kind)):
+            source = path.read_text(encoding="utf-8")
+            assert "gnomon:derivation@" not in source, path
+            assert "/gnomon/schemas/derivation.v" not in source, path

@@ -1,0 +1,32 @@
+_schema: gnomon:derivation-use@1
+id: derivation-use.TOPIC.NAME
+type: derivation-use
+derivation: {id: derivation.TOPIC.NAME}
+status: provisional              # provisional (the record is written and still under revision) | stabilized (the inquiry expects no further revision of the record) | retracted (the record is withdrawn, with all its specifications)
+serves: {id: quest.TOPIC.NAME}
+runs_on: [mod.TOPIC.NAME]
+uses: [derivation.TOPIC.NAME]
+kernel: STEP
+
+orientations:                    # one entry per non-routine move and per segment
+  - id: ORIENTATION-NAME
+    of: MOVE-OR-SEGMENT-NAME
+    purpose: "TO …"
+    determines: SOUGHT-NAME      # either this field or change
+    change:                      # eliminate (a named term or unknown absent from the objects yielded, the other items kept) | decouple (a coupled system rewritten as subsystems that share no unknown) | isolate (the components that govern a stated behavior kept, the others set aside) | reduce (fewer unknowns, equations or independent variables, or an equation of lower order) | expose (an equivalent form that shows a structure or a dependence) | close (a system with more unknowns than relations completed by an added relation) | match (two approximations valid in separate regions made to agree where both are valid); either this field or determines
+    occasion: INTERPRETATION-NAME   # when the purpose does not follow from the sought alone
+    means: "KIND OF MOVE, SCHEME OR ACT"   # optional
+    alternatives:                # optional
+      - move: "THE MOVE SET ASIDE"
+        reason:                  # inapplicable (the conditions of the move do not hold for these objects) | inconsistent (the move can be carried out, and its result would contradict a premise or a posit) | costlier (the move would reach the same end with more moves, computation or content to carry) | losing-information (the move would discard information needed by the end) | tried-without-success (the move was already attempted at this point and failed)
+    provenance:                  # contemporaneous (written while the derivation was carried out) | reconstructed (written afterwards from a source)
+    expected_gain: "THE GAIN EXPECTED"   # optional
+segment_uses:
+  - id: SEGMENT-NAME
+    applies: design.TOPIC.NAME
+result_uses:
+  - id: RESULT-NAME
+    answers: {id: quest.TOPIC.NAME, unit: OBLIGATION}
+    record: {id: mod.TOPIC.NAME, unit: LAW}
+    gain: "WHAT THE RESULT ESTABLISHES"
+    pattern: "REUSABLE PATTERN"

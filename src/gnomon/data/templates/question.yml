@@ -5,7 +5,7 @@
 # replace every UPPERCASE placeholder; leave a field empty while it is not filled
 # fix the question before evaluating any candidate answer
 
-_schema: gnomon:question@3
+_schema: gnomon:question@4
 title: "SHORT NAME OF THE QUESTION"
 statement: "THE QUESTION IN WORDS"   # restate the fields of the subject and the task; `gnomon views` composes the subject and the aim beside it
 id: quest.TOPIC.NAME
