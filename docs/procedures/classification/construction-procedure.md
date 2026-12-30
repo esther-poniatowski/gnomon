@@ -9,7 +9,7 @@ aliases:
 
 > [!QUESTION] Goal: How can a finite, crisp object–attribute table yield a reduced qualitative feature system with explicit preservation guarantees and dependencies?
 
-The procedure constructs a **qualitative feature system** over a finite object universe. The feature system contains operational attributes with value sets. Typed dependency statements record relations supported by the analyzed table. The feature-system output stops before the taxonomic layer. The [planned extension from feature systems to taxonomies](../../proposals/classification-method.md) specifies that layer and compares routes for constructing it. ^scope-output-boundary
+The procedure constructs a **qualitative feature system** over a finite object universe. The feature system contains operational attributes with value sets. Relations supported by the analyzed table are recorded as typed dependency statements. The feature-system output stops before the taxonomic layer. That layer is specified in the [planned extension from feature systems to taxonomies](../../proposals/classification-method.md), which compares routes for constructing it. ^scope-output-boundary
 
 ==FIX: [scope-output · implemented-review] The current output now stops at a qualitative feature system. Review the linked extension plan before adding the taxonomic layer to this procedure.==
 
@@ -165,7 +165,7 @@ So, each method provides at least one set of candidate attributes. Selecting the
 ### Reducing and deriving dependencies
 
 > [!NOTE] Two reduction routes
-> At this stage, the pipeline divides into [two routes that answer distinct questions](#^two-reduction-routes): a feature system that needs a small vocabulary takes the Rough Sets route, while one that needs the binary concept structure takes the FCA route. Both routes rejoin when a single vocabulary must be selected among the candidate sets.
+> At this stage, the pipeline divides into [two routes that answer distinct questions](#^two-reduction-routes): a feature system that needs a small vocabulary should take the Rough Sets route, while one that needs the binary concept structure should take the FCA route. Both routes rejoin when a single vocabulary must be selected among the candidate sets.
 
 **By preserving discernibility**:
 
@@ -199,14 +199,14 @@ So, each method provides at least one set of candidate attributes. Selecting the
 
 Each step of the pipeline draws on one formal framework:
 
-- [Repertory-grid and contrastive elicitation](#^kelly-triadic-elicitation) identifies the candidate attributes from contrasts observed among the objects themselves.
-- [Facet theory (mapping sentence)](#^guttman-mapping-sentence) declares the objects, the attributes and the values, and determines the admissible profiles.
-- [Conceptual scaling](#^conceptual-scaling) replaces each many-valued attribute with binary columns, producing the one-valued context.
-- [Rough sets](#^rough-set-theory) return the "minimal" attribute subsets that discriminate the objects as the full vocabulary does.
-- [Formal Concept Analysis](#^formal-concept-analysis) derives the positive Horn implication theory of the scaled context and reduces that context while preserving its concept lattice.
-- [Minimum description length](#^crit-minimum-description-length) ranks the competing reducts by the length of the description each of them yields.
-- [Attribute exploration](#^attribute-exploration) tests positive Horn implications against a domain expert and incorporates supplied counterexamples into the context.
-- [Quine–McCluskey minimization](#^quine-mccluskey-qca) returns the minimal conjunctions of conditions sufficient for a designated outcome.
+- The candidate attributes are identified by [repertory-grid and contrastive elicitation](#^kelly-triadic-elicitation), from contrasts observed among the objects themselves.
+- The objects, the attributes and the values are declared by [facet theory (mapping sentence)](#^guttman-mapping-sentence), which also determines the admissible profiles.
+- Each many-valued attribute is replaced with binary columns by [conceptual scaling](#^conceptual-scaling), which produces the one-valued context.
+- The "minimal" attribute subsets, which discriminate the objects as the full vocabulary does, are returned by [rough-set reduction](#^rough-set-theory).
+- The positive Horn implication theory of the scaled context is derived by [Formal Concept Analysis](#^formal-concept-analysis), which also reduces that context while preserving its concept lattice.
+- The competing reducts are ranked by the criterion of [minimum description length](#^crit-minimum-description-length), according to the length of the description that each of them yields.
+- Positive Horn implications are submitted to a domain expert in [attribute exploration](#^attribute-exploration), which adds to the context the counterexamples that the expert supplies.
+- The minimal conjunctions of conditions sufficient for a designated outcome are returned by [Quine–McCluskey minimization](#^quine-mccluskey-qca).
 
 ### Eliciting initial attributes
 
@@ -221,12 +221,12 @@ The procedure consists of a series of **triadic comparisons**: ^kelly-triadic-el
 
 The answer produces a **bipolar** attribute: the property that the pair shares provides one pole, and the contrasting property of the third object provides the other pole. All the remaining objects will then be placed in between these two ends, so the attribute may take more than two values.
 
-The comparison is repeated across strategically chosen triads to form a vocabulary of attributes.
+The comparison must be repeated across strategically chosen triads to form a vocabulary of attributes.
 
 > [!CHECK] Non-trivial discrimination
 > By construction, the property groups as well as separates:
 > -  The contrast among two objects guarantees that the attribute actually discriminates.
-> - The third object forces the named property to hold of two objects, while a mere *pair* could yield a arbitrary difference. 
+> - The third object forces the named property to hold of two objects, while a mere *pair* could yield an arbitrary difference.
 
 ### Structuring the descriptive space
 
@@ -385,7 +385,7 @@ This reduction method aims to preserve the concept lattice $\underline{\mathfrak
 
 #### Definitions
 
-The theory introduces two **derivation operators** that read the incidence in opposite directions:
+The incidence is read in opposite directions by two **derivation operators**:
 
 - The **extent** of a set of *binary attributes* $B \subseteq M$ is the set of *objects* that share all attributes in $B$:
 $$B' = \{x \in U : \forall a \in B,\ (x,a) \in I\}$$
@@ -448,7 +448,7 @@ These two characteristic properties are guaranteed by a recursive definition:
 $$\text{insects} \to \text{shallow},\ \text{red} \qquad\qquad \text{shallow},\ \text{red} \to \text{insects}$$
 $$\text{nectar} \to \text{shallow},\ \text{blue} \qquad\qquad \text{shallow},\ \text{blue} \to \text{nectar}$$
 $$\text{red},\ \text{blue} \to \text{every attribute} \qquad\qquad \text{shallow},\ \text{deep} \to \text{every attribute}$$
-The first two pairs state that *insect* and the pair (*shallow*, *red*) determine one another, and likewise for *nectar* and (*shallow*, *blue*). The last pair records impossibility (a premise that no object realizes forces every attribute): no finch of the table is both *red* and *blue*, or both *shallow* and *deep*.
+The first two pairs state that *insects* and the pair (*shallow*, *red*) determine one another, and likewise for *nectar* and (*shallow*, *blue*). The last pair records impossibility (a premise that no object realizes forces every attribute): no finch of the table is both *red* and *blue*, or both *shallow* and *deep*.
 
 #### Procedures
 
@@ -550,18 +550,18 @@ Multiple criteria can be considered, and several may be applied together. The tw
 
 **Criterion of predictive accuracy**: ^crit-predictive-accuracy
 
-The criterion measures projectibility directly, on objects the construction never used:
+Projectibility is measured directly by this criterion, on objects the construction never used:
 
 1. withhold part of the objects, compute the candidate sets on the rest,
 2. score each candidate by how well it still separates and classifies the withheld objects
-3. retrain the set retained that generalizes best.
+3. retain the set that generalizes best.
 
 **Criterion of minimum description length**: ^crit-minimum-description-length
 
-This criterion retains is the candidate that compresses the description best. The description length of a candidate set counts:
+The candidate that this criterion retains is the one that compresses the description best. The description length of a candidate set counts:
 
 - *the corpus encoded with that set* — every object written as its values on the retained attributes. With $|V_a|$ values available for the attribute $a$, one value costs $\log_2 |V_a|$ bits, so an object costs the sum of those over the retained attributes, and the corpus costs that sum across objects.
-- *the definitions of its attributes* — the rule that operationalizes each retained attribute, written in the description language fixed beforehand, and its length is the length of that rule. The term forbids an attribute encoding the identity of each object: such an attribute does not shorten the corpus, and its own definition then costs as much as the corpus it spares.
+- *the definitions of its attributes* — the rule that operationalizes each retained attribute, written in the description language fixed beforehand, and its length is the length of that rule. An attribute encoding the identity of each object is forbidden by this term: such an attribute does not shorten the corpus, and its own definition then costs as much as the corpus it spares.
 - *the recovery specification for each discarded attribute* — for a raw attribute $a$, the recovery term must encode a map supported by $R\Rightarrow_{\mathrm{fun}}a$, including its behavior on unseen $R$-profiles. A Horn implication in the scaled context can encode a binary co-occurrence rule, but it cannot be counted as a raw value-recovery map without a documented translation.
 
 > [!NOTE] Requirements
@@ -613,7 +613,7 @@ Sufficiency is meant in its logical sense, and in one direction only: a combinat
 
 #### Procedures
 
- The minimal sufficient conjunctions of the attributes is identified by **Boolean minimization**: ^quine-mccluskey-qca
+The minimal sufficient conjunctions of the attributes are identified by **Boolean minimization**: ^quine-mccluskey-qca
 
 1. Group the objects into **configurations**, one per combination of values of the condition attributes, each configuration carrying the outcome observed for the objects it holds.
 	
@@ -651,7 +651,7 @@ The *canonical* set of attributes returned by [Formal Concept Analysis](#^formal
 
 The relation holds in one direction only: 
 
-- The canonical  preserves [discernibility](#^def-indiscernibility) between objects (i.e. it satisfies half of the [reduct's definition](#^def-reduct)). Indeed, every attribute extent is an intersection of irreducible extents, so two objects that the full context separates are still separated by the irreducible attributes alone. Therefore, the reduced attribute set *contains at least one reduct*.
+- The canonical set preserves [discernibility](#^def-indiscernibility) between objects (i.e. it satisfies half of the [reduct's definition](#^def-reduct)). Indeed, every attribute extent is an intersection of irreducible extents, so two objects that the full context separates are still separated by the irreducible attributes alone. Therefore, the reduced attribute set *contains at least one reduct*.
 	
 - The converse fails (i.e. the minimality clause fails). An irreducible attribute can be removed without merging any two objects, so the reduced set is generally *larger than a reduct*, and a reduct may keep an attribute that this reduction deletes as reducible. The smallest reduct is therefore never larger than the reduced set, and is usually smaller.
 

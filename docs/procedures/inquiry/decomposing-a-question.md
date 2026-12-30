@@ -10,7 +10,7 @@ aliases:
 
 > [!QUESTION] Goal: how does a researcher find the serving questions of a question, keep them, revise them locally, and avoid the usual failures of a decomposition?
 
-The [theory of question decomposition](../../epistemology/processes/inquiry/question-decomposition.md) defines a serving question, the relation by which it serves its question, the sources from which it arises, and the triggers that call for a revision. This procedure states the steps that a researcher follows and the register that a researcher keeps.
+Serving questions are defined in the [theory of question decomposition](../../epistemology/processes/inquiry/question-decomposition.md), together with the relation by which each serves its question, the sources from which they arise, and the triggers that call for a revision. This procedure states the steps that a researcher should follow and the register that a researcher should keep.
 
 ## Finding the serving questions
 
@@ -35,11 +35,11 @@ The [relevance](../../epistemology/processes/inquiry/question-decomposition.md#^
 2. What would become supported if it were resolved positively?
 3. What would become newly distinguishable?
 
-When all three answers are empty, the serving question is decorative, and it is removed.
+When all three answers are empty, the serving question is decorative, and it must be removed.
 
 ## Register of serving questions
 
-The serving questions of an inquiry are recorded in a register: ^register
+The serving questions of an inquiry should be recorded in a register: ^register
 
 | Column | Content |
 | --- | --- |
