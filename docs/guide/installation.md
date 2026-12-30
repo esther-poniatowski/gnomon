@@ -93,6 +93,7 @@ The form of a record is built by the plugin Ekphrasis from the contract that the
            - specs/schemas
        registry: specs/schema-registry.yml
    ```
+
    For an inquiry that uses a derivation, select the contract `gnomon:derivation-use@1` from Gnomon. Add the dependency on the tool Logismos from [the Gnomon configuration](../../config/kleisis.yml), including all three contracts. The proof details refer to the graph, and the reconstructed proof is validated by Logismos against the full derivation schema. In the vault root, set the key `targets.records.registry` of the file `anagraphe.yml` to the same registry as Kleisis. The required structure is shown in the [example configuration](../../anagraphe.yml).
 
 3. Create the folder named by the key `owned_schemas`. Kleisis requires this folder, even when the vault owns no schema.
@@ -108,7 +109,7 @@ Run `kleisis materialize` again after each change of the commit or of the list `
 
 ## Indexes of the records
 
-The indexes of the records are not written by Gnomon, which names no field of an index entry. The fields needed by each consumer of a record, such as a generator of indexes, can be stated in one optional block `metadata`, admitted by every record contract. Gnomon neither reads this block nor describes its fields. Therefore, the block `metadata` is absent from the templates and from the records written by the command `gnomon init`, and must be added to each record whose fields a consumer reads. ^record-entry-fields
+The indexes of the records are not written by Gnomon, which names no field of an index entry. The fields needed by each consumer of a record, such as a generator of indexes, can be stated in one optional block `metadata`, admitted by every current record contract except `gnomon:derivation-use@1`. Gnomon neither reads this block nor describes its fields. Therefore, the block `metadata` is absent from the templates and from the records written by the command `gnomon init`, and must be added to each record whose fields a consumer reads. ^record-entry-fields
 
 For each vault, the use of the block must be declared in the configuration of each tool that reads it:
 

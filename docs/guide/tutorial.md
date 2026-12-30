@@ -11,20 +11,27 @@ aliases:
 This tutorial follows the worked inquiry into delayed generalization through the five stages of the [order of specification](../epistemology/processes/inquiry/specification-order.md). For each stage, the tutorial names the records filled, the itinerary step recording the act, and the command serving the stage, with its output on the inquiry.
 
 > [!IMPORTANT] Prerequisites
-> The repository is cloned and the package is installed from source, as the [installation guide](installation.md) states, since the worked inquiries lie in the folder `examples/` of the repository. Every command runs from the root of the clone.
+> The repository is cloned and the package is installed from source, as the [installation guide](installation.md) states, since the worked inquiries lie in the folder `examples/` of the repository. The tool [Kleisis](https://github.com/esther-poniatowski/kleisis) is installed in the same environment. The first commands run from the root of the clone.
 
-## Copy the worked inquiry
+## Copy the repository
 
-Every command runs on a copy, so the worked inquiry stays unchanged. The following command copies its folder next to the clone:
+Every command of the tutorial runs in a copy of the repository, so the worked inquiry stays unchanged. The folder of the inquiry cannot be copied alone: the inquiry holds a proof, which the tool Logismos reads through the schema registry named in the file `anagraphe.yml`, at the root of the repository. Some schemas of this registry are not tracked by Git. In the clone, they are written by the following command of Kleisis:
 
 ```sh
-cp -R examples/grokking-delayed-generalization ../grokking
+kleisis materialize --root .
+```
+
+Then, copy the clone, and enter the copy, from which every later command runs:
+
+```sh
+cp -R . ../gnomon-tutorial
+cd ../gnomon-tutorial
 ```
 
 To see the chain of records held by the inquiry, from its problem to the assessment of its candidate answer, run the command `gnomon tree`:
 
 ```sh
-gnomon tree ../grokking
+gnomon tree examples/grokking-delayed-generalization
 ```
 
 ```text
@@ -36,17 +43,17 @@ problem prob.grokking.delayed-generalization: Delay between fitting and generali
 
 Each line names the kind of a record, its identifier, its title and its status. The candidate answer keeps the status `hypothesized`, whereas its assessment has the status `stabilized`. The assessment has judged every test but one, and the stages below trace these verdicts back to the records supporting them.
 
-Every check of the package is run on the copy by the command `gnomon check`:
+Every check of the package is run on the inquiry by the command `gnomon check`:
 
 ```sh
-gnomon check ../grokking
+gnomon check examples/grokking-delayed-generalization
 ```
 
 ```text
 13 records checked in 1 folders, 0 findings, 0 warnings, 0 templates not yet filled
 ```
 
-The folder holds fourteen files of records, and the check skips the generated file `vocabulary.yml`, so thirteen records are checked. No finding is reported, so the records of the inquiry meet every check.
+Besides the generated file `vocabulary.yml`, which the check skips, the folder holds fifteen files of records. The argument graph, the proof details and the inquiry use of the derivation are combined into one record, so thirteen records are checked. No finding is reported, so the records of the inquiry meet every check.
 
 ## The stages at a glance
 
@@ -71,19 +78,19 @@ The step `pose` records the act. The step instantiates the activity `problematiz
 A new problem starts from the sparse records written by the command `gnomon init`. The inquiry cannot show this command, since its folder already holds its records, so the command runs on a new folder. There, the following command writes the itinerary and the problem:
 
 ```sh
-gnomon init ../my-problem
+gnomon init my-problem
 ```
 
 ```text
-../my-problem/itinerary.yml: written
-../my-problem/problem.yml: written
-Fill the records in the order of specification, then run: gnomon check ../my-problem
+my-problem/itinerary.yml: written
+my-problem/problem.yml: written
+Fill the records in the order of specification, then run: gnomon check my-problem
 ```
 
 The check of the new folder shows the starting point of every inquiry:
 
 ```sh
-gnomon check ../my-problem
+gnomon check my-problem
 ```
 
 ```text
@@ -101,7 +108,7 @@ The step `formulate` records the act. The step instantiates the activity `questi
 The steps of the itinerary are checked by the command `gnomon itinerary`, as the [command reference](cli-reference.md) states:
 
 ```sh
-gnomon itinerary ../grokking
+gnomon itinerary examples/grokking-delayed-generalization
 ```
 
 ```text
@@ -119,18 +126,18 @@ The step `identify` records the act. The step instantiates the activity `subject
 Each record is checked by the command `gnomon validate` against the contract that its field `_schema` names, such as `gnomon:phenomenon@3`:
 
 ```sh
-gnomon validate ../grokking
+gnomon validate examples/grokking-delayed-generalization
 ```
 
 ```text
-13 records checked, 0 errors found
+15 records checked, 0 errors found, 0 templates not yet filled
 ```
 
-For this stage, the result means that the phenomenon record fits the contract `gnomon:phenomenon@3`: for instance, its commitment and its evidential status take admitted values. A contract covers one record at a time, so the records are compared with one another only by the command `gnomon check`.
+For this stage, the result means that the phenomenon record fits the contract `gnomon:phenomenon@3`: for instance, its commitment and its evidential status take admitted values. The files of the derivation are counted one by one here, so the count is fifteen. A contract covers one record at a time. Therefore, this result does not establish that the records agree with one another, which is checked by the command `gnomon check`.
 
 ## Stage 4: specify the target and admit the background
 
-The formal declarations used by a candidate answer are supplied by the target system and the background. The [target system](../../examples/grokking-delayed-generalization/target-system.yml), at commitment `specified`, declares the constituents, the index sets, the variables and the parameters of the trained networks. The [background record](../../examples/grokking-delayed-generalization/background.yml) admits six laws of the forward computation and of the training, each with the warrant `posited`. The [operator record](../../examples/grokking-delayed-generalization/operators.yml) declares the operators used by the formulas beyond the canonical set.
+The formal declarations used by a candidate answer are supplied first by the target system and the background; the model, filled at stage 5, adds its own variables and parameters. The [target system](../../examples/grokking-delayed-generalization/target-system.yml), at commitment `specified`, declares the constituents, the index sets, the variables and the parameters of the trained networks. The [background record](../../examples/grokking-delayed-generalization/background.yml) admits six laws of the forward computation and of the training, each with the warrant `posited`. The [operator record](../../examples/grokking-delayed-generalization/operators.yml) declares the operators used by the formulas beyond the canonical set.
 
 Two steps record these acts:
 
@@ -140,35 +147,44 @@ Two steps record these acts:
 The symbols already declared in the problem are listed by the command `gnomon vocabulary`, so that a new quantity can take a free symbol:
 
 ```sh
-gnomon vocabulary ../grokking
+gnomon vocabulary examples/grokking-delayed-generalization
 ```
 
 ```text
-../grokking/vocabulary.yml: 58 symbols, 5 operators of the problem, 0 symbols reused across records
+examples/grokking-delayed-generalization/vocabulary.yml: 58 symbols, 5 operators of the problem, 0 symbols reused across records
 ```
 
-No symbol is declared by two records, so no letter of the inquiry denotes two quantities. The command also rewrites the file `vocabulary.yml` of the copy, and names its record after the folder, `vocab.grokking`.
+No symbol is declared by two records, so no letter of the inquiry denotes two quantities. The command also rewrites the file `vocabulary.yml` of the copy, and names its record after the folder, `vocab.grokking-delayed-generalization`.
 
-The acts open to the inquiry change with the failed step. These acts are listed, question by question, by the command `gnomon status`, which applies the [choice of the next act](../procedures/inquiry/next-act.md) to the records:
+The acts open to the inquiry change with the failed step. These acts are listed, question by question, by the command `gnomon status`, which applies the [choice of the next act](../procedures/inquiry/next-act.md) to the records. In the output below, the mark `[...]` replaces the lines of other acts:
 
 ```sh
-gnomon status ../grokking
+gnomon status examples/grokking-delayed-generalization
 ```
 
 ```text
 quest.grokking.explain-delay [selection]
   open definiteness
-    ready: explication, explicit-definition, formalization
-    waiting for an input: operationalization (concept), concept-revision (concept), delimitation (admitted-laws), phenomenon-specification (target-specification)
+    ready: explication; requires concept | problem; if its norm passes, produces concept in concept record and may unblock operationalization, concept-revision
+    ready: explicit-definition; requires concept | problem; if its norm passes, produces concept in concept record and may unblock operationalization, concept-revision
+    [...]
+    waiting for admitted-laws: delimitation; requires question; identified-subject; admitted-laws; if its norm passes, produces target-specification in target-system record and may unblock phenomenon-specification, decomposition-localization, model-assembly
+    waiting for target-specification: phenomenon-specification; requires identified-subject; target-specification; if its norm passes, produces phenomenon in phenomenon record
   open candidates: 1 answer recorded, none yet passes the admissibility tests of an assessment
-    ready: abduction, induction, analogical-inference, causal-inference, model-analogy, de-idealization, idealization, abstraction, formalization, fitting, derivation, critique, admissibility-check, result-retrieval
-    waiting for an input: decomposition-localization (target-specification), model-assembly (target-specification; admitted-laws)
+    ready: abduction; requires phenomenon; if its norm passes, produces target-claim in answer record
+    [...]
+    ready, conditional: model-analogy; requires model; if its norm passes, produces model in model record
+    [...]
+    waiting for target-specification: decomposition-localization; requires phenomenon; target-specification; if its norm passes, produces model in model record
+    waiting for target-specification; admitted-laws: model-assembly; requires target-specification; admitted-laws; if its norm passes, produces model in model record
 judge anew the norm of itin.grokking.explain-delay.check, whose record is stabilized
 judge anew the norm of itin.grokking.explain-delay.test, whose record is stabilized
 impeached records: bg.delayed-generalization-networks.training-specification, system.delayed-generalization-networks
 each ready act can be taken now; the choice among them is the researcher's, as docs/procedures/inquiry/next-act.md states
-each activity is defined in the note of its family, which docs/epistemology/processes/activities/_index.md lists; a name in parentheses is the type of the missing input, which docs/epistemology/processes/activities/epistemic-activities.md defines
+each activity is defined in the note of its family, which docs/epistemology/processes/activities/_index.md lists; each name after 'waiting for' is a missing input type, which docs/epistemology/processes/activities/epistemic-activities.md defines
 ```
+
+The line of an act states its required inputs, the product of the act, and the acts that this product may unblock. For an act marked `ready, conditional`, a required input is held only by records resting on a step whose verdict is pending, so the result of the act stays conditional on that verdict.
 
 Read this diagnosis through the [procedure for choosing the next act](../procedures/inquiry/next-act.md). In this inquiry, the selection route remains open because no assessment passes the admissibility tests of an answer. The background record is impeached because the step producing it failed, and the target system is impeached because the step `delimit` takes the admitted laws of that record. Therefore, the activities `delimitation` and `model-assembly` wait for admitted laws, while `phenomenon-specification` and `decomposition-localization` wait for a target specification: the only records holding those inputs are impeached. The two lines on norms to judge anew belong to stage 5.
 
@@ -183,17 +199,17 @@ The candidate answer is filled last, with the records supporting it. In the inqu
 - the [binding](../../examples/grokking-delayed-generalization/binding.yml) pairs the model with the phenomenon at the grain `qualitative`;
 - the [assessment](../../examples/grokking-delayed-generalization/assessment.yml), with the status `stabilized`, fails three tests of admissibility, the product, the scope and the grain, and three tests of warrant, the closure, the fidelity and the robustness.
 
-Sparse records of these kinds can be added to a folder with the option `--with` of the command `gnomon init`. In a folder already holding records, only the missing records are written, as a run on the folder of stage 1 shows:
+Sparse records of these kinds can be added to a folder with the option `--with` of the command `gnomon init`, except the argument graph and the derivation. The contracts of these two records belong to Logismos, so both records are created as the [derivation specification](../specification/derivation.md) states. In a folder already holding records, only the missing records are written, as a run on the folder of stage 1 shows:
 
 ```sh
-gnomon init ../my-problem --with answer --with assessment
+gnomon init my-problem --with answer --with assessment
 ```
 
 ```text
-../my-problem/answer.yml: written
-../my-problem/assessment.yml: written
+my-problem/answer.yml: written
+my-problem/assessment.yml: written
 2 existing files kept
-Fill the records in the order of specification, then run: gnomon check ../my-problem
+Fill the records in the order of specification, then run: gnomon check my-problem
 ```
 
 The two starting files are left unchanged.
@@ -209,7 +225,7 @@ The assessment is stabilized while the norms of the steps `check` and `test` are
 Each defect is reported at its field by the command `gnomon check`. The form of a finding can be seen on a misspelled symbol in a factor of the explanation. In the file `answer.yml` of the copy, replace the symbol `eta_rep` by `eta_rp` in the line `holds: "0 < lambda3 * eta_rep"`, then run the check:
 
 ```sh
-gnomon check ../grokking
+gnomon check examples/grokking-delayed-generalization
 ```
 
 ```text
@@ -222,32 +238,33 @@ The line names the file, the record and the rule, then the path of the expressio
 The state of the inquiry is written by the command `gnomon views` as YAML views that a renderer displays:
 
 ```sh
-gnomon views ../grokking --output ../grokking-views
+gnomon views examples/grokking-delayed-generalization --output grokking-views
 ```
 
 ```text
-../grokking-views/problem-state.yml: written
-../grokking-views/next-act.yml: written
-../grokking-views/exposure.yml: written
-../grokking-views/assembly.yml: written
-../grokking-views/itinerary-progress.yml: written
-../grokking-views/maturity.yml: written
-../grokking-views/inquiry-graph.yml: written
-../grokking-views/question-statements.yml: written
+grokking-views/problem-state.yml: written
+grokking-views/next-act.yml: written
+grokking-views/exposure.yml: written
+grokking-views/assembly.yml: written
+grokking-views/itinerary-progress.yml: written
+grokking-views/maturity.yml: written
+grokking-views/inquiry-graph.yml: written
+grokking-views/question-statements.yml: written
 ```
 
-Two of the eight views serve this stage. Under the [propagation of itinerary verdicts](../epistemology/processes/inquiry/choice-of-act.md#^itinerary-verdict-propagation), the steps `admit` and `delimit` are impeached because `delimit` takes the laws that `admit` failed to warrant, while the steps `derive`, `check` and `test` are conditional. The revisable units supporting each answer are listed in the view `exposure.yml`. The candidate answer is exposed through eleven units. Seven belong to the model: three operations, two laws, and the existence of `lambda3` and of `Rstar`, two quantities fixed by a condition. Four belong to the derivation: two consequences, one move and one posit.
+Two of the eight views serve this stage. The state of the output of each step is given in the view `itinerary-progress.yml`. Under the [propagation of itinerary verdicts](../epistemology/processes/inquiry/choice-of-act.md#^itinerary-verdict-propagation), the steps `admit` and `delimit` are impeached because `delimit` takes the laws that `admit` failed to warrant, while the steps `derive`, `check` and `test` are conditional. The revisable units supporting each answer are listed in the view `exposure.yml`. The candidate answer is exposed through eleven units. Seven belong to the model: three operations, two laws, and the existence of `lambda3` and of `Rstar`, two quantities fixed by a condition. Four belong to the derivation: two consequences, one move and one posit.
 
 ## What the itinerary leaves out
 
 The itinerary of the inquiry records only part of its acts. No step records how the model, the scheme and the binding were built: the step `derive` reads the model as its input, and records the derived consequence in it. A complete itinerary must hold one step per act, each an instance of an activity of the registry. Each added step is checked by the command `gnomon itinerary` in the same way as the present ones.
 
-## Remove the copies
+## Remove the copy
 
-The tutorial created three folders next to the clone. These folders can be removed with the following command:
+The tutorial wrote its files inside the copy of the repository. This copy can be removed with the following commands:
 
 ```sh
-rm -rf ../grokking ../my-problem ../grokking-views
+cd ..
+rm -rf gnomon-tutorial
 ```
 
 A new problem follows the same five stages with its own records, as the [guide to filling the records](filling-records.md) states.

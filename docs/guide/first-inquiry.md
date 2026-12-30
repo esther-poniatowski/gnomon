@@ -232,7 +232,7 @@ The input of the step names the step `pose` under the field `step`, by the ident
 
 Run the command *Open primary view* with the completion target `question-typed`. The view `next-act` then opens, and distinguishes the conditions that are open now, the activities that are ready and the activities waiting for an input. The coverage statement of the view identifies the records used to compute this state.
 
-For each question, the conditions of answerability still open and the acts that can address them are stated by the command `gnomon status`:
+For each question, the conditions of answerability still open and the acts that can address them are stated by the command `gnomon status`. In the output below, the mark `[...]` replaces the lines of other acts:
 
 ```sh
 gnomon status pendulum
@@ -241,15 +241,22 @@ gnomon status pendulum
 ```text
 quest.pendulum.explain-growth [selection]
   open definiteness
-    ready: explication, explicit-definition
-    waiting for an input: operationalization (concept), concept-revision (concept; phenomenon), delimitation (question; identified-subject; admitted-laws), formalization (model), phenomenon-specification (identified-subject; target-specification)
+    ready: explication; requires concept | problem; if its norm passes, produces concept in concept record and may unblock operationalization, concept-revision
+    ready: explicit-definition; requires concept | problem; if its norm passes, produces concept in concept record and may unblock operationalization, concept-revision
+    [...]
+    waiting for model: formalization; requires model; if its norm passes, produces model in model record and may unblock analogical-inference, causal-inference, model-analogy, de-idealization, idealization, abstraction, fitting, derivation, critique, admissibility-check
+    [...]
   open candidates: no answer recorded yet
-    waiting for an input: abduction (phenomenon), induction (data), analogical-inference (model; phenomenon), causal-inference (data; model), decomposition-localization (phenomenon; target-specification), model-analogy (model), de-idealization (model), idealization (model), abstraction (model), formalization (model), fitting (model; data), derivation (admitted-laws | model | target-claim), critique (model | target-claim), admissibility-check (model | target-claim; question), model-assembly (target-specification; admitted-laws), result-retrieval (question; target-claim)
+    waiting for phenomenon: abduction; requires phenomenon; if its norm passes, produces target-claim in answer record and may unblock derivation, critique, admissibility-check, result-retrieval
+    waiting for data: induction; requires data; if its norm passes, produces target-claim in answer record and may unblock derivation, critique, admissibility-check, result-retrieval
+    [...]
+    waiting for model: formalization; requires model; if its norm passes, produces model in model record and may unblock analogical-inference, causal-inference, model-analogy, de-idealization, idealization, abstraction, fitting, derivation, critique, admissibility-check
+    [...]
 each ready act can be taken now; the choice among them is the researcher's, as docs/procedures/inquiry/next-act.md states
-each activity is defined in the note of its family, which docs/epistemology/processes/activities/_index.md lists; a name in parentheses is the type of the missing input, which docs/epistemology/processes/activities/epistemic-activities.md defines
+each activity is defined in the note of its family, which docs/epistemology/processes/activities/_index.md lists; each name after 'waiting for' is a missing input type, which docs/epistemology/processes/activities/epistemic-activities.md defines
 ```
 
-Most acts wait for an input. In particular, the activity `abduction`, which proposes a candidate answer, waits for a phenomenon, a record that the next stage writes. The two ready acts, `explication` and `explicit-definition`, would make the explicandum "large swing" exact; this tutorial leaves it as stated.
+The line of an act states its required inputs, the product of the act, and the acts that this product may unblock. Most acts wait for an input. In particular, the activity `abduction`, which proposes a candidate answer, waits for a phenomenon, a record that the next stage writes. The two ready acts, `explication` and `explicit-definition`, would make the explicandum "large swing" exact; this tutorial leaves it as stated.
 
 ## Stage 3: identify the target and the phenomenon
 
@@ -371,7 +378,7 @@ grounds:
   - id: rigid-frictionless
     role: assumption
     content: "the pendulum is rigid and swings without friction about a fixed axis"
-    record: system.rigid-pendulum
+    record: {id: system.rigid-pendulum}
   - id: sine-torque
     role: warrant
     content: "the restoring torque of gravity is proportional to the sine of the angle of the swing"
@@ -473,16 +480,23 @@ Run the command `gnomon status pendulum` again. The open conditions and the acts
 ```text
 quest.pendulum.explain-growth [selection]
   open definiteness
-    ready: explication, explicit-definition
-    waiting for an input: operationalization (concept), concept-revision (concept), delimitation (admitted-laws), formalization (model), phenomenon-specification (target-specification)
+    ready: explication; requires concept | problem; if its norm passes, produces concept in concept record and may unblock operationalization, concept-revision
+    ready: explicit-definition; requires concept | problem; if its norm passes, produces concept in concept record and may unblock operationalization, concept-revision
+    [...]
+    waiting for admitted-laws: delimitation; requires question; identified-subject; admitted-laws; if its norm passes, produces target-specification in target-system record and may unblock phenomenon-specification, decomposition-localization, model-assembly
+    [...]
   open candidates: 1 answer recorded, none yet passes the admissibility tests of an assessment
-    ready: abduction, derivation, critique, admissibility-check, result-retrieval
-    waiting for an input: induction (data), analogical-inference (model), causal-inference (data; model), decomposition-localization (target-specification), model-analogy (model), de-idealization (model), idealization (model), abstraction (model), formalization (model), fitting (model; data), model-assembly (target-specification; admitted-laws)
+    ready, conditional: abduction; requires phenomenon; if its norm passes, produces target-claim in answer record
+    ready, conditional: derivation; requires admitted-laws | model | target-claim; if its norm passes, produces consequence in answer.aim_block.model_properties; assessment.obligations; model.laws[].warrant=derived; background.laws[].warrant=derived
+    ready, conditional: critique; requires model | target-claim (hypothesized); if its norm passes, produces verdict in assessment.tests
+    ready, conditional: admissibility-check; requires model | target-claim (hypothesized); question; if its norm passes, produces verdict in assessment.tests
+    ready, conditional: result-retrieval; requires question; target-claim (accepted); if its norm passes, produces target-claim in answer record
+    [...]
 each ready act can be taken now; the choice among them is the researcher's, as docs/procedures/inquiry/next-act.md states
-each activity is defined in the note of its family, which docs/epistemology/processes/activities/_index.md lists; a name in parentheses is the type of the missing input, which docs/epistemology/processes/activities/epistemic-activities.md defines
+each activity is defined in the note of its family, which docs/epistemology/processes/activities/_index.md lists; each name after 'waiting for' is a missing input type, which docs/epistemology/processes/activities/epistemic-activities.md defines
 ```
 
-Two conditions stay open:
+For the acts marked `ready, conditional`, a required input rests on the step `formulate`, whose verdict is pending, so their results stay conditional on that verdict. Two conditions stay open:
 
 - definiteness, since the question asserts no state for it, and the definiteness of a term can be established only once its record reaches the commitment `specified`. The formal declarations of the target are written by the act `delimitation`, as in stage 4, once a background record holds the admitted laws of the pendulum, an input of that act;
 - candidates, since one answer is recorded and no assessment of it passes the admissibility tests. Those verdicts are produced by the ready act `admissibility-check`, in an assessment record added through the command *Create instance*.
@@ -497,6 +511,6 @@ problem prob.pendulum.period-growth: Growth of the period of a pendulum with its
 
 ## Continue the inquiry
 
-If the command *Create instance* is unavailable in Obsidian, the same current sparse record can be created in the terminal with the command `gnomon init pendulum --with KIND`, then opened in Ekphrasis.
+If the command *Create instance* is unavailable in Obsidian, a sparse record of the same kind can be created in the terminal with the command `gnomon init pendulum --with KIND`, then opened in Ekphrasis.
 
 Keep the `pendulum` folder as a resumable inquiry. The forms reconstruct their state from the saved YAML, and each primary view can be regenerated from the current records. The [guide to filling the records](filling-records.md) states how a record is raised to the commitment `specified`, with its quantities, its laws and its formulas. The tutorial [following one inquiry](tutorial.md) reads a complete inquiry, from its problem to the assessment of its candidate answer.

@@ -30,7 +30,7 @@ A folder of records is searched by one rule in every command that reads it: ^rec
 - A file or a folder whose name opens on a dot, such as `.gnomon-backup`, is left out without a message.
 - The files are read in the order of their paths. Two files of one folder that differ by their suffix alone, such as `question.yaml` and `question.yml`, are both read.
 - A record is read when it names a contract of Gnomon, or the contract `logismos:derivation-detail@1`, under the key `_schema`. For a proof, the linked graph is read by the tool Logismos through the registry named in the file `anagraphe.yml` of the enclosing repository. The reconstructed proof is then combined with its record of the contract `gnomon:derivation-use@1` for inquiry checks and views. When the graph or the inquiry use is missing, the proof does not enter those checks and views.
-- A record that cannot be read is named on standard error with its repair. Three defects have this effect: the file does not parse, the record declares no `id`, or the `type` and the `id` are those of a record of Gnomon while the key `_schema` is absent or names no contract of Gnomon. The other records are still read. Every command except the command `tree` then exits with code 1.
+- A record that cannot be read is named on standard error, with its repair when the repair can be derived from the record. Four defects have this effect: the file does not parse; the record declares no `id`; the `type` and the `id` are those of a record of Gnomon while the key `_schema` is absent or names no contract of Gnomon; or a proof cannot be combined with its graph and its inquiry use, for instance because one of them is missing or an identifier is repeated. The other records are still read. Every command that reads records, except the command `tree`, then exits with code 1.
 
 The commands `itinerary` and `vocabulary` search only the folder of one problem, without its subfolders. The other commands search the subfolders as well. When two files of one folder carry the same identifier, the record read last is kept by each command that gathers the records by identifier, such as the commands `status` and `views`. The command `gnomon check` reports, under the rule `vocabulary/repeated-record`, every record whose identifier another record of the directory carries.
 
@@ -101,7 +101,7 @@ A researcher needs to know, before an answer is assessed, whether the records of
 - the dimensional homogeneity of the laws and the conditions of a problem that declares a dimensional formula;
 - the presuppositions and the interventions of the claim of each answer.
 
-Each folder that holds records is checked as one problem, and a reference may reach a record of any folder. A generated record, such as a vocabulary, is not checked. A template not yet started, whose identifier is still the placeholder of its template, is listed apart and not checked, so a folder can be checked after each stage of filling. In a started record, a field that still holds its placeholder, or a block left as the template wrote it, is read as empty by every command, and each such leftover is reported once by the check.
+Each folder that holds records is checked as one problem, and a reference may reach a record of any folder. A generated record, such as a vocabulary, is not checked. A template not yet started, whose identifier is still the placeholder of its template, is listed apart and not checked, so a folder can be checked after each stage of filling. In a started record, a field that still holds its placeholder, or a block left as the template wrote it, is read as empty by the commands `check`, `status`, `vocabulary`, `denotes-targets`, `source-state` and `views`, and each such leftover is reported once by the check. The commands `validate`, `migrate`, `itinerary` and `tree` read the record as written.
 
 Schema defects have the result class `contract validation`. The other reported defects have the class `method-conformance finding`. A clean check establishes only that the records follow the encoded contract and method rules. The check establishes no truth or acceptance for a claim.
 
@@ -128,7 +128,7 @@ Under the rule `check/failed`, a finding means that a read or checker error stop
 
 ## `explain`
 
-A researcher who reads a finding needs to know what its rule requires and where the method states that requirement. The command `explain` answers both questions: it takes one rule identifier copied from a finding, and prints the entry that the catalogue of rules holds for that rule. Every finding of that rule carries the same entry: ^cli-explain
+A researcher who reads a finding needs to know what its rule requires and where the method states that requirement. The command `explain` answers both questions: it takes one rule identifier copied from a finding, and prints the entry that the catalogue of rules holds for that rule. This entry is the same for every finding of that rule: ^cli-explain
 
 - the identifier of the rule;
 - its level, `error` or `warning`;
@@ -194,6 +194,7 @@ A researcher choosing the next act of an inquiry needs the conditions that block
 - the open conditions, each with every registered activity mapped to it; each activity states its required inputs, output type, possible storage locations and waiting activities that it may unblock;
 - the refuted conditions, which call for a revision;
 - the steps whose record is stabilized while their verdict is pending, so that their norm is judged anew, and the impeached records;
+- the narrowings of scope proposed by the failed tests of an assessment, each with the answer to revise and the conditions over which its claim still holds;
 - for each revision that a step records, the dependents that it flags, by the [kind of the revision](../epistemology/objects/knowledge/grounds-and-dependence.md#^revision-kinds) and the warrant of each dependent, and those that the researcher has not yet reviewed.
 
 ```sh
@@ -213,7 +214,7 @@ gnomon status <directory> [--format text|yaml] [--output PATH]
 An author choosing a symbol for a new quantity needs every symbol and operator that the records of one problem already declare. These symbols and operators are collected by the command `vocabulary` from the filled records of a problem folder into a vocabulary record. The record is a YAML view bound to the schema `gnomon:view.vocabulary@3` of the [view schemas](../../src/gnomon/data/schemas/views/_index.md), so a renderer displays it in the same way as the other views. The field `source_state` of the vocabulary record identifies the authored records from which this record was generated. The command below writes the vocabulary record into the problem folder: ^cli-vocabulary
 
 ```sh
-gnomon vocabulary <directory>
+gnomon vocabulary <directory> [--output NAME]
 ```
 
 | Argument      | Description                                      |
@@ -240,7 +241,7 @@ gnomon denotes-targets <directory> [--output PATH] [--repository ID]
 | `--output`, `-o`   | File receiving the document; `denotes-targets.yml` in `<directory>` by default; its missing folders are created. |
 | `--repository`     | Identifier of the repository holding the records, written in every target; omitted by default.      |
 
-Each unit identified by a symbol is listed in the document. A unit is an item of an array whose item schema declares `x-identifier: symbol`, in the contract that the record names under the key `_schema`. Only the current contracts of Gnomon declare such units, so a record of a retained contract contributes none. Each unit is named by its logical target: the identifier of its record and its symbol. A target without repository names a unit of the repository that reads the document, so Gnomon needs no identifier of the repository. A reader in another repository needs the identifier, which the option `--repository` writes in every target. A record lying in a Git repository nested below `<directory>`, such as a submodule, belongs to another repository. Such a record is left out and named on standard error.
+Each unit identified by a symbol is listed in the document, except an operator whose signature is left open. A unit is an item of an array whose item schema declares `x-identifier: symbol`, in the contract that the record names under the key `_schema`. The first version of each contract declares no such unit, so a record naming it contributes none. Each unit is named by its logical target: the identifier of its record and its symbol. A target without repository names a unit of the repository that reads the document, so Gnomon needs no identifier of the repository. A reader in another repository needs the identifier, which the option `--repository` writes in every target. A record lying in a Git repository nested below `<directory>`, such as a submodule, belongs to another repository. Such a record is left out and named on standard error.
 
 Each unit carries two facts: `arguments`, the number of its arguments, and `bound`, the slot of the argument binding a variable. A slot is counted from 1, and an item omits `bound` when the unit has no such argument. The facts follow from the signature of the unit:
 
@@ -271,9 +272,9 @@ gnomon itinerary <directory> [--format text|sarif] [--output PATH] [--root PATH]
 | `--format`, `-f`   | `text` (default) or `sarif`, a log in the findings profile of the gate Elenchos.                  |
 | `--output`, `-o`   | With `sarif`, file receiving the log instead of standard output; its missing folders are created. |
 | `--root`, `-r`     | With `sarif`, root against which the log states every path, resolved as [the root](#^cli-root) states. |
-| `--config`, `-c`   | Configuration file kept outside the places of the root.                                           |
+| `--config`, `-c`   | With `sarif`, configuration file kept outside the places of the root.                             |
 
-**Output:** each defect occupies one line. The line states the itinerary identifier, rule identifier and message. For a warning, the mark `warning:` precedes the rule identifier. The rule identifier can be passed to the `explain` command. The final line gives the number of itineraries checked and defects found. The command exits with code 1 when it finds a defect, when a record cannot be read, or when the folder does not exist, and with code 2 when the root or the configuration is invalid.
+**Output:** each defect occupies one line. The line states the itinerary identifier, rule identifier and message. For a warning, the mark `warning:` precedes the rule identifier. The rule identifier can be passed to the `explain` command. The final line gives the number of itineraries checked and defects found. The command exits with code 1 when it finds a defect, when a record cannot be read, or when the folder does not exist. It exits with code 2 when the option `--output` is given without the option `--format sarif`. With the option `--format sarif`, it also exits with code 1 when the folder lies outside the root, and with code 2 when the root or the configuration is invalid or the log cannot be written.
 
 With the option `--format sarif`, the content of the log and the exit statuses are those stated in the [findings output](../adr/findings-output.md#^command-output). When the log takes standard output, the text lines go to standard error.
 
@@ -328,9 +329,9 @@ Each named completion target selects one view for a specific research task:
 
 The view is selected by the option `--scope`, which does not check that the inquiry meets the corresponding completion target. Without this option, every view is written.
 
-Each selected view begins with a coverage block. Every started authored record read by Gnomon is listed in the first coverage table. Each absent record kind required after the selected target is listed in the second table, with its due target and expected file. Missing fields within existing records are reported by the command `check`, run with the option `--scope`.
+With the option `--scope`, the selected view holds a coverage block after its field `source_state`. Every started authored record read by Gnomon is listed in the first coverage table. Each absent record kind required after the selected target is listed in the second table, with its due target and expected file. Missing fields within existing records are reported by the command `check`, run with the option `--scope`.
 
-**Output:** one file per selected view, named after the view. Each file declares a schema of the form `gnomon:view.<name>@<version>` from the [view schemas](../../src/gnomon/data/schemas/views/_index.md). That identity is mapped to its schema file by the schema registry of the renderer. The authored records used to generate a view are identified by the digest in its field `source_state`. A view holds no date and no absolute path. Therefore, two runs on unchanged records write the same files. Generated views are skipped by the command `gnomon check`. With the option `--result json`, standard output holds the path, target and purpose of the selected view. From this result, an interface can open the file without reproducing the route from a scope to its view. The command exits with code 1 when a scope is unknown or a file cannot be read, and with code 2 when a view cannot be written.
+**Output:** one file per selected view, named after the view. Each file declares a schema of the form `gnomon:view.<name>@<version>` from the [view schemas](../../src/gnomon/data/schemas/views/_index.md). That identity is mapped to its schema file by the schema registry of the renderer. The authored records used to generate a view are identified by the digest in its field `source_state`. A view holds no date and no absolute path. Therefore, two runs on unchanged records write the same files. Generated views are skipped by the command `gnomon check`. With the option `--result json`, standard output holds the path, target and purpose of the selected view. From this result, an interface can open the file without reproducing the route from a scope to its view. The command exits with code 1 when a scope is unknown or a file cannot be read, and with code 2 when a view cannot be written or when the option `--result json` is given without the option `--scope`.
 
 ## `tree`
 
@@ -340,4 +341,4 @@ A researcher reading a project needs its questions and their answers at a glance
 gnomon tree <directory>
 ```
 
-**Output:** one indented line per record, with its kind, its identifier, its title and its status. A file that cannot be read is reported on standard error, and the command exits with code 1 only when the folder does not exist.
+**Output:** one indented line per problem, question, answer, assessment and design, with its kind, its identifier, its title and its status. Records of the other kinds are not printed. A file that cannot be read is reported on standard error, and the command exits with code 1 only when the folder does not exist.

@@ -30,7 +30,7 @@ Authored research is held only in inquiry records. These records can be created 
 
 - The schemas and the registry materialized in the vault by the tool Kleisis are generated from a commit of Gnomon. Leave them unchanged, and run the command `kleisis materialize` again after a change of that commit, as the [installation guide](installation.md#^vault-contracts) states.
 - The views written by the commands `gnomon views` and `gnomon vocabulary` are generated results. These views are presented as read-only by Ekphrasis. Regenerate them after an authored record changes.
-- The canonical templates in the Gnomon package or repository are the sources of the copies created by the command `gnomon init`. An editable copy can be placed inside the inquiry folder with the option `--full-template`.
+- The canonical templates in the Gnomon package or repository are the sources of the records created by the command `gnomon init`, whose sparse records hold only part of the fields. An editable copy of the complete template can be placed inside the inquiry folder with the option `--full-template`.
 
 ## Fill the records stage by stage
 
@@ -81,7 +81,7 @@ For instance, the aim `explanation` requires the requested relation of the quest
 
 ## Read the specification of each field
 
-Each record kind is documented in one note of the [specification](../specification/_index.md). The tables of the note state, row by row, the content of a field, the condition under which the field is required, and its admitted values. The question record is documented in four notes, all listed in the header of its template.
+Each record kind except the question is documented in one note of the [specification](../specification/_index.md). The tables of a note state, row by row, the content of a field, the condition under which the field is required, and its admitted values. The question record is documented in four notes, all listed in the header of its template.
 
 Completed records can be consulted in the [worked inquiries](../../examples/_index.md). Each worked inquiry has an issues note, which states what its records could not express.
 
@@ -115,4 +115,4 @@ The steps taken in the inquiry must be recorded in an [itinerary](../specificati
 gnomon itinerary ./my-problem
 ```
 
-Each line of the output names one defect and the itinerary that holds it, and the command exits with an error when it finds a defect. The same check is run together with the others by the command `gnomon check`. The options and the outputs of every command are listed in the [command reference](cli-reference.md).
+Each line of the output except the last names one defect and the itinerary that holds it, and the last line counts the itineraries checked and the defects found. The command exits with an error when it finds a defect. The same check is run together with the others by the command `gnomon check`. The options and the outputs of every command are listed in the [command reference](cli-reference.md).
