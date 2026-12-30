@@ -9,7 +9,7 @@ aliases:
 
 > [!QUESTION] Goal: what does a researcher write in each field of the operator record of a problem, and when is each field required?
 
-One file per problem holds the operators that its records declare, filled from `src/gnomon/data/templates/operators.yml`. The file names the target system of the problem, so a reader reaches the sets over which the operators are typed.
+The operators that a problem adds are declared in one file per problem, filled from the template `src/gnomon/data/templates/operators.yml`. The file names the target system of the problem, from which the reader can reach the sets over which the operators are typed.
 
 | Specification | When it is required | Form | Examples |
 | ------------- | ------------------- | ---- | -------- |
@@ -23,8 +23,8 @@ One file per problem holds the operators that its records declare, filled from `
 | Operators: for any (type variables of the operator) | when the operator is general over the sets on which it acts | the type variables that its signature and values may name, so that a general operator is typed once for all its call sites | `[S]` for an adjoint, typed `maps(S, S)` to `maps(S, S)`; `[S, n]` for an inner product of two vectors |
 | Operators: signature | with every operator | the set expression of each argument, in order | `["maps(Om, pow(reals, 3))"]` |
 | Operators: values | with every operator | the set expression in which its result lies | `"maps(Om, reals)"`; `reals` |
-| Operators: dimension | when a law that uses the operator must be checked for homogeneity | `preserve` · `product` · `derivative` · `second-derivative` · `derivative-at` · `pure` · `pure-argument` · `statement` · `connective` · `unchecked`; an operator that states none leaves its laws unchecked, and a problem that declares a formula reports them, whereas `unchecked` waives the check without a report | `pure-argument` for an exponential; `statement` for a predicate on a field |
+| Operators: dimension | when a law that uses the operator must be checked for homogeneity | `preserve` · `product` · `derivative` · `second-derivative` · `derivative-at` · `pure` · `pure-argument` · `statement` · `connective` · `unchecked`; the laws that use an operator without a stated dimension stay unchecked, and are reported when the problem declares a formula, whereas the value `unchecked` waives the check without a report | `pure-argument` for an exponential; `statement` for a predicate on a field |
 
-- **One operator vocabulary serves one problem.** Every record of a problem reads the same operator file. A phenomenon, its target and its questions therefore draw on one set, and no record redeclares an operator that a sibling declares. An operator is typed over sets that any record of the problem may declare. The operator file is therefore read against the *whole problem*. ^one-operator-file
+- **The records of one problem share one operator vocabulary.** Every record of a problem reads the same operator file. A phenomenon, its target and its questions therefore draw on one set, and no record redeclares an operator that a sibling declares. An operator is typed over sets that any record of the problem may declare. The operator file is therefore read against the *whole problem*. ^one-operator-file
 
-- **A problem declares the mathematics that it adds.** Each problem lists in its operator record the operators that its records use beyond the canonical set. These local operators resolve only within that problem. The restriction of a field to a region, or the Jacobian of a community at equilibrium, belongs to the *problem* that uses it. The canonical set therefore holds only the operators that every inquiry can assume. ^local-operators
+- **The mathematics that a problem adds must be declared in its operator record.** This record lists the operators that the records of the problem use beyond the canonical set. These local operators resolve only within that problem. The restriction of a field to a region, or the Jacobian of a community at equilibrium, belongs to the *problem* that uses it. The canonical set therefore holds only the operators that every inquiry can assume. ^local-operators

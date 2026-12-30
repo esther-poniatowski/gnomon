@@ -13,7 +13,7 @@ aliases:
 The grounds of these fields are stated in the note on the [background](../epistemology/objects/knowledge/background.md).
 
 > [!IMPORTANT] One target, several backgrounds
-> Several background records may describe one target, for instance two bodies of laws drawn from rival theories, or the laws of one subsystem beside those of another. Each question names its admitted background records in its [subject](../epistemology/objects/subject/subject-of-inquiry.md).
+> Several background records may describe one target, for instance two bodies of laws drawn from rival theories, or the laws of one subsystem beside those of another. The background records that a question admits are named in its [subject](../epistemology/objects/subject/subject-of-inquiry.md).
 
 | Specification | When it is required | Options or frame | Examples | Source |
 | ------------- | ------------------- | ---------------- | -------- | ------ |
@@ -25,17 +25,17 @@ The grounds of these fields are stated in the note on the [background](../episte
 | Closure (of the laws) — separates a formal target from an empirical one | always | complete, for a formal target whose laws define the system · partial, for an empirical target that may admit a rule independent of them | the Wilson–Cowan equations define the model (complete); a recorded circuit, where a plasticity rule may still be discovered (partial) | [laws admitted as given](../epistemology/objects/knowledge/background.md#^laws) |
 | Organization | when the parts or the laws stand in a relation on which the behavior depends | per relation, its tuples and its laws. The tuples take the form `prod(source, reach)` or `subset(prod(source, reach), adjacency)`. A directed relation puts the reach last, and a joint one has three or more components. When the ends are laws, the relation names the laws that it orders, with the reach last | a transmitted signal between two climate subsystems; a nonreciprocal cross-coupling between two species fields; two populations jointly changing the growth of a third | organization of a mechanism [craver2007] |
 
-- **An empirical bridge law is an admitted law.** The [rule on bridge laws](../epistemology/objects/subject/target-system.md#^bridge-law) places such a law among the laws of a background record, under the role `measurement`.
+- **An empirical bridge law is an admitted law.** Such a law belongs among the laws of a background record, under the role `measurement`, as the [rule on bridge laws](../epistemology/objects/subject/target-system.md#^bridge-law) states.
 
 - **The closure qualifies one body of laws.** When several background records describe one target, each record states whether its own laws define the system. When a question admits two bodies of laws that are each complete, the question presupposes that the two bodies agree wherever both apply. ^closure
 
-- **A law is appraised before it is admitted.** Each admitted law carries a warrant and an origin, and a range when it is established over part of the reference class only. The origin points to the source of the law, so a reader can check the law against that source. A law marked `derived` names its descent: a [derivation record](derivation.md) states it as a consequence, or its origin points to the published derivation that the inquiry does not restate. The range states the conditions under which the law is established. The range belongs to the law, because every question admitting the background inherits the same law. A bound written into the [domain](../epistemology/objects/subject/domain.md) of one question would leave the other questions unbounded. ^law-range
+- **A law is appraised before it is admitted.** Each admitted law must carry a warrant and an origin, and a range when it is established over part of the reference class only. The origin points to the source of the law, so a reader can check the law against that source. A law with the warrant `derived` must name its descent: either a [derivation record](derivation.md) states the law as a consequence, or its origin points to the published derivation that the inquiry does not restate. The range states the conditions under which the law is established. The range belongs to the law, because every question admitting the background inherits the same law. A bound written into the [domain](../epistemology/objects/subject/domain.md) of one question would leave the other questions unbounded. ^law-range
 
 - **The organization rarely states a relation between laws.** Where two laws share an index, that index already fixes their order, as the note on [relations whose ends are laws](../epistemology/objects/knowledge/background.md#^law-ends) states. No record of the corpus states such a relation today.
 
 - **The range of invariance of a law is stated in the record.** When a law is stated without a range, it claims invariance over the whole reference class.
 
-- **A law or a relation carried by only some members names its variant.** The target declares the [variants](target-system.md#^variants) of its class. An unmarked entry of the background holds of every member, so it may name only the symbols carried by every member. The check for unborne variants counts the marks of the background records as well: a variant marked by a background law is carried, even when no declaration of the target carries it.
+- **A law or a relation carried by only some members must name its variant.** The [variants](target-system.md#^variants) of a class are declared by its target system. An unmarked entry of the background holds of every member, so it may name only the symbols carried by every member. The check for unborne variants also counts the marks of the background records: a variant marked by a background law is carried, even when no declaration of the target carries it.
 
 ---
 ## Sources

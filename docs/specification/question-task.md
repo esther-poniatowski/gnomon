@@ -14,7 +14,7 @@ The dimensions that these fields fix, and the grounds of each dimension, are sta
 | Dimension | When it is required | Role | Typical options | Canonical tradition |
 | --------- | ------------------- | ---- | --------------- | ------------------- |
 | **[Epistemic aim](../epistemology/objects/task/epistemic-aim.md) $A$** | always: it selects the interrogative word of the question | What knowledge is the inquiry intended to produce? What cognitive achievement is sought? | description (representation), exploration, prediction, explanation, modal knowledge, model properties (knowledge of theories or models), explication |  |
-| **Explicandum** | under the aim `explication` | Which term must the question define? | the term of an explicandum that the problem addressed by the question names, with the pointer that anchors its use; not a slot of the subject | what counts as a disentangled representation | [explication](../epistemology/objects/task/epistemic-aim.md#^explication-aim) |
+| **Explicandum** | under the aim `explication` | Which term must the question define? | the term of an explicandum that the problem addressed by the question names (e.g. "disentangled representation"), with the pointer that anchors its use; not a slot of the subject | [explication](../epistemology/objects/task/epistemic-aim.md#^explication-aim) |
 | **[Requested relation](../epistemology/objects/task/requested-relation.md) $R$** | whenever the answer must relate an explanans to the explanandum, and `not-applicable` otherwise | What kind of relation must the explanans bear to the explanandum to answer the question? | causal-intervention, causal-mechanistic, constitutive, functional, statistical, nomological, mathematical | relevance / dependence relation [vanfraassen1980] |
 | **Function sense** | when the requested relation is functional | Which sense of function must the answer establish? | causal role (the contribution of a part to a capacity of the system); etiological (the effects for which the part was selected) | [senses of function](../epistemology/objects/task/requested-relation.md#^function-sense) |
 | **[Modal strength](../epistemology/objects/task/modal-strength.md) $\mu$** | always | How tightly must the answer bind the phenomenon? | actual, possible, necessary | _how-possibly_ vs _how-actually_ [verreaultjulien2019] |
@@ -28,7 +28,7 @@ The dimensions that these fields fix, and the grounds of each dimension, are sta
 > [!NOTE]
 > Each dimension is developed in the theory, linked from its row: the first four in notes of their own, and the required accuracy and the proof obligations in the note on the epistemic task.
 
-- **The demand of a problem bounds the aim of each question that serves it.** A question that serves a problem takes one of the aims that the [demand table](../epistemology/objects/problem/problem-types.md) admits for the type of result, and a check tests that bound on the type of result of the problem, without the conditions that the table attaches to some aims, such as a closed background for modal knowledge.
+- **The demand of a problem bounds the aim of each question that serves it.** A question that serves a problem must take one of the aims that the [demand table](../epistemology/objects/problem/problem-types.md) admits for the type of result. That bound is checked on the type of result of the problem, without the conditions that the table attaches to some aims, such as a closed background for modal knowledge.
 
 ## Specifications each aim requires
 

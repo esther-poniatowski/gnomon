@@ -9,13 +9,13 @@ aliases:
 
 > [!QUESTION] Goal: which completion target should govern the check of a partial inquiry?
 
-Validation scopes let a caller state how far Gnomon checks a partial inquiry. Their order follows the [inquiry stages](../epistemology/processes/inquiry/specification-order.md#^specification-stages). At the final endpoint, Gnomon checks each authored assessment record.
+The extent to which Gnomon checks a partial inquiry is fixed by a validation scope, which the caller selects. The order of the scopes follows the [inquiry stages](../epistemology/processes/inquiry/specification-order.md#^specification-stages). At the final scope, each authored assessment record is checked.
 
 The caller must select one scope explicitly. The [scope-selection rationale](../adr/registries-as-source.md) explains why the scope must be explicit.
 
 ## Ordered scopes
 
-A scope identifies one checkpoint and defines its completed inquiry state.
+Each scope identifies one checkpoint of an inquiry and defines the state that the inquiry has completed at that checkpoint.
 
 | Scope identifier | Basis | Completion point |
 | --- | --- | --- |
@@ -30,9 +30,9 @@ A scope identifies one checkpoint and defines its completed inquiry state.
 
 ## Requirement increments
 
-Requirements become current according to their declaration. A `checkpoint_records` entry applies only at its named scope. Therefore, a question-led project can pass `question-typed` without an artificial problem record. A `required_records` or `required_unless_aim` entry remains current at that scope and every scope that follows. An `activate_when_present` entry applies the ordinary clauses of a present record from its named scope onward, but it does not require that record to exist. Unconditional paths, minimum commitments and settled states remain current from the first scope that declares them. The experimental checker cannot yet activate `on_demand` paths or commitments from open conditions.
+Requirements become current according to the key that declares them in the [registry of requirements](../../src/gnomon/data/requirements.yml). A `checkpoint_records` entry applies only at its named scope. Therefore, a question-led project can pass the scope `question-typed` without an artificial problem record. A `required_records` or `required_unless_aim` entry remains current at that scope and every scope that follows. An `activate_when_present` entry applies the ordinary clauses of a present record from its named scope onward, but it does not require that record to exist. Unconditional paths, minimum commitments and settled states remain current from the first scope that declares them. The paths and the commitments declared under the keys `on_demand` and `on_demand_commitment` cannot yet be activated from open conditions by the experimental checker.
 
-Independently of completion requirements, every scope retains the checks of record contracts, identifier syntax and references. Therefore, the selected target cannot make an invalid present record admissible.
+The checks of record contracts, identifier syntax and references are retained at every scope, independently of the completion requirements. Therefore, the selected target cannot make an invalid present record admissible.
 
 - **`problem-posed`:** requires a problem record
 - **`question-typed`:** requires a question record with its schema-defining fields, adds task fields selected by its aim and activates an itinerary
@@ -47,12 +47,12 @@ Independently of completion requirements, every scope retains the checks of reco
 
 At the selected scope, missing content due at that scope or any preceding scope produces a `method-conformance finding`. Missing content due at a subsequent scope produces future work with the result class `computed inquiry diagnosis`. All defects outside missing-content rules remain current, including contract, identifier and reference defects.
 
-The text report lists future work and counts it separately. The YAML report records the selected `scope`, the count `future` and the entries `future_work`. Each entry states:
+Future work is listed and counted separately in the text report. In the YAML report, the selected scope is recorded in the field `scope`, the number of future entries in the field `future`, and the entries themselves in the field `future_work`. Each entry states:
 
 - the due scope;
 - the source location: file, record identifier, record kind and field path;
 - the message.
 
-The Static Analysis Results Interchange Format (SARIF) log contains only current findings because future work has no defect identity, rule, severity or repair condition. When a scope is selected, the run property `gnomon/validationScope` names that completion target and states that later requirements remain future work. A consumer can therefore display the active target even when the result list is empty. This context is not a finding and does not change the exit status.
+Only current findings appear in the Static Analysis Results Interchange Format (SARIF) log, because future work has no defect identity, rule, severity or repair condition. When a scope is selected, that completion target is named in the run property `gnomon/validationScope`, which also states that later requirements remain future work. A consumer can therefore display the active target even when the result list is empty. This context is not a finding and does not change the exit status.
 
-Without `--scope`, the command preserves the unscoped behavior. Every finding on a present record remains current. Absent records and future work remain outside the unscoped result.
+Without the option `--scope`, the check keeps its unscoped behavior. Every finding on a present record remains current. Absent records and future work remain outside the unscoped result.
