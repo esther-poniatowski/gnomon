@@ -20,7 +20,7 @@ An inquiry record declares the elements of a system — its parts, its indices, 
 
 ## Decision
 
-Each record carries one flat table of symbols, and each symbol is unique within the record. A quantity that belongs to an external system is declared among the entries of the record and marked with its owner. Members of one reference class that differ in their declarations partition that table by variant.
+Each record carries one flat table of symbols, and each symbol must be unique within the record. A quantity that belongs to an external system must be declared among the entries of the record and marked with its owner. Members of one reference class that differ in their declarations partition that table by variant.
 
 **Visible tables.** A bare symbol resolves in the table of its record, then in the tables of the records that the record cites, by kind: ^visible-tables
 

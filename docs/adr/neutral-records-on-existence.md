@@ -16,7 +16,7 @@ The positions of the philosophy of science separate a question of existence, whe
 
 ## Decision
 
-A record states no ontological status. No field records whether an item exists independently of its description, and no check reads such a status. ^no-ontological-field
+A record must state no ontological status. No field may record whether an item exists independently of its description, and no check may read such a status. ^no-ontological-field
 
 Every content of a record is a representation of its object. The target specification represents the target, and a model record represents a system studied in place of the target. ^records-represent
 

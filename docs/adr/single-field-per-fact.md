@@ -16,7 +16,7 @@ An inquiry record states each fact in one field. A second field holding the same
 
 ## Decision
 
-A fact is carried by one field. A field that another field determines is retired, and a rule that a retired boundary carried is stated as a check.
+A fact must be carried by one field. A field that another field determines must be retired, and a rule that a retired boundary carried must be stated as a check.
 
 ## Constraints that decide the assignment
 
@@ -45,4 +45,4 @@ One rule produced every retirement of the reorientation: each retired field or b
 | The interaction block | The law that asserts the interaction |
 
 - A block survives wherever its boundary carries a rule. The parameters stay apart from the variables because a parameter is held fixed while the dynamics run, so its signature holds no index of evolution; a phenomenon whose course changes a parameter lists it under `course.varies` instead.
-- A record that states an interaction states it as a law, since a dependence of a growth law on a coefficient is falsifiable and expressible with the canonical relations.
+- A record that states an interaction must state it as a law, since a dependence of a growth law on a coefficient is falsifiable and expressible with the canonical relations.

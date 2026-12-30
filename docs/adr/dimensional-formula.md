@@ -17,11 +17,11 @@ The value set of a quantity holds its dimensionality, and its signature holds it
 
 ## Decision
 
-**A quantity may state its dimensional formula.** The optional attribute `dimensional_formula` of a quantity holds a monomial over base dimensions, such as `M L T^-2`, or `1` for a pure number. A fractional exponent is written in parentheses, as in `T^(1/2)`, so that the formula reads as the expression syntax reads it. The attribute applies to parameters, variables, observables and the features of a manifestation alike. An index set may state it too, for the coordinate that it collects, such as `L` for a spatial domain or `T` for a time axis; amended on 2026-11-04, and on 2026-11-05 for the features.
+**A quantity may state its dimensional formula.** The formula is a monomial over base dimensions, such as `M L T^-2`, or `1` for a pure number, and it is held by the optional attribute `dimensional_formula` of the quantity. A fractional exponent must be written in parentheses, as in `T^(1/2)`, so that the formula reads as the expression syntax reads it. The attribute applies to parameters, variables, observables and the features of a manifestation alike. An index set may state it too, for the coordinate that it collects, such as `L` for a spatial domain or `T` for a time axis; amended on 2026-11-04, and on 2026-11-05 for the features.
 
-**The base dimensions come from two sources.** The package data declare the seven base dimensions of the International System of Quantities. The operator record of a problem may declare further **base scales**, such as the scale of the parameters and the scale of the loss of a learning system, next to the operators added by the problem to the canonical set.
+**The base dimensions come from two sources.** The seven base dimensions of the International System of Quantities are declared by the package data. A problem may declare further **base scales** in its operator record, next to the operators that it adds to the canonical set, such as the scale of the parameters and the scale of the loss of a learning system.
 
-**Each operator states how dimensions combine.** The operator registry gives each operator a rule of dimension:
+**Each operator states how dimensions combine.** In the operator registry, each operator has one of the following rules of dimension:
 
 - a product adds the exponents of its factors, and a quotient subtracts them;
 - a power multiplies the exponents by its exponent, and that exponent must be a pure number;

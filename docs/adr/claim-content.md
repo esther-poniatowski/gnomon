@@ -23,7 +23,7 @@ The claim of an answer holds a reading and, once formalized, an expression. The 
 - approximate equality: declined, since an approximation without a stated error asserts nothing checkable, and the method states the error in the class of a warrant or in a tolerance;
 - use and mention: an expression uses a claim, and a dotted identifier mentions it.
 
-**Each presupposition has one home.** The [theory of presupposition](../epistemology/objects/knowledge/presupposition.md) places each commitment that a claim takes for granted:
+**Each presupposition has one home.** Each commitment that a claim takes for granted has one of the following homes, as the [theory of presupposition](../epistemology/objects/knowledge/presupposition.md) states:
 
 - a question records its presuppositions, and every direct answer inherits them;
 - a quantity defined by a condition carries the existence that the condition presupposes;
@@ -31,9 +31,9 @@ The claim of an answer holds a reading and, once formalized, an expression. The 
 
 A presupposition of a claim is discharged by a law of a background or of a model, by a consequence of a derivation, or by the claim of another answer. The claim carries an identifier, so that a logical target names it as a unit of its answer. An undischarged presupposition exposes the answer, and a discharged presupposition passes on the exposure of the statement that discharges it.
 
-**A conditional claim is an implication.** Its expression is written with `implies`, read as a material implication, and its attitude applies to the whole implication, as the [conditional claim](../epistemology/vocabulary/representations/claim-and-hypothesis.md#^conditional-claim) states. No field marks the conditional, since the expression already states it.
+**A conditional claim is an implication.** Its expression must be written with the relation `implies`, read as a material implication, and its attitude applies to the whole implication, as the [conditional claim](../epistemology/vocabulary/representations/claim-and-hypothesis.md#^conditional-claim) states. No field marks the conditional, since the expression already states it.
 
-**A counterfactual claim names its interventions.** The field `interventions` of the claim lists each admissible intervention, as the [counterfactual claim](../epistemology/vocabulary/representations/claim-and-hypothesis.md#^counterfactual-claim) requires. An entry names an experiment or a simulation run whose protocol states the intervention, or the parameter or the variable of a model that the intervention sets, for a claim evaluated on the model. Naming its interventions marks the claim as counterfactual.
+**A counterfactual claim names its interventions.** Each admissible intervention must be listed in the field `interventions` of the claim, as the [counterfactual claim](../epistemology/vocabulary/representations/claim-and-hypothesis.md#^counterfactual-claim) requires. An entry must name an experiment or a simulation run whose protocol states the intervention, or the parameter or the variable of a model that the intervention sets, for a claim evaluated on the model. Naming its interventions marks the claim as counterfactual.
 
 ## Constraints that decide the content
 

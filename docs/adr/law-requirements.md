@@ -3,6 +3,7 @@ tags:
   - decision
 status: accepted
 created: 2026-11-05
+revised: 2026-12-06
 index: "[Architecture decisions](docs/adr/_index.md)"
 aliases:
   - Requirements of a law
@@ -16,13 +17,13 @@ A law of a model or of a background rested on its assumptions through the field 
 
 ## Decision
 
-**A law lists the units that it requires.** The field `requires` of a law names, by dotted identifier, each unit on which the law rests:
+**A law lists the units that it requires.** Each unit on which a law rests is named by its dotted identifier, in the field `requires` of the law. Such a unit is one of the following:
 
 - an assumption or an operation of a model;
 - a law of a background or of a model;
 - a posit or a consequence of a derivation.
 
-The field `rests_on` keeps only the grounds that no unit names, such as a source or a data set. A law whose descent a derivation records leaves its premises to that derivation, so it lists none. A check reports a unit on which no law may rest, a law that requires itself, and a derived law that lists the premises that its derivation records. The view of exposure follows each unit required by a law that an answer rests on.
+Only the grounds that no unit names, such as a source or a data set, are kept in the field `rests_on`. A law whose descent a derivation records must leave its premises to that derivation, so it lists none. A check reports a unit on which no law may rest, a law that requires itself, and a derived law that lists the premises that its derivation records. The view of exposure follows each unit required by a law that an answer rests on. Amended on 2026-12-06: the field `requires` names each unit by a logical target `{id, unit}` instead of a dotted identifier, as the [amendment of the dotted identifiers](dotted-identifiers.md#^unit-targets) states.
 
 **An assumption keeps the record that gives it its role.** Six objects bear the name of an assumption. They license different reasoning operations, as the [table of epistemic roles](../epistemology/objects/status/epistemic-objects.md#^unit-roles) places them:
 
@@ -33,7 +34,7 @@ The field `rests_on` keeps only the grounds that no unit names, such as a source
 - a regime, stated by a warrant, an operation or the domain of an answer;
 - a way of assuming reused across targets, stated as a posit of a scheme.
 
-Each of these is a unit with a dotted identifier, so it is reused by reference. An assertion shared by several models of one target is a law of their background. An idealization shared by sibling models belongs to their common parent, and an assumption reused across targets belongs to a scheme.
+Each of these is a unit with an identifier, so it is reused by reference. An assertion shared by several models of one target is a law of their background. An idealization shared by sibling models belongs to their common parent, and an assumption reused across targets belongs to a scheme.
 
 ## Constraints that decide the field
 

@@ -20,7 +20,7 @@ An inquiry record states its laws, its derived quantities and its manifestations
 
 ## Decision
 
-A grammar defines the infix surface that authors write over an S-expression core, and a parser operates on that core.
+Authors must write formulas in an infix surface, which lies over an S-expression core. A grammar defines that surface, and a parser operates on the core.
 
 ## Constraints that decide the syntax
 
@@ -43,4 +43,4 @@ A grammar defines the infix surface that authors write over an S-expression core
 - The free indices of the expression that defines a quantity are read from its tree, so a check compares them with the declared signature, as the [rule on free indices](../specification/expressions.md#^free-indices-form-signature) states. The comparison runs in one direction only, since the converse needs the result type of every operator.
 - The operator set stays open: an operator is a head symbol, so a problem that declares a new one needs no change to the grammar.
 - The renderer stays separate from the parser, because each operator carries a LaTeX template from which a renderer composes the printed form without reading the grammar.
-- The parser of `src/gnomon/expressions.py` implements the grammar. Every check of an expression reads its tree, so each binder delimits the scope of its own indices, and a text outside the grammar is reported once. The grammar also holds the limit `->` and the scaling `~`, two relations defined in the [specification of expressions](../specification/expressions.md#^limit-and-scaling).
+- The grammar is implemented by the parser of the module `src/gnomon/expressions.py`. Every check of an expression reads its tree, so each binder delimits the scope of its own indices, and a text outside the grammar is reported once. The grammar also holds the limit `->` and the scaling `~`, two relations defined in the [specification of expressions](../specification/expressions.md#^limit-and-scaling).

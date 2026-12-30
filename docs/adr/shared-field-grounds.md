@@ -39,6 +39,6 @@ A typed distinction earns a field only when it recurs across cases or when it ch
 
 ## Consequences
 
-- An unused declaration is kept wherever its purpose can be stated, and a field of the record then connects it. Deleting it would discard the typed content and hide the law that the record has not yet written.
+- An unused declaration must be kept wherever its purpose can be stated, and must then be connected by a field of the record. Deleting it would discard the typed content and hide the law that the record has not yet written.
 - No list names, per aim, the fields that a record must leave empty. An empty field is read as a choice of the inquiry, and a consistency between two fields is checked where one exists.
 - A fixture demonstrates that the schema can express one inquiry, and the corpus therefore measures expressivity.
