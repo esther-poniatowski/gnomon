@@ -1,7 +1,7 @@
 # Contributing to "gnomon"
 
 > [!IMPORTANT]
-> To contribute effectively, please conform to those guidelines and use the provided templates.
+> To contribute effectively, please conform to these guidelines and use the provided templates.
 
 ## Submitting issues
 
@@ -31,7 +31,7 @@ Contributions to the codebase should be developed in a local clone of the reposi
    conda env create -f environment.yml
    ```
 
-   By default, the environment will be named `gnomon`, as specified in the `environment.yml` file. This name can be modified by passing the `-n` option.
+   By default, the environment will be named `gnomon`, as specified in the `environment.yml` file. This name can be modified with the option `-n`.
 
 3. Register the packages in "editable mode":
 
@@ -71,56 +71,56 @@ Contributions to the codebase should be developed in a local clone of the reposi
 
 ### Ignoring layout commits in `git blame`
 
-A commit that changes only the layout of the code, such as a pass of Black, is listed by its full hash in `.git-blame-ignore-revs`, at the root of the repository. GitHub reads that file without configuration. Configure `git` to read it for a local `git blame`:
+A commit that changes only the layout of the code, such as a pass of Black, must be listed by its full hash in the file `.git-blame-ignore-revs`, at the root of the repository. GitHub reads that file without configuration. For a local `git blame`, configure `git` to read it:
 
 ```sh
 git config blame.ignoreRevsFile .git-blame-ignore-revs
 ```
 
-A commit that also changes the behavior or the wording of the code is not listed, since `git blame` would then hide that change.
+A commit that also changes the behavior or the wording of the code must not be listed, since that change would then be hidden by the command `git blame`.
 
 ### Verifying a change
 
-A change is verified by the narrowest checks that exercise it. A change to a shared template reaches every dependent fixture and every downstream template, so those fixtures and templates are checked in the same pass.
+A change must be verified by the narrowest checks that exercise it. A change to a shared template reaches every dependent fixture and every downstream template, so those fixtures and templates must be checked in the same pass. After a change, the following properties must hold:
 
 - **Alignment of notes and templates:** each row of a specification table resolves to one key, in the same order, and every key of a template is documented. The option lists of each template, and the requirement column of each specification table, agree with the registries of vocabularies and of requirements.
 - **Symbol resolution:** each symbol is unique within its record, and every reference and every identifier of a formula resolves to a declaration. Each rule carries a planted negative case that fails for the intended reason.
-- **YAML integrity:** every template and every fixture parses, keeps its `id` and its `type`, and holds no uppercase placeholder.
+- **YAML integrity:** every template and every fixture parses, keeps its fields `id` and `type`, and holds no uppercase placeholder.
 - **Reference integrity:** each identifier pointing to another record, and each Markdown link, resolves to one existing target.
-- **Downstream consistency:** a change to a requirement of the epistemic task updates every field of an answer or an assessment that reads that requirement.
+- **Downstream consistency:** every field of an answer or an assessment that reads a requirement of the epistemic task agrees with the current form of that requirement.
 
 ## Owner of each contract
 
-Each contract of the framework has one owning file. A contributor reads that file before editing any file that depends on the contract.
+Each contract of the framework has one owning file. A contributor must read that file before editing any file that depends on the contract.
 
-- The [expression language](docs/specification/expressions.md) fixes the syntax of symbols, expressions and signatures.
-- The [registries of the package](src/gnomon/data/_index.md) declare the identifiers and the options that the checkers enforce, as the [decision on registries](docs/adr/registries-as-source.md) states.
-- The [specification](docs/specification/_index.md) fixes the meaning of every inquiry field and documents the options that the field admits, and the [epistemology](docs/epistemology/_index.md) owns the concepts and the grounds behind them, which the registries transcribe.
-- The [record templates](src/gnomon/data/templates/_index.md) fix the machine-readable shape of each record and the order of its keys.
-- The tests of [template alignment](tests/test_gnomon/test_template_alignment.py) and of [symbol resolution](tests/test_gnomon/test_symbol_resolution.py) enforce that each specification table aligns with its template, and that every symbol and every reference resolves.
+- The syntax of symbols, expressions and signatures is fixed by the note on the [expression language](docs/specification/expressions.md).
+- The identifiers and the options that the checkers enforce are declared in the [registries of the package](src/gnomon/data/_index.md), as the [decision on registries](docs/adr/registries-as-source.md) states.
+- The meaning of every inquiry field is fixed by the [specification](docs/specification/_index.md), which also documents the options that the field admits. The concepts behind these fields and options, and their grounds, belong to the [epistemology](docs/epistemology/_index.md).
+- The machine-readable shape of each record and the order of its keys are fixed by its base schema, among the [record schemas](src/gnomon/data/schemas/_index.md), from which the [record templates](src/gnomon/data/templates/_index.md) are generated.
+- The alignment of each specification table with its template is enforced by the tests of [template alignment](tests/test_gnomon/test_template_alignment.py), and the resolution of every symbol and every reference by the tests of [symbol resolution](tests/test_gnomon/test_symbol_resolution.py).
 
 ## Writing documentation
 
-Every Markdown file under `docs/` is a note: it declares its metadata in a YAML frontmatter block, and it is registered in the index of the folder holding it. A file that satisfies neither is invisible to a reader navigating by index, and is effectively lost while appearing to exist.
+Every Markdown file under the folder `docs/` is a note: it must declare its metadata in a YAML frontmatter block, and it must be registered in the index of the folder holding it. A file that satisfies neither is invisible to a reader navigating by index, and is effectively lost while appearing to exist.
 
 ### Labels
 
-Every axis, category, classification, level, stage, step, layer, condition, sense or other label of the framework takes a brief descriptive name, never a letter, a number or an ordinal: the knowledge obstacles of a problem, not its axis A. A reference to such an item uses its name. An ordered list may number its items to show their order, when each item also carries its name and no text refers to an item by its number. ^descriptive-labels
+Every axis, category, classification, level, stage, step, layer, condition, sense or other label of the framework must take a brief descriptive name, never a letter, a number or an ordinal: the knowledge obstacles of a problem, not its axis A. A reference to such an item must use its name. An ordered list may number its items to show their order, when each item also carries its name and no text refers to an item by its number. ^descriptive-labels
 
 ### Theory and specification
 
-A content about the records of an inquiry belongs to one of two tiers, decided by one test: would the content still hold if the format of the records changed?
+Any content about the records of an inquiry belongs to one of two tiers, decided by one test: would the content still hold if the format of the records changed?
 
 - A content that would still hold belongs to the [epistemology](docs/epistemology/_index.md): a sense of a term, a distinction between concepts, a criterion stated over concepts, a synthesis that `gnomon` draws from the literature, or the grounds of a choice.
 - A content that would change belongs to the [specification](docs/specification/_index.md): the fields of a record, the condition under which each field is required, its admitted values, its examples, and a rule that binds one field to another.
 
-A paragraph that mixes the two is split: its theory claim stays in the epistemology, and its field rule moves to the specification and links that claim.
+A paragraph that mixes the two must be split: its theory claim stays in the epistemology, and its field rule moves to the specification and links that claim.
 
-A content of the epistemology is also tested against the [procedures](docs/procedures/_index.md). A content that states what holds, such as a concept, a condition, a criterion or its grounds, stays in the epistemology. A content that prescribes the actions of a researcher, in order, such as the steps of a task, a register to keep or a warning against a practical failure, belongs to a procedure, which links the theory that it applies.
+A content of the epistemology must also be tested against the [procedures](docs/procedures/_index.md). A content that states what holds, such as a concept, a condition, a criterion or its grounds, stays in the epistemology. A content that prescribes the actions of a researcher, in order, such as the steps of a task, a register to keep or a warning against a practical failure, belongs to a procedure, which links the theory that it applies.
 
 ### Frontmatter block
 
-Three keys open every note, in this order:
+Every note must open with the following three keys, in this order, apart from the exceptions stated below for the documentation root and for decision records:
 
 ```yaml
 ---
@@ -132,9 +132,9 @@ aliases:
 ---
 ```
 
-- `tags` names the kind of the note, and its state when the note is not stable, drawn from the two vocabularies below. The kind comes first.
-- `index` links the entry point of the folder holding the note, as a Markdown link whose path starts at the repository root. An `_index.md` points one level up instead, at the index of its parent folder; the documentation root has no parent and omits the key.
-- `aliases` fixes the name under which the note is cited. Each alias is unique across `docs/`.
+- The key `tags` names the kind of the note, and its state when the note is not stable, drawn from the two vocabularies below. The kind must come first.
+- The key `index` links the entry point of the folder holding the note, as a Markdown link whose path starts at the repository root. In a file `_index.md`, this key points one level up instead, at the index of its parent folder; the documentation root has no parent and omits the key.
+- The key `aliases` fixes the name under which the note is cited. Each alias must be unique across the folder `docs/`.
 
 The order is fixed, so that a divergence shows up in a diff.
 
@@ -159,25 +159,25 @@ The order is fixed, so that a divergence shows up in a diff.
 | `wip`      | Note still being drafted                          |
 | `revision` | Note under revision, whose content may change     |
 
-A stable note, or an accepted decision, carries no state tag.
+A stable note must not carry a state tag.
 
-A decision record adds three keys between `tags` and `index`, and states its state in `status` instead of a state tag:
+A decision record must add three keys between the keys `tags` and `index`, and must give its state in the key `status` instead of a state tag:
 
-- `status` places the decision in its life cycle: `proposed`, `accepted`, `deprecated` or `superseded`. A superseded record stays in place and names the record that replaces it, so that an old reference still leads to the current decision.
-- `created` gives the date on which the record entered `docs/adr/`.
-- `revised` gives the date of the last change to the decision or to its grounds. A change limited to links or metadata leaves this date unchanged.
+- The key `status` places the decision in its life cycle: `proposed`, `accepted`, `deprecated` or `superseded`. A superseded record must stay in place and name the record that replaces it, so that an old reference still leads to the current decision.
+- The key `created` gives the date on which the record entered the folder `docs/adr/`.
+- The key `revised` gives the date of the last change to the decision or to its grounds. A change limited to links or metadata must leave this date unchanged.
 
 ### Registering a note
 
-Each folder carries an `_index.md` registering every file that it holds, images included. Register a new file in the same edit that creates it: a later pass answers a different concern and leaves orphans behind.
+Every file of a folder, images included, must be registered in the file `_index.md` of that folder. Register a new file in the same edit that creates it: a later pass answers a different concern and leaves orphans behind.
 
-An entry gives the title of the note as link text, followed by one clause stating why a reader opens the note, so that a reader chooses one file rather than opening several. The clause opens on a verb in the present tense, whose implicit subject is the note, and it closes without a period, as in the entries of the [epistemology index](docs/epistemology/_index.md). The clause states the goal of the reader, never a summary of the content, which drifts when the note changes.
+An entry must give the title of the note as link text, followed by one clause stating why a reader opens the note, so that a reader can choose one file rather than open several. The clause must open on a verb in the present tense, whose implicit subject is the note, and must close without a period, as in the entries of the [epistemology index](docs/epistemology/_index.md). The clause must state the goal of the reader, never a summary of the content, which drifts when the note changes.
 
-An index holds only four kinds of unit: its own goal, stated in one clause of the same form; group headings, each with an optional one-sentence description; the entries; and callouts `[!IMPORTANT]` for its conventions and `[!WARNING]` for its warnings, each under a short title. When two notes have neighboring scopes, the index of their folder tells them apart, and the notes do not.
+An index must hold only four kinds of unit: its own goal, stated in one clause of the same form; group headings, each with an optional one-sentence description; the entries; and callouts `[!IMPORTANT]` for its conventions and `[!WARNING]` for its warnings, each under a short title. When two notes have neighboring scopes, they must be told apart in the index of their folder, not in the notes.
 
 ### Cross-references
 
-A cross-reference is a relative Markdown link carrying the `.md` extension, so that it resolves both in an editor and on the repository page. The examples below are written from a note of `docs/epistemology/objects/subject/`:
+A cross-reference must be a relative Markdown link carrying the extension `.md`, so that it resolves both in an editor and on the repository page. The examples below are written from a note of the folder `docs/epistemology/objects/subject/`:
 
 ```markdown
 the [types of problem](../problem/problem-types.md)
@@ -189,13 +189,13 @@ A finer reference appends a block anchor, declared at the end of the target line
 [links between questions](../question/question.md#^linked-questions)
 ```
 
-Link text names the result, the object, or the message found at the target, never the file name and never a bare category word.
+Link text must name the result, the object, or the message found at the target, never the file name and never a bare category word.
 
-Renaming a note, an anchor or an identifier requires updating every inbound reference in the same change, so that no link is left dangling.
+When a note, an anchor or an identifier is renamed, every inbound reference must be updated in the same change, so that no link is left dangling.
 
 ### Source entries
 
-A note cites a work by a key of the form `authYYYY`, placed as a tail tag after the claim it supports. The "Sources" section of the note lists every cited key once, in alphabetical order, in the following form:
+A note must cite a work by a key of the form `authYYYY`, placed as a tail tag after the claim it supports. The section "Sources" of the note must list every cited key once, in alphabetical order, in the following form:
 
 ```markdown
 - [craver2007] ◐ [Craver, *Explaining the Brain*, Oxford University Press, 2007](https://philpapers.org/rec/CRAETB-2)
@@ -205,7 +205,7 @@ The mark after the key states how the entry was checked, so that a reader can ju
 
 ## Configuration file organization
 
-This project separates configuration concerns between two locations:
+Configuration concerns are separated between the following locations:
 
 ### `pyproject.toml` — Project management
 
