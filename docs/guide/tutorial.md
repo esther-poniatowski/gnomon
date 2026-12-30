@@ -21,7 +21,7 @@ Every command runs on a copy, so the worked inquiry stays unchanged. The followi
 cp -R examples/grokking-delayed-generalization ../grokking
 ```
 
-The command `gnomon tree` prints the chain of records held by the inquiry, from its problem to the assessment of its candidate answer:
+To see the chain of records held by the inquiry, from its problem to the assessment of its candidate answer, run the command `gnomon tree`:
 
 ```sh
 gnomon tree ../grokking
@@ -36,7 +36,7 @@ problem prob.grokking.delayed-generalization: Delay between fitting and generali
 
 Each line names the kind of a record, its identifier, its title and its status. The candidate answer keeps the status `hypothesized`, whereas its assessment has the status `stabilized`. The assessment has judged every test but one, and the stages below trace these verdicts back to the records supporting them.
 
-The command `gnomon check` runs every check of the package on the copy:
+Every check of the package is run on the copy by the command `gnomon check`:
 
 ```sh
 gnomon check ../grokking
@@ -68,7 +68,7 @@ The [problem-record fields](../specification/problem.md) state what a solution m
 
 The step `pose` records the act. The step instantiates the activity `problematization`, takes as input the source that reports the delay, and outputs the problem record. Its norm passed on 2026-10-27, with the evidence that each explicandum of the problem points to its source.
 
-A new problem starts from the sparse records written by `gnomon init`. The inquiry cannot show this command, since its folder already holds its records, so the command runs on a new folder. There, the command writes the itinerary and the problem:
+A new problem starts from the sparse records written by the command `gnomon init`. The inquiry cannot show this command, since its folder already holds its records, so the command runs on a new folder. There, the following command writes the itinerary and the problem:
 
 ```sh
 gnomon init ../my-problem
@@ -90,7 +90,7 @@ gnomon check ../my-problem
 0 records checked in 0 folders, 0 findings, 0 warnings, 2 templates not yet filled
 ```
 
-The two sparse records keep the placeholder identifiers projected from their templates. Therefore, the check lists them apart and does not check them. The option `--with` adds another sparse record when the inquiry requires it.
+The two sparse records keep the placeholder identifiers projected from their templates. Therefore, these records are listed apart and not checked. Another sparse record can be added with the option `--with` when the inquiry requires it.
 
 ## Stage 2: type the question
 
@@ -98,7 +98,7 @@ The worked [question record](../../examples/grokking-delayed-generalization/ques
 
 The step `formulate` records the act. The step instantiates the activity `question-formulation`, and takes the problem from the step that produced it, named by its identifier `pose` under the field `step`. Its output states the type `question-schema` without a record: the schema became the question once its slots were identified, so no record holds the schema any longer.
 
-The command `gnomon itinerary` checks the steps of the itinerary, as the [command reference](cli-reference.md) states:
+The steps of the itinerary are checked by the command `gnomon itinerary`, as the [command reference](cli-reference.md) states:
 
 ```sh
 gnomon itinerary ../grokking
@@ -108,7 +108,7 @@ gnomon itinerary ../grokking
 1 itineraries checked, 0 problems found
 ```
 
-For the step `formulate`, this result means two things. Its input names a step whose output type, `problem`, is the input type of the activity `question-formulation`. Its declared output type, `question-schema`, is the output type of that activity. If the command found a defect, its line would state the itinerary identifier, rule identifier and message. The command would exit with code 1. The rule identifier can be passed to the `gnomon explain` command.
+For the step `formulate`, this result means two things. Its input names a step whose output type, `problem`, is the input type of the activity `question-formulation`. Its declared output type, `question-schema`, is the output type of that activity. A defect would be reported on one line, with the itinerary identifier, the rule identifier and the message, and the command would exit with code 1. The rule identifier can be passed to the `gnomon explain` command.
 
 ## Stage 3: identify the subject
 
@@ -116,7 +116,7 @@ The [subject of a question](../epistemology/objects/subject/subject-of-inquiry.m
 
 The step `identify` records the act. The step instantiates the activity `subject-identification`, takes the question schema produced by the step `formulate`, and outputs the identified subject, held by the phenomenon record. Its norm passed on 2026-10-27.
 
-The command `gnomon validate` checks each record against the contract that its field `_schema` names, such as `gnomon:phenomenon@3`:
+Each record is checked by the command `gnomon validate` against the contract that its field `_schema` names, such as `gnomon:phenomenon@3`:
 
 ```sh
 gnomon validate ../grokking
@@ -126,18 +126,18 @@ gnomon validate ../grokking
 13 records checked, 0 errors found
 ```
 
-For this stage, the result means that the phenomenon record fits the contract `gnomon:phenomenon@3`: for instance, its commitment and its evidential status take admitted values. A contract reads one record at a time, so only the command `gnomon check` compares the records with one another.
+For this stage, the result means that the phenomenon record fits the contract `gnomon:phenomenon@3`: for instance, its commitment and its evidential status take admitted values. A contract covers one record at a time, so the records are compared with one another only by the command `gnomon check`.
 
 ## Stage 4: specify the target and admit the background
 
-The target system and the background supply the formal declarations used by a candidate answer. The [target system](../../examples/grokking-delayed-generalization/target-system.yml), at commitment `specified`, declares the constituents, the index sets, the variables and the parameters of the trained networks. The [background record](../../examples/grokking-delayed-generalization/background.yml) admits six laws of the forward computation and of the training, each with the warrant `posited`. The [operator record](../../examples/grokking-delayed-generalization/operators.yml) declares the operators used by the formulas beyond the canonical set.
+The formal declarations used by a candidate answer are supplied by the target system and the background. The [target system](../../examples/grokking-delayed-generalization/target-system.yml), at commitment `specified`, declares the constituents, the index sets, the variables and the parameters of the trained networks. The [background record](../../examples/grokking-delayed-generalization/background.yml) admits six laws of the forward computation and of the training, each with the warrant `posited`. The [operator record](../../examples/grokking-delayed-generalization/operators.yml) declares the operators used by the formulas beyond the canonical set.
 
 Two steps record these acts:
 
 - the step `admit`, an instance of the activity `background-appraisal`, outputs the admitted laws held by the background record. Its norm failed on 2026-10-27, since no admitted law states its origin or the range over which it is established;
 - the step `delimit`, an instance of the activity `delimitation`, takes those admitted laws, since the laws of evolution decide which declared quantities are parameters, and outputs the target specification held by the target system. Its verdict is `pending`.
 
-The command `gnomon vocabulary` lists the symbols already declared in the problem, so that a new quantity takes a free symbol:
+The symbols already declared in the problem are listed by the command `gnomon vocabulary`, so that a new quantity can take a free symbol:
 
 ```sh
 gnomon vocabulary ../grokking
@@ -147,9 +147,9 @@ gnomon vocabulary ../grokking
 ../grokking/vocabulary.yml: 58 symbols, 5 operators of the problem, 0 symbols reused across records
 ```
 
-No symbol is declared by two records, so no letter of the inquiry denotes two quantities. The command rewrites the file `vocabulary.yml` of the copy, and names its record after the folder, `vocab.grokking`.
+No symbol is declared by two records, so no letter of the inquiry denotes two quantities. The command also rewrites the file `vocabulary.yml` of the copy, and names its record after the folder, `vocab.grokking`.
 
-The failed step changes the acts open to the inquiry. The command `gnomon status` applies the [choice of the next act](../procedures/inquiry/next-act.md) to the records, question by question:
+The acts open to the inquiry change with the failed step. These acts are listed, question by question, by the command `gnomon status`, which applies the [choice of the next act](../procedures/inquiry/next-act.md) to the records:
 
 ```sh
 gnomon status ../grokking
@@ -183,7 +183,7 @@ The candidate answer is filled last, with the records supporting it. In the inqu
 - the [binding](../../examples/grokking-delayed-generalization/binding.yml) pairs the model with the phenomenon at the grain `qualitative`;
 - the [assessment](../../examples/grokking-delayed-generalization/assessment.yml), with the status `stabilized`, fails three tests of admissibility, the product, the scope and the grain, and three tests of warrant, the closure, the fidelity and the robustness.
 
-The command `gnomon init` adds sparse records of these kinds to a folder through its option `--with`. In a folder already holding records, the command writes only the missing records, as its run on the folder of stage 1 shows:
+Sparse records of these kinds can be added to a folder with the option `--with` of the command `gnomon init`. In a folder already holding records, only the missing records are written, as a run on the folder of stage 1 shows:
 
 ```sh
 gnomon init ../my-problem --with answer --with assessment
@@ -196,7 +196,7 @@ gnomon init ../my-problem --with answer --with assessment
 Fill the records in the order of specification, then run: gnomon check ../my-problem
 ```
 
-The command leaves the two starting files unchanged.
+The two starting files are left unchanged.
 
 Four steps record these acts:
 
@@ -204,9 +204,9 @@ Four steps record these acts:
 - the step `derive`, an instance of the activity `derivation`, takes the model and outputs its derived consequence, and its field `derivation` names the derivation record judged by its norm; its verdict is `pending`;
 - the steps `check` and `test`, instances of the activities `admissibility-check` and `testing`, output the verdicts held by the assessment; their verdicts are `pending`.
 
-The assessment is stabilized while the norms of the steps `check` and `test` are pending. For this reason, the command `gnomon status` asks above to judge them anew: the verdicts now exist, and the steps that produced them have not been judged.
+The assessment is stabilized while the norms of the steps `check` and `test` are pending. For this reason, both norms are listed by the command `gnomon status` above as norms to judge anew: the verdicts now exist, and the steps that produced them have not been judged.
 
-The command `gnomon check` reports each defect at its field. A misspelled symbol in a factor of the explanation shows the form of a finding. In the file `answer.yml` of the copy, replace the symbol `eta_rep` by `eta_rp` in the line `holds: "0 < lambda3 * eta_rep"`, then run the check:
+Each defect is reported at its field by the command `gnomon check`. The form of a finding can be seen on a misspelled symbol in a factor of the explanation. In the file `answer.yml` of the copy, replace the symbol `eta_rep` by `eta_rp` in the line `holds: "0 < lambda3 * eta_rep"`, then run the check:
 
 ```sh
 gnomon check ../grokking
@@ -217,9 +217,9 @@ answer.yml: ans.grokking.slow-structured-representation: vocabulary/unresolved: 
 13 records checked in 1 folders, 1 findings, 0 warnings, 0 templates not yet filled
 ```
 
-The line names the file, the record and the rule, then the path of the expression, the identifier that resolves to no declaration, and the closest declared symbol. The command exits with code 1. Restoring the symbol `eta_rep` returns the check to no finding.
+The line names the file, the record and the rule, then the path of the expression, the identifier that resolves to no declaration, and the closest declared symbol. The command exits with code 1. Once the symbol `eta_rep` is restored, the check reports no finding.
 
-The command `gnomon views` writes the state of the inquiry as YAML views that a renderer displays:
+The state of the inquiry is written by the command `gnomon views` as YAML views that a renderer displays:
 
 ```sh
 gnomon views ../grokking --output ../grokking-views
@@ -236,15 +236,15 @@ gnomon views ../grokking --output ../grokking-views
 ../grokking-views/question-statements.yml: written
 ```
 
-Two of the eight views serve this stage. Under the [propagation of itinerary verdicts](../epistemology/processes/inquiry/choice-of-act.md#^itinerary-verdict-propagation), the steps `admit` and `delimit` are impeached because `delimit` takes the laws that `admit` failed to warrant, while the steps `derive`, `check` and `test` are conditional. The view `exposure.yml` lists the revisable units supporting each answer. The candidate answer is exposed through eleven units. Seven belong to the model: three operations, two laws, and the existence of `lambda3` and of `Rstar`, two quantities fixed by a condition. Four belong to the derivation: two consequences, one move and one posit.
+Two of the eight views serve this stage. Under the [propagation of itinerary verdicts](../epistemology/processes/inquiry/choice-of-act.md#^itinerary-verdict-propagation), the steps `admit` and `delimit` are impeached because `delimit` takes the laws that `admit` failed to warrant, while the steps `derive`, `check` and `test` are conditional. The revisable units supporting each answer are listed in the view `exposure.yml`. The candidate answer is exposed through eleven units. Seven belong to the model: three operations, two laws, and the existence of `lambda3` and of `Rstar`, two quantities fixed by a condition. Four belong to the derivation: two consequences, one move and one posit.
 
 ## What the itinerary leaves out
 
-The itinerary of the inquiry records only part of its acts. No step records how the model, the scheme and the binding were built: the step `derive` reads the model as its input, and records the derived consequence in it. A complete itinerary adds one step per act, each an instance of an activity of the registry, and the command `gnomon itinerary` checks each added step as it checks the present ones.
+The itinerary of the inquiry records only part of its acts. No step records how the model, the scheme and the binding were built: the step `derive` reads the model as its input, and records the derived consequence in it. A complete itinerary must hold one step per act, each an instance of an activity of the registry. Each added step is checked by the command `gnomon itinerary` in the same way as the present ones.
 
 ## Remove the copies
 
-The tutorial created three folders next to the clone. The following command removes them:
+The tutorial created three folders next to the clone. These folders can be removed with the following command:
 
 ```sh
 rm -rf ../grokking ../my-problem ../grokking-views

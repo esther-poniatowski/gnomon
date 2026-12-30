@@ -7,7 +7,7 @@ aliases:
 ---
 # User guide
 
-Guides the use of `gnomon`, from the filling of the records of an inquiry to the commands that check them.
+Guides the use of the package `gnomon`, from the filling of the records of an inquiry to the commands that check them.
 
 - [Starting an inquiry from an empty folder](first-inquiry.md): begins the greenfield route and builds a first inquiry up to a candidate answer that the check accepts
 - [Starting from existing research](adopting-existing-research.md): begins the adoption route from one active problem or question without converting the surrounding project
@@ -22,4 +22,4 @@ Guides the use of `gnomon`, from the filling of the records of an inquiry to the
 - [Field index](field-index.md): looks up a field of a record by its path, with the row of the specification that documents it
 
 > [!IMPORTANT] Entry routes
-> A new inquiry starts with the greenfield tutorial. An active part of existing research starts with the adoption guide. The [capability status](capabilities.md) states the current boundary of each route.
+> A new inquiry should start with the greenfield tutorial, and an active part of existing research with the adoption guide. The current boundary of each route is stated in the [capability status](capabilities.md).

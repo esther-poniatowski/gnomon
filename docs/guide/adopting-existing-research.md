@@ -10,7 +10,7 @@ aliases:
 One active question from an existing project can be isolated as a checked Gnomon inquiry slice with a current view of the next research acts. The surrounding notes, publications, models and data remain in place.
 
 > [!IMPORTANT] Prerequisites
-> Install Gnomon in a dedicated Python environment, as the [installation guide](installation.md) states. Open the existing project folder as an Obsidian vault. Install and enable Ekphrasis by following its [installation guide](https://github.com/esther-poniatowski/ekphrasis/blob/main/docs/guide/installation.md). Run every terminal command from the vault root with the dedicated environment active.
+> Install Gnomon in a dedicated Python environment, as the [installation guide](installation.md) states. Open the existing project folder as an Obsidian vault. Install and enable the plugin Ekphrasis by following its [installation guide](https://github.com/esther-poniatowski/ekphrasis/blob/main/docs/guide/installation.md). Run every terminal command from the vault root with the dedicated environment active.
 
 ## Select the active question
 
@@ -22,7 +22,7 @@ The existing note and data set remain external. Their paths enter the question r
 
 ## Prepare the vault and inquiry slice
 
-Select the contracts of Gnomon in the configuration of Kleisis of the vault, and materialize them, as the [installation guide](installation.md#^vault-contracts) states.
+Select the contracts of Gnomon in the vault's configuration of the tool Kleisis, and materialize them, as the [installation guide](installation.md#^vault-contracts) states.
 
 Create a question-led inquiry slice without creating a problem record:
 
@@ -30,7 +30,7 @@ Create a question-led inquiry slice without creating a problem record:
 gnomon init ./active-slice --start-with question
 ```
 
-The command creates two files and leaves the rest of the project unchanged:
+Two files are created, and the rest of the project is left unchanged:
 
 ```text
 active-slice/itinerary.yml: written
@@ -46,9 +46,9 @@ Ekphrasis needs the registry and the Python interpreter that runs Gnomon. Print 
 python -c "import sys; print(sys.executable)"
 ```
 
-Ekphrasis reads three values under **Settings → Ekphrasis**:
+In **Settings → Ekphrasis**, set these values:
 
-- **Schema registry:** the registry named by `paths.registry` in the configuration of Kleisis, such as `specs/schema-registry.yml`
+- **Schema registry:** the registry named by the key `paths.registry` in the configuration of Kleisis, such as `specs/schema-registry.yml`
 - **Python interpreter:** the absolute path printed by the preceding command
 - **Primary-view command:**
 
@@ -56,7 +56,7 @@ Ekphrasis reads three values under **Settings → Ekphrasis**:
   ["-m", "gnomon", "views", "{vault}/active-slice", "--scope", "{target}", "--output", "{vault}/active-slice/views", "--result", "json"]
   ```
 
-Open `active-slice/question.yml`, then run *Diagnose setup*. The groups *Blocks schema-derived forms* and *Blocks saving authored records* must pass. The [recovery guide](recovery.md) covers failures of the schema or Python runtime. A missing custom checker does not block this tutorial because the Gnomon checks run in the terminal.
+Open the file `active-slice/question.yml`, then run the command *Diagnose setup*. The groups *Blocks schema-derived forms* and *Blocks saving authored records* must pass. Failures of the schema or of the Python runtime are covered in the [recovery guide](recovery.md). A missing custom checker does not block this tutorial because the Gnomon checks run in the terminal.
 
 ## Fill the adopted question
 
@@ -98,7 +98,7 @@ task:
 virtues: []
 ```
 
-The field `addresses` is absent because this route has no problem record. Under the [placeholder rule](../specification/question-subject.md#^placeholder-slots), the two subject slots remain typed placeholders until their source units are promoted. The file `active-slice/itinerary.yml` remains unchanged. Its first step records the first act performed under Gnomon. Acts performed before this inquiry slice are not reconstructed from memory.
+The field `addresses` is absent because this route has no problem record. Under the [placeholder rule](../specification/question-subject.md#^placeholder-slots), the two subject slots remain typed placeholders until their source units are promoted. The file `active-slice/itinerary.yml` remains unchanged. Its first step must record the first act performed under Gnomon. Acts performed before this inquiry slice must not be reconstructed from memory.
 
 ## Verify the typed question
 
@@ -109,7 +109,7 @@ gnomon validate ./active-slice
 gnomon check ./active-slice --scope question-typed
 ```
 
-A successful check reports zero current findings and warnings. The scoped check assigns the subject records and the candidate answer to later checkpoints:
+A successful check reports zero current findings and warnings, and assigns the subject records and the candidate answer to later checkpoints:
 
 ```text
 1 records checked in 1 folders, 0 findings, 0 warnings, 1 templates not yet filled, 5 future requirements
@@ -119,15 +119,15 @@ The itinerary is the unfilled template. The five future items belong to checkpoi
 
 ## Inspect the first operational view
 
-Run *Open primary view*, enter the completion target `question-typed`, then select *Generate and open*. Gnomon opens the `next-act` view for the saved question.
+Run the command *Open primary view*, enter the completion target `question-typed`, then select *Generate and open*. The view `next-act` then opens for the saved question.
 
-At this checkpoint, the view derives the answer type as established but reports the subject as not yet definite. Its coverage assigns the target-system and phenomenon records to `subject-identified`. The open-condition rows show that candidate-producing acts still lack a phenomenon, so none is ready.
+At this checkpoint, the answer type is derived as established, but the subject is reported as not yet definite. In the coverage of the view, the target-system and phenomenon records are assigned to the checkpoint `subject-identified`. The acts that produce a candidate still lack a phenomenon, as the open-condition rows show, so none is ready.
 
-The worked inquiry therefore applies the [selective-promotion rule](../procedures/inquiry/promoting-external-research.md#^selective-promotion) to the missing inputs. The worked inquiry selects the target system and the observed delay. The source note and data set remain external; only the selected units receive Gnomon records.
+Therefore, apply the [selective-promotion rule](../procedures/inquiry/promoting-external-research.md#^selective-promotion) to the missing inputs, and select the target system and the observed delay. The source note and data set remain external; only the selected units receive Gnomon records.
 
 ## Promote the selected subject
 
-Run *Create instance* twice. First, choose *Target system record — gnomon:target-system@3* for `active-slice/target-system.yml`. Second, choose *Phenomenon record — gnomon:phenomenon@3* for `active-slice/phenomenon.yml`.
+Run the command *Create instance* twice. First, choose *Target system record — gnomon:target-system@3* for `active-slice/target-system.yml`. Second, choose *Phenomenon record — gnomon:phenomenon@3* for `active-slice/phenomenon.yml`.
 
 Fill the target-system form:
 
@@ -189,18 +189,18 @@ The successful check leaves only the candidate answer for the `candidate-propose
 
 ## Choose the next act
 
-Open the primary view again with the completion target `subject-identified`. The regenerated `next-act` view now lists `abduction` as ready under the open condition `candidates`. Its row answers three operational questions:
+Open the primary view again with the completion target `subject-identified`. The act `abduction` is now listed as ready in the regenerated `next-act` view, under the open condition `candidates`. The row of this act answers three operational questions:
 
 - the act reads the phenomenon;
 - the act writes a target claim in an answer record;
 - the act may make derivation, critique, admissibility checking and result retrieval available.
 
-Gnomon reports the ready acts and their effects, but it selects none. The researcher in this worked inquiry chooses abduction because the current objective is to propose a candidate and the required phenomenon is available. The [guide to filling inquiry records](filling-records.md) leads from this choice to the answer record and the first genuinely tracked itinerary step.
+The ready acts and their effects are reported by Gnomon, which selects none of them. The researcher in this worked inquiry chooses abduction because the current objective is to propose a candidate and the required phenomenon is available. To go from this choice to the answer record and to the first genuinely tracked itinerary step, follow the [guide to filling inquiry records](filling-records.md).
 
 ## Apply the promotion rule to later sources
 
-The worked route has promoted only the target system and phenomenon required by its first operational view. When a later check or chosen act needs another external unit, apply the [procedure for promoting selected external research](../procedures/inquiry/promoting-external-research.md). The procedure classifies the smallest required unit, places it in its owning record and retains its immediate source pointer. All other source content remains external.
+The worked route has promoted only the target system and phenomenon required by its first operational view. When a later check or chosen act needs another external unit, apply the [procedure for promoting selected external research](../procedures/inquiry/promoting-external-research.md). Under this procedure, the researcher selects the smallest required unit, classifies it, places it in its owning record and retains its immediate source pointer. All other source content remains external.
 
 ## Problem-led entry route
 
-A project controlled by an unmet demand rather than an explicit question can start from a problem record. The [`init` command](cli-reference.md#^cli-init) documents this route. Once the problem produces a question, the inquiry follows the records, checks and views used in this tutorial.
+A project controlled by an unmet demand rather than an explicit question can start from a problem record. This route is documented under the [`init` command](cli-reference.md#^cli-init). Once the problem produces a question, the inquiry follows the records, checks and views used in this tutorial.

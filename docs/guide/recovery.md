@@ -7,10 +7,10 @@ aliases:
 ---
 # Recovering the integrated workflow
 
-Recovery preserves authored research records when the Gnomon–Ekphrasis workflow stops. The verified scope covers four failures across the desktop and command-line workflow. Gnomon writes no record during a migration. When one write of `anagraphe records migrate` fails, Anagraphe restores every file changed by the command.
+When one of four failures stops the Gnomon–Ekphrasis workflow, it can be recovered without loss of authored research records. These four failures form the verified scope, across the desktop and command-line workflow. No record is written by Gnomon during a migration. When one write of the command `anagraphe records migrate` fails, every file that the command changed is restored by the tool Anagraphe.
 
 > [!IMPORTANT] Prerequisites
-> Install Gnomon with a dedicated Python interpreter and enable Ekphrasis in the research vault. Select the contracts of Gnomon in the configuration of Kleisis of the vault, and materialize them, as the [installation guide](installation.md#^vault-contracts) states. Then complete the shared [Ekphrasis configuration](first-inquiry.md#^ekphrasis-setup), adapting its inquiry path to the current inquiry. Afterward, the records may follow either the [greenfield route](first-inquiry.md) or the [adoption route](adopting-existing-research.md).
+> Install Gnomon with a dedicated Python interpreter and enable the plugin Ekphrasis in the research vault. Select the contracts of Gnomon in the vault's configuration of the tool Kleisis, and materialize them, as the [installation guide](installation.md#^vault-contracts) states. Then complete the shared [Ekphrasis configuration](first-inquiry.md#^ekphrasis-setup), adapting its inquiry path to the current inquiry. Afterward, the records may follow either the [greenfield route](first-inquiry.md) or the [adoption route](adopting-existing-research.md).
 
 ## Choose the failure
 
@@ -18,16 +18,16 @@ Keep every authored YAML record in place. Repair only the syntax or Gnomon–Ekp
 
 | Visible result | Failed capability | Recovery is complete when |
 | --- | --- | --- |
-| *Invalid YAML* | Ekphrasis cannot parse the authored record | The form opens and Gnomon can check the record |
-| *Schema not found* or *Schema not loaded*, with a recoverable cause in *Diagnose setup* | Ekphrasis fails to resolve the record contract | The schema checks pass and the form opens |
-| *Python interpreter file: Fail* | Configured Gnomon commands cannot start | Both interpreter checks pass |
-| A warning at *Source state* | The generated view no longer represents the current records | The regenerated view states *Source state: current* |
+| *Invalid YAML* | Parsing of the authored record by Ekphrasis | The form opens and Gnomon can check the record |
+| *Schema not found* or *Schema not loaded*, with a recoverable cause in *Diagnose setup* | Resolution of the record contract by Ekphrasis | The schema checks pass and the form opens |
+| *Python interpreter file: Fail* | Start of the configured Gnomon commands | Both interpreter checks pass |
+| A warning at *Source state* | Agreement of the generated view with the current records | The regenerated view states *Source state: current* |
 
 ## Invalid YAML
 
-**Preserved state:** The authored file remains on disk, but Ekphrasis cannot derive its form.
+**Preserved state:** The authored file remains on disk, but its form cannot be derived.
 
-**Failure:** The *Invalid YAML* message names the line and column that the parser could not read.
+**Failure:** The line and column that the parser could not read are named in the message *Invalid YAML*.
 
 **Repair and resume:**
 
@@ -44,13 +44,13 @@ Keep every authored YAML record in place. Repair only the syntax or Gnomon–Ekp
 
 ## Unresolved schema
 
-**Preserved state:** The authored record remains on disk, but Ekphrasis cannot derive a form from its logical contract.
+**Preserved state:** The authored record remains on disk, but no form can be derived from its logical contract.
 
-**Failure:** The messages *Schema not found* and *Schema not loaded* identify the failed schema dependency. The verified route covers an incorrect registry path in Ekphrasis, a missing registry or schema closure, and a hidden generated schema that changed after Ekphrasis loaded it.
+**Failure:** The failed schema dependency is identified by the message *Schema not found* or *Schema not loaded*. The verified route covers an incorrect registry path in Ekphrasis, a missing registry or schema closure, and a hidden generated schema that changed after Ekphrasis loaded it.
 
 **Repair and resume:**
 
-1. Run *Diagnose setup* and read the *Next action* of the first failed schema check.
+1. Run the command *Diagnose setup* and read the *Next action* of the first failed schema check.
 2. If the registry exists but the Ekphrasis setting points elsewhere, enter the existing registry path under **Settings → Ekphrasis → Schema registry**.
 3. If the registry or its schema closure is missing, or lacks the contract of the record, add the contract to the list `contracts` of the configuration of Kleisis. Then, run Kleisis from the vault root:
 
@@ -58,8 +58,8 @@ Keep every authored YAML record in place. Repair only the syntax or Gnomon–Ekp
    kleisis materialize --root .
    ```
 
-4. If `kleisis materialize` fails, stop, and repair the configuration that its message names. Never edit the files that Kleisis writes.
-5. After `kleisis materialize` succeeds, enter the registry named by `paths.registry` under **Settings → Ekphrasis → Schema registry**.
+4. If the command `kleisis materialize` fails, stop, and repair the configuration that its message names. Never edit the files that Kleisis writes.
+5. After the command `kleisis materialize` succeeds, enter under **Settings → Ekphrasis → Schema registry** the registry named by the key `paths.registry` in the configuration of Kleisis.
 6. If the diagnostic states that a hidden generated schema changed after Ekphrasis loaded it, restart Obsidian.
 7. Run *Diagnose setup* again, and reopen the record after the schema checks pass.
 
@@ -69,7 +69,7 @@ Keep every authored YAML record in place. Repair only the syntax or Gnomon–Ekp
 
 **Preserved state:** Authored records and built-in form checks remain available. Primary views remain unavailable until Ekphrasis can start the configured interpreter. ^python-runtime-recovery
 
-**Failure:** The setup diagnostic marks *Python interpreter file* as *Fail* and names the affected commands.
+**Failure:** The check *Python interpreter file* is marked *Fail* in the setup diagnostic, which names the affected commands.
 
 **Repair and resume:**
 
@@ -81,21 +81,21 @@ Keep every authored YAML record in place. Repair only the syntax or Gnomon–Ekp
    ```
 
 3. Enter the printed path under **Settings → Ekphrasis → Python interpreter**.
-4. Run *Diagnose setup* again.
-5. Run *Open primary view* again.
+4. Run the command *Diagnose setup* again.
+5. Run the command *Open primary view* again.
 
-**Recovered state:** *Python interpreter file* reads *Pass*. *Start of the Python interpreter* also reads *Pass*. The primary view opens.
+**Recovered state:** The checks *Python interpreter file* and *Start of the Python interpreter* are both marked *Pass*. The primary view opens.
 
 ## Stale primary view
 
 **Preserved state:** The authored records remain current. Only the generated view is stale.
 
-**Failure:** The field *Source state* reports that the generated view is stale.
+**Failure:** The generated view is reported as stale in the field *Source state*.
 
 **Repair and resume:**
 
 1. Leave the generated YAML file unchanged.
-2. Run *Open primary view* and enter the same completion target that produced the stale view.
+2. Run the command *Open primary view* and enter the same completion target that produced the stale view.
 3. Activate *Generate and open*.
 4. If Ekphrasis cannot generate the view because the interpreter failed, complete the [Python-runtime recovery](#^python-runtime-recovery), then generate the view again.
 
@@ -106,5 +106,5 @@ Keep every authored YAML record in place. Repair only the syntax or Gnomon–Ekp
 Three limits bound the verified recovery routes:
 
 - Four procedures were verified in the desktop app. In the mobile app, forms and built-in checks remain available, but Python project commands do not run.
-- A missing custom-checker package has no verified recovery procedure.
+- No recovery procedure is verified for a missing custom-checker package.
 - The schema procedure was verified with the former command `gnomon setup`. Step 3, which runs Kleisis instead, has not been verified in the desktop app.

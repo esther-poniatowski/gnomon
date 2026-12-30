@@ -7,10 +7,10 @@ aliases:
 ---
 # Starting an inquiry from an empty folder
 
-This tutorial builds a new inquiry from an empty folder up to a first candidate answer that `gnomon check` accepts. Ekphrasis supplies the forms in Obsidian, while Gnomon creates records, checks the inquiry and generates operational views. Each record is filled at the commitment `identified`, and the check runs after each stage, so the tutorial shows what the check reports and how each finding is repaired.
+This tutorial builds a new inquiry from an empty folder up to a first candidate answer that the command `gnomon check` accepts. In Obsidian, the plugin Ekphrasis supplies the forms and creates the later records. The package Gnomon creates the first two records, checks the inquiry and generates the operational views. Each record is filled at the commitment `identified`, and the check runs after each stage, so the tutorial shows what the check reports and how each finding is repaired.
 
 > [!IMPORTANT] Prerequisites
-> Install Gnomon in a dedicated Python environment, as the [installation guide](installation.md) states. Create or select a folder for the research, and open that folder as an Obsidian vault. Install and enable Ekphrasis by following its [installation guide](https://github.com/esther-poniatowski/ekphrasis/blob/main/docs/guide/installation.md). If another plugin, such as YAML Editor, claims `.yml` or `.yaml` files, disable it while following this tutorial. Run every terminal command from the vault root with the dedicated environment active. The [guide to filling the records](filling-records.md) states the Gnomon rules that the tutorial applies.
+> Install Gnomon in a dedicated Python environment, as the [installation guide](installation.md) states. Create or select a folder for the research, and open that folder as an Obsidian vault. Install and enable Ekphrasis by following its [installation guide](https://github.com/esther-poniatowski/ekphrasis/blob/main/docs/guide/installation.md). If another plugin, such as YAML Editor, claims `.yml` or `.yaml` files, disable it while following this tutorial. Run every terminal command from the vault root with the dedicated environment active. The rules of Gnomon applied in the tutorial are stated in the [guide to filling the records](filling-records.md).
 
 ## The problem of the tutorial
 
@@ -20,7 +20,7 @@ The inquiry stops at a first candidate answer stated in words. The records stay 
 
 ## Prepare the vault and inquiry folder
 
-First, select the contracts of Gnomon in the configuration of Kleisis of the vault, and materialize them, as the [installation guide](installation.md#^vault-contracts) states. The records of this tutorial name these contracts:
+First, select the contracts of Gnomon in the vault's configuration of the tool Kleisis, and materialize them, as the [installation guide](installation.md#^vault-contracts) states. The records of this tutorial name these contracts:
 
 - `gnomon:problem@3`;
 - `gnomon:itinerary@4`;
@@ -29,7 +29,7 @@ First, select the contracts of Gnomon in the configuration of Kleisis of the vau
 - `gnomon:phenomenon@3`;
 - `gnomon:answer@4`.
 
-Then, create the inquiry folder. The option `--with` adds additional records when the inquiry requires them.
+Further records can be added later with the option `--with` of the command `gnomon init`, when the inquiry requires them. Then, create the inquiry folder:
 
 ```sh
 gnomon init pendulum
@@ -51,11 +51,11 @@ gnomon check pendulum
 0 records checked in 0 folders, 0 findings, 0 warnings, 2 templates not yet filled
 ```
 
-The check counts apart, and does not check, a template whose identifier still holds its placeholder, such as `prob.TOPIC.NAME`.
+A template whose identifier still holds its placeholder, such as `prob.TOPIC.NAME`, is counted apart and not checked.
 
 ## Connect the folder to Ekphrasis
 
-Ekphrasis needs the registry written by Kleisis and the Python interpreter of the environment that runs Gnomon. Print the absolute interpreter path: ^ekphrasis-setup
+The plugin Ekphrasis needs the registry written by the tool Kleisis and the Python interpreter of the environment that runs Gnomon. Print the absolute interpreter path: ^ekphrasis-setup
 
 ```sh
 python -c "import sys; print(sys.executable)"
@@ -63,7 +63,7 @@ python -c "import sys; print(sys.executable)"
 
 In **Settings → Ekphrasis**, set these values:
 
-- **Schema registry:** the registry named by `paths.registry` in the configuration of Kleisis, such as `specs/schema-registry.yml`
+- **Schema registry:** the registry named by the key `paths.registry` in the configuration of Kleisis, such as `specs/schema-registry.yml`
 - **Python interpreter:** the absolute path printed by the preceding command
 - **Primary-view command:**
 
@@ -71,15 +71,15 @@ In **Settings → Ekphrasis**, set these values:
   ["-m", "gnomon", "views", "{vault}/pendulum", "--scope", "{target}", "--output", "{vault}/pendulum/views", "--result", "json"]
   ```
 
-Open `pendulum/problem.yml`, then run the command *Diagnose setup*. The groups *Blocks schema-derived forms* and *Blocks saving authored records* must pass. The [recovery guide](recovery.md) covers a schema or Python-runtime failure. A message that no custom checker is registered does not block this tutorial, because its Gnomon checks run in the terminal.
+Open the file `pendulum/problem.yml`, then run the command *Diagnose setup*. The groups *Blocks schema-derived forms* and *Blocks saving authored records* must pass. A failure of the schema or of the Python runtime is covered in the [recovery guide](recovery.md). A message that no custom checker is registered does not block this tutorial, because its Gnomon checks run in the terminal.
 
-The record should now open as a form. For every YAML block below, enter the displayed values through that form; the block shows the resulting saved source, not text to paste over the file. A text field saves after a pause or when focus leaves it. *Toggle form and source view* lets you compare the saved source with the block without making source editing the normal workflow.
+The record should now open as a form. For every YAML block below, enter the displayed values through that form; the block shows the resulting saved source, not text to paste over the file. A text field saves after a pause or when focus leaves it. The saved source can be compared with the block through the command *Toggle form and source view*, while the form remains the normal place of editing.
 
-The initial form displays the fields needed to state the problem. Optional branches remain behind *+ Add a field* until the inquiry needs them. The complete commented source template remains available through `gnomon init --full-template` for source-based authoring.
+The fields needed to state the problem are displayed in the initial form. Optional branches remain behind *+ Add a field* until the inquiry needs them. The complete commented source template remains available through the command `gnomon init --full-template` for source-based authoring.
 
 ## Stage 1: state the problem
 
-Use the [problem-record fields](../specification/problem.md) to state what a solution must deliver. In this inquiry, fill the form of `problem.yml` so that its saved body demands the factor of the pendulum that makes its period grow, and requires that a solution recover the small-swing period:
+Use the [problem-record fields](../specification/problem.md) to state what a solution must deliver. In this inquiry, fill the form of the file `problem.yml` so that its saved body demands the factor of the pendulum that makes its period grow, and requires that a solution recover the small-swing period:
 
 ```yaml
 _schema: gnomon:problem@3
@@ -111,11 +111,11 @@ Three choices in this record apply the [problem-record specification](../specifi
 
 - the result type `explanation` and the request `one` type the demand: one explanation is sought;
 - the field `associated_question` stays empty, since no question record exists yet. A reference to a missing record is reported under the rule `vocabulary/unknown-record`;
-- the two lists of obstacles stay empty. The obstacle of the problem while no answer is proposed, an open gap, is computed from the records by `gnomon views`, so it need not be stated.
+- the two lists of obstacles stay empty. The obstacle of the problem while no answer is proposed, an open gap, is computed from the records by the command `gnomon views`, so it need not be stated.
 
 Under the [record-identifier form](../adr/dotted-identifiers.md#^identifier-form), the worked identifier is `prob.pendulum.period-growth`: its prefix names the type, its topic is `pendulum`, and its final segment names the record.
 
-Open `itinerary.yml` and use the [fields of an itinerary step](../specification/itinerary.md) to record the first tracked act. This step instantiates the activity `problematization`, and its norm carries the judgment of the researcher:
+Open the file `itinerary.yml` and use the [fields of an itinerary step](../specification/itinerary.md) to record the first tracked act. This step instantiates the activity `problematization`, and its norm carries the judgment of the researcher:
 
 ```yaml
 _schema: gnomon:itinerary@4
@@ -149,13 +149,13 @@ Run `gnomon check pendulum` again. The check now reads two records:
 2 records checked in 1 folders, 0 findings, 0 warnings, 0 templates not yet filled
 ```
 
-Run *Open primary view* in Obsidian, enter `problem-posed`, then select *Generate and open*. Gnomon generates the `problem-state` view. Read its demand, obstacles, closure state and coverage statement. This view is computed from the inquiry; it is not another authored record.
+Run the command *Open primary view* in Obsidian, enter the completion target `problem-posed`, then select *Generate and open*. The view `problem-state` is then generated by Gnomon. Read its demand, obstacles, closure state and coverage statement. This view is computed from the inquiry; it is not another authored record.
 
 ## Stage 2: type the question
 
 Create a [question schema](../epistemology/objects/question/question.md#^question-schema) for the answer that the problem demands. At this stage, the [target and phenomenon slots](../specification/question-subject.md#^placeholder-slots) hold typed placeholders for the records awaited.
 
-Run *Create instance* in Obsidian, choose *Question record — gnomon:question@4*, and enter `pendulum/question.yml`. Ekphrasis creates and opens the form.
+Run the command *Create instance* in Obsidian, choose *Question record — gnomon:question@4*, and enter `pendulum/question.yml`. The record is then created and opened as a form.
 
 Fill the new form so that the saved record asks why the period grows rather than keeps its small-swing value:
 
@@ -230,9 +230,9 @@ The input of the step names the step `pose` under the field `step`, by the ident
 3 records checked in 1 folders, 0 findings, 0 warnings, 0 templates not yet filled
 ```
 
-Run *Open primary view* with the target `question-typed`. Gnomon opens the `next-act` view, which distinguishes conditions that are open now, activities that are ready and activities waiting for an input. Its coverage statement identifies the records used to compute this state.
+Run the command *Open primary view* with the completion target `question-typed`. The view `next-act` then opens, and distinguishes the conditions that are open now, the activities that are ready and the activities waiting for an input. The coverage statement of the view identifies the records used to compute this state.
 
-The command `gnomon status` states, for each question, the conditions of answerability still open and the acts that can address them:
+For each question, the conditions of answerability still open and the acts that can address them are stated by the command `gnomon status`:
 
 ```sh
 gnomon status pendulum
@@ -255,9 +255,9 @@ Most acts wait for an input. In particular, the activity `abduction`, which prop
 
 Identify the [subject of the question](../epistemology/objects/subject/subject-of-inquiry.md) by replacing its placeholders with records. The target and phenomenon remain at the [commitment `identified`](../epistemology/objects/question/question.md#^commitment-levels), so their descriptions and pointers fix their referents without formal declarations.
 
-Run *Create instance* twice. Choose *Target system record — gnomon:target-system@3* and enter `pendulum/target-system.yml`; then choose *Phenomenon record — gnomon:phenomenon@3* and enter `pendulum/phenomenon.yml`.
+Run the command *Create instance* twice. Choose *Target system record — gnomon:target-system@3* and enter `pendulum/target-system.yml`; then choose *Phenomenon record — gnomon:phenomenon@3* and enter `pendulum/phenomenon.yml`.
 
-Fill the form of `target-system.yml` so that it identifies the class of rigid pendulums:
+Fill the form of the file `target-system.yml` so that it identifies the class of rigid pendulums:
 
 ```yaml
 _schema: gnomon:target-system@3
@@ -281,7 +281,7 @@ reference_class:
 
 The [record-identifier form](../adr/dotted-identifiers.md#^identifier-form) gives a target system its own topic, so the worked identifier is `system.rigid-pendulum`. The [projectibility field](../specification/target-system.md) takes the value `not-claimed` because this inquiry projects no claim from some pendulums onto the whole class.
 
-Fill the form of `phenomenon.yml` with this first identification of the growth of the period:
+Fill the form of the file `phenomenon.yml` with this first identification of the growth of the period:
 
 ```yaml
 _schema: gnomon:phenomenon@3
@@ -340,17 +340,17 @@ phenomenon.yml: phen.pendulum.period-growth: completeness/mismatched-occurrence:
 5 records checked in 1 folders, 1 findings, 0 warnings, 0 templates not yet filled
 ```
 
-The line names the file, record, rule and field, followed by the defect and its repair. Under the [occurrence classes admitted by each phenomenon category](../specification/phenomenon.md#^occurrence-by-category), the worked regularity is not a single occurrence, so its occurrence class is `not-applicable`. These fields may be omitted at the commitment `identified`; once stated, they are checked. Writing `occurrence: not-applicable` returns the check to no finding:
+The line names the file, record, rule and field, followed by the defect and its repair. Under the [occurrence classes admitted by each phenomenon category](../specification/phenomenon.md#^occurrence-by-category), the worked regularity is not a single occurrence, so its occurrence class is `not-applicable`. These fields may be omitted at the commitment `identified`; once stated, they are checked. In the form, set the field `occurrence` to `not-applicable`, then run the check again. The check reports no finding:
 
 ```text
 5 records checked in 1 folders, 0 findings, 0 warnings, 0 templates not yet filled
 ```
 
-Open the primary view for `subject-identified`. The same `next-act` view now reflects the identified target and phenomenon. Compare its remaining open conditions with the earlier view; regenerating the view replaces computed state rather than editing an authored record.
+Open the primary view for the completion target `subject-identified`. The identified target and phenomenon are now reflected in the same `next-act` view. Compare its remaining open conditions with the earlier view; regenerating the view replaces computed state rather than editing an authored record.
 
 ## Stage 5: propose a first candidate answer
 
-The [specified-subject stage](../epistemology/processes/inquiry/specification-order.md#^specification-stages) is entered only when an open condition requires formal declarations. This tutorial therefore passes over stage 4 and proposes a candidate answer in words. Run *Create instance*, choose *Answer record — gnomon:answer@4*, and enter `pendulum/answer.yml`.
+The [specified-subject stage](../epistemology/processes/inquiry/specification-order.md#^specification-stages) is entered only when an open condition requires formal declarations. This tutorial therefore passes over stage 4 and proposes a candidate answer in words. Run the command *Create instance*, choose *Answer record — gnomon:answer@4*, and enter `pendulum/answer.yml`.
 
 The candidate answer attributes the growth of the period to the restoring torque of gravity, which grows more slowly than the angle of the swing. Its claim stays unformalized: the field `expression` is empty, and the caveat names the gap. Fill the form with this first draft of the claim, its grounds, its route and its explanatory block:
 
@@ -422,7 +422,7 @@ Append the step `propose` through the itinerary form. It instantiates the activi
     mode: abductive
 ```
 
-The output type `target-claim` is the type that the [activity registry](../../src/gnomon/data/registries/activities.yml) fixes for `abduction`; the command `gnomon itinerary` reports any other type. Run `gnomon check pendulum`. The check reports three findings and one warning:
+The output type `target-claim` is the type that the [activity registry](../../src/gnomon/data/registries/activities.yml) fixes for the activity `abduction`; any other type is reported by the command `gnomon itinerary`. Run `gnomon check pendulum`. The check reports three findings and one warning:
 
 ```text
 answer.yml: ans.pendulum.weak-restoring-torque: completeness/unmet-requirement: always required: dependence
@@ -462,13 +462,13 @@ answer.yml: ans.pendulum.weak-restoring-torque: warning: completeness/unstated-d
 6 records checked in 1 folders, 0 findings, 1 warnings, 0 templates not yet filled
 ```
 
-A warning fails no check, and the command exits with code 0. This warning anticipates the assessment of the [domain of a deductive claim](../epistemology/objects/answer/answer-form.md#^derived-domain), since this derivation must state the conditions over which it holds. The domain uses declared symbols, so this inquiry can add it after the target reaches the commitment `specified`. If the inquiry proceeds through stage 4, then the option `--with` adds the background and operator records.
+A warning fails no check, and the command exits with code 0. This warning anticipates the assessment of the [domain of a deductive claim](../epistemology/objects/answer/answer-form.md#^derived-domain), since this derivation must state the conditions over which it holds. The domain uses declared symbols, so this inquiry can add it after the target reaches the commitment `specified`. If the inquiry proceeds through stage 4, then the background and operator records can be added with the option `--with`.
 
-Open the primary view for `candidate-proposed`. Gnomon opens the `exposure` view. Inspect the revisable units of the candidate answer, their dependencies and the coverage statement. The view makes the current answer available for appraisal without treating it as established.
+Open the primary view for the completion target `candidate-proposed`. The view `exposure` then opens. Inspect the revisable units of the candidate answer, their dependencies and the coverage statement. The current answer is thereby available for appraisal without being treated as established.
 
 ## Read the next acts
 
-The command `gnomon status` now reads the answer among the records:
+Run the command `gnomon status pendulum` again. The open conditions and the acts that can address them now take the answer into account:
 
 ```text
 quest.pendulum.explain-growth [selection]
@@ -484,10 +484,10 @@ each activity is defined in the note of its family, which docs/epistemology/proc
 
 Two conditions stay open:
 
-- definiteness, since the question asserts no state for it, and the definiteness of a term can be established only once its record reaches the commitment `specified`. The act `delimitation` writes the formal declarations of the target, as stage 4 does, once a background record holds the admitted laws of the pendulum, an input of that act;
-- candidates, since one answer is recorded and no assessment of it passes the admissibility tests. The ready act `admissibility-check` produces those verdicts, in an assessment record added through *Create instance*.
+- definiteness, since the question asserts no state for it, and the definiteness of a term can be established only once its record reaches the commitment `specified`. The formal declarations of the target are written by the act `delimitation`, as in stage 4, once a background record holds the admitted laws of the pendulum, an input of that act;
+- candidates, since one answer is recorded and no assessment of it passes the admissibility tests. Those verdicts are produced by the ready act `admissibility-check`, in an assessment record added through the command *Create instance*.
 
-The choice between these acts is the researcher's, as the [choice of the next act](../procedures/inquiry/next-act.md) states. The command `gnomon tree` prints the chain of records built so far:
+The choice between these acts is the researcher's, as the [choice of the next act](../procedures/inquiry/next-act.md) states. The chain of records built so far is printed by the command `gnomon tree`:
 
 ```text
 problem prob.pendulum.period-growth: Growth of the period of a pendulum with its amplitude [posed]
@@ -497,6 +497,6 @@ problem prob.pendulum.period-growth: Growth of the period of a pendulum with its
 
 ## Continue the inquiry
 
-If the Obsidian creation command is unavailable, `gnomon init pendulum --with KIND` remains the CLI fallback. It creates the same current sparse record before the record is opened in Ekphrasis.
+If the command *Create instance* is unavailable in Obsidian, the same current sparse record can be created in the terminal with the command `gnomon init pendulum --with KIND`, then opened in Ekphrasis.
 
 Keep the `pendulum` folder as a resumable inquiry. The forms reconstruct their state from the saved YAML, and each primary view can be regenerated from the current records. The [guide to filling the records](filling-records.md) states how a record is raised to the commitment `specified`, with its quantities, its laws and its formulas. The tutorial [following one inquiry](tutorial.md) reads a complete inquiry, from its problem to the assessment of its candidate answer.
