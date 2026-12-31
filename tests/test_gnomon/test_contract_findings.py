@@ -50,29 +50,35 @@ def test_an_unadmitted_value_is_reported_once(tmp_path: Path) -> None:
     assert [t.split(" ")[0] for t in texts] == ["completeness/inadmissible-value"]
 
 
+def _maturity_findings(tmp_path: Path, contract: str) -> list[str]:
+    """Check the same problem under the selected contract, independently of the examples."""
+    (tmp_path / "problem.yml").write_text(
+        f"_schema: {contract}\n"
+        "type: problem\n"
+        "id: prob.a.b\n"
+        "status: posed\n"
+        "statement: Training loss falls before test loss.\n"
+        "kind: empirical\n"
+        "demand: Explain the delay in generalization.\n"
+        "result_type: explanation\n"
+        "request: one\n"
+        "maturity:\n"
+        "  statement: banana\n",
+        encoding="utf-8",
+    )
+    found = check_workspace(load_workspace(tmp_path))
+    return [f"{x.finding.rule.id} {x.finding.text}" for x in found]
+
+
 def test_version_2_reports_an_invalid_maturity_value(tmp_path: Path) -> None:
-    texts = _planted(
-        tmp_path,
-        "problem.yml",
-        "_schema: gnomon:problem@2",
-        "_schema: gnomon:problem@2\nmaturity:\n  statement: banana",
-    )
-    assert any(
-        text.startswith(
-            "contract/violation maturity.statement: banana is not admitted; the admitted values"
-        )
-        for text in texts
-    )
+    assert _maturity_findings(tmp_path, "gnomon:problem@2") == [
+        "contract/violation maturity.statement: banana is not admitted; the admitted values"
+        " are open, provisional, stabilized"
+    ]
 
 
 def test_version_1_retains_unrestricted_maturity_values(tmp_path: Path) -> None:
-    texts = _planted(
-        tmp_path,
-        "problem.yml",
-        "_schema: gnomon:problem@2",
-        "_schema: gnomon:problem@1\nmaturity:\n  statement: banana",
-    )
-    assert not any("maturity.statement" in text for text in texts)
+    assert _maturity_findings(tmp_path, "gnomon:problem@1") == []
 
 
 @pytest.mark.parametrize("yaml_value", ["!!binary YQ==", "!!set {open: null}", ".inf"])
