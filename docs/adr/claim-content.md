@@ -21,7 +21,7 @@ The claim of an answer holds a reading and, once formalized, an expression. The 
 - quantification: over an indexed domain, the binders `forall` and `exists`; over the values that a law ranges over, the places of its signature;
 - a condition or a regime: the domain of an answer, the range of a law and the regime of a warrant;
 - approximate equality: declined, since an approximation without a stated error asserts nothing checkable, and the method states the error in the class of a warrant or in a tolerance;
-- use and mention: an expression uses a claim, and a dotted identifier mentions it.
+- use and mention: a claim is used in an expression, and mentioned by a dotted identifier. Amended on 2026-12-06: a claim of another record is mentioned by a logical target `{id, unit}` instead of a dotted identifier, as stated in the [amendment of the dotted identifiers](dotted-identifiers.md#^unit-targets).
 
 **Each presupposition has one home.** Each commitment that a claim takes for granted has one of the following homes, as the [theory of presupposition](../epistemology/objects/knowledge/presupposition.md) states:
 

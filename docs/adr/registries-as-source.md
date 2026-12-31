@@ -10,42 +10,42 @@ aliases:
 ---
 # Registries for vocabularies and requirements
 
-> [!QUESTION] Goal: which file declares the vocabularies and the requirements that a checker enforces, and which file documents them?
+> [!QUESTION] Goal: in which file are the vocabularies and the requirements enforced by a checker declared, and in which file are they documented?
 
-A filled inquiry draws on three vocabularies, and each vocabulary has a single author and a single reach.
+Three vocabularies are used in a filled inquiry, and each has a single author and a single reach.
 
 | Vocabulary | Author | Reach | Where it is declared |
 | ---------- | ------ | ----- | -------------------- |
-| Fields and their option lists | Designer, after the theory note for a value whose meaning the theory defines | Every problem | Package data, documented by the specification notes and the templates |
+| Fields and their option lists | Designer, after the theory note for a value whose meaning is defined by the theory | Every problem | Package data, documented by the specification notes and the templates |
 | Symbols of one problem | Author of that problem | The records of that problem | The records themselves, collected into one generated table per problem |
 | Operators | Designer for the canonical set, author for the rest | The canonical set in every problem, the rest in one problem | Package data for the canonical set, and one file per problem for its [local operators](../specification/operators.md#^local-operators) |
 
 ## Decision
 
-Package data declares every closed vocabulary, every named validation scope with its incremental requirement set, every requirement of an epistemic aim and every canonical operator. The specification notes document those declarations, and the alignment check reads a note against its registry.
+Four kinds of content are declared in package data: every closed vocabulary, every named validation scope with its incremental requirement set, every requirement of an epistemic aim and every canonical operator. Those declarations are documented in the specification notes, and a note is compared with its registry by the alignment check.
 
-A value whose meaning a theory note defines is owned, as to that meaning, by that note: an epistemic aim with its category and its answer conditions, an epistemic activity with its signature and its norm, a product type, or a value of a status of the state. Such meaning would hold under any format of the records, so it belongs to the theory by the [test that separates theory from specification](../../CONTRIBUTING.md#theory-and-specification). A registry declares the identifier of the value, and the token fields that a check compares with the theory, such as the category of an aim. A registry holds no prose copy of the theory, by the [rule of one source](one-source-per-unit.md#^generated-copies-only). Therefore, package data holds no prose answer condition of an aim. ^concept-ownership
+For a value whose meaning is defined in a theory note, that meaning is owned by the note. Such a value is an epistemic aim with its category and its answer conditions, an epistemic activity with its signature and its norm, a product type, or a value of a status of the state. This meaning would hold under any format of the records, so it belongs to the theory by the [test separating theory from specification](../../CONTRIBUTING.md#theory-and-specification). The identifier of the value is declared in a registry, together with the token fields compared with the theory by a check, such as the category of an aim. No prose copy of the theory may be held in a registry, under the [rule of one source](one-source-per-unit.md#^generated-copies-only). Therefore, no prose answer condition of an aim is held in package data. ^concept-ownership
 
 ## Constraints that decide the source
 
-- **A checker must not parse prose.** A checker that reads a document couples the logic of the framework to the formatting of that document, and it makes the package depend on a workspace that holds `docs/`. Only the alignment check has reason to read a note.
-- **One constant serves one purpose.** A single constant had named both the record kinds that the checkers read and the blocks that declare symbols, so adding a kind that declares no symbol excluded that kind from every check without any report.
-- **An empty value states only that the field is not filled.** Every word stays free for the vocabularies: a vocabulary may admit `open` as an ordinary value. The requirements registry tells whether an empty field is a gap or a value produced by the inquiry, and a question starts in the state `posed`.
+- **Prose must not be parsed by a checker.** When a document is read by a checker, the logic of the framework is coupled to the formatting of that document, and the package depends on a workspace that holds `docs/`. A note needs to be read by the alignment check only.
+- **One constant serves one purpose.** The record kinds read by the checkers and the blocks declaring symbols had both been named by a single constant, so an added kind that declares no symbol was excluded from every check without any report.
+- **An empty value states only that the field is not filled.** Every word stays free for the vocabularies: the word `open` may be admitted by a vocabulary as an ordinary value. Whether an empty field is a gap or a value produced by the inquiry is stated in the requirements registry, and a question starts in the state `posed`.
 
 ## Options weighed
 
 | Option | Benefit | Reason it is not taken alone |
 | ------ | ------- | ---------------------------- |
-| Declare each vocabulary in the specification note that explains it | One source serves the reader and the checker alike, and a note can never drift from the rule that it documents | The checker then parses prose, so a heading, a table format or a wording change alters the behavior of the framework, and the package requires the documentation workspace at run time |
-| Declare each vocabulary in the checking code | The declaration sits beside the logic that reads it | A designer extending a vocabulary edits a module, and a reader of the framework cannot inspect the admitted values without reading code |
-| Let the registries own the concepts as well, and the theory notes document them | One owner for every value that a checker reads | An answer condition or a norm would hold under any format of the records, so it belongs to the theory, and a registry that owned it would hold the only statement of a theoretical content outside the theory |
-| Declare each vocabulary in package data, and document it in the notes | The checker reads data, the reader reads prose, and the alignment check reports a note that drifts | Each admitted value is written twice, in the registry and in the note, so the alignment check becomes the only guarantee that the two copies agree |
+| Declare each vocabulary in the specification note that explains it | The reader and the checker are served by one source, and a note can never drift from the rule documented in it | Prose is then parsed by the checker, so the behavior of the framework is altered by a change of heading, of table format or of wording, and the documentation workspace is required by the package at run time |
+| Declare each vocabulary in the checking code | The declaration sits beside the logic that reads it | A vocabulary is extended by editing a module, and the admitted values cannot be inspected by a reader of the framework without reading code |
+| Let the concepts be owned by the registries as well, and documented by the theory notes | One owner for every value read by a checker | An answer condition or a norm would hold under any format of the records, so it belongs to the theory, and the only statement of a theoretical content would lie outside the theory if that content were owned by a registry |
+| Declare each vocabulary in package data, and document it in the notes | Data are read by the checker, prose is read by the reader, and a note that drifts is reported by the alignment check | Each admitted value is written twice, in the registry and in the note, so the alignment check becomes the only guarantee that the two copies agree |
 
 ## Consequences
 
 - A value outside its vocabulary is reported, and so is a template comment whose option list drifts from the registry.
-- An epistemic aim requires a specification to be filled and never a value that the specification takes. The inquiry judges which value is correct, and a rule reaching inside a field is a consistency between fields.
-- The requirements registry orders validation scopes independently of workspace contents, because those contents do not distinguish an intended stopping point from a missing later-stage record.
-- Each validation scope inherits earlier cumulative requirements. A checkpoint record applies only at its named scope. A required or activated record continues to read its ordinary requirements from the existing registry tables.
-- The specification notes document the registries and own no vocabulary, so a designer who adds an option edits the registry and the note in the same change.
-- A change to a value whose meaning the theory defines, such as a new aim or a new activity, starts in its theory note, and the registry declares it in the same change. The tests of template alignment and of itineraries report a drift of the identifiers and of the token fields in either direction.
+- An epistemic aim requires a specification to be filled and never a particular value of that specification. The correct value is judged by the inquiry, and a rule reaching inside a field is a consistency between fields.
+- Validation scopes are ordered by the requirements registry independently of workspace contents, because an intended stopping point cannot be distinguished from a missing later-stage record in those contents.
+- Each validation scope inherits earlier cumulative requirements. A checkpoint record applies only at its named scope. The ordinary requirements of a required or activated record are still read from the existing registry tables.
+- The registries are documented by the specification notes, which own no vocabulary, so a designer who adds an option must edit the registry and the note in the same change.
+- When a value whose meaning is defined by the theory is changed, for instance when an aim or an activity is added, the designer must start in the theory note, and must declare the value in the registry in the same change. A drift of the identifiers and of the token fields, in either direction, is reported by the tests of template alignment and of itineraries.
