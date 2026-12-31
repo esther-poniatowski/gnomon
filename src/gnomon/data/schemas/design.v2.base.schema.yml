@@ -8,7 +8,7 @@ x-version: 2
 x-header:
 - 'specification: `docs/specification/design.md`; one file per design'
 - 'decision: `docs/adr/design-record.md`'
-- a step, a rule or a mode of failure is named by a descriptive identifier, never by a number
+- a step or a rule is named by a descriptive identifier, never by a number
 - replace every UPPERCASE placeholder; leave a field empty while it is not filled
 properties:
   title:

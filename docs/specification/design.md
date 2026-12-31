@@ -11,7 +11,7 @@ aliases:
 
 A design record holds one plan of acts, whose execution yields data or consequences: the protocol of an experiment on the target, the protocol of a run of a simulation of a model, a method that solves a task, or a scheme, a reusable way of deriving applied by the segments of derivations. The design is a construct, judged for its adequacy to its task before any execution. The reasons why a design is a record of its own are stated in the [decision on the design record](../adr/design-record.md). The procedure that assigns the values of a quantity stays apart, in the [target-system record](target-system.md), since it defines the quantity rather than plans an execution. ^design-record
 
-A step, a rule and a mode of failure are named by descriptive identifiers, unique within the record, so that the guard of a mode of failure, a step or a rule, can be named in the entry of that mode. ^design-identifiers
+A step and a rule must be named by descriptive identifiers, unique within the record, so that the guard of a mode of failure, a step or a rule, can be named in the entry of that mode. A mode of failure has no identifier. ^design-identifiers
 
 | Specification | When it is required | Content | Examples |
 | ------------- | ------------------- | ------- | -------- |
