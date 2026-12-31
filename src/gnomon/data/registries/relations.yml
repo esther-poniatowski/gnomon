@@ -245,7 +245,7 @@ fields:
       cycles: judged
       flags: source
       warrant: dependent
-  derivation:
+  derivation-use:
     serves:
       name: serves the question, the proof obligation or the law stated in advance
       flags: source

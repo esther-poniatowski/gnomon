@@ -7,17 +7,22 @@ examples shows.
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
+from gnomon.check import load_workspace
 from gnomon.completeness import admitted_values, inadmissible_values
 from gnomon.relation_registry import load_relation_registry
 from gnomon.relations import (
     declared_paths,
+    edges,
     flagged_dependents,
     relation_findings,
     workspace_relation_findings,
 )
 from gnomon.schemas import load_base
+
+from .paths import EXAMPLES, copy_inquiry
 
 ANSWERS: dict[str, dict[str, Any]] = {
     f"ans.a.{name}": {"id": f"ans.a.{name}", "type": "answer", "answers": "quest.a.q"}
@@ -214,6 +219,54 @@ def test_a_revision_of_one_law_flags_the_answers_that_rest_on_it() -> None:
     }
     (revision,) = revisions(records)
     assert revision.flagged == ("ans.a.x",)
+
+
+def test_revising_a_proof_flags_the_answer_that_cites_it() -> None:
+    """An answer cites the proof by its identifier in the combined inquiry view."""
+    records = load_workspace(EXAMPLES / "grokking-delayed-generalization").by_id
+    proof = "derivation.grokking.delay-scale"
+    answer = "ans.grokking.slow-structured-representation"
+    assert flagged_dependents(proof, "correction", records) == {
+        answer: "route.derivations (defeasible)"
+    }
+
+
+def test_the_goal_served_by_a_proof_is_a_constitutive_dependence() -> None:
+    """The microbial inquiry use names the law that the proof serves."""
+    records = load_workspace(EXAMPLES / "microbial-stable-coexistence").by_id
+    proof = "derivation.microbial.nonnegative-abundances"
+    goal = records[proof]["serves"]
+    [serves] = [edge for edge in edges(records[proof]) if edge.where == ("serves",)]
+    assert serves.relation == "serves"
+    assert serves.declared["warrant"] == "non-inferential"
+    assert proof in flagged_dependents(goal, "reorientation", records)
+    assert proof not in flagged_dependents(goal, "scope-generalization", records)
+
+
+def test_uses_transmits_revisions_and_detects_a_cycle_between_proofs(tmp_path: Path) -> None:
+    """The inquiry use supplies the edge, and the proof identifier names its dependent."""
+    folder = tmp_path / "grokking-delayed-generalization"
+    copy_inquiry(EXAMPLES / folder.name, folder)
+    use = folder / "derivation-use.yml"
+    prior = "derivation.grokking.prior"
+    use.write_text(use.read_text(encoding="utf-8") + f"\nuses: [{prior}]\n", encoding="utf-8")
+    workspace = load_workspace(folder)
+    assert not workspace.failures
+    proof = "derivation.grokking.delay-scale"
+    records = {
+        proof: workspace.by_id[proof],
+        prior: {"id": prior, "type": "derivation"},
+    }
+    assert flagged_dependents(prior, "scope-generalization", records) == {
+        proof: "uses (defeasible)"
+    }
+    assert not workspace_relation_findings(records)
+
+    records[prior] = {**records[prior], "uses": [proof]}
+    [(holder, cycle)] = workspace_relation_findings(records)
+    assert holder == proof
+    assert (cycle.rule.id, cycle.rule.level) == ("relation/judged-cycle", "warning")
+    assert cycle.text == f"claims: {proof} -> {prior} -> {proof}, through uses"
 
 
 def test_a_revision_of_one_law_flags_a_record_that_admits_its_whole_background() -> None:

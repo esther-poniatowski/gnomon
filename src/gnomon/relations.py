@@ -157,11 +157,14 @@ def edges(record: Mapping[str, Any]) -> list[Edge]:
     family = (registry.get("entries") or {}).get(kind) or {}
     found = _entry_edges(record, ident, family) if family else []
     lists = {str(family.get("list"))} if family else set()
+    # The combined proof keeps the derivation identifier, but its inquiry fields
+    # belong to the derivation-use schema.
+    field_owner = "derivation-use" if kind == "derivation" else kind
+    fields = (registry.get("fields") or {}).get(field_owner) or {}
     declared_fields = {
-        _bare(path): (path, declared)
-        for path, declared in ((registry.get("fields") or {}).get(kind) or {}).items()
+        _bare(path): (path, declared) for path, declared in fields.items()
     }
-    field_kind = field_kinds(kind)
+    field_kind = field_kinds(field_owner)
     for path, text in references(record):
         if not path or path[0] in lists or path == ("id",):
             continue
