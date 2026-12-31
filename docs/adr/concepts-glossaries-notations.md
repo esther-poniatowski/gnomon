@@ -3,18 +3,18 @@ tags:
   - decision
 status: accepted
 created: 2026-10-29
-revised: 2026-10-31
+revised: 2026-11-02
 index: "[Architecture decisions](docs/adr/_index.md)"
 aliases:
   - Concepts, glossaries and notations
 ---
 # Concepts, glossaries and notations
 
-> [!WARNING] Amended
-> On 2026-11-02, the notation and the glossary are moved to Onomasia, the designation tool, by the decision of `geonexus` on [designation and typography](https://github.com/esther-poniatowski/geonexus/blob/584a14f134e7b6231eeae31518622439acf10d00/docs/_decisions/designation-and-typography.md). The concept record stays in `gnomon`, and the unit denoted by a notation entry is named through `denotes`.
+> [!WARNING] Amended on 2026-10-31
+> By the decision on [research as the scope of gnomon](research-scope.md), the concept record and the notation stay in `gnomon`, and the glossary moves to `ekthesis`.
 
-> [!WARNING] Amended
-> This decision is amended by the decision on [research as the scope of gnomon](research-scope.md): the concept record and the notation stay in `gnomon`, and the glossary moves to `ekthesis`.
+> [!WARNING] Amended on 2026-11-02
+> The notation and the glossary are moved to Onomasia, the designation tool, by the decision of `geonexus` on [designation and typography](https://github.com/esther-poniatowski/geonexus/blob/584a14f134e7b6231eeae31518622439acf10d00/docs/_decisions/designation-and-typography.md). This amendment replaces the amendment of 2026-10-31 on the owner of the notation and on the owner of the glossary. The concept record stays in `gnomon`, and the unit denoted by a notation entry is named through `denotes`.
 
 > [!QUESTION] Goal: in which record is the meaning of a concept held, in which record are its names held, and how are the symbols of a notation composed?
 

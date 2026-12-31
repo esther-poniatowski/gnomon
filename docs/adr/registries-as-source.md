@@ -12,7 +12,7 @@ aliases:
 
 > [!QUESTION] Goal: in which file are the vocabularies and the requirements enforced by a checker declared, and in which file are they documented?
 
-Three vocabularies are used in a filled inquiry, and each has a single author and a single reach.
+Three vocabularies are used in a filled inquiry. The fields and the symbols each have a single author and a single reach. For the operators, the author and the reach differ between the canonical set and the operators added by one problem.
 
 | Vocabulary | Author | Reach | Where it is declared |
 | ---------- | ------ | ----- | -------------------- |

@@ -3,7 +3,7 @@ tags:
   - decision
 status: accepted
 created: 2026-10-29
-revised: 2026-11-10
+revised: 2026-11-13
 index: "[Architecture decisions](docs/adr/_index.md)"
 aliases:
   - Record schemas
@@ -22,7 +22,7 @@ Each record type is declared by a JSON Schema in `src/gnomon/data/schemas/`, wri
 
 Structural constraints on one record must be stated in standard JSON Schema keywords. Conditional epistemic requirements, including requirements that relate several records, stay in the [requirement registry](../../src/gnomon/data/requirements.yml) and the checkers of `gnomon`. Those checkers are invoked, not reimplemented, by Ekphrasis. A closed vocabulary stays declared in its registry, and its values are written into the schemas by a generator. The templates are generated from the schemas.
 
-The integration source for record shapes, field guidance, interaction metadata and closed vocabularies is the set of generated contracts with their referenced base schemas. The integration source for view shapes is the set of generated view schemas. Conditional epistemic requirements must reach Ekphrasis through Gnomon findings after the custom-checker bridge is implemented, not through a copied form rule. The controls, their progressive display and the presentation of issues are owned by Ekphrasis. The YAML source is edited by Ekphrasis, and the fields and comments outside the edited value are preserved. That editing behavior is defined by the [saving specification](https://github.com/esther-poniatowski/ekphrasis/blob/main/docs/features/saving.md). ^ekphrasis-schema-interface
+The integration source for record shapes, field guidance, interaction metadata and closed vocabularies is the set of generated contracts with their referenced base schemas. The integration source for view shapes is the set of generated view schemas. Conditional epistemic requirements must reach Ekphrasis through Gnomon findings after the custom-checker bridge is implemented, not through a copied form rule. Amended on 2026-11-13: a requirement of an epistemic aim on a field of the question itself is also published in the contract of the question, as a form rule under the keyword `x-rules`. These rules are generated from the requirement registry, never copied by hand. A requirement on a field of another record must still reach Ekphrasis through a finding, since that record cannot be read by a rule over one question. The controls, their progressive display and the presentation of issues are owned by Ekphrasis. The YAML source is edited by Ekphrasis, and the fields and comments outside the edited value are preserved. That editing behavior is defined by the [saving specification](https://github.com/esther-poniatowski/ekphrasis/blob/main/docs/features/saving.md). ^ekphrasis-schema-interface
 
 ## Constraints that decide the source
 

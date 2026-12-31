@@ -3,7 +3,7 @@ tags:
   - decision
 status: accepted
 created: 2026-10-29
-revised: 2026-11-05
+revised: 2026-12-18
 index: "[Architecture decisions](docs/adr/_index.md)"
 aliases:
   - Checks read records
@@ -39,6 +39,6 @@ The verdict on the conformance of a record must be produced by a checker run on 
 
 ## Consequences
 
-- A generated file placed beside the records, such as the table `vocabulary.yml` of a problem, is excluded from the inputs of every check. It is excluded by its type, `vocabulary` or `view`, and not by the name of its file, in both readers of records: the loader of the workspace, and the reader of one problem in `src/gnomon/vocabulary/table.py`.
+- A generated file placed beside the records, such as the table `vocabulary.yml` of a problem, is excluded from the inputs of every check. It is excluded by its type, `vocabulary` or `view`, and not by the name of its file, in both readers of records: the loader of the workspace, and the reader of one problem in `src/gnomon/vocabulary/table.py`. Amended on 2026-12-18: such a file is excluded by its contract, named by a field `_schema` that begins with `gnomon:view.`, and no longer by its type. Both readers now take their records from one function, `read_records` of the module `src/gnomon/record_files.py`.
 - A derived structure needed by a check, such as the graph of the [relations between records](closed-typed-relations.md#^relation-graph), must be built by that check from the records at each run.
 - A field certifying conformance to the checks is excluded by the decision. A field naming the agent who drafted or reviewed the content of a record is a separate question: under the [decision on the knowledge interchange format](knowledge-interchange-format.md#^trust-fields-open), the trust fields of the Open Knowledge Format are left to a later decision.

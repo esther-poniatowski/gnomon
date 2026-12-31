@@ -3,7 +3,7 @@ tags:
   - decision
 status: accepted
 created: 2026-10-29
-revised: 2026-10-30
+revised: 2026-11-03
 index: "[Architecture decisions](docs/adr/_index.md)"
 aliases:
   - No inference at run time
@@ -12,7 +12,7 @@ aliases:
 
 > [!QUESTION] Goal: which results may be computed from the records by a tool of `gnomon`, and which results must be authored by the researcher?
 
-Three results are computed from the records by the tools of `gnomon`: the resolution of symbols, the symbol table of a problem, and the cycles among the steps of an itinerary. Two further computations are specified: the [comparison](../epistemology/objects/answer/model-and-binding.md#^comparison) of a binding with data, under the [decision on answers, models and bindings](answers-models-bindings.md), and the [open conditions](../epistemology/processes/inquiry/choice-of-act.md#^open-condition) of a question. Claims absent from the records would also be derived by a tool under several proposals: a logic-programming layer, a reasoner classifying records, an engine computing the acceptance of arguments. The proof of the claims of an inquiry is already excluded by the [decision on expression syntax](expression-syntax.md). The boundary between computing over records and inferring was drawn by no decision.
+Three results are computed from the records by the tools of `gnomon`: the resolution of symbols, the symbol table of a problem, and the cycles among the steps of an itinerary. Two further computations are specified: the [comparison](../epistemology/objects/answer/model-and-binding.md#^comparison) of a binding with data, under the [decision on answers, models and bindings](answers-models-bindings.md), and the [open conditions](../epistemology/processes/inquiry/choice-of-act.md#^open-condition) of a question. Claims absent from the records would also be derived by a tool under several proposals: a logic-programming layer, a reasoner classifying records, an engine computing the acceptance of arguments. The proof of the claims of an inquiry is already excluded by the [decision on expression syntax](expression-syntax.md). The boundary between computing over records and inferring was drawn by no decision. Amended on 2026-11-03: the open conditions of a question are now computed by the command `gnomon status`.
 
 ## Decision
 
@@ -20,7 +20,7 @@ Authored reasoning is recorded and validated by the tools of `gnomon`, which mus
 
 A value may be computed by a tool when that value is fixed from authored records by a declared rule. The rule must be declared in package data or in a note of the documentation, the same value must be returned by two runs on the same records, and the value must be reported or written to a generated output, never into an authored record. ^admitted-computation
 
-No claim, relation or record kind absent from the records may be added by a tool. Whether a warrant holds must never be evaluated by a tool, and the acceptance of an answer must never be decided by one. The verdict of a warrant test, the state of a condition and the acceptance of an answer are authored, with pointers to the records that support them. The conformity of an authored verdict to a declared rule, such as the [rules on the reports of a comparison](../epistemology/objects/answer/satisfaction-conditions.md#^fidelity-reads-reports), may be checked by a tool. ^excluded-inference
+No claim, relation or record kind absent from the records may be added by a tool. Whether a warrant holds must never be evaluated by a tool, and the acceptance of an answer must never be decided by one. The verdict of a warrant test, the state of a condition and the acceptance of an answer are authored, with pointers to the records that support them. The conformity of an authored verdict to a declared rule, such as the [rules on the reports of a comparison](../epistemology/objects/answer/satisfaction-conditions.md#^fidelity-reads-reports), may be checked by a tool. Amended on 2026-11-03: a state of a condition that is not asserted in the question may be read from the record fields that show it, under a declared rule. This reading is an [admitted computation](#^admitted-computation), and a state shown by no field is reported as `not-established`. ^excluded-inference
 
 ## Constraints that decide the boundary
 
