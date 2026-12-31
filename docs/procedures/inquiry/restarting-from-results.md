@@ -7,18 +7,18 @@ aliases:
 ---
 # Restarting from existing results
 
-> [!QUESTION] Goal: how does a researcher specify an inquiry for a project that already holds many results before any explicit question?
+> [!QUESTION] Goal: how is an inquiry specified for a project that already holds many results before any explicit question?
 
-The stages of a specification are stated in the [order of specification](../../epistemology/processes/inquiry/specification-order.md), together with the conditions under which an iteration is not circular. This procedure applies those stages and conditions to a project whose results precede its questions.
+The stages of a specification are stated in the [order of specification](../../epistemology/processes/inquiry/specification-order.md), together with the conditions under which an iteration is not circular. In this procedure, those stages and conditions are applied to a project whose results precede its questions.
 
 A project can hold many results before any explicit question, when its work has followed topics rather than a problem. The specification of such a project combines two sources, in four steps:
 
 1. **State the problem independently of the results.** The problem statement must be justified without the results, otherwise the reconstruction of the questions only relabels the existing topics.
-2. **Reconstruct the question that each result answers.** Each question is reconstructed from its answer, in the manner of a rational reconstruction of research [lakatos1971]. Group the reconstructed questions under candidate *principal questions*, as their *operative questions* [hintikka2007].
-3. **Select the principal question.** Retain as candidates the principal questions that serve the problem, each with its coverage: the share of reconstructed questions that it groups. Then choose one of them, by the [selection of questions](../../epistemology/processes/activities/problem-posing.md). The coverage should inform that choice but must not decide it.
+2. **Reconstruct the question answered by each result.** Each question is reconstructed from its answer, in the manner of a rational reconstruction of research [lakatos1971]. Group the reconstructed questions under candidate *principal questions*, as their *operative questions* [hintikka2007].
+3. **Select the principal question.** Retain as candidates the principal questions that serve the problem, each with its coverage: the share of reconstructed questions grouped under it. Then choose one of them, by the [selection of questions](../../epistemology/processes/activities/problem-posing.md). The coverage should inform that choice but must not decide it.
 4. **Identify the subject.** Raise each placeholder to the level `identified`, under the inclusion criterion.
 
-A result that answers no operative question of the chosen principal question must be set aside, not deleted. The share of results set aside measures how far the project has drifted from its problem.
+A result that answers no operative question of the chosen principal question must be set aside, not deleted. The drift of the project from its problem is measured by the share of results set aside.
 
 ---
 ## Sources

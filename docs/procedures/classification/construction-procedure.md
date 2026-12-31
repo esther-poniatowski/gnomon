@@ -7,9 +7,9 @@ aliases:
 ---
 # Qualitative feature-system construction procedure
 
-> [!QUESTION] Goal: How can a finite, crisp object–attribute table yield a reduced qualitative feature system with explicit preservation guarantees and dependencies?
+> [!QUESTION] Goal: How can a reduced qualitative feature system, with explicit preservation guarantees and dependencies, be derived from a finite, crisp object–attribute table?
 
-The procedure constructs a **qualitative feature system** over a finite object universe. The feature system contains operational attributes with value sets. Relations supported by the analyzed table are recorded as typed dependency statements. The feature-system output stops before the taxonomic layer. That layer is specified in the [planned extension from feature systems to taxonomies](../../proposals/classification-method.md), which compares routes for constructing it. ^scope-output-boundary
+The result of the procedure is a **qualitative feature system** over a finite object universe. The feature system contains operational attributes with value sets. Relations supported by the analyzed table are recorded as typed dependency statements. The taxonomic layer is not part of this output. That layer is specified in the [planned extension from feature systems to taxonomies](../../proposals/classification-method.md), where routes for constructing it are compared. ^scope-output-boundary
 
 ==FIX: [scope-output · implemented-review] The current output now stops at a qualitative feature system. Review the linked extension plan before adding the taxonomic layer to this procedure.==
 
@@ -20,13 +20,13 @@ A feature system is adequate relative to its declared purpose and preservation t
 - each reported dependency is typed as either a functional dependency in the many-valued table or a positive Horn implication in the scaled formal context.
 
 > [!WARNING] Applicability of the formal guarantees
-> The guarantees in this procedure apply to a finite universe and a finite attribute set. The analyzed table must be crisp: each cell has exactly one value. Source data may contain missing observations only when a documented policy converts them into such a table. The policy must select and record one treatment:
+> The guarantees in this procedure apply to a finite universe and a finite attribute set. The analyzed table must be crisp: each cell has exactly one value. Missing observations may occur in the source data only when these data are converted into such a table by a documented policy. The policy must select and record one treatment:
 >
 > - exclude incomplete cases;
 > - impute values;
 > - represent an unknown value as an explicit category.
 >
-> Every guarantee is relative to the resulting table. A guarantee does not establish the correctness of excluded or constructed values. Methods using non-crisp values or relations remain outside the present scope. ^applicability-guarantees
+> Every guarantee is relative to the resulting table. The correctness of excluded or constructed values is not established by such a guarantee. Methods using non-crisp values or relations remain outside the present scope. ^applicability-guarantees
 
 ==FIX: [scope-applicability · implemented-review] Formal guarantees are now restricted to finite, crisp analyzed tables, with an explicit missing-observation policy.==
 
@@ -36,18 +36,18 @@ A feature system is adequate relative to its declared purpose and preservation t
 
 To apply systematic methods, the verbal description of the domain must first take a formal shape:
 
-- the **objects** that the feature system must distinguish are collected into a **universe** $U$ (e.g. species of birds);
+- the **objects** that must be distinguished by the feature system are collected into a **universe** $U$ (e.g. species of birds);
 - the **attributes** describing these objects are collected into a set $A$ (e.g. plumage color and beak shape);
 - the available **values** for each attribute $a$ are collected in a set $V_a$ (e.g. "red", "blue", "green" for plumage color).
 
 Each attribute $a$ is a *function* assigning a value to every object:
 $$a:U\rightarrow V_a$$
-*Example*: The distinction *robust beak* becomes an attribute once the rule fixes, for instance, that a beak deeper than half its length counts as robust. Without such a rule, two observers describing the same bird could record different values. 
+*Example*: The distinction *robust beak* becomes an attribute once it is defined by a rule, for instance: a beak deeper than half its length counts as robust. Without such a rule, the same bird could receive different values from two observers.
 
 Any subset of attributes $B\subseteq A$ induces an **indiscernibility relation**. ^def-indiscernibility
-Two objects are indiscernible whenever every attribute in $B$ assigns them identical values:
+Two objects are indiscernible whenever they receive the same value from each attribute in $B$:
 $$\operatorname{IND}(B)=\{(x,y)\in U\times U: \forall a\in B, a(x)=a(y)\}$$
-The relation is an equivalence, so it partitions the universe into classes of objects that the attributes of $B$ cannot separate.
+The relation is an equivalence, so it partitions the universe into classes of objects that cannot be separated by the attributes of $B$.
 
 ### Two types of attributes
 
@@ -72,17 +72,17 @@ The binary attributes form the set $M$. The incidence $I \subseteq U \times M$ c
 
 ### Two dependency languages
 
-The many-valued information system and the scaled formal context support different dependency relations. The representation must therefore be named whenever a dependency is stated. ^def-dependency-languages
+Different dependency relations are supported by the many-valued information system and by the scaled formal context. The representation must therefore be named whenever a dependency is stated. ^def-dependency-languages
 
 A **functional dependency** belongs to the many-valued table. For raw attributes $B\subseteq A$ and $a\in A$, write $B\Rightarrow_{\mathrm{fun}}a$ exactly when agreement on every attribute in $B$ entails agreement on $a$:
 $$B\Rightarrow_{\mathrm{fun}}a\quad\Longleftrightarrow\quad \forall x,y\in U,\ \left[\left(\forall b\in B,\ b(x)=b(y)\right)\Rightarrow a(x)=a(y)\right].$$
-The functional dependency states that the values on $B$ determine the recorded value of $a$ within the analyzed table. The dependency does not provide a value-prediction rule for objects whose $B$-profile was absent from that table.
+Under this dependency, the recorded value of $a$ is determined by the values on $B$ within the analyzed table. No value-prediction rule is provided for objects whose $B$-profile was absent from that table.
 
 A **positive Horn implication** belongs to the scaled formal context. For binary attribute sets $P,Q\subseteq M$, write $P\to Q$ exactly when every object carrying all attributes in $P$ also carries all attributes in $Q$:
 $$P\to Q\quad\Longleftrightarrow\quad \forall x\in U,\ \left[\left(\forall p\in P,\ (x,p)\in I\right)\Rightarrow\left(\forall q\in Q,\ (x,q)\in I\right)\right].$$
-The implication expresses a monotone consequence between positive predicates. A negative condition is available only when the chosen scale introduces a corresponding binary predicate.
+The implication expresses a monotone consequence between positive predicates. A negative condition is available only when a corresponding binary predicate is introduced by the chosen scale.
 
-Functional dependencies and positive Horn implications are not interchangeable. A functional dependency compares pairs of many-valued rows, while a Horn implication tests the presence of a conjunction within one binary row. The documented scaling map must justify any transfer between the two relations.
+Functional dependencies and positive Horn implications are not interchangeable. A functional dependency compares pairs of many-valued rows, while a Horn implication tests the presence of a conjunction within one binary row. Any transfer between the two relations must be justified by the documented scaling map.
 
 ==FIX: [dependency-language · implemented-review] The raw table now carries functional dependencies, while the scaled context carries positive Horn implications. Claims that move between these representations require an explicit scaling or recovery map.==
 
@@ -92,7 +92,7 @@ The reduction methods operate on an **object × attribute matrix**: ^def-object-
 
 - its *rows* are the *objects*, 
 - its *columns* are the *attributes*, 
-- each cell records the value that the attribute assigns to that object.
+- each cell records the value assigned to that object by the attribute.
 
 For an [information system](#^def-information-system), each cell holds a value drawn from the set $V_a$. For a [formal context](#^def-formal-context), each cell records only whether the object carries the attribute, so the matrix is **binary**.
 
@@ -114,23 +114,23 @@ For an [information system](#^def-information-system), each cell holds a value d
 
 The methodology is **hybrid**: ^hybrid-methodology
 
-- The initial and terminal stages *depend on the domain*. They demand knowledge of which differences between the objects matter for the purpose the feature system serves:
+- The initial and terminal stages *depend on the domain*. They demand knowledge of which differences between the objects matter for the purpose served by the feature system:
 
-	- which candidate attributes to consider in the first place, since the objects alone and their arbitrary verbal descriptions provably do not determine them;
+	- which candidate attributes to consider in the first place, since they are provably not determined by the objects alone and their arbitrary verbal descriptions;
 	- which set of attributes to retain, since several sets are typically admissible (by different methods, and by one method).
 	
-- Once the representation choices and missing-observation policy are fixed, the intermediate phases proceed mechanically relative to the analyzed table. Rigorous algorithms compute:
+- Once the representation choices and missing-observation policy are fixed, the intermediate phases proceed mechanically relative to the analyzed table. The following facts are computed by rigorous algorithms:
 
 	- which attributes actually discriminate the objects;
 	- which attributes are redundant;
-	- which minimal subsets of attributes preserve the distinctions the full set induces;
+	- which minimal subsets of attributes preserve the distinctions induced by the full set;
 	- which functional dependencies hold in the many-valued table;
 	- which positive Horn implications hold in the scaled context.
 
 The algorithms remain conditional on the representation chosen through domain judgment. They also depend on the declared preservation target and treatment of missing observations.
 
 > [!IMPORTANT] Need of external criteria
-> The domain enters irreducibly at one point: deciding **which distinctions count as meaningful**, since the [two reduction methods](#^two-reduction-routes) together provide *multiple candidate sets of attributes*.
+> The domain enters irreducibly at one point: deciding **which distinctions count as meaningful**, since *multiple candidate sets of attributes* are provided by the [two reduction methods](#^two-reduction-routes) together.
 
 ### Two reduction routes
 
@@ -141,9 +141,9 @@ Two reduction methods answer different questions and achieve distinct constraint
 | [Rough Set reduction](#^rough-set-theory)            | preserving only discriminability between objects | distinct sets of attributes that still distinguish the objects, generally of different sizes                    |
 | [Formal Concept Analysis](#^formal-concept-analysis) | preserving the structure of the conceptual space | *canonical* set of attributes (unique up to isomorphism) + *canonical* basis of dependencies holding among them |
 
-So, each method provides at least one set of candidate attributes. Selecting the appropriate vocabulary among these candidates still requires a **criterion from outside the description**, such as an external semantic objective.
+So, each method provides at least one set of candidate attributes. The appropriate vocabulary must still be selected among these candidates by a **criterion from outside the description**, such as an external semantic objective.
 
-*Example*: A set of birds can be partitioned by both plumage color and beak shape. The second distinction becomes the meaningful one when the objective is predicting what each species eats.
+*Example*: A set of birds can be partitioned by both plumage color and beak shape. The second distinction becomes the meaningful one when the objective is predicting the diet of each species.
 
 ## Pipeline
 
@@ -152,44 +152,44 @@ So, each method provides at least one set of candidate attributes. Selecting the
 
 ### Designing the description
 
-1. **Define the universe $U$.** Specify which objects the feature system must distinguish and for what purpose.
+1. **Define the universe $U$.** Specify which objects must be distinguished by the feature system, and for what purpose.
 2. **Elicit candidate distinctions.** Compare maximally diverse objects and name the property that carries each relevant difference (*method*: [Kelly's triadic elicitation](#^kelly-triadic-elicitation)).
 3. **Structure the descriptive space.** Declare the design of the description as a whole as a template sentence, from the objects, the attributes, and the values (*method*: [Guttman's mapping sentence](#^guttman-mapping-sentence)). Determine all the admissible profiles by the Cartesian product of the template sentence.
 
 ### Formalizing the description
 
 4. **Operationalize attributes.** Turn each attribute into a rule that assigns a value to any object, the admissible values being Boolean, categorical, or ordinal. 
-5. **Construct the [object × attribute matrix](#^def-object-attribute-matrix).** Evaluate every attribute on every object and record exactly one value per analyzed cell. Apply and document the [missing-observation treatment](#^applicability-guarantees). The resulting table is the [information system](#^def-information-system) on which every later reduction operates.
-6. **Test coverage.** Check that every pair of objects to distinguish differs on at least one attribute. When a pair does not differ, the vocabulary is incomplete, and the procedure must return to eliciting distinctions.
+5. **Construct the [object × attribute matrix](#^def-object-attribute-matrix).** Evaluate every attribute on every object and record exactly one value per analyzed cell. Apply and document the [missing-observation treatment](#^applicability-guarantees). The resulting table is the [information system](#^def-information-system) used by every later reduction.
+6. **Test coverage.** Check that every pair of objects to distinguish differs on at least one attribute. When a pair does not differ, the vocabulary is incomplete, and the procedure must return to the elicitation of distinctions (step 2).
 
 ### Reducing and deriving dependencies
 
 > [!NOTE] Two reduction routes
-> At this stage, the pipeline divides into [two routes that answer distinct questions](#^two-reduction-routes): a feature system that needs a small vocabulary should take the Rough Sets route, while one that needs the binary concept structure should take the FCA route. Both routes rejoin when a single vocabulary must be selected among the candidate sets.
+> At this stage, the pipeline divides into [two routes that answer distinct questions](#^two-reduction-routes): the Rough Sets route should be taken for a feature system that needs a small vocabulary, and the FCA route for one that needs the binary concept structure. Both routes rejoin when a single vocabulary must be selected among the candidate sets.
 
 **By preserving discernibility**:
 
-7. **Compute [reducts](#^def-reduct).** From the many-valued [object × attribute matrix](#^def-object-attribute-matrix), identify the attribute subsets that preserve the indiscernibility relation of the full vocabulary and are minimal for set inclusion (*method*: [rough-set reduction](#^rough-set-theory)). The step ends with a *family* of candidate attribute sets, rather than a single solution.
+7. **Compute [reducts](#^def-reduct).** From the many-valued [object × attribute matrix](#^def-object-attribute-matrix), identify the attribute subsets that preserve the indiscernibility relation of the full vocabulary and are minimal for set inclusion (*method*: [rough-set reduction](#^rough-set-theory)). The result is a *family* of candidate attribute sets, rather than a single solution.
 
 **By preserving the conceptual structure**:
 
 8. **Scale the many-valued attributes.** Obtain the [one-valued formal context](#^def-formal-context) by replacing each attribute carrying more than two values by the binary columns of a scale (*method*: [conceptual scaling](#^conceptual-scaling)).
-9. **Clarify and reduce the context.** First merge the duplicate rows and columns of the cross-table of the context, then delete every attribute whose extent (i.e. set of objects carrying it), is an intersection of other extents (*method*: [Formal Concept Analysis](#^formal-concept-analysis)). The surviving attributes are the *meet-irreducible* ones, and the reduced context is unique up to isomorphism.
+9. **Clarify and reduce the context.** First merge the duplicate rows and columns of the cross-table of the context, then delete every attribute whose extent (i.e. set of objects carrying it) is an intersection of other extents (*method*: [Formal Concept Analysis](#^formal-concept-analysis)). The surviving attributes are the *meet-irreducible* ones, and the reduced context is unique up to isomorphism.
 10. **Compute the canonical basis of positive Horn implications.** In the scaled context, $P\to Q$ holds when every object carrying all binary attributes in $P$ also carries every binary attribute in $Q$. Construct the [canonical basis of implications](#^duquenne-guigues-canonical-basis). The basis entails every positive Horn implication valid in the context (*method*: [Ganter's Next-Closure algorithm](#^next-closure)).
 
 > [!NOTE] Multiple candidate solutions
-> The reduction leaves several attribute sets with equal discriminatory power, and the canonical basis fixes the dependencies without ranking those sets. 
+> Several attribute sets with equal discriminatory power remain after the reduction, and those sets are not ranked by the canonical basis, which fixes the dependencies.
 
 ### Selecting and validating the vocabulary
 
-11. **Select one [reduct](#^def-reduct).** Define a criterion that the vocabulary itself cannot supply, and score each candidate set. For instance, measure [accuracy on new objects](#^crit-predictive-accuracy), or [count the total length of the description](#^crit-minimum-description-length).
-12. **Validate the vocabulary.** Add to the universe new objects that were not used in the construction — in particular the pairs that the retained attributes are most likely to conflate — and check that those attributes still discriminate them. If discrimination fails, then the procedure must return to eliciting distinctions.
+11. **Select one [reduct](#^def-reduct).** Define a criterion that cannot be supplied by the vocabulary itself, and score each candidate set. For instance, measure [accuracy on new objects](#^crit-predictive-accuracy), or [count the total length of the description](#^crit-minimum-description-length).
+12. **Validate the vocabulary.** Add to the universe new objects that were not used in the construction — in particular the pairs most likely to be conflated by the retained attributes — and check that the new objects are still discriminated by those attributes. If discrimination fails, then the procedure must return to the elicitation of distinctions (step 2).
 13. **Validate Horn implications.** If the objects collected so far form a *sample* rather than the whole domain, submit the scaled context's candidate implications to an expert, or enlarge the context with counterexample objects and update the basis (*method*: [Attribute Exploration](#^attribute-exploration)).
 
 > [!NOTE]
-> The two validation tests differ in what they test:
-> - the first test confronts the declared *vocabulary* with new objects and repairs the *vocabulary* (selection of attributes);
-> - the second test ("Attribute Exploration") submits a *positive Horn implication* to an expert and repairs the scaled context's *dependency theory*.
+> The two validation tests differ in the object under test:
+> - in the first test, the declared *vocabulary* (selection of attributes) is confronted with new objects and repaired;
+> - in the second test ("Attribute Exploration"), a *positive Horn implication* is submitted to an expert, and the scaled context's *dependency theory* is repaired.
 
 ### Explaining a designated outcome
 
@@ -204,29 +204,29 @@ Each step of the pipeline draws on one formal framework:
 - Each many-valued attribute is replaced with binary columns by [conceptual scaling](#^conceptual-scaling), which produces the one-valued context.
 - The "minimal" attribute subsets, which discriminate the objects as the full vocabulary does, are returned by [rough-set reduction](#^rough-set-theory).
 - The positive Horn implication theory of the scaled context is derived by [Formal Concept Analysis](#^formal-concept-analysis), which also reduces that context while preserving its concept lattice.
-- The competing reducts are ranked by the criterion of [minimum description length](#^crit-minimum-description-length), according to the length of the description that each of them yields.
-- Positive Horn implications are submitted to a domain expert in [attribute exploration](#^attribute-exploration), which adds to the context the counterexamples that the expert supplies.
+- The competing reducts are ranked by the criterion of [minimum description length](#^crit-minimum-description-length), according to the length of the description yielded by each of them.
+- Positive Horn implications are submitted to a domain expert in [attribute exploration](#^attribute-exploration), which adds to the context the counterexamples supplied by the expert.
 - The minimal conjunctions of conditions sufficient for a designated outcome are returned by [Quine–McCluskey minimization](#^quine-mccluskey-qca).
 
 ### Eliciting initial attributes
 
 > [!QUOTE] Kelly's **repertory grid** and **triadic elicitation** (1955)
-> This procedure is established in Personal Construct Theory, and then used across various domains, from [measuring how participants' self-identity shifted over a youth development program](https://pmc.ncbi.nlm.nih.gov/articles/PMC3349140/) to [eliciting the constructs listeners apply in sound design](https://dl.acm.org/doi/10.1145/1859799.1859807) and [mapping the design space of aesthetics](https://arxiv.org/abs/2008.07862).
+> This procedure is established in Personal Construct Theory, and then used across various domains, from [measuring how participants' self-identity shifted over a youth development program](https://pmc.ncbi.nlm.nih.gov/articles/PMC3349140/) to [eliciting the constructs applied by listeners in sound design](https://dl.acm.org/doi/10.1145/1859799.1859807) and [mapping the design space of aesthetics](https://arxiv.org/abs/2008.07862).
 
-This technique identifies the initial attributes ("conceptual dimensions") that discriminate the objects. It proceeds systematically, thereby replacing an unconstrained brainstorming.
+The result of this technique is the set of initial attributes ("conceptual dimensions") that discriminate the objects. Their identification proceeds systematically, thereby replacing an unconstrained brainstorming.
 
 The procedure consists of a series of **triadic comparisons**: ^kelly-triadic-elicitation
 
 > Present three representative objects, name the property distinguishing one from the other two. Concretely, ask: _In what relevant respect are two alike and different from the third?_
 
-The answer produces a **bipolar** attribute: the property that the pair shares provides one pole, and the contrasting property of the third object provides the other pole. All the remaining objects will then be placed in between these two ends, so the attribute may take more than two values.
+A **bipolar** attribute is obtained from the answer: one pole is the property shared by the pair, and the other pole is the contrasting property of the third object. All the remaining objects will then be placed in between these two ends, so the attribute may take more than two values.
 
 The comparison must be repeated across strategically chosen triads to form a vocabulary of attributes.
 
 > [!CHECK] Non-trivial discrimination
 > By construction, the property groups as well as separates:
-> -  The contrast among two objects guarantees that the attribute actually discriminates.
-> - The third object forces the named property to hold of two objects, while a mere *pair* could yield an arbitrary difference.
+> -  The attribute actually discriminates, as guaranteed by the contrast among two objects.
+> - The named property must hold of two objects, by contrast with the third, while an arbitrary difference could be named for a mere *pair*.
 
 ### Structuring the descriptive space
 
@@ -246,14 +246,14 @@ Each slot of the template sentence is a **facet**, a set whose elements are the 
 
 The mapping sentence plays several roles:
 
-- It **commits the declared attributes** to be all the respects that the description covers.
+- The description is **committed to the declared attributes** as its only respects.
 	
-- It fixes, a priori, all the **admissible profiles**, obtained by the Cartesian product of facets that the objects are expected to populate. By contrast, the [object × attribute table](#^def-object-attribute-matrix) records only the **realized profiles**. Comparing the realized profiles against the admissible ones exposes the **unrealized profiles**, that are never observed. Those unrealized profiles are probed by [attribute exploration](#^attribute-exploration) and treated as remainders by [Boolean minimization](#^quine-mccluskey-qca).
+- All the **admissible profiles** are fixed a priori by the Cartesian product of the facets, and the objects are expected to populate these profiles. By contrast, only the **realized profiles** are recorded in the [object × attribute table](#^def-object-attribute-matrix). The **unrealized profiles**, which are never observed, are exposed by comparing the realized profiles against the admissible ones. Those unrealized profiles are probed by [attribute exploration](#^attribute-exploration) and treated as remainders by [Boolean minimization](#^quine-mccluskey-qca).
 	
-- It **prevents errors** that a completed table cannot expose: 
+- The following **errors**, invisible in a completed table, **are prevented**:
 	
 	- naming a value where an attribute is intended (a class of "red objects" instead of a facet of color), 
-	- leaving a facet implicit because every object collected so far shares one of its elements.
+	- leaving a facet implicit because one of its elements is shared by every object collected so far.
 
 ### Scaling many-valued attributes
 
@@ -307,19 +307,19 @@ An interval is recovered as a conjunction: intermediate is "at most intermediate
 | deep         | ×    |          |
 
 > [!IMPORTANT] Modelling decisions
-> The scale determines which distinctions reach the lattice. For instance, a nominal scale applied to an ordered attribute discards the order, while a coarse ordinal scale merges values that the objects genuinely separate. Each scale must therefore be documented with the attribute it replaces and must justify which of its distinctions matter.
+> The distinctions that reach the lattice are determined by the scale. For instance, the order of an ordered attribute is discarded by a nominal scale, while values genuinely separated by the objects are merged by a coarse ordinal scale. Each scale must therefore be documented with the replaced attribute and with a justification of which of its distinctions matter.
 
 ### Reducing by preserving discernibility
 
 > [!QUOTE] **Rough Set Theory** (RST), introduced by Zdzisław Pawlak (1982)
 
-This reduction method aims at a "minimal" non-redundant set of attributes sufficient to discriminate the objects. ^rough-set-theory
+The aim of this reduction method is a "minimal" non-redundant set of attributes sufficient to discriminate the objects. ^rough-set-theory
 
 #### Definitions
 
 A **reduct** is a subset of attributes $R\subseteq A$ that satisfies two conditions: ^def-reduct
 
-1. it preserves the [indiscernibility relation](#^def-indiscernibility), i.e. merges none of the classes the full vocabulary distinguishes: $$\operatorname{IND}(R)=\operatorname{IND}(A)$$
+1. it preserves the [indiscernibility relation](#^def-indiscernibility), i.e. merges none of the classes distinguished by the full vocabulary: $$\operatorname{IND}(R)=\operatorname{IND}(A)$$
 2. it is *minimal for set inclusion*, i.e. no proper subset of $R$ still discriminates the objects.
 
 > [!WARNING] Non-uniqueness: reducts are generally **multiple and non-isomorphic**.
@@ -330,7 +330,7 @@ The intersection of all reducts is the **core**: it contains the attributes that
 > A [reduct](#^def-reduct) is minimal for *set inclusion*, not for *cardinality*: no proper subset of a reduct still discriminates the objects, but another reduct may be strictly smaller.
 
 > [!WARNING] Minimal cardinality alone is vacuous
-> To discriminate all pairs among $n$ objects, $\lceil \log_2 n \rceil$ _arbitrary_ binary attributes suffice. Discrimination with minimal cardinality is therefore *trivially achievable* and carries *no epistemic content*. The operative desideratum is not minimality but **projectibility** — the capacity of the attributes to classify objects that the universe does not yet contain. Projectibility is demonstrably underdetermined by any finite universe (Goodman, _Fact, Fiction, and Forecast_, 1955).
+> To discriminate all pairs among $n$ objects, $\lceil \log_2 n \rceil$ _arbitrary_ binary attributes suffice. Discrimination with minimal cardinality is therefore *trivially achievable* and carries *no epistemic content*. The operative desideratum is not minimality but **projectibility** — the capacity of the attributes to classify objects not yet contained in the universe. Projectibility is demonstrably underdetermined by any finite universe (Goodman, _Fact, Fiction, and Forecast_, 1955).
 
 #### Procedure
 
@@ -340,7 +340,7 @@ Reducts are identified mechanically by the **Skowron–Rauszer procedure**. ^sko
 
 1. Construct the *discernibility matrix* $M(\mathcal{A})$, whose entry $c_{ij}$ holds the attributes that separate the objects $x_i$ and $x_j$: $$c_{ij} = \{a \in A : a(x_i) \neq a(x_j)\}$$
 	
-2. Form the *discernibility function* $f_{\mathcal{A}}$, a Boolean function whose variables are the attributes. Each non-empty entry of the matrix $M(\mathcal{A})$ contributes the disjunction of the attributes it holds, and the function is the conjunction of those disjunctions: $$f_{\mathcal{A}} = \bigwedge_{c_{ij} \in M(\mathcal{A}),\; c_{ij} \neq \emptyset} \ \bigvee_{a \in c_{ij}} a$$A candidate subset $B$ is evaluated by setting the variables of $B$ to true and the remaining variables to false. One disjunction is then true whenever $B$ holds at least one attribute separating that pair, so $f$ is true exactly when $B$ separates every pair that the full vocabulary separates.
+2. Form the *discernibility function* $f_{\mathcal{A}}$, a Boolean function whose variables are the attributes. Each non-empty entry of the matrix $M(\mathcal{A})$ contributes the disjunction of its attributes, and the function is the conjunction of those disjunctions: $$f_{\mathcal{A}} = \bigwedge_{c_{ij} \in M(\mathcal{A}),\; c_{ij} \neq \emptyset} \ \bigvee_{a \in c_{ij}} a$$A candidate subset $B$ is evaluated by setting the variables of $B$ to true and the remaining variables to false. One disjunction is then true whenever $B$ holds at least one attribute separating that pair, so $f$ is true exactly when $B$ separates every pair separated by the full vocabulary.
 	
 3. Convert the discernibility function $f_{\mathcal{A}}$ into a disjunction of conjunctions of attributes: distribute the conjunction $\wedge$ over the disjunctions $\vee$, and then absorb every term that contains another (since, by idempotence, $a \vee (a \wedge b) = a$). 
 	
@@ -352,11 +352,11 @@ Reducts are identified mechanically by the **Skowron–Rauszer procedure**. ^sko
 	- it is *prime* when dropping any of its conjuncts destroys that entailment — which means retaining no removable attribute.
 
 > [!WARNING]
-> So, the *value* of the discernibility function only reports that a set of attributes is *sufficient* to discriminate the objects (half of the [definition](#^def-reduct)). Minimality is the further condition that isolates the reducts.
+> So, from the *value* of the discernibility function, a set of attributes is only known to be *sufficient* to discriminate the objects (half of the [definition](#^def-reduct)). Minimality is the further condition that isolates the reducts.
 
 *Example*: on the [four-species table](#^def-information-system), the attributes beak depth, plumage color and diet are written $b$, $c$ and $d$.
 
-- The *discernibility matrix* $M(\mathcal{A})$ gives the attributes that separate each pair (only the non-empty entries of the matrix are presented below):
+- The attributes that separate each pair are given by the *discernibility matrix* $M(\mathcal{A})$ (only the non-empty entries of the matrix are presented below):
 
 | pair       | discriminant attributes |
 | ---------- | ----------------------- |
@@ -367,21 +367,21 @@ Reducts are identified mechanically by the **Skowron–Rauszer procedure**. ^sko
 | $s_2, s_4$ | $b$, $c$, $d$           |
 | $s_3, s_4$ | $b$, $d$                |
 
-- Discarding the repeated entries, the function is:
+- Once the repeated entries are discarded, the function is:
 $$f_{\mathcal{A}} = (b \vee d) \wedge (b \vee c \vee d) \wedge (c \vee d) \wedge c$$
 - The single-attribute clause $c$ (last term) absorbs every clause containing $c$, so $f_{\mathcal{A}}$ reduces to $c \wedge (b \vee d)$.
-- Distributing gives $(c \wedge b) \vee (c \wedge d)$. 
+- By distribution, the function becomes $(c \wedge b) \vee (c \wedge d)$.
 - The reducts are therefore $\{b, c\}$ and $\{c, d\}$, that is, beak depth with color, and color with diet.
-- The core is $\{c\}$ alone: no vocabulary separates $s_2$ from $s_3$ without the color, since the two species differ on no other property. 
+- The core is $\{c\}$ alone: $s_2$ cannot be separated from $s_3$ by any vocabulary without the color, since the two species differ on no other property.
 
 > [!WARNING] Complexity
-> Obtaining _one reduct_ costs a **polynomial** removal of attributes (one at a time). Obtaining one of *minimum cardinality* is **NP-hard** (Wong & Ziarko, 1985): no polynomial-time algorithm is known, and none exists unless $P = NP$. Singling out the smallest set is therefore a further step, and not what the route delivers.
+> _One reduct_ is obtained at the cost of a **polynomial** removal of attributes (one at a time). A reduct of *minimum cardinality* is **NP-hard** to obtain (Wong & Ziarko, 1985): no polynomial-time algorithm is known, and none exists unless $P = NP$. The smallest set is therefore not delivered by the route, and can only be singled out in a further step.
 
 ### Reducing by preserving the conceptual structure
 
 > [!QUOTE] **Formal Concept Analysis (FCA)**, introduced by Rudolf Wille (1982) and developed with Bernhard Ganter
 
-This reduction method aims to preserve the concept lattice $\underline{\mathfrak{B}}(\mathbb{K})$ up to isomorphism. ^formal-concept-analysis
+The aim of this reduction method is to preserve the concept lattice $\underline{\mathfrak{B}}(\mathbb{K})$ up to isomorphism. ^formal-concept-analysis
 
 #### Definitions
 
@@ -394,24 +394,24 @@ $$B' = \{x \in U : \forall a \in B,\ (x,a) \in I\}$$
 - The **intent** of a set of *objects* $X \subseteq U$ is the set of *attributes* shared by all objects in $X$:
 $$X' = \{m \in M : \forall x \in X,\ (x,m) \in I\}$$
 
-These operators define the constructs that reduction manipulates:
+The constructs manipulated by the reduction are defined from these operators:
 
 - The **concept lattice** is the family of extents, that is, the sets of objects of the form $B'$ for some set of attributes $B$, ordered by inclusion. The family is a lattice because any two extents have a greatest extent below both, their intersection, and a least extent above both, the smallest extent containing them.
 	
 - The composites $X \mapsto X''$ and $B \mapsto B''$ are **closure operators**: each sends a set to its smallest closed superset. Applied to $B$, the result $B''$ is *the closure of* $B$. The closure contains every attribute carried by all objects that carry $B$.
 	
-- A set is **closed** when it equals its own closure, $B = B''$: every further attribute would drop an object from its extent. A set is **unclosed** when its closure exceeds it, $B \neq B''$: the closure holds an attribute outside $B$ that every object carrying $B$ carries anyway, so adding it leaves the extent unchanged.
+- A set is **closed** when it equals its own closure, $B = B''$: every further attribute would drop an object from its extent. A set is **unclosed** when its closure exceeds it, $B \neq B''$: the closure holds an attribute outside $B$ that is carried anyway by every object carrying $B$, so the extent is unchanged when this attribute is added.
 
-Two sets of binary attributes $B, C \subseteq M$ are related by a **positive Horn implication** $B\rightarrow C$ whenever every object possessing all attributes in $B$ also possesses those in $C$. The Horn implication is the [dependency relation of the scaled context](#^def-dependency-languages), and the closure $B''$ determines it:
+Two sets of binary attributes $B, C \subseteq M$ are related by a **positive Horn implication** $B\rightarrow C$ whenever every object possessing all attributes in $B$ also possesses those in $C$. The Horn implication is the [dependency relation of the scaled context](#^def-dependency-languages), and it is determined by the closure $B''$:
 $$B \to C \iff C \subseteq B''$$
 
-An attribute $a$ is **reducible** when *some* set of other binary attributes has the same extent: the reducible attribute can be *defined* from the others, and its column carries no distinction that the columns of these other attributes do not already carry jointly. Formally, $a$ is reducible iff there exists a set $B \subseteq M \setminus \{a\}$ such that:
+An attribute $a$ is **reducible** when *some* set of other binary attributes has the same extent: the reducible attribute can be *defined* from the others, and its column carries no distinction that is not already carried jointly by the columns of these other attributes. Formally, $a$ is reducible iff there exists a set $B \subseteq M \setminus \{a\}$ such that:
 $$\{a\}' = \bigcap_{b \in B} \{b\}' = B'$$
 The intersection is the set of objects that carry every attribute in $B$. Since $a$ and $B$ have the same extent, both implications $B \to a$ and $a \to B$ are valid (mutual implication).
 
-Conversely, an attribute is **irreducible** when no intersection of the others recovers it. In other words, dropping such an attribute removes an extent that no intersection of the remaining columns reproduces. ^def-irreducible-attribute
+Conversely, an attribute is **irreducible** when it cannot be recovered by any intersection of the others. In other words, the extent lost by dropping such an attribute cannot be reproduced by any intersection of the remaining columns. ^def-irreducible-attribute
 
-The extent $\{a\}'$ of an irreducible attribute is then a **meet-irreducible** element of the concept lattice: no intersection of extents strictly larger than it returns it. The irreducible attributes generate the whole lattice: every extent is an intersection of theirs. They are exactly the attributes that the reduction retains.
+The extent $\{a\}'$ of an irreducible attribute is then a **meet-irreducible** element of the concept lattice: it is not the intersection of any extents strictly larger than it. The irreducible attributes generate the whole lattice: every extent is an intersection of theirs. They are exactly the attributes retained by the reduction.
 
 *Example*: the four finches, described by three attributes scaled nominally: ^scaled-bird-context
 
@@ -440,7 +440,7 @@ These two characteristic properties are guaranteed by a recursive definition:
 - A set $P$ is **pseudo-closed** when it meets two conditions: ^def-pseudo-closed
 	
 	1. $P$ is unclosed (i.e. $P \neq P''$ ), so its implication forces attributes *outside* $P$ and is not vacuous.
-	2. For every pseudo-closed set $Q$ strictly contained in $P$ (i.e. $Q \subsetneq P$), then $Q'' \subseteq P$. This makes $P$ absorb the consequences of every pseudo-closed set strictly inside it, so its implication does not follow from theirs. 
+	2. For every pseudo-closed set $Q$ strictly contained in $P$ (i.e. $Q \subsetneq P$), then $Q'' \subseteq P$. By this condition, $P$ absorbs the consequences of every pseudo-closed set strictly inside it, so its implication does not follow from theirs.
 	
 - The base case is the sets with no pseudo-closed proper subset, for which the second condition holds vacuously.
 
@@ -448,14 +448,14 @@ These two characteristic properties are guaranteed by a recursive definition:
 $$\text{insects} \to \text{shallow},\ \text{red} \qquad\qquad \text{shallow},\ \text{red} \to \text{insects}$$
 $$\text{nectar} \to \text{shallow},\ \text{blue} \qquad\qquad \text{shallow},\ \text{blue} \to \text{nectar}$$
 $$\text{red},\ \text{blue} \to \text{every attribute} \qquad\qquad \text{shallow},\ \text{deep} \to \text{every attribute}$$
-The first two pairs state that *insects* and the pair (*shallow*, *red*) determine one another, and likewise for *nectar* and (*shallow*, *blue*). The last pair records impossibility (a premise that no object realizes forces every attribute): no finch of the table is both *red* and *blue*, or both *shallow* and *deep*.
+According to the first two pairs, *insects* and the pair (*shallow*, *red*) determine one another, and likewise for *nectar* and (*shallow*, *blue*). Impossibility is recorded by the last pair (an unrealized premise forces every attribute): no finch of the table is both *red* and *blue*, or both *shallow* and *deep*.
 
 #### Procedures
 
 > [!TIP] Two procedures
-> The reduction of the context precedes the computation of the basis for two reasons:
-> - Constructing the basis proceeds by an enumeration that is exponential in the number of attributes, so it must run on the smallest attribute set carrying the concept lattice.
-> - On an unreduced context, most of the implications produced only record that the removable columns are derivable — the information that the reduction has already extracted, and that [the closure derivation](#^context-reduction) restores on demand.
+> The context should be reduced before the basis is computed, for two reasons:
+> - The basis is constructed by an enumeration that is exponential in the number of attributes, so this enumeration must run on the smallest attribute set carrying the concept lattice.
+> - On an unreduced context, most of the implications produced only record that the removable columns are derivable — information already extracted by the reduction, and restored on demand by [the closure derivation](#^context-reduction).
 
 **Reducing the context**: ^context-reduction
 
@@ -470,14 +470,14 @@ This procedure operates on the [cross-table](#^def-object-attribute-matrix) of a
 *Example*: on the [scaled table of the four finches](#^scaled-bird-context):
 
 - *Clarification*: the columns *deep* and *seeds* hold of $s_2$ and $s_3$ and of no other object, so they are duplicates and merge into one.
-- *Identification*: *insects* is the intersection of *shallow* and *red*, and *nectar* the intersection of *shallow* and *blue*. Applying the test to the remaining four columns returns no reducible attribute.
-- *Reduction*: after deleting *insects* and *nectar*, the reduced context retains *shallow*, *deep*, *red* and *blue*.
+- *Identification*: *insects* is the intersection of *shallow* and *red*, and *nectar* the intersection of *shallow* and *blue*. No reducible attribute is found by the test among the remaining four columns.
+- *Reduction*: once *insects* and *nectar* are deleted, the attributes retained in the reduced context are *shallow*, *deep*, *red* and *blue*.
 
 > [!IMPORTANT] Order of the steps
-> The *Clarification step* must run *before* the *Reduction step*. Indeed, two attributes sharing an extent are each *reducible* with respect to the other: deleting reducible attributes on an unclarified table could remove both and lose the extent they share. In the table above, *deep* and *seeds* are exactly such a pair. In the *Clarification step*, merging duplicate rows and merging duplicate columns are independent, since objects with identical rows agree on every attribute and removing one cannot separate two columns, and dually.
+> The *Clarification step* must run *before* the *Reduction step*. Indeed, two attributes sharing an extent are each *reducible* with respect to the other: when reducible attributes are deleted on an unclarified table, both could be removed and their shared extent lost. In the table above, *deep* and *seeds* are exactly such a pair. In the *Clarification step*, merging duplicate rows and merging duplicate columns are independent, since objects with identical rows agree on every attribute and removing one cannot separate two columns, and dually.
 
 > [!CHECK] Canonicity
-> The result is *unique* up to isomorphism for finite context $\mathbb{K}$: no other reduced context carries the same lattice. Deleting any retained attribute changes the lattice, so the retained set is minimal for *set inclusion*, not for cardinality. *Warning*: minimality by inclusion holds for the *lattice* rather than the indiscernibility relation for the [reducts](#^def-reduct). The retained set is therefore not the smallest feature vocabulary, since [a reduct is generally smaller](#^reduced-set-versus-reduct).
+> The result is *unique* up to isomorphism for finite context $\mathbb{K}$: no other reduced context carries the same lattice. The lattice changes when any retained attribute is deleted, so the retained set is minimal for *set inclusion*, not for cardinality. *Warning*: minimality by inclusion holds here for the *lattice*, and not for the indiscernibility relation, as it does for the [reducts](#^def-reduct). The retained set is therefore not the smallest feature vocabulary, since [a reduct is generally smaller](#^reduced-set-versus-reduct).
 
 **Computing the implication basis** (Ganter's **Next-Closure** algorithm): ^next-closure
 
@@ -502,7 +502,7 @@ Each set is obtained from its predecessor, so that no set is generated twice and
 | $s_3$   |         | ×    |     | ×    |         |        |
 | $s_4$   | ×       |      |     | ×    |         | ×      |
 
-Order the attributes *shallow* $<$ *deep* $<$ *red* $<$ *blue* $<$ *insects* $<$ *nectar*, abbreviated $s$, $d$, $r$, $b$, $i$, $n$. The enumeration then visits 16 sets, and records an implication at each set that its closure exceeds:
+Order the attributes *shallow* $<$ *deep* $<$ *red* $<$ *blue* $<$ *insects* $<$ *nectar*, abbreviated $s$, $d$, $r$, $b$, $i$, $n$. In the enumeration, 16 sets are then visited, and an implication is recorded at each set exceeded by its closure:
 
 | visit | set                    | closure                | verdict                                     |
 | ----- | ---------------------- | ---------------------- | ------------------------------------------- |
@@ -523,17 +523,17 @@ Order the attributes *shallow* $<$ *deep* $<$ *red* $<$ *blue* $<$ *insects* $<$
 | 15    | $\{s, d\}$             | $\{s, d, r, b, i, n\}$ | pseudo-closed, records $s, d \to r, b, i, n$ |
 | 16    | $\{s, d, r, b, i, n\}$ | $\{s, d, r, b, i, n\}$ | closed, and the run stops                   |
 
-The 6 implications recorded are those given with the [definition of the basis](#^duquenne-guigues-canonical-basis). Four of them concern the two columns that the reduction removes, so the same run on the reduced context therefore returns two implications only.
+The 6 implications recorded are those given with the [definition of the basis](#^duquenne-guigues-canonical-basis). Four of them concern the two columns removed by the reduction, so only two implications are returned by the same run on the reduced context.
 
 **Interpreting retained and discarded attributes**:
 
-Context reduction and Rough Set reduction support different statements about discarded attributes.
+Different statements about discarded attributes are supported by context reduction and by Rough Set reduction.
 
-- In a scaled context, a reducible binary attribute can be removed when an intersection of retained extents reproduces its extent. The associated positive Horn implications describe co-occurrence in that context.
+- In a scaled context, a reducible binary attribute can be removed when its extent is reproduced by an intersection of retained extents. Co-occurrence in that context is described by the associated positive Horn implications.
 - In a many-valued table, a Rough Set reduct $R$ preserves $\operatorname{IND}(A)$. Therefore, each discarded raw attribute $a$ satisfies the table-relative functional dependency $R\Rightarrow_{\mathrm{fun}}a$.
-- Neither relation supplies a value for a raw profile absent from the analyzed table. Such reconstruction requires an explicit recovery map and a declared rule for unseen profiles.
+- The value for a raw profile absent from the analyzed table is not supplied by either relation. The reconstruction of this value requires an explicit recovery map and a declared rule for unseen profiles.
 
-*Example*: retain the binary predicates for beak depth and color in the scaled context. The closure of $\{\text{shallow}, \text{red}\}$ contains *insects*, and the closure of $\{\text{shallow}, \text{blue}\}$ contains *nectar*. The two Horn implications reproduce the corresponding binary extents within the analyzed context. They do not reconstruct the original many-valued *diet* attribute for an unseen beak-depth and color profile.
+*Example*: retain the binary predicates for beak depth and color in the scaled context. The closure of $\{\text{shallow}, \text{red}\}$ contains *insects*, and the closure of $\{\text{shallow}, \text{blue}\}$ contains *nectar*. The corresponding binary extents are reproduced by the two Horn implications within the analyzed context. The original many-valued *diet* attribute is not reconstructed by these implications for an unseen beak-depth and color profile.
 
 ==FIX: [dependency-recovery · implemented-review] The earlier claim that one closure derivation recovers discarded attributes from either reduction route has been separated into table-relative functional dependence and context-relative Horn implication. A later phase must define any executable recovery map.==
 
@@ -544,13 +544,13 @@ Context reduction and Rough Set reduction support different statements about dis
 
 > [!QUOTE] **Minimum description length** (Rissanen, 1978)
 
-Every [reduct](#^def-reduct) separates the objects exactly as the full vocabulary does, so no criterion internal to the description distinguishes one from another. The canonical basis of implications does not rank them either: it fixes the dependencies holding in the context, whatever attribute set is taken as primitive.
+Every [reduct](#^def-reduct) separates the objects exactly as the full vocabulary does, so one reduct cannot be distinguished from another by any criterion internal to the description. The reducts are not ranked by the canonical basis of implications either: this basis fixes the dependencies holding in the context, whatever attribute set is taken as primitive.
 
 Multiple criteria can be considered, and several may be applied together. The two criteria below can be used depending on what is available: predictive accuracy needs objects held out of the construction, whereas minimum description length scores each candidate against the corpus already collected.
 
 **Criterion of predictive accuracy**: ^crit-predictive-accuracy
 
-Projectibility is measured directly by this criterion, on objects the construction never used:
+Projectibility is measured directly by this criterion, on objects never used in the construction:
 
 1. withhold part of the objects, compute the candidate sets on the rest,
 2. score each candidate by how well it still separates and classifies the withheld objects
@@ -558,14 +558,14 @@ Projectibility is measured directly by this criterion, on objects the constructi
 
 **Criterion of minimum description length**: ^crit-minimum-description-length
 
-The candidate that this criterion retains is the one that compresses the description best. The description length of a candidate set counts:
+The candidate retained by this criterion is the one that compresses the description best. The description length of a candidate set counts:
 
 - *the corpus encoded with that set* — every object written as its values on the retained attributes. With $|V_a|$ values available for the attribute $a$, one value costs $\log_2 |V_a|$ bits, so an object costs the sum of those over the retained attributes, and the corpus costs that sum across objects.
-- *the definitions of its attributes* — the rule that operationalizes each retained attribute, written in the description language fixed beforehand, and its length is the length of that rule. An attribute encoding the identity of each object is forbidden by this term: such an attribute does not shorten the corpus, and its own definition then costs as much as the corpus it spares.
+- *the definitions of its attributes* — the rule that operationalizes each retained attribute, written in the description language fixed beforehand; the length of a definition is the length of that rule. An attribute encoding the identity of each object is forbidden by this term: such an attribute does not shorten the corpus, and its own definition then costs as much as the corpus spared.
 - *the recovery specification for each discarded attribute* — for a raw attribute $a$, the recovery term must encode a map supported by $R\Rightarrow_{\mathrm{fun}}a$, including its behavior on unseen $R$-profiles. A Horn implication in the scaled context can encode a binary co-occurrence rule, but it cannot be counted as a raw value-recovery map without a documented translation.
 
 > [!NOTE] Requirements
-> The recovery term cannot be computed from context closure alone. Raw functional dependence establishes that a table-relative map exists, but the code length requires the map itself and a coding convention. Scaled context closure supplies positive Horn consequences only.
+> The recovery term cannot be computed from context closure alone. The existence of a table-relative map is established by raw functional dependence, but the map itself and a coding convention are required for the code length. Only positive Horn consequences are supplied by scaled context closure.
 
 ==FIX: [mdl-recovery · implemented-review] The MDL criterion now records the missing recovery-map specification instead of treating a Horn implication as a many-valued decoder. The full coding scheme remains a later-phase task.==
 
@@ -573,9 +573,9 @@ The candidate that this criterion retains is the one that compresses the descrip
 
 > [!QUOTE] **Attribute exploration** (Ganter, 1987)
 
-If the universe is taken as complete, the basis is computed directly and is complete. However, when the objects already collected form an *unrepresentative sample of the domain*, then the basis computed on them might incorrectly elevate a locally valid implication as a law of the domain.
+If the universe is taken as complete, the basis is computed directly and is complete. However, when the objects already collected form an *unrepresentative sample of the domain*, then a locally valid implication might be incorrectly elevated to a law of the domain by the basis computed on them.
 
-*Example*: The positive implication "every bird with a deep beak feeds on seeds" may hold throughout the target domain, or it may hold only because the sample contains no counterexample.
+*Example*: The positive implication "every bird with a deep beak feeds on seeds" may hold throughout the target domain, or it may hold only because no counterexample is present in the sample.
 
 **Domain expert**: ^def-domain-expert
 
@@ -585,14 +585,14 @@ The method relies on an oracle in the *formal sense* — usually a human special
 
 This algorithm progresses iteratively, starting from the [canonical basis](#^duquenne-guigues-canonical-basis) of a sample context:
 
-1. Each candidate implication of the current basis is presented to the domain expert.
-2. The expert either validates it or supplies a counterexample.
-3. Each counterexample adds an object to the context, after which the basis is recomputed on the enlarged context.
+1. Present each candidate implication of the current basis to the domain expert.
+2. Obtain from the expert either a validation of this implication or a counterexample.
+3. For each counterexample, add an object to the context, and then recompute the basis on the enlarged context.
 
-For a finite binary attribute set and a sound, consistent expert for a fixed target domain, the process terminates with a basis complete relative to that expert's domain theory. The guarantee is conditional on the expert assumptions; the finite sample alone does not establish a domain law.
+For a finite binary attribute set and a sound, consistent expert for a fixed target domain, the process terminates with a basis complete relative to that expert's domain theory. The guarantee is conditional on the expert assumptions; a domain law is not established by the finite sample alone.
 
 > [!NOTE]
-> The initial basis is a function of a *fixed* context, obtained by enumerating the pseudo-closed sets of that context. The exploration instead *builds* the context whose basis is sought.
+> The initial basis is a function of a *fixed* context, obtained by enumerating the pseudo-closed sets of that context. The context whose basis is sought is instead *built* by the exploration.
 
 ### Minimizing conditions for an outcome
 
@@ -600,7 +600,7 @@ For a finite binary attribute set and a sound, consistent expert for a fixed tar
 
 #### Definitions
 
-Specific designs split their vocabulary in two:
+In specific designs, the vocabulary is split in two:
 
 - one attribute is designated as an **outcome**, recording a result to be explained,
 - the remaining **condition attributes** describe each object.
@@ -617,19 +617,19 @@ The minimal sufficient conjunctions of the attributes are identified by **Boolea
 
 1. Group the objects into **configurations**, one per combination of values of the condition attributes, each configuration carrying the outcome observed for the objects it holds.
 	
-2. This truth table defines the **outcome function**, a Boolean function of the condition attributes. 
+2. The **outcome function**, a Boolean function of the condition attributes, is defined by the truth table of these configurations.
 	
-3. Compute the [prime implicants](#^prime-implicants) of the outcome function by **Quine–McCluskey minimization**. It yields the minimal conjunctions of conditions that entail the outcome.
+3. Compute the [prime implicants](#^prime-implicants) of the outcome function by **Quine–McCluskey minimization**. The result is the set of minimal conjunctions of conditions that entail the outcome.
 	
 4. Select a minimal cover of the positive configurations by prime implicants: the shortest expression that is sufficient for the outcome and accounts for every configuration in which the outcome is observed. Each disjunct of that cover is read as one path to the outcome. 
 
 > [!WARNING] Contradictory configurations
-> Two objects may share every condition value and still differ on the outcome. The outcome function is then undefined on that configuration: the pair belongs to $\operatorname{IND}$ of the condition attributes, while the outcome separates it, so the decision system is *inconsistent*. The repairs available:
+> Two objects may share every condition value and still differ on the outcome. The outcome function is then undefined on that configuration: the pair belongs to $\operatorname{IND}$ of the condition attributes, while it is separated by the outcome, so the decision system is *inconsistent*. Two repairs are available:
 > - add a condition attribute separating the two objects, and return to eliciting distinctions;
 > - or accept the configuration under a consistency threshold, coding it positive when the proportion of objects showing the outcome exceeds a stated level.
 
 > [!WARNING] Limited diversity
-> Where no object realizes a configuration, the outcome function stays undefined on that part of the table, and each way of filling the gap yields a different solution:
+> Where a configuration is not realized by any object, the outcome function stays undefined on that part of the table, and each way of filling the gap yields a different solution:
 > - the *complex* solution treats those remainders as negative;
 > - the *parsimonious* solution admits them as unconstrained terms;
 > - an *intermediate* solution rests on explicit counterfactual assumptions about which remainders would produce the outcome.
@@ -651,9 +651,9 @@ The *canonical* set of attributes returned by [Formal Concept Analysis](#^formal
 
 The relation holds in one direction only: 
 
-- The canonical set preserves [discernibility](#^def-indiscernibility) between objects (i.e. it satisfies half of the [reduct's definition](#^def-reduct)). Indeed, every attribute extent is an intersection of irreducible extents, so two objects that the full context separates are still separated by the irreducible attributes alone. Therefore, the reduced attribute set *contains at least one reduct*.
+- The canonical set preserves [discernibility](#^def-indiscernibility) between objects (i.e. it satisfies half of the [reduct's definition](#^def-reduct)). Indeed, every attribute extent is an intersection of irreducible extents, so two objects separated in the full context are still separated by the irreducible attributes alone. Therefore, the reduced attribute set *contains at least one reduct*.
 	
-- The converse fails (i.e. the minimality clause fails). An irreducible attribute can be removed without merging any two objects, so the reduced set is generally *larger than a reduct*, and a reduct may keep an attribute that this reduction deletes as reducible. The smallest reduct is therefore never larger than the reduced set, and is usually smaller.
+- The converse fails (i.e. the minimality clause fails). An irreducible attribute can be removed without merging any two objects, so the reduced set is generally *larger than a reduct*, and a reduct may keep an attribute deleted as reducible by this reduction. The smallest reduct is therefore never larger than the reduced set, and is usually smaller.
 
 This departure is due to the distinct constraints of the methods: 
 
@@ -669,10 +669,10 @@ This departure is due to the distinct constraints of the methods:
 | $g_3$  |     | ×   | ×   |
 | $g_4$  |     |     |     |
 
-- Formal Concept Analysis retains the three attributes, since all are irreducible: no intersection of $\{g_2,g_3\}$ and $\{g_1,g_2,g_3\}$ gives $\{g_1,g_2\}$, none of $\{g_1,g_2\}$ and $\{g_1,g_2,g_3\}$ gives $\{g_2,g_3\}$, and none of $\{g_1,g_2\}$ and $\{g_2,g_3\}$ gives $\{g_1,g_2,g_3\}$.
-- Rough Set reduction retains two attributes, since the only reduct is the pair $\{a,b\}$: the rows restricted to $a$ and $b$ read $\{a\}$, $\{a,b\}$, $\{b\}$ and the empty set, four distinct rows in all; dropping $a$ merges $g_1$ with $g_2$, and dropping $b$ merges $g_2$ with $g_3$.
+- The three attributes are retained by Formal Concept Analysis, since all are irreducible: no intersection of $\{g_2,g_3\}$ and $\{g_1,g_2,g_3\}$ gives $\{g_1,g_2\}$, none of $\{g_1,g_2\}$ and $\{g_1,g_2,g_3\}$ gives $\{g_2,g_3\}$, and none of $\{g_1,g_2\}$ and $\{g_2,g_3\}$ gives $\{g_1,g_2,g_3\}$.
+- Two attributes are retained by Rough Set reduction, since the only reduct is the pair $\{a,b\}$: the rows restricted to $a$ and $b$ read $\{a\}$, $\{a,b\}$, $\{b\}$ and the empty set, four distinct rows in all; dropping $a$ merges $g_1$ with $g_2$, and dropping $b$ merges $g_2$ with $g_3$.
 
-Therefore, deleting the attribute $c$ does not cost discrimination, since no two objects are merged, whereas it changes the lattice, since the extent $\{g_1,g_2,g_3\}$ disappears.
+Therefore, discrimination is not lost when the attribute $c$ is deleted, since no two objects are merged, whereas the lattice changes, since the extent $\{g_1,g_2,g_3\}$ disappears.
 
 > [!WARNING]
 > "Canonicity" is therefore a property of the reduction, and evidence neither that the surviving attributes form the smallest feature vocabulary nor that they serve the declared purpose.
@@ -683,12 +683,12 @@ Therefore, deleting the attribute $c$ does not cost discrimination, since no two
 
 Both conceptual decomposition and linear decomposition (e.g. Principal Component Analysis) pursue a *similar aim*: finding a small set of elements from which every object can be reconstructed. 
 
-However, the structures they operate on differ throughout:
+However, the underlying structures differ throughout:
 
 | Linear algebra, PCA                                                                                       | Conceptual spaces                                                                                                 |
 | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | Predefined ambient vector space: coordinates already exist numerically                                    | No coordinate system a priori                                                                                     |
-| Inner product on the ambient space, where covariance defines "importance" and "orthogonality"             | No canonical metric, no inner product, hence no notion of orthogonality                                           |
+| Inner product on the ambient space, where "importance" and "orthogonality" are defined by covariance      | No canonical metric, no inner product, hence no notion of orthogonality                                           |
 | Orthonormal eigenbasis of the covariance, fixed (canonical) up to sign where the eigenvalues are distinct | *Implication basis* (i.e. a basis of the _dependencies_), but multiple *attribute sets* preserve discriminability |
 | Bases with invariant cardinality                                                                          | Minimal attribute sets of different cardinalities coexist                                                         |
 | Linear independence                                                                                       | Irreducibility                                                                                                    |
@@ -704,10 +704,10 @@ The concept lattice is the qualitative counterpart of the linear span:
 - The closed binary-attribute sets are stable under intersection, and the whole set $M$ is one of them, so they form a **closure system** (also called a *Moore family*): every set of attributes has a smallest closed superset, its closure.
 - The linear subspaces of a vector space form a closure system of the same kind, with the span as closure operator. 
 
-However, the invariant cardinality of a linear basis rests on a lattice property that a closure system does not inherit:
+However, the invariant cardinality of a linear basis rests on a lattice property that is not inherited by a closure system:
 
 - The *lattice of linear subspaces* is **modular**: whenever $a \le b$, the identity $a \vee (x \wedge b) = (a \vee x) \wedge b$ holds. Modularity makes a finite lattice graded, so all maximal chains between two comparable elements have equal length, and that common length defines the dimension. Every basis of a subspace therefore has the same number of elements. 
-- A *concept lattice* carries no such constraint, since every complete lattice is isomorphic to the concept lattice of some context. No rank function assigns a common length to its chains.
+- A *concept lattice* carries no such constraint, since every complete lattice is isomorphic to the concept lattice of some context. A common length is not assigned to its chains by any rank function.
 
 ### Additive representation in a qualitative structure
 
@@ -715,12 +715,12 @@ Formally, an additive representation is a relation $\phi(a_1,\dots,a_k) = \sum_i
 
 In a qualitative structure, such an additive representation exists under specific conditions, stated by **additive conjoint measurement** (Krantz, Luce, Suppes & Tversky, _Foundations of Measurement_, vol. I, 1971): independence, the Thomsen condition, restricted solvability, the Archimedean axiom. 
 
-Each is an ordinal condition that observations can falsify. So, a numerical decomposition of a qualitative structure rests on **axioms that must be tested rather than assumed**. 
+Each is an ordinal condition that can be falsified by observations. So, a numerical decomposition of a qualitative structure rests on **axioms that must be tested rather than assumed**.
 
 ## Main references
 
 - Kelly, _The Psychology of Personal Constructs_ (1955)
-- Goodman, _Fact, Fiction, and Forecast_ (1955) — poses the projectibility problem that minimal discrimination leaves unresolved.
+- Goodman, _Fact, Fiction, and Forecast_ (1955) — poses the projectibility problem left unresolved by minimal discrimination.
 - Pawlak, [_Rough sets_](https://link.springer.com/article/10.1007/BF01001956) (_International Journal of Computer and Information Sciences_ 11, 1982) — introduces approximation by indiscernibility.
 - Pawlak, _Rough Sets: Theoretical Aspects of Reasoning about Data_ (Kluwer, 1991) — supplies the complementary theory of reducts and indiscernibility.
 - Andrzej Skowron & Soma Dutta, [*Rough sets: past, present, and future*](https://link.springer.com/article/10.1007/s11047-018-9700-3)

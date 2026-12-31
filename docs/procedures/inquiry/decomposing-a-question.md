@@ -8,9 +8,9 @@ aliases:
 ---
 # Decomposing a question
 
-> [!QUESTION] Goal: how does a researcher find the serving questions of a question, keep them, revise them locally, and avoid the usual failures of a decomposition?
+> [!QUESTION] Goal: how are the serving questions of a question found, kept and revised locally, and how are the usual failures of a decomposition avoided?
 
-Serving questions are defined in the [theory of question decomposition](../../epistemology/processes/inquiry/question-decomposition.md), together with the relation by which each serves its question, the sources from which they arise, and the triggers that call for a revision. This procedure states the steps that a researcher should follow and the register that a researcher should keep.
+Serving questions are defined in the [theory of question decomposition](../../epistemology/processes/inquiry/question-decomposition.md), together with the relation by which each serves its question, the sources from which they arise, and the triggers that call for a revision. A decomposition should follow the steps stated in this procedure, and its serving questions should be kept by the researcher in the register described here.
 
 ## Finding the serving questions
 
@@ -25,7 +25,7 @@ The serving question of a blockage met during the inquiry is found in three move
 
 1. Identify the blockage.
 2. State the reason for which the blockage prevents progress on the served question.
-3. Formulate the smallest question whose answer would remove it, and read its condition in the [table of blockages](../../epistemology/processes/inquiry/question-decomposition.md#^serving-sources).
+3. Formulate the smallest question whose answer would remove the blockage, and read its condition in the [table of blockages](../../epistemology/processes/inquiry/question-decomposition.md#^serving-sources).
 
 ## Classifying a serving question
 
@@ -47,7 +47,7 @@ The serving questions of an inquiry should be recorded in a register: ^register
 | Type | analytic, abductive or constructive |
 | Link | the linked question and the relation of the link |
 | Depends on | the questions that must be answered before this one is meaningful, tractable or interpretable |
-| Effect | what its resolution changes in the served question |
+| Effect | the change made in the served question by the resolution of the serving question |
 | Status | open, answered, abandoned |
 | Conditioned on | for an abductive question, the resistance hypothesis $\eta$ under which it was generated; for a constructive question, the marker *vocabulary-expanding* |
 
@@ -58,10 +58,10 @@ The [triggers of a local revision](../../epistemology/processes/inquiry/question
 A local revision follows five steps: ^local-revision-steps
 
 1. Record the resistance in one sentence.
-2. State what it suggests is missing, false or misaligned.
+2. State what appears missing, false or misaligned in view of the resistance.
 3. Formulate one serving question that repairs, discriminates or reconstructs. For a false local explanatory structure, abduce the simplest resistance hypothesis $\eta$ consistent with the resistance and the accepted knowledge $K$, and add an abductive question conditioned on $\eta$. For an insufficient vocabulary, add a constructive question.
-4. Invalidate every question conditioned on a hypothesis that the resistance refutes.
-5. Remove or postpone the older questions that the revision makes secondary.
+4. Invalidate every question conditioned on a hypothesis refuted by the resistance.
+5. Remove or postpone the older questions made secondary by the revision.
 
 ## Failure modes
 
@@ -70,10 +70,10 @@ A local revision follows five steps: ^local-revision-steps
 | Decomposing by related themes | the serving questions mirror the literature or the topic, not the structure of the problem |
 | Decomposing by workflow | the inquiry is split into stages, such as review, data, experiment and interpretation, not into epistemic obstacles |
 | Decomposing by available tools | questions are chosen because a method is available, not because they are needed |
-| Decorative branching | time goes to adjacent questions that do not affect the answer |
+| Decorative branching | time is spent on adjacent questions that do not affect the answer |
 | Treating all serving questions as independent | no dependency structure is recorded |
 | Validating prematurely | validation precedes the clarification of concepts and criteria, and yields correct but uninterpretable results |
 | Vocabulary inertia | the vocabulary is kept although it cannot express the distinctions needed |
-| No falsifying leverage | no serving question can eliminate a central assumption, so no resolution changes the admissible answers |
-| Revising the register globally | a new obstacle triggers a complete reorganization when a local revision suffices |
-| Unrecorded resistance hypotheses | questions induced by a failure carry no resistance hypothesis $\eta$, so its refutation propagates invisibly |
+| No falsifying leverage | no central assumption can be eliminated by a serving question, so the admissible answers stay the same under every resolution |
+| Revising the register globally | the whole register is reorganized because of a new obstacle, when a local revision suffices |
+| Unrecorded resistance hypotheses | no resistance hypothesis $\eta$ is recorded for the questions induced by a failure, so the refutation of that hypothesis propagates invisibly |
