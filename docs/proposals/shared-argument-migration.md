@@ -75,7 +75,17 @@ Gnomon and Geonexus then tested [Logismos `faf1074`](https://github.com/esther-p
 
 ## Migration closure
 
-Gnomon and Geonexus pin [Logismos `836bf33`](https://github.com/esther-poniatowski/logismos/commit/836bf3329ce92296393e4b06d495c09dff5d78c0). Both installations use the published schemas. The two Gnomon examples preserved their result targets and exposure entries. All eight support-impact reports matched the baseline. The Geonexus review reader and CLI agreed on the effects of rejecting either joint premise. Obelos preserved both reviewers' verdicts under the same criterion.
+At closure, Gnomon and Geonexus used the published schemas from [Logismos `836bf33`](https://github.com/esther-poniatowski/logismos/commit/836bf3329ce92296393e4b06d495c09dff5d78c0).
+
+The two Gnomon examples preserved their result targets and exposure entries, and all eight support-impact reports matched the baseline.
+
+The Geonexus review reader and CLI reported the same effects when either joint premise failed.
+
+Obelos preserved both reviewers' verdicts under the same criterion.
+
+Gnomon now pins [Logismos `a4aa40b`](https://github.com/esther-poniatowski/logismos/commit/a4aa40b9570bea0e7c596078203c5a4c5b38dbc6) for the package, Conda and Kleisis.
+
+Both Gnomon examples preserved their result targets and all 14 exposure entries without diagnostics. For these examples, the Logismos CLI reproduced all eight support-impact reports exactly.
 
 ### Proof review
 
