@@ -70,7 +70,7 @@ maturity:
 
 A field left unmarked takes the maturity implied by the status of its record, as stated in the [maturity of a field](../specification/maturity.md). The maturity of each marked field is listed by the command `gnomon views`.
 
-## Find what a commitment and an aim require
+## Find the requirements of a commitment and an aim
 
 Some specifications are required only at a level of commitment or for an epistemic aim. These specifications are listed in two sections of the [requirement registry](../../src/gnomon/data/requirements.yml):
 

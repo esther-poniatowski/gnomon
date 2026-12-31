@@ -254,7 +254,7 @@ grokking-views/question-statements.yml: written
 
 Two of the eight views serve this stage. The state of the output of each step is given in the view `itinerary-progress.yml`. Under the [propagation of itinerary verdicts](../epistemology/processes/inquiry/choice-of-act.md#^itinerary-verdict-propagation), the steps `admit` and `delimit` are impeached because the norm of the step `admit` failed and the step `delimit` takes the laws admitted by that step, while the steps `derive`, `check` and `test` are conditional. The revisable units supporting each answer are listed in the view `exposure.yml`. The candidate answer is exposed through eleven units. Seven belong to the model: three operations, two laws, and the existence of `lambda3` and of `Rstar`, two quantities fixed by a condition. Four belong to the derivation: two consequences, one move and one posit.
 
-## What the itinerary leaves out
+## Acts left out of the itinerary
 
 Only part of the acts of the inquiry is recorded in its itinerary. The construction of the model, the scheme and the binding is not recorded in any step: the model is read by the step `derive` as its input, and the derived consequence is recorded in the model. A complete itinerary must hold one step per act, each an instance of an activity of the registry. Each added step is checked by the command `gnomon itinerary` in the same way as the present ones.
 
