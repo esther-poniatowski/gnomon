@@ -5,10 +5,11 @@ The log holds one run of the driver ``gnomon``, whose driver lists every rule of
 Each result names its rule, its level and its message, the file holding the record as a physical
 location relative to ``SRCROOT``, and one logical location ``<resource>#<locus>``. The checks know
 no line or column, so no result holds a region, and a physical location denotes the whole file.
+The writer of ``elenchos_profile`` builds the log in the canonical form of the profile.
 
 The locus is computed when the log is written, with the record and the contract that it names:
 an entry of a list whose schema declares ``x-entry-key`` takes its keyed token
-``<property>=<value>``, as ``entry_keys`` of ``elenchos.profile`` writes it, and any other entry
+``<property>=<value>``, as ``entry_keys`` of ``elenchos_profile`` writes it, and any other entry
 keeps its index. A key needs the whole list, since the profile requires it to be unique in its
 list, so a check cannot write it from one entry.
 Each property of a result opens on the driver name and ``/``, as the profile requires. The gate
@@ -27,30 +28,26 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
-from typing import Any, Mapping, Sequence
-from urllib.parse import quote
+from typing import Any, Literal, Mapping, Sequence
+
+import elenchos_profile as profile
 
 from .findings import COMPUTED_INQUIRY_DIAGNOSIS, RULES, Finding, pointer
 from .schemas import entry_keys_of
 
-SARIF_VERSION = "2.1.0"
-SARIF_SCHEMA = (
-    "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json"
-)
 TOOL_NAME = "gnomon"
-URI_BASE_ID = "SRCROOT"
-DISCRIMINATOR_KEY = "discriminator/v1"
 VALIDATION_SCOPE_PROPERTY = "gnomon/validationScope"
 CONTROLLING_DECISION_PROPERTY = "gnomon/controllingDecision"
 RESULT_CLASS_PROPERTY = "gnomon/resultClass"
 REPAIR_CONDITION_PROPERTY = "gnomon/repairCondition"
 DOCUMENTATION_TARGET_PROPERTY = "gnomon/documentationTarget"
-LEVEL = "error"
-"""The level of a run that stopped early; a rule and its results carry the level of the rule."""
 
-# The characters of an RFC 3986 path segment kept as written, besides unreserved characters: the
-# sub-delimiters and ``@``. A colon is encoded, so that a first segment never reads as a scheme.
-_URI_SAFE = "/!$&'()*+,;=@"
+_LEVELS: dict[str, Literal["error", "warning", "note"]] = {
+    "error": "error",
+    "warning": "warning",
+    "note": "note",
+}
+"""The level of the profile for each level that a rule of the catalogue states."""
 
 
 @dataclass(frozen=True)
@@ -114,38 +111,11 @@ class Loci:
         return pointer(path) if keys is None else str(keys.locus(path))
 
 
-def _escape(name: str) -> str:
-    """Write ``%`` as ``%25`` and ``#`` as ``%23``, so that a name splits at its first ``#``."""
-    return name.replace("%", "%25").replace("#", "%23")
-
-
 def resource(located: Located) -> str:
     """Return ``id:<record>`` for a record, and ``path:<file>`` for any other file."""
     if located.record is not None:
         return f"id:{located.record}"
     return f"path:{located.file.as_posix()}"
-
-
-def logical_name(located: Located, locus: str) -> str:
-    """Return the escaped resource, followed by ``#<locus>`` when the locus is not empty.
-
-    >>> from gnomon.findings import ITINERARY_CYCLE, Finding
-    >>> found = Finding(ITINERARY_CYCLE, ("steps",), "steps: a -> a forms a cycle")
-    >>> logical_name(Located(found, PurePosixPath("p/itinerary.yml"), "itin.50%#a"), "/steps")
-    'id:itin.50%25%23a#/steps'
-    """
-    name = _escape(resource(located))
-    return f"{name}#{locus}" if locus else name
-
-
-def artifact_uri(located: Located) -> str:
-    """Return the path of the file percent-encoded as a relative URI reference.
-
-    >>> from gnomon.findings import ITINERARY_CYCLE, Finding
-    >>> artifact_uri(Located(Finding(ITINERARY_CYCLE, (), ""), PurePosixPath("a b/c:d#.yml")))
-    'a%20b/c%3Ad%23.yml'
-    """
-    return quote(located.file.as_posix(), safe=_URI_SAFE)
 
 
 def issue_contract(located: Located, locus: str) -> dict[str, Any]:
@@ -173,8 +143,8 @@ def issue_contract(located: Located, locus: str) -> dict[str, Any]:
     }
 
 
-def _result(located: Located, locus: str) -> dict[str, Any]:
-    """Return the SARIF result of one finding, placed in its file and its record."""
+def _finding(located: Located, locus: str) -> profile.Finding:
+    """Return the finding of the profile for one finding, placed in its file and its record."""
     found = located.finding
     issue = issue_contract(located, locus)
     properties = {RESULT_CLASS_PROPERTY: issue["result_class"]}
@@ -184,36 +154,16 @@ def _result(located: Located, locus: str) -> dict[str, Any]:
         properties[DOCUMENTATION_TARGET_PROPERTY] = issue["documentation_target"]
     if found.controlled_by is not None:
         properties[CONTROLLING_DECISION_PROPERTY] = pointer(found.controlled_by)
-    result: dict[str, Any] = {
-        "ruleId": found.rule.id,
-        "level": found.rule.level,
-        "message": {"text": found.text},
-        "locations": [
-            {
-                "physicalLocation": {
-                    "artifactLocation": {
-                        "uri": artifact_uri(located),
-                        "uriBaseId": URI_BASE_ID,
-                    }
-                },
-                "logicalLocations": [{"name": logical_name(located, locus)}],
-            }
-        ],
-        "properties": properties,
-    }
-    if found.discriminator:
-        result["partialFingerprints"] = {DISCRIMINATOR_KEY: found.discriminator}
-    return result
-
-
-def invocation(stopped: str | None) -> dict[str, Any]:
-    """Return the invocation of a run, failed with the reason ``stopped`` when it is given."""
-    if stopped is None:
-        return {"executionSuccessful": True}
-    return {
-        "executionSuccessful": False,
-        "toolExecutionNotifications": [{"level": LEVEL, "message": {"text": stopped}}],
-    }
+    return profile.Finding(
+        rule_id=found.rule.id,
+        message=found.text,
+        resource=resource(located),
+        locus=locus,
+        file=located.file.as_posix() if located.record is not None else None,
+        level=_LEVELS[found.rule.level],
+        discriminator=found.discriminator,
+        properties=properties,
+    )
 
 
 def _validation_context(
@@ -261,28 +211,19 @@ def sarif_log(
 
     ``stopped`` states why the analysis did not run to its end, and is None for a complete run. The
     analysis begins once the records are listed, so ``results`` is always written: it holds every
-    finding detected before the stop, and is empty when there is none.
+    finding detected before the stop, and is empty when there is none. The log takes the canonical
+    form of the profile, and the function ``elenchos_profile.log_text`` writes its text.
     """
-    rules = [
-        {
-            "id": rule.id,
-            "shortDescription": {"text": rule.description},
-            "defaultConfiguration": {"level": rule.level},
-        }
-        for rule in RULES
-    ]
+    tool = profile.Tool(
+        name=TOOL_NAME,
+        version=version,
+        rules=[profile.Rule(rule.id, rule.description, _LEVELS[rule.level]) for rule in RULES],
+    )
     loci = Loci()
-    run: dict[str, Any] = {
-        "tool": {"driver": {"name": TOOL_NAME, "version": version, "rules": rules}},
-        "invocations": [invocation(stopped)],
-        "columnKind": "unicodeCodePoints",
-        "results": [_result(located, loci(located)) for located in findings],
-    }
+    found = [_finding(located, loci(located)) for located in findings]
+    outcome: profile.Complete | profile.Incomplete = (
+        profile.Complete() if stopped is None else profile.Incomplete([stopped])
+    )
     contexts = _validation_context(findings, stopped, scope)
-    if contexts:
-        run["properties"] = {VALIDATION_SCOPE_PROPERTY: contexts}
-    return {
-        "version": SARIF_VERSION,
-        "$schema": SARIF_SCHEMA,
-        "runs": [run],
-    }
+    properties = {VALIDATION_SCOPE_PROPERTY: contexts} if contexts else None
+    return profile.build_log(tool, found, outcome, properties=properties)

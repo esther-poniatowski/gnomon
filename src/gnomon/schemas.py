@@ -717,7 +717,7 @@ def _base_registry() -> Any:
     addressing schema of Anagraphe, whose definition ``target`` types a logical target.
 
     The validator of a contract resolves its references in this registry, and so does
-    ``elenchos.profile.entry_keys``, which reads ``x-entry-key`` in a referenced resource under any
+    ``elenchos_profile.entry_keys``, which reads ``x-entry-key`` in a referenced resource under any
     dialect to find the keyed lists of a record.
     """
     # pylint: disable=import-outside-toplevel  # referencing loads only when a registry is used
@@ -734,7 +734,7 @@ def entry_keys_of(record: Mapping[str, Any]) -> Any:
     or None for a record that names no published contract.
 
     A list is keyed when its schema declares ``x-entry-key``, the keyword of Elenchos. The result is
-    the ``EntryKeys`` of ``elenchos.profile``, whose method ``locus`` writes the locus of a node of
+    the ``EntryKeys`` of ``elenchos_profile``, whose method ``locus`` writes the locus of a node of
     the record, each entry of a keyed list named by its token ``<property>=<value>``.
 
     >>> keys = entry_keys_of({"_schema": "gnomon:model@3", "variables": [{"symbol": "u"}]})
@@ -743,8 +743,8 @@ def entry_keys_of(record: Mapping[str, Any]) -> Any:
     >>> entry_keys_of({"_schema": "other:model@1"}) is None
     True
     """
-    # pylint: disable-next=import-outside-toplevel  # Elenchos loads only when a log is written
-    from elenchos.profile import entry_keys
+    # pylint: disable-next=import-outside-toplevel  # loaded only when a record keys a locus
+    from elenchos_profile import entry_keys
 
     named = published_contracts().get(str(record.get("_schema")))
     if named is None:

@@ -1,6 +1,6 @@
 """The SARIF log of the checks, in the findings profile of Elenchos.
 
-Every log is checked with the profile interface of Elenchos, ``elenchos.profile``, which holds the
+Every log is checked with the package ``elenchos_profile`` of Elenchos, which holds the
 rules of the profile; the tests copy none of them. The first tests build a log from findings and
 check what Gnomon writes in it: one run of the driver ``gnomon`` listing every rule, one
 invocation, and per result its rule, its level, its message, one physical location and one logical
@@ -16,7 +16,7 @@ from typing import Any
 
 import pytest
 import yaml
-from elenchos.profile import violations
+from elenchos_profile import log_text, violations
 from typer.testing import CliRunner
 
 from gnomon import __version__, findings
@@ -44,7 +44,7 @@ FILE = PurePosixPath("problems/demo/itinerary.yml")
 
 
 def run_of(log: dict[str, Any]) -> dict[str, Any]:
-    """Return the run of a log, once the profile interface of Elenchos finds no violation."""
+    """Return the run of a log, once ``elenchos_profile`` finds no violation."""
     assert violations(log) == []
     assert len(log["runs"]) == 1
     run: dict[str, Any] = log["runs"][0]
@@ -64,7 +64,8 @@ def test_a_complete_run_lists_every_rule_and_declares_its_success() -> None:
     )
     assert levels["completeness/unstated-domain"] == "warning"
     assert run["invocations"] == [{"executionSuccessful": True}]
-    assert run["columnKind"] == "unicodeCodePoints"
+    # A run without results states no unit of columns, in the canonical form of the profile.
+    assert "columnKind" not in run
     assert run["results"] == []
     assert run["properties"]["gnomon/validationScope"] == [
         {
@@ -220,6 +221,14 @@ def test_a_file_holding_no_record_is_named_by_its_path() -> None:
     ]
 
 
+def test_a_result_takes_the_level_of_its_rule() -> None:
+    """A finding of a rule of level ``warning`` is written at that level, beside an error."""
+    warning = next(rule for rule in RULES if rule.level == "warning")
+    found = [Located(Finding(warning, (), "a warning"), FILE, "itin.demo"), Located(CYCLE, FILE)]
+    results = run_of(sarif_log(found, "1"))["results"]
+    assert [result["level"] for result in results] == ["warning", "error"]
+
+
 @pytest.mark.parametrize("path", ["/abs/itinerary.yml", "../outside.yml"])
 def test_a_path_outside_the_repository_is_refused(path: str) -> None:
     with pytest.raises(ValueError, match="repository-relative"):
@@ -321,6 +330,28 @@ def test_without_output_the_log_takes_standard_output(problem: Path, tmp_path: P
     assert result.exit_code == 1
     assert len(run_of(json.loads(result.stdout))["results"]) == 1
     assert result.stderr.splitlines() == LINES
+
+
+def test_the_log_holds_the_text_of_the_writer(
+    problem: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Standard output and the file of ``--output`` hold the canonical text of the log that the
+    writer builds, in UTF-8. The expected text is written from the built log: a text read back from
+    the output would keep any order of its members."""
+    built: list[dict[str, Any]] = []
+
+    def recording(*arguments: Any, **options: Any) -> dict[str, Any]:
+        built.append(sarif_log(*arguments, **options))
+        return built[-1]
+
+    monkeypatch.setattr("gnomon.cli.sarif_log", recording)
+    command = ["itinerary", str(problem), "--format", "sarif", "--root", str(tmp_path)]
+    result = CliRunner().invoke(app, command)
+    output = tmp_path / "gnomon.sarif"
+    CliRunner().invoke(app, [*command, "--output", str(output)])
+    assert len(built) == 2
+    assert result.stdout == log_text(built[0])
+    assert output.read_bytes() == log_text(built[1]).encode("utf-8")
 
 
 def test_an_unreadable_record_declares_a_failed_run(problem: Path, tmp_path: Path) -> None:

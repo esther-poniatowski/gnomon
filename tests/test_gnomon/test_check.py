@@ -18,11 +18,13 @@ from typing import Any
 
 import pytest
 import yaml
-from elenchos.profile import resolve_locus, violations
+from elenchos_profile import log_text, resolve_locus, violations
 from typer.testing import CliRunner
 
 from gnomon import check as check_module
+from gnomon import cli as cli_module
 from gnomon import completeness, vocabulary
+from gnomon import sarif as sarif_module
 from gnomon.check import (
     check_workspace,
     check_workspace_result,
@@ -333,9 +335,20 @@ def test_the_scoped_command_serializes_future_work_without_failing(
     assert "completeness/unmet-requirement" in due.stdout
 
 
-def test_a_finding_in_a_keyed_list_lies_at_the_keyed_token_of_its_entry(tmp_path: Path) -> None:
+def test_a_finding_in_a_keyed_list_lies_at_the_keyed_token_of_its_entry(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """The log and the report name the entry of a factor by its `id`, which the schema of the list
-    declares by `x-entry-key`; the locus resolves against the record to the offending field."""
+    declares by `x-entry-key`; the locus resolves against the record to the offending field. The
+    standard output holds the canonical text of the log that the writer builds."""
+    built: list[dict[str, Any]] = []
+    writer = sarif_module.sarif_log
+
+    def recording(*arguments: Any, **options: Any) -> dict[str, Any]:
+        built.append(writer(*arguments, **options))
+        return built[-1]
+
+    monkeypatch.setattr(cli_module, "sarif_log", recording)
     folder = tmp_path / CASE
     copy_inquiry(EXAMPLES / CASE, folder)
     answer = folder / "answer.yml"
@@ -348,6 +361,8 @@ def test_a_finding_in_a_keyed_list_lies_at_the_keyed_token_of_its_entry(tmp_path
     sarif = CliRunner().invoke(app, ["check", str(folder), "--format", "sarif"])
     log = json.loads(sarif.stdout)
     assert violations(log) == []
+    (written,) = built
+    assert sarif.stdout == log_text(written)
     (name,) = [
         result["locations"][0]["logicalLocations"][0]["name"]
         for result in log["runs"][0]["results"]

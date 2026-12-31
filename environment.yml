@@ -40,7 +40,7 @@ dependencies:
       - hodegos @ git+https://github.com/esther-poniatowski/hodegos.git@8b79ceea43169478ec1210c5670616b0de665b86
       # Kleisis materializes the schema dependencies and generates the registry.
       - kleisis @ git+https://github.com/esther-poniatowski/kleisis.git@0611fe0c97aecb136542d3800abe686d0c382d40
-      # The profile interface of Elenchos writes the keyed loci of the findings logs, and the
-      # tests check the logs with it; Elenchos is installed without its extra `validate`.
-      - elenchos @ git+https://github.com/esther-poniatowski/elenchos.git@3f9fad9f820a208cc9db595612c3757f8aaf586a
+      # The writer of the findings profile of Elenchos writes the findings logs and their keyed
+      # loci, and the tests check the logs with the same package.
+      - elenchos-profile @ git+https://github.com/esther-poniatowski/elenchos.git@b4dce7bf2a4b2c78103cf19696597565170ac784#subdirectory=packages/profile-python
 variables:

@@ -98,7 +98,7 @@ The log holds no `suppressions`, no `fingerprints` and no `baselineState`. The f
 
 - **The identity depends on the field path.** The locus is built from the segments of a path under the profile, not from its printed form, since a key holding `.` or `[` need not be quoted in a printed form.
 - **The rule catalogue is reached from the text output.** The rule identifier is named in every human-readable finding, so it can be passed by a researcher to the command `gnomon explain`. The messages are compared by readers and by tests, so each message is carried unchanged by a typed finding, after the identifier.
-- **The keyed loci are written by the owner of the profile.** Each locus is written through the function `entry_keys` of the module `elenchos.profile`, and each log is checked by the tests with the same module, so no rule of the profile is copied in Gnomon. Elenchos is therefore a dependency of the package, installed without its extra `validate`.
+- **The keyed loci are written by the owner of the profile.** The function `entry_keys` of the package `elenchos_profile` writes each locus, and the same package writes and checks each log, so Gnomon copies no rule of the profile. Therefore, the distribution `elenchos-profile` is a dependency of the package (amended on 2026-12-31).
 - **An entry of a record moves.** The steps of an itinerary, or the declarations of a block, are reordered by an author without a change of their content, and a baseline entry of the gate must keep matching.
 
 ## Options weighed

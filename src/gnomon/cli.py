@@ -34,6 +34,7 @@ from typing import TYPE_CHECKING, Any
 
 import typer
 import yaml
+from elenchos_profile import log_text
 
 from . import __version__
 from . import info as pkg_info
@@ -262,7 +263,8 @@ def _directory(directory: str) -> Path:
 
 
 def _emit(text: str, output: Path | None, what: str) -> None:
-    """Write ``text`` to ``output``, creating its folders, or to standard output when it is None.
+    """Write ``text`` to ``output`` in UTF-8, creating its folders, or to standard output when it is
+    None.
 
     The command exits with status 2 when the file cannot be written; ``what`` names the file in the
     message, such as ``report`` or ``log``.
@@ -272,7 +274,7 @@ def _emit(text: str, output: Path | None, what: str) -> None:
         return
     try:
         output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(text, encoding="utf-8")
+        output.write_bytes(text.encode("utf-8"))
     except OSError as error:
         typer.echo(f"cannot write the {what} {output}: {error}", err=True)
         raise typer.Exit(code=2) from error
@@ -415,14 +417,7 @@ def _check_report(
     stopped = (
         f"{len(workspace.failures)} record files could not be read" if workspace.failures else None
     )
-    return (
-        json.dumps(
-            sarif_log(found, __version__, stopped, scope=scope),
-            indent=2,
-            ensure_ascii=False,
-        )
-        + "\n"
-    )
+    return log_text(sarif_log(found, __version__, stopped, scope=scope))
 
 
 def _finding_line(prefix: str, item: Finding) -> str:
@@ -772,8 +767,7 @@ def cli_itinerary(
     _echo_itineraries(unreadable, found, checked, sarif and output is None)
     if sarif:
         located = [Located(p, folder / files[i].name, i, records[i]) for i, p in found]
-        log = json.dumps(sarif_log(located, __version__, stopped), indent=2, ensure_ascii=False)
-        _emit(log + "\n", output, "log")
+        _emit(log_text(sarif_log(located, __version__, stopped)), output, "log")
     if stopped or any(problem.rule.level == "error" for _, problem in found):
         raise typer.Exit(code=1)
 
