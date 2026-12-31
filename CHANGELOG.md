@@ -70,5 +70,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Fixed
 
+- The exit status of the command `gnomon itinerary` stays at 0 when the only problems found are warnings, as stated in the [decision on the findings output](docs/adr/findings-output.md#^command-output). Before, the status was 1 for a warning.
+- A root that is not an existing folder is reported by `gnomon itinerary` as an invalid root, with status 2. Before, the folder of the problem was reported as outside the root, with status 1.
 - The description of the field `held_by` of a presupposition of an answer admits the claim of another answer as the statement that establishes the presupposition, as its `x-target-contract` already admitted an answer. The current and the retained base schemas of an answer change in place, with the contract, the template, the field index and the specification of the answer.
 - The specification of an itinerary, the guide to a first inquiry and the tutorial state that an input names the step that produces it by the identifier of the step alone, under the field `step`, as the forms of an input already stated. The decision on dotted identifiers marks its consequence on the references between steps as amended.

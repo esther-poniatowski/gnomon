@@ -751,8 +751,9 @@ def cli_itinerary(
     The text output prints one line per problem with its rule identifier, followed by a count. With
     ``--format sarif`` and no ``--output``, the log takes standard output and those lines go to
     standard error. The root is resolved through Hodegos, as ``gnomon.configuration`` states. The
-    command exits with status 1 when a problem is found or a record cannot be read, and with status
-    2 when the root or the configuration is invalid or the log cannot be written.
+    command exits with status 1 when a problem of level ``error`` is found or a record cannot be
+    read, and with status 2 when the root or the configuration is invalid or the log cannot be
+    written. A warning is printed and leaves the status at 0.
     """
     source = _directory(directory)
     sarif = output_format is OutputFormat.SARIF
@@ -773,7 +774,7 @@ def cli_itinerary(
         located = [Located(p, folder / files[i].name, i, records[i]) for i, p in found]
         log = json.dumps(sarif_log(located, __version__, stopped), indent=2, ensure_ascii=False)
         _emit(log + "\n", output, "log")
-    if found or stopped:
+    if stopped or any(problem.rule.level == "error" for _, problem in found):
         raise typer.Exit(code=1)
 
 

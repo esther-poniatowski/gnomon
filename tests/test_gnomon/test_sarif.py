@@ -19,7 +19,7 @@ import yaml
 from elenchos.profile import violations
 from typer.testing import CliRunner
 
-from gnomon import __version__
+from gnomon import __version__, findings
 from gnomon.cli import app
 from gnomon.findings import (
     COMPUTED_INQUIRY_DIAGNOSIS,
@@ -347,6 +347,7 @@ def test_an_unreadable_record_declares_a_failed_run(problem: Path, tmp_path: Pat
 
 
 def test_a_folder_outside_the_root_is_refused(problem: Path, tmp_path: Path) -> None:
+    (tmp_path / "elsewhere").mkdir()
     result = CliRunner().invoke(
         app,
         [
@@ -360,6 +361,35 @@ def test_a_folder_outside_the_root_is_refused(problem: Path, tmp_path: Path) -> 
     )
     assert result.exit_code == 1
     assert "outside the root" in result.stderr
+
+
+@pytest.mark.parametrize(
+    ("rules", "status"),
+    [
+        ((findings.ITINERARY_UNAVAILABLE_HISTORY,), 0),
+        ((findings.ITINERARY_UNAVAILABLE_HISTORY, findings.ITINERARY_UNCHANGED_STATE), 1),
+    ],
+)
+def test_a_warning_alone_leaves_the_status_at_zero(
+    problem: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    rules: tuple[findings.Rule, ...],
+    status: int,
+) -> None:
+    found = [Finding(rule, (), "stated problem") for rule in rules]
+    monkeypatch.setattr("gnomon.cli.itinerary_problems", lambda *_, **__: found)
+    result = CliRunner().invoke(app, ["itinerary", str(problem)])
+    assert "warning:" in result.stdout
+    assert result.exit_code == status
+
+
+def test_a_missing_root_is_invalid(problem: Path, tmp_path: Path) -> None:
+    missing = tmp_path / "missing"
+    result = CliRunner().invoke(
+        app, ["itinerary", str(problem), "--format", "sarif", "--root", str(missing)]
+    )
+    assert result.exit_code == 2
+    assert "not an existing folder" in result.stderr
 
 
 def test_an_output_requires_the_sarif_format(problem: Path, tmp_path: Path) -> None:

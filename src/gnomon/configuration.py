@@ -94,14 +94,17 @@ def resolve_configuration(
     Raises
     ------
     ConfigurationError
-        If Hodegos rejects the request or the named file, if two places of the root hold a file,
-        or if the file cannot be read or does not follow its format.
+        If Hodegos rejects the request or the named file, if the root is not an existing folder,
+        if two places of the root hold a file, or if the file cannot be read or does not follow its
+        format.
     """
     try:
         found = discover(TOOL, root=root, config=config, cwd=cwd, environ=environ)
     except DiscoveryError as error:
         raise ConfigurationError(str(error)) from error
     resolved = found.root.resolve()
+    if not resolved.is_dir():
+        raise ConfigurationError(f"{found.root}: the root is not an existing folder")
     if found.configuration is None:
         return Configuration(resolved, None)
     path = found.configuration.path.absolute()
