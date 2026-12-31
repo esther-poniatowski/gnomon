@@ -46,7 +46,7 @@ Ten fields are grouped by function in the internal issue contract and in the YAM
 - **Guidance:** explanation, repair condition and documentation target
 - **Dependency:** controlling decision, when the finding is activated by one field of the same record
 
-A repair condition and a documentation target must be supplied by every published rule. Either of these values may be omitted by a standalone rule. An omitted value is written as `null` in the YAML report, and its property is absent from the SARIF log. The controlling field of a dependent finding is written as the JSON Pointer `controlled_by` in the YAML contract and as the tool property `gnomon/controllingDecision` in SARIF. For an independent finding, the controlling field is omitted in both formats.
+A repair condition and a documentation target must be supplied by every published rule. Either of these values may be omitted by a standalone rule. For an omitted value, `null` is written in the YAML report, and the property is absent from the SARIF log. The controlling field of a dependent finding is written as the JSON Pointer `controlled_by` in the YAML contract and as the tool property `gnomon/controllingDecision` in SARIF. For an independent finding, the controlling field is omitted in both formats.
 
 The findings of one check, `unused_declarations`, concern several records, so each finding is returned with the identifier of the record declaring the quantity.
 

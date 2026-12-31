@@ -7,7 +7,7 @@ aliases:
 ---
 # CLI reference
 
-All commands are invoked through the `gnomon` entry point. The [interface result classes](../adr/findings-output.md#^interface-result-classes) are used in validation, checks, diagnoses and authored verdict fields. Software conformance and computed diagnosis are thereby distinguished from researcher-authored judgment.
+All commands are invoked through the `gnomon` entry point. The [interface result classes](../adr/findings-output.md#^interface-result-classes) are used in validation, checks, diagnoses and authored verdict fields. These classes distinguish software conformance and computed diagnosis from researcher-authored judgment.
 
 ## Global Options
 
@@ -50,7 +50,7 @@ gnomon info
 
 ## `init`
 
-An inquiry starts from the active problem or question selected by the researcher. A sparse record of this problem or question is created by the command `init`, with a sparse itinerary. A sparse record includes its designation and the fields required at its first operational stage, while optional branches remain absent. No index is written by the command; the listing of the records in a vault is described in the [installation guide](installation.md#^record-entry-fields). A new folder starts by default from a problem; the [adoption route](adopting-existing-research.md) starts from one active question, with the option `--start-with question`. When records are later added to a folder that holds a question but no problem, the question-led route is preserved if the option `--start-with` is omitted. ^cli-init
+To start an inquiry, a researcher must select the active problem or question. A sparse record of this problem or question is then created by the command `init`, with a sparse itinerary. A sparse record includes its designation and the fields required at its first operational stage, while optional branches remain absent. No index is written by the command; the listing of the records in a vault is described in the [installation guide](installation.md#^record-entry-fields). A new folder starts by default from a problem; the [adoption route](adopting-existing-research.md) starts from one active question, with the option `--start-with question`. When records are later added to a folder that holds a question but no problem, the question-led route is preserved if the option `--start-with` is omitted. ^cli-init
 
 ```sh
 gnomon init <directory> [--start-with problem|question] [--with KIND]... [--full-template] [--force] [--dry-run] [--yes]
@@ -146,7 +146,7 @@ gnomon explain --list
 | `<rule-id>`        | Rule identifier as printed in a finding, such as `itinerary/cycle`. The identifier is carried by the text output of the commands `check` and `itinerary`, the YAML report and every SARIF log. |
 | `--list`           | Print every rule identifier, one per line in sorted order, instead of one explanation.                                                    |
 
-**Output:** five lines, labelled `rule:`, `level:`, `meaning:`, `repair:` and `documentation:` in this order. The repair condition and the documentation target are those attached to each finding of the rule in the `yaml` report and in the `sarif` log. An unknown identifier is named on standard error, with a suggestion of the closest rule when one is similar, and a pointer to the option `--list`. The exit code is 2 when the identifier is unknown, and when neither or both of an identifier and the option `--list` are given.
+**Output:** five lines, labelled `rule:`, `level:`, `meaning:`, `repair:` and `documentation:` in this order. The repair condition and the documentation target are those attached to each finding of the rule in the `yaml` report and in the `sarif` log. For an unknown identifier, the message on standard error names the identifier, suggests the closest rule when one is similar, and points to the option `--list`. The exit code is 2 when the identifier is unknown, and when neither or both of an identifier and the option `--list` are given.
 
 ## `schemas`
 
@@ -260,7 +260,7 @@ The document is named in the final line, followed by the number of units written
 
 ## `itinerary`
 
-An author who has filled the itineraries of a problem needs to know whether each step takes the products required by its activity. Every itinerary record of one problem folder is checked by the command `itinerary` against the registries of activities and of product types, and against the records named by its steps. The conditions of the check are stated in the [itinerary check](../epistemology/processes/activities/epistemic-activities.md#^itinerary-check), and the checks on the fields of an itinerary in the [itinerary record](../specification/itinerary.md#^record-checks). ^cli-itinerary
+An author who has filled the itineraries of a problem needs to know whether each step takes the products required by its activity. In one problem folder, every itinerary record is checked by the command `itinerary` against the registries of activities and of product types, and against the records named by its steps. The conditions of the check are stated in the [itinerary check](../epistemology/processes/activities/epistemic-activities.md#^itinerary-check), and the checks on the fields of an itinerary in the [itinerary record](../specification/itinerary.md#^record-checks). ^cli-itinerary
 
 ```sh
 gnomon itinerary <directory> [--format text|sarif] [--output PATH] [--root PATH] [--config PATH]
@@ -331,7 +331,7 @@ The view is selected by the option `--scope`, without a check that the correspon
 
 With the option `--scope`, a coverage block is held in the selected view after its field `source_state`. Every started authored record read by Gnomon is listed in the first coverage table. Each absent record kind required after the selected target is listed in the second table, with its due target and expected file. Missing fields within existing records are reported by the command `check`, run with the option `--scope`.
 
-**Output:** one file per selected view, named after the view. A schema of the form `gnomon:view.<name>@<version>` from the [view schemas](../../src/gnomon/data/schemas/views/_index.md) is declared in each file. That identity is mapped to its schema file by the schema registry of the renderer. The authored records used to generate a view are identified by the digest in its field `source_state`. No date and no absolute path is held in a view. Therefore, the same files are written by two runs on unchanged records. Generated views are skipped by the command `gnomon check`. With the option `--result json`, the path, target and purpose of the selected view are printed on standard output. From this result, the file can be opened by an interface, without a reproduction of the route from a scope to its view. The exit code of the command `views` is 1 when a scope is unknown or a file cannot be read, and 2 when a view cannot be written or when the option `--result json` is given without the option `--scope`.
+**Output:** one file per selected view, named after the view. A schema of the form `gnomon:view.<name>@<version>` from the [view schemas](../../src/gnomon/data/schemas/views/_index.md) is declared in each file. That identity is mapped to its schema file by the schema registry of the renderer. The authored records used to generate a view are identified by the digest in its field `source_state`. No date and no absolute path is held in a view. Therefore, the same files are written by two runs on unchanged records. Generated views are skipped by the command `gnomon check`. With the option `--result json`, the path, target and purpose of the selected view are printed on standard output. This result lets an interface open the file without reproducing the route from a scope to its view. The exit code of the command `views` is 1 when a scope is unknown or a file cannot be read, and 2 when a view cannot be written or when the option `--result json` is given without the option `--scope`.
 
 ## `tree`
 

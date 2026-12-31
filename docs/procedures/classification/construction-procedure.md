@@ -248,7 +248,7 @@ The mapping sentence plays several roles:
 
 - The description is **committed to the declared attributes** as its only respects.
 	
-- All the **admissible profiles** are fixed a priori by the Cartesian product of the facets, and the objects are expected to populate these profiles. By contrast, only the **realized profiles** are recorded in the [object × attribute table](#^def-object-attribute-matrix). The **unrealized profiles**, which are never observed, are exposed by comparing the realized profiles against the admissible ones. Those unrealized profiles are probed by [attribute exploration](#^attribute-exploration) and treated as remainders by [Boolean minimization](#^quine-mccluskey-qca).
+- All the **admissible profiles** are fixed a priori by the Cartesian product of the facets, and the objects are expected to populate these profiles. By contrast, only the **realized profiles** are recorded in the [object × attribute table](#^def-object-attribute-matrix). To expose the **unrealized profiles**, which are never observed, the realized profiles must be compared against the admissible ones. Those unrealized profiles are probed by [attribute exploration](#^attribute-exploration) and treated as remainders by [Boolean minimization](#^quine-mccluskey-qca).
 	
 - The following **errors**, invisible in a completed table, **are prevented**:
 	
@@ -340,7 +340,7 @@ Reducts are identified mechanically by the **Skowron–Rauszer procedure**. ^sko
 
 1. Construct the *discernibility matrix* $M(\mathcal{A})$, whose entry $c_{ij}$ holds the attributes that separate the objects $x_i$ and $x_j$: $$c_{ij} = \{a \in A : a(x_i) \neq a(x_j)\}$$
 	
-2. Form the *discernibility function* $f_{\mathcal{A}}$, a Boolean function whose variables are the attributes. Each non-empty entry of the matrix $M(\mathcal{A})$ contributes the disjunction of its attributes, and the function is the conjunction of those disjunctions: $$f_{\mathcal{A}} = \bigwedge_{c_{ij} \in M(\mathcal{A}),\; c_{ij} \neq \emptyset} \ \bigvee_{a \in c_{ij}} a$$A candidate subset $B$ is evaluated by setting the variables of $B$ to true and the remaining variables to false. One disjunction is then true whenever $B$ holds at least one attribute separating that pair, so $f$ is true exactly when $B$ separates every pair separated by the full vocabulary.
+2. Form the *discernibility function* $f_{\mathcal{A}}$, a Boolean function whose variables are the attributes. Each non-empty entry of the matrix $M(\mathcal{A})$ contributes the disjunction of its attributes, and the function is the conjunction of those disjunctions: $$f_{\mathcal{A}} = \bigwedge_{c_{ij} \in M(\mathcal{A}),\; c_{ij} \neq \emptyset} \ \bigvee_{a \in c_{ij}} a$$To evaluate a candidate subset $B$, the variables of $B$ are set to true and the remaining variables to false. One disjunction is then true whenever $B$ holds at least one attribute separating that pair, so $f$ is true exactly when $B$ separates every pair separated by the full vocabulary.
 	
 3. Convert the discernibility function $f_{\mathcal{A}}$ into a disjunction of conjunctions of attributes: distribute the conjunction $\wedge$ over the disjunctions $\vee$, and then absorb every term that contains another (since, by idempotence, $a \vee (a \wedge b) = a$). 
 	
@@ -531,9 +531,9 @@ Different statements about discarded attributes are supported by context reducti
 
 - In a scaled context, a reducible binary attribute can be removed when its extent is reproduced by an intersection of retained extents. Co-occurrence in that context is described by the associated positive Horn implications.
 - In a many-valued table, a Rough Set reduct $R$ preserves $\operatorname{IND}(A)$. Therefore, each discarded raw attribute $a$ satisfies the table-relative functional dependency $R\Rightarrow_{\mathrm{fun}}a$.
-- The value for a raw profile absent from the analyzed table is not supplied by either relation. The reconstruction of this value requires an explicit recovery map and a declared rule for unseen profiles.
+- Neither relation supplies a value for a raw profile absent from the analyzed table. The reconstruction of this value requires an explicit recovery map and a declared rule for unseen profiles.
 
-*Example*: retain the binary predicates for beak depth and color in the scaled context. The closure of $\{\text{shallow}, \text{red}\}$ contains *insects*, and the closure of $\{\text{shallow}, \text{blue}\}$ contains *nectar*. The corresponding binary extents are reproduced by the two Horn implications within the analyzed context. The original many-valued *diet* attribute is not reconstructed by these implications for an unseen beak-depth and color profile.
+*Example*: retain the binary predicates for beak depth and color in the scaled context. The closure of $\{\text{shallow}, \text{red}\}$ contains *insects*, and the closure of $\{\text{shallow}, \text{blue}\}$ contains *nectar*. The two Horn implications reproduce the corresponding binary extents within the analyzed context. They do not reconstruct the original many-valued *diet* attribute for an unseen beak-depth and color profile.
 
 ==FIX: [dependency-recovery · implemented-review] The earlier claim that one closure derivation recovers discarded attributes from either reduction route has been separated into table-relative functional dependence and context-relative Horn implication. A later phase must define any executable recovery map.==
 

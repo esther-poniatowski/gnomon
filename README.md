@@ -7,7 +7,7 @@
 
 Specifies a research inquiry as typed records, from the problem addressed to the assessment of its answers, and checks those records against the method followed.
 
-Gnomon serves domain-competent researchers who are new to Gnomon and its epistemic vocabulary. A new inquiry begins with the [greenfield tutorial](docs/guide/first-inquiry.md). An active part of existing research begins with the [adoption guide](docs/guide/adopting-existing-research.md). The same records and checks are used in both routes. The current boundary of each route is stated in the [capability-status guide](docs/guide/capabilities.md).
+Gnomon serves domain-competent researchers who are new to Gnomon and its epistemic vocabulary. A new inquiry should begin with the [greenfield tutorial](docs/guide/first-inquiry.md). An active part of existing research should begin with the [adoption guide](docs/guide/adopting-existing-research.md). Both routes use the same records and checks. The current boundary of each route is stated in the [capability-status guide](docs/guide/capabilities.md).
 
 ---
 
@@ -49,7 +49,7 @@ With `gnomon`, the content of an inquiry is stored in **records** instead of pro
 
 Under the **method** of `gnomon`, an inquiry is specified in [ordered stages](docs/epistemology/processes/inquiry/specification-order.md), from the problem to the questions that serve it, their subject, and the candidate answers, each a typed claim resting on models bound to the phenomenon. In an assessment, each answer is tested against conditions of satisfaction fixed before the answer is evaluated, and each act of the inquiry is recorded in an itinerary. The stages, the tests and the choice of the next act rest on results from the philosophy of science, collected in the [epistemology of inquiry](docs/epistemology/_index.md).
 
-The meaning of a term is kept apart from its symbols in the **vocabulary records** of a project, as stated in the [decision on concepts, glossaries and notations](docs/adr/concepts-glossaries-notations.md). The meaning of a concept, which stays the same across projects, is held in a concept record. Each symbol is named in a record by its identifier, and the printed form of that symbol belongs to a notation of Onomasia, the designation tool. Glossaries and audiences serve readers, so they are specified in the tool `ekthesis`, as stated in the [decision on the scope of gnomon](docs/adr/research-scope.md).
+The meaning of a term is defined in the **vocabulary records** of a project, kept apart from its symbols, as stated in the [decision on concepts, glossaries and notations](docs/adr/concepts-glossaries-notations.md). The meaning of a concept, which stays the same across projects, is held in a concept record. Each symbol is named in a record by its identifier, and the printed form of that symbol belongs to a notation of Onomasia, the designation tool. Glossaries and audiences serve readers, so they are specified in the tool `ekthesis`, as stated in the [decision on the scope of gnomon](docs/adr/research-scope.md).
 
 The **views** of a project are generated from its records. In the operational inquiry graph, each research product is connected to the activities that consume or produce it, and each problem to its questions, answers and assessments. The question tree, from the problems to the assessments of their answers, can be printed as text by the separate command `gnomon tree`.
 
@@ -81,7 +81,7 @@ The canonical inventory of published outcomes is the [capability-status guide](d
 
 ## Quick start
 
-A research problem is specified by filling one record per concern, in a folder dedicated to that problem. The order of the records is explained in the [guide to filling the records of an inquiry](docs/guide/filling-records.md), every field of a record is listed in the [record templates](src/gnomon/data/templates/_index.md), and completed records can be consulted in the [worked inquiries](examples/_index.md).
+To specify a research problem, a researcher fills one record per concern, in a folder dedicated to that problem. The order of the records is explained in the [guide to filling the records of an inquiry](docs/guide/filling-records.md), every field of a record is listed in the [record templates](src/gnomon/data/templates/_index.md), and completed records can be consulted in the [worked inquiries](examples/_index.md).
 
 The folder is created by the command `gnomon init`, with a problem record and an itinerary record. The optional branches are omitted from both records, and can be added later through a form. Another record can be added with the option `--with` when it is required by the inquiry. With the option `--full-template`, the complete commented templates are written instead of these sparse records, for a researcher who edits the files directly. Once the records are filled, they are checked by the command `gnomon check`, and their declared symbols and operators are collected by the command `gnomon vocabulary`:
 

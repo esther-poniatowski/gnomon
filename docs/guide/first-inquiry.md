@@ -256,7 +256,7 @@ each ready act can be taken now; the choice among them is the researcher's, as d
 each activity is defined in the note of its family, which docs/epistemology/processes/activities/_index.md lists; each name after 'waiting for' is a missing input type, which docs/epistemology/processes/activities/epistemic-activities.md defines
 ```
 
-Each act is printed on one line, with its required inputs, its product, and the acts that may be unblocked by this product. Most acts wait for an input. In particular, the activity `abduction`, which proposes a candidate answer, waits for a phenomenon, a record written at the next stage. The explicandum "large swing" would be made exact by the two ready acts, `explication` and `explicit-definition`; in this tutorial, the explicandum is left as stated.
+Each act is printed on one line, with its required inputs, its product, and the acts that may be unblocked by this product. Most acts wait for an input. In particular, the activity `abduction`, which proposes a candidate answer, waits for a phenomenon, a record written at the next stage. The two ready acts, `explication` and `explicit-definition`, would make the explicandum "large swing" exact; in this tutorial, the explicandum is left as stated.
 
 ## Stage 3: identify the target and the phenomenon
 
@@ -469,7 +469,7 @@ answer.yml: ans.pendulum.weak-restoring-torque: warning: completeness/unstated-d
 6 records checked in 1 folders, 0 findings, 1 warnings, 0 templates not yet filled
 ```
 
-No check fails because of a warning, and the command exits with code 0. The assessment of the [domain of a deductive claim](../epistemology/objects/answer/answer-form.md#^derived-domain) is anticipated by this warning, since the conditions over which this derivation holds must be stated. The domain uses declared symbols, so it can be added to this inquiry after the target reaches the commitment `specified`. If the inquiry proceeds through stage 4, then the background and operator records can be added with the option `--with`.
+No check fails because of a warning, and the command exits with code 0. This warning anticipates the assessment of the [domain of a deductive claim](../epistemology/objects/answer/answer-form.md#^derived-domain), since the conditions over which this derivation holds must be stated. The domain uses declared symbols, so it can be added to this inquiry after the target reaches the commitment `specified`. If the inquiry proceeds through stage 4, then the background and operator records can be added with the option `--with`.
 
 Open the primary view for the completion target `candidate-proposed`. The view `exposure` then opens. Inspect the revisable units of the candidate answer, their dependencies and the coverage statement. The current answer is thereby available for appraisal without being treated as established.
 

@@ -101,7 +101,7 @@ Each contract of the framework has one owning file. A contributor must read that
 
 ## Writing documentation
 
-Every Markdown file under the folder `docs/` is a note: its metadata must be declared in a YAML frontmatter block, and the note must be registered in the index of the folder holding it. A file that satisfies neither is invisible to a reader navigating by index, and is effectively lost while appearing to exist.
+Under the folder `docs/`, each Markdown file is a note: its metadata must be declared in a YAML frontmatter block, and the note must be registered in the index of the folder holding it. A file that satisfies neither is invisible to a reader navigating by index, and is effectively lost while appearing to exist.
 
 ### Labels
 
@@ -134,7 +134,7 @@ aliases:
 
 - The key `tags` names the kind of the note, and its state when the note is not stable, drawn from the two vocabularies below. The kind must come first.
 - The key `index` links the entry point of the folder holding the note, as a Markdown link whose path starts at the repository root. In a file `_index.md`, this key points one level up instead, at the index of its parent folder; the documentation root has no parent, so the key must be omitted there.
-- The key `aliases` fixes the name under which the note is cited. Each alias must be unique across the folder `docs/`.
+- The key `aliases` fixes the name under which the note is cited. Across the folder `docs/`, each alias must be unique.
 
 The order is fixed, so that a divergence shows up in a diff.
 
@@ -169,7 +169,7 @@ A decision record must add three keys between the keys `tags` and `index`, and m
 
 ### Registering a note
 
-Every file of a folder, images included, must be registered in the file `_index.md` of that folder. Register a new file in the same edit that creates it: a later pass answers a different concern and leaves orphans behind.
+In each folder, every file, images included, must be registered in the file `_index.md`. Register a new file in the same edit that creates it: a later pass answers a different concern and leaves orphans behind.
 
 An entry must give the title of the note as link text, followed by one clause stating why a reader opens the note, so that a reader can choose one file rather than open several. The clause must open on a verb in the present tense, whose implicit subject is the note, and must close without a period, as in the entries of the [epistemology index](docs/epistemology/_index.md). The clause must state the goal of the reader, never a summary of the content, which drifts when the note changes.
 

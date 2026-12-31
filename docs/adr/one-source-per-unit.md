@@ -46,7 +46,7 @@ The mechanical part of the rule is enforced by the checks: each identifier is de
 | Restate a unit in each record that uses it, and check that the copies agree | Each record reads on its own | Only grammatical values are compared by the check, so a restatement in prose drifts unreported. Admitted for a list of tokens, which is compared completely |
 | Hold all the content of a problem in one record | No reference crosses records within a problem | A model, a key or a concept used by two problems is still copied, and concerns separated by the framework are mixed in one file |
 | Copy each unit into every record that uses it by a build step | The content used by a record is visible in that record, and the source stays single | Admitted as a generated output only: the copy is a view that is neither edited by an author nor read by a check, as stated in the [decision on the inputs of checks](checks-read-records.md#^records-are-source) |
-| One authored source per unit, named elsewhere by identifier | Each unit is edited once, and each reference is checked | The content used by a record is reached by following identifiers |
+| One authored source per unit, named elsewhere by identifier | Each unit is edited once, and each reference is checked | To reach the content used by a record, identifiers must be followed |
 
 ## Consequences
 
