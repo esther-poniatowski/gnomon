@@ -7,6 +7,26 @@
 
 ## Credentials
 .git-credentials
+*.env
+!template.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+
+## Local configuration
+config/local/
+.claude/settings.local.json
+.claude/*.bak.*
+.claude/worktrees/
+.claude/.cc-writes/
+obsidian-plugins.local.yml
+obsidian-plugin-settings.local.yml
+config/sieve.local.yml
+
+## Agent workspaces
+.agent-tmp/
+.agent-work/
 
 ## macOS
 .DS_Store
@@ -14,6 +34,7 @@
 ## Python Cache
 __pycache__/
 *.py[cod]
+.venv/
 
 ## Python Distribution / Packaging
 *.egg-info/
@@ -23,35 +44,44 @@ build/
 
 ## Test Coverage
 .coverage
+coverage.xml
 htmlcov/
 
 ## Tool Caches
-.pytest_cache/
 .mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+## Tool state and generated resources
+.kleisis/
+.kataskeue/
+.ktisma/
+.ktisma_build/
+**/*-pdfs/
+.pinax/
+
+## Node dependencies
+node_modules/
 
 ## Jupyter Notebook
 .ipynb_checkpoints/
 
+## Obsidian
+# Interface state and search indexes, specific to one machine
+.obsidian/types.json
+.obsidian/graph.json
+.obsidian/workspace*.json
+.obsidian/copilot-index-*.json
+.obsidian/plugin-installation.json
+# Retain plugin manifests. Add a specific exception for each portable data.json
+# after checking that its settings apply to every clone and contain no credentials.
+.obsidian/plugins/*/*
+!.obsidian/plugins/*/manifest.json
+!.obsidian/plugins/advanced-rename-and-delete-handler/data.json
+!.obsidian/plugins/wikilink-types/data.json
+
 ## Documentation Build
 docs/_build/
 
-## Obsidian vault state (json files)
-## Machine-local interface state, rewritten on every pane move.
-.obsidian/types.json
-.obsidian/workspace.json
-
-## Obsidian plugin code. A plugin distribution (`main.js`, `styles.css`, vendored dependencies)
-## is downloaded from the community registry and is treated as build output. Two files per
-## plugin carry vault configuration and are tracked instead: `manifest.json` fixes the identity
-## and version, `data.json` holds the settings. Which plugins are enabled is recorded in
-## `.obsidian/community-plugins.json`.
-## Consequence: a fresh clone carries the configuration but not the code, so each plugin must
-## be reinstalled from the registry. The settings survive, because `data.json` is already in
-## place when the plugin loads.
-.obsidian/plugins/*/*
-!.obsidian/plugins/*/manifest.json
-!.obsidian/plugins/*/data.json
-
-## External schemas reproduced by Kleisis from the exact sources in specs/schema-resources.yml.
+# The resources path in config/kleisis.yml overrides the default.
 /.schema-resources/
-/.kleisis/
