@@ -43,7 +43,7 @@ No claim, relation or record kind absent from the records may be added by a tool
 
 - A traversal of authored relations, such as a lookup of the records resting on a unit, is a computation fixed by a rule. Its result is reported and must never be stored as a relation asserted by a record.
 - The visible symbols of a derived model are a set operation over declarations: the symbols visible in its parents, minus the symbols retired by the derived model, together with the declarations of that model. The visible symbols may therefore be computed by a tool.
-- The open conditions are to be listed by the command `gnomon status`. The list is computed from the recorded states of the conditions, never from an inferred state.
+- Since 2026-11-03, the open conditions have been listed by the command `gnomon status`. The list is computed from the recorded [states of the conditions](../epistemology/objects/question/conditions-of-answerability.md#^condition-states), never from an inferred state. Each state is read from the assertions of the question, else from the record fields that show it. A condition whose state is found in neither place counts as `not-established`.
 - An inference engine stays outside `gnomon`, as a separate tool reading the records. Its outputs may enter the records only as authored content, with their origin.
 
 ---

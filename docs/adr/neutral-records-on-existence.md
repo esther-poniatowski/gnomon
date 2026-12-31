@@ -10,36 +10,36 @@ aliases:
 ---
 # Records neutral on existence
 
-> [!QUESTION] Goal: what may a record presuppose about the existence of the objects that it describes?
+> [!QUESTION] Goal: what may be presupposed by a record about the existence of the objects described in it?
 
-The positions of the philosophy of science separate a question of existence, whether the object of an inquiry exists independently of its descriptions, from a question of access, whether the object can be known other than through a description. The [note on existence and access](../epistemology/foundations/existence-and-access.md) states both questions and the positions that answer them. The definitions of the method state the realist sense of each term first, as a [reading aid](../epistemology/foundations/things-and-constructs.md), and no decision stated whether the records themselves take a side.
+Two questions are separated by the positions of the philosophy of science: a question of existence, whether the object of an inquiry exists independently of its descriptions, and a question of access, whether the object can be known other than through a description. Both questions are stated in the [note on existence and access](../epistemology/foundations/existence-and-access.md), together with the positions that answer them. The realist sense of each term is stated first in the definitions of the method, as a [reading aid](../epistemology/foundations/things-and-constructs.md), and whether the records themselves take a side was not stated in any decision.
 
 ## Decision
 
-A record must state no ontological status. No field may record whether an item exists independently of its description, and no check may read such a status. ^no-ontological-field
+No ontological status may be stated in a record. Whether an item exists independently of its description must not be recorded in any field, and such a status must not be read by any check. ^no-ontological-field
 
-Every content of a record is a representation of its object. The target specification represents the target, and a model record represents a system studied in place of the target. ^records-represent
+Every content of a record is a representation of its object. The target is represented by the target specification, and a system studied in place of the target is represented by a model record. ^records-represent
 
 A claim of a record is read literally, and it can be false of its object. A declaration makes no claim, and it is assessed for its adequacy only. ^claims-literal
 
 ## Constraints that decide the stance
 
-- **Researchers who share a method differ on realism.** A realist and an empiricist can fill the same records for one inquiry, and a record that states a stance would oblige one of them to misreport.
-- **No check needs a stance on existence.** Each test of warrant compares a claim with recorded data or with admitted laws, and it returns the same verdict under a realist and an empiricist reading.
-- **A tool must not settle a philosophical question.** A field read by a checker produces verdicts, so a field of ontological status would turn a philosophical commitment into a defect report.
-- **A claim must be able to fail.** The tests of fidelity and of warrant presuppose that a claim says something about its object that the data can contradict, which instrumentalism denies.
+- **Researchers who share a method differ on realism.** The same records can be filled for one inquiry by a realist and by an empiricist, and a record that states a stance would oblige one of them to misreport.
+- **A stance on existence is not needed by any check.** In each test of warrant, a claim is compared with recorded data or with admitted laws, and the verdict is the same under a realist and an empiricist reading.
+- **A philosophical question must not be settled by a tool.** Verdicts are produced from a field read by a checker, so a philosophical commitment would be turned into a defect report by a field of ontological status.
+- **A claim must be able to fail.** A claim says something about its object that can be contradicted by the data. This condition is presupposed by the tests of fidelity and of warrant, and denied by instrumentalism.
 
 ## Options weighed
 
 | Option | Benefit | Reason it is not taken alone |
 | ------ | ------- | ---------------------------- |
-| Realist records: a field states that each declared constituent or law exists independently | A reader knows the commitment of each record | An empiricist cannot fill the field truthfully, and no check would use it |
+| Realist records: the independent existence of each declared constituent or law is stated in a field | The commitment of each record is known to a reader | The field cannot be filled truthfully by an empiricist, and would not be used by any check |
 | Instrumentalist records: claims about unobservables are recorded as instruments of prediction only | No metaphysical commitment enters a record | A claim then cannot be false of its object, and the tests of fidelity and warrant lose their object |
-| A status field per item, filled by the author with a stance of their choice | Each author records their own stance | The field yields no verdict and fragments the records of one inquiry across stances, against the [grounds for a shared field](shared-field-grounds.md) |
-| Records neutral on existence, literal on claims, and representational in every content | Every reading of the philosophy of science except instrumentalism fits the same records, and every check keeps its object | A reader who needs the stance of an author finds it outside the records, in the prose of the inquiry |
+| A status field per item, filled by the author with a stance of their choice | The stance of each author is recorded | The field yields no verdict and fragments the records of one inquiry across stances, against the [grounds for a shared field](shared-field-grounds.md) |
+| Records neutral on existence, literal on claims, and representational in every content | Every reading of the philosophy of science except instrumentalism fits the same records, and every check keeps its object | The stance of an author, when needed by a reader, is found outside the records, in the prose of the inquiry |
 
 ## Consequences
 
-- The realist frame of the definitions stays a reading aid, and each definition keeps its representational sense explicit for an empiricist reader.
-- The description of a target and a model system are both representations. The method separates them by their role, the description of the target against a stand-in studied in its place, never as reality against representation.
-- A future field that would presuppose a stance on existence reopens this decision.
+- The realist frame of the definitions stays a reading aid, and the representational sense of each definition stays explicit for an empiricist reader.
+- The description of a target and a model system are both representations. They are separated by the method according to their role, the description of the target against a stand-in studied in its place, never as reality against representation.
+- This decision is reopened by a future field that would presuppose a stance on existence.

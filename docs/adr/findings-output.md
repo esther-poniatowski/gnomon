@@ -3,7 +3,7 @@ tags:
   - decision
 status: accepted
 created: 2026-11-01
-revised: 2026-12-05
+revised: 2026-12-18
 index: "[Architecture decisions](docs/adr/_index.md)"
 aliases:
   - Findings output
@@ -88,9 +88,9 @@ A run is complete when every record of the folder was read and every itinerary w
 
 ### Output of the command
 
-The command `gnomon itinerary` accepts `--format text|sarif`, `--output PATH` and `--root PATH`. One line per defect is printed in the default text format. Each line states the itinerary identifier, rule identifier and message. For a warning, the rule identifier is preceded by the mark `warning:`. A record that cannot be read still raises its error.
+The command `gnomon itinerary` accepts `--format text|sarif`, `--output PATH` and `--root PATH`. One line per defect is printed in the default text format. Each line states the itinerary identifier, rule identifier and message. For a warning, the rule identifier is preceded by the mark `warning:`. A record that cannot be read still raises its error. Amended on 2026-12-18: such a record is named on standard error, the other records are checked, and the exit status is 1.
 
-With the format `sarif`, one log is written on standard output or at the selected output path. Missing parent folders are created by the command. Every path of the log is relative to the selected root, which defaults to the current directory. A folder outside that root is refused. When the log takes standard output, the text lines go to standard error. The exit status is 1 for a defect or an unreadable record, and 2 when the log cannot be written. ^command-output
+With the format `sarif`, one log is written on standard output or at the selected output path. Missing parent folders are created by the command. Every path of the log is relative to the selected root, which defaults to the current directory. A folder outside that root is refused. When the log takes standard output, the text lines go to standard error. The exit status is 1 for a defect, an unreadable record, a check stopped on an error, a missing folder, or a folder outside the root. The exit status is 2 when the option `--output` is given without the format `sarif`, or when the log cannot be written. Amended on 2026-12-05: a configuration file kept outside the places of the root can be named by the option `--config PATH`. When the option `--root` is absent, the root is the folder named by the variable `GNOMON_ROOT`, else the nearest folder, from the current directory upwards, that holds the file `gnomon.yml` at one of its places, else the current directory, as stated for the [root of a command](../guide/cli-reference.md#^cli-root). The exit status is also 2 when the root or the configuration is invalid. ^command-output
 
 The log holds no `suppressions`, no `fingerprints` and no `baselineState`. The first two are reserved for the gate by the profile, and the third is excluded from version 1. No result holds a region, since no line is tracked by the checks, so each physical location denotes the whole record file. Each property of a result opens on the driver name: `gnomon/resultClass`, `gnomon/repairCondition`, `gnomon/documentationTarget` and `gnomon/controllingDecision`. Every log is checked by the tests with the module `elenchos.profile`, the profile interface of Elenchos, and no rule of the profile is copied in the tests.
 
