@@ -71,7 +71,7 @@ Contributions to the codebase should be developed in a local clone of the reposi
 
 ### Ignoring layout commits in `git blame`
 
-A commit that changes only the layout of the code, such as a pass of Black, must be listed by its full hash in the file `.git-blame-ignore-revs`, at the root of the repository. GitHub reads that file without configuration. For a local `git blame`, configure `git` to read it:
+A commit that changes only the layout of the code, such as a pass of Black, must be listed by its full hash in the file `.git-blame-ignore-revs`, at the root of the repository. That file is read by GitHub without configuration. For a local `git blame`, configure `git` to read it:
 
 ```sh
 git config blame.ignoreRevsFile .git-blame-ignore-revs
@@ -94,29 +94,29 @@ A change must be verified by the narrowest checks that exercise it. A change to 
 Each contract of the framework has one owning file. A contributor must read that file before editing any file that depends on the contract.
 
 - The syntax of symbols, expressions and signatures is fixed by the note on the [expression language](docs/specification/expressions.md).
-- The identifiers and the options that the checkers enforce are declared in the [registries of the package](src/gnomon/data/_index.md), as the [decision on registries](docs/adr/registries-as-source.md) states.
-- The meaning of every inquiry field is fixed by the [specification](docs/specification/_index.md), which also documents the options that the field admits. The concepts behind these fields and options, and their grounds, belong to the [epistemology](docs/epistemology/_index.md).
+- The identifiers and the options enforced by the checkers are declared in the [registries of the package](src/gnomon/data/_index.md), as stated in the [decision on registries](docs/adr/registries-as-source.md).
+- The meaning of every inquiry field is fixed by the [specification](docs/specification/_index.md), where the options admitted by the field are also documented. The concepts behind these fields and options, and their grounds, belong to the [epistemology](docs/epistemology/_index.md).
 - The machine-readable shape of each record and the order of its keys are fixed by its base schema, among the [record schemas](src/gnomon/data/schemas/_index.md), from which the [record templates](src/gnomon/data/templates/_index.md) are generated.
 - The alignment of each specification table with its template is enforced by the tests of [template alignment](tests/test_gnomon/test_template_alignment.py), and the resolution of every symbol and every reference by the tests of [symbol resolution](tests/test_gnomon/test_symbol_resolution.py).
 
 ## Writing documentation
 
-Every Markdown file under the folder `docs/` is a note: it must declare its metadata in a YAML frontmatter block, and it must be registered in the index of the folder holding it. A file that satisfies neither is invisible to a reader navigating by index, and is effectively lost while appearing to exist.
+Every Markdown file under the folder `docs/` is a note: its metadata must be declared in a YAML frontmatter block, and the note must be registered in the index of the folder holding it. A file that satisfies neither is invisible to a reader navigating by index, and is effectively lost while appearing to exist.
 
 ### Labels
 
-Every axis, category, classification, level, stage, step, layer, condition, sense or other label of the framework must take a brief descriptive name, never a letter, a number or an ordinal: the knowledge obstacles of a problem, not its axis A. A reference to such an item must use its name. An ordered list may number its items to show their order, when each item also carries its name and no text refers to an item by its number. ^descriptive-labels
+Every axis, category, classification, level, stage, step, layer, condition, sense or other label of the framework must take a brief descriptive name, never a letter, a number or an ordinal: the knowledge obstacles of a problem, not its axis A. A reference to such an item must use its name. The items of an ordered list may be numbered to show their order, when each item also carries its name and is never referred to by its number. ^descriptive-labels
 
 ### Theory and specification
 
 Any content about the records of an inquiry belongs to one of two tiers, decided by one test: would the content still hold if the format of the records changed?
 
-- A content that would still hold belongs to the [epistemology](docs/epistemology/_index.md): a sense of a term, a distinction between concepts, a criterion stated over concepts, a synthesis that `gnomon` draws from the literature, or the grounds of a choice.
+- A content that would still hold belongs to the [epistemology](docs/epistemology/_index.md): a sense of a term, a distinction between concepts, a criterion stated over concepts, a synthesis drawn by `gnomon` from the literature, or the grounds of a choice.
 - A content that would change belongs to the [specification](docs/specification/_index.md): the fields of a record, the condition under which each field is required, its admitted values, its examples, and a rule that binds one field to another.
 
-A paragraph that mixes the two must be split: its theory claim stays in the epistemology, and its field rule moves to the specification and links that claim.
+A paragraph that mixes the two must be split: its theory claim must stay in the epistemology, and its field rule must move to the specification, with a link to that claim.
 
-A content of the epistemology must also be tested against the [procedures](docs/procedures/_index.md). A content that states what holds, such as a concept, a condition, a criterion or its grounds, stays in the epistemology. A content that prescribes the actions of a researcher, in order, such as the steps of a task, a register to keep or a warning against a practical failure, belongs to a procedure, which links the theory that it applies.
+A content of the epistemology must also be tested against the [procedures](docs/procedures/_index.md). A content that states what holds, such as a concept, a condition, a criterion or its grounds, stays in the epistemology. A content that prescribes the actions of a researcher, in order, such as the steps of a task, a register to keep or a warning against a practical failure, belongs to a procedure, which links the theory applied in it.
 
 ### Frontmatter block
 
@@ -133,7 +133,7 @@ aliases:
 ```
 
 - The key `tags` names the kind of the note, and its state when the note is not stable, drawn from the two vocabularies below. The kind must come first.
-- The key `index` links the entry point of the folder holding the note, as a Markdown link whose path starts at the repository root. In a file `_index.md`, this key points one level up instead, at the index of its parent folder; the documentation root has no parent and omits the key.
+- The key `index` links the entry point of the folder holding the note, as a Markdown link whose path starts at the repository root. In a file `_index.md`, this key points one level up instead, at the index of its parent folder; the documentation root has no parent, so the key must be omitted there.
 - The key `aliases` fixes the name under which the note is cited. Each alias must be unique across the folder `docs/`.
 
 The order is fixed, so that a divergence shows up in a diff.
@@ -165,7 +165,7 @@ A decision record must add three keys between the keys `tags` and `index`, and m
 
 - The key `status` places the decision in its life cycle: `proposed`, `accepted`, `deprecated` or `superseded`. A superseded record must stay in place and name the record that replaces it, so that an old reference still leads to the current decision.
 - The key `created` gives the date on which the record entered the folder `docs/adr/`.
-- The key `revised` gives the date of the last change to the decision or to its grounds. A change limited to links or metadata must leave this date unchanged.
+- The key `revised` gives the date of the last change to the decision or to its grounds. This date must be left unchanged by a change limited to links or metadata.
 
 ### Registering a note
 
@@ -195,7 +195,7 @@ When a note, an anchor or an identifier is renamed, every inbound reference must
 
 ### Source entries
 
-A note must cite a work by a key of the form `authYYYY`, placed as a tail tag after the claim it supports. The section "Sources" of the note must list every cited key once, in alphabetical order, in the following form:
+A note must cite a work by a key of the form `authYYYY`, placed as a tail tag after the claim supported by the work. Every cited key must be listed once in the section "Sources" of the note, in alphabetical order, in the following form:
 
 ```markdown
 - [craver2007] ◐ [Craver, *Explaining the Brain*, Oxford University Press, 2007](https://philpapers.org/rec/CRAETB-2)
@@ -209,7 +209,7 @@ Configuration concerns are separated between the following locations:
 
 ### `pyproject.toml` — Project management
 
-Contains only build system, package metadata, dependencies, entry points, and tool configurations that **must** reside in `pyproject.toml` (because the tool does not support external config paths):
+Contains only build system, package metadata, dependencies, entry points, and tool configurations that **must** reside in `pyproject.toml` (because external config paths are not supported by the tool):
 
 - `[build-system]` — Build backend (setuptools)
 - `[project]` — Name, version, authors, license, description, keywords, classifiers, URLs
@@ -217,11 +217,11 @@ Contains only build system, package metadata, dependencies, entry points, and to
 - `[project.optional-dependencies]` — Optional dependency groups
 - `[project.scripts]` — CLI entry points
 - `[tool.setuptools]` — Package discovery and source layout
-- `[tool.pytest.ini_options]` — Pytest settings (pytest does not support custom config paths)
+- `[tool.pytest.ini_options]` — Pytest settings (custom config paths are not supported by pytest)
 
 ### `config/tools/` — Tool-specific settings
 
-Contains dedicated configuration files for each development tool. This achieves modular, tool-specific settings that are decoupled from the main project file:
+Contains dedicated configuration files for each development tool. The settings are thereby modular, tool-specific and decoupled from the main project file:
 
 | File                  | Tool                   | Purpose                           |
 |-----------------------|------------------------|-----------------------------------|
