@@ -14,6 +14,8 @@ from __future__ import annotations
 
 from typing import Any, Mapping
 
+from .itineraries import recorded_output
+
 #: The statuses of an addressed problem or question at which its course has reached an outcome
 #: other than abandonment.
 CONCLUDING_STATUSES = frozenset({"solved", "dissolved", "answered"})
@@ -38,9 +40,8 @@ def _judged(step: Mapping[str, Any]) -> bool:
 
 
 def _carried_out(step: Mapping[str, Any]) -> bool:
-    """Return whether the act of a step was carried out: its output names a record, or its norm
-    has a judged verdict."""
-    return bool(_block(step, "output").get("ref")) or _judged(step)
+    """An act has been carried out once it has a recorded product or a judged norm."""
+    return recorded_output(step) or _judged(step)
 
 
 def itinerary_stage(itinerary: Mapping[str, Any], records: Mapping[str, Mapping[str, Any]]) -> str:

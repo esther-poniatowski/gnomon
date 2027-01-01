@@ -13,7 +13,8 @@ from .graph_presentation import (
     load_graph_presentation,
 )
 from .graph_records import GraphEdge, GraphNode, record_target
-from .itineraries import activities, input_reference
+from .itineraries import activities, input_reference, recorded_output
+from .prior_progress import PriorProgress, prior_progress
 
 Records = Mapping[str, Mapping[str, Any]]
 UNSETTLED = frozenset({"pending", "inconclusive"})
@@ -65,6 +66,7 @@ class _Step:
     verdict: str
     inputs: tuple[str, ...]
     output: _Output
+    qualifier: str
 
 
 @dataclass(frozen=True)
@@ -102,10 +104,12 @@ def itinerary_progress_graph(
     conditional: set[str],
     *,
     presentation: GraphPresentation | None = None,
+    prior: PriorProgress | None = None,
 ) -> ProgressGraph:
     """Return every itinerary step, dependency, and origin of its output-usability state."""
     presentation = presentation or load_graph_presentation()
-    steps = _steps(records)
+    prior = prior or prior_progress(records, impeached, conditional)
+    steps = _steps(records, prior)
     dependencies = _dependencies(steps)
     origins = _origin_maps(steps, dependencies)
     external = _external_states(steps, dependencies, origins, impeached, conditional)
@@ -131,7 +135,7 @@ def _inputs(step: Mapping[str, Any], own: str) -> tuple[str, ...]:
     return tuple(name for name in named if name)
 
 
-def _steps(records: Records) -> list[_Step]:
+def _steps(records: Records, prior: PriorProgress) -> list[_Step]:
     """Return valid itinerary steps in itinerary and authored step order."""
     found: list[_Step] = []
     for itinerary_id, itinerary in sorted(records.items()):
@@ -142,7 +146,6 @@ def _steps(records: Records) -> list[_Step]:
                 continue
             local_id = str(raw["id"])
             output = raw.get("output")
-            produced = isinstance(output, Mapping) and bool(output.get("ref") or output.get("type"))
             output_mapping: Mapping[str, Any] = output if isinstance(output, Mapping) else {}
             norm = raw.get("norm")
             norm_mapping: Mapping[str, Any] = norm if isinstance(norm, Mapping) else {}
@@ -161,6 +164,7 @@ def _steps(records: Records) -> list[_Step]:
             found.append(
                 _Step(
                     identifier=f"{itinerary_id}.{local_id}",
+                    qualifier=prior.qualifiers.get(f"{itinerary_id}.{local_id}", ""),
                     itinerary=itinerary_id,
                     local_id=local_id,
                     activity=str(raw.get("activity") or "unspecified-activity"),
@@ -169,7 +173,7 @@ def _steps(records: Records) -> list[_Step]:
                     output=_Output(
                         reference=str(output_mapping.get("ref") or ""),
                         kind=str(output_mapping.get("type") or ""),
-                        produced=produced,
+                        produced=recorded_output(raw) or bool(realization),
                         realization=realization,
                     ),
                 )
@@ -249,6 +253,9 @@ def _step_node(step: _Step, context: _NodeContext) -> ProgressNode:
     display = context.presentation.node("activity", step.activity)
     activity_type = context.activity_types.get(step.activity)
     target = _output_target(step)
+    status = _visible_status(state, origins, external, step.identifier)
+    if step.qualifier:
+        status = f"{step.qualifier} · {status} under recorded verdicts"
     return {
         "id": step.identifier,
         "category": "activity",
@@ -260,7 +267,7 @@ def _step_node(step: _Step, context: _NodeContext) -> ProgressNode:
         "label": _output_label(step, context.records),
         "link": record_target(target) if target in context.records else "",
         "status_axis": "Output usability",
-        "status": _visible_status(state, origins, external, step.identifier),
+        "status": status,
         "root": False,
         "root_label": "",
         "itinerary": step.itinerary,

@@ -8,13 +8,14 @@ from typing import Any, Mapping
 
 import pytest
 
+from gnomon.answerability import as_document, diagnose
 from gnomon.check import Problem, Workspace, check_workspace, load_workspace
 from gnomon.identifiers import topic
 from gnomon.itineraries import itinerary_problems
 from gnomon.migration import plan_migration
 from gnomon.prior_choices import prior_choices
 from gnomon.schemas import load_base, record_errors
-from gnomon.views import problem_state
+from gnomon.views import itinerary_progress, next_act, problem_state
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 EARTH = "earth-system-tipping-cascades"
@@ -286,11 +287,66 @@ def test_completed_search_finds_no_prior(examples: dict[str, Workspace], name: s
     case.check_workspace()
 
 
-def test_an_unfinished_search_has_no_outcome(earth: Case) -> None:
-    earth.no_prior()
-    earth.lookup["norm"] = {"test": "norm.prior-answer-search", "verdict": "pending"}
-    del earth.search["outcome"], earth.search["basis"]
-    earth.passed()
+@pytest.fixture(params=["earth", "grokking"])
+def inquiry(request: pytest.FixtureRequest) -> Case:
+    case: Case = request.getfixturevalue(request.param)
+    return case
+
+
+def _prior_views(case: Case) -> tuple[dict[str, Record], list[Record]]:
+    records = {**case.records, case.itinerary["id"]: case.itinerary}
+    diagnosis = diagnose(records)
+    progress = itinerary_progress(records, diagnosis.impeached, diagnosis.conditional)
+    nodes = {
+        node["step"]: node
+        for node in progress["graph"]["nodes"]
+        if node["itinerary"] == case.itinerary["id"]
+    }
+    actions = next_act(as_document(diagnosis), progress["source_state"], records)
+    for condition in actions["open_conditions"]:
+        assert all(act["activity"] != "departure-comparison" for act in condition["ready_acts"])
+    return nodes, actions["signals"]
+
+
+def test_pending_search_without_outcome_has_no_product(inquiry: Case) -> None:
+    inquiry.no_prior()
+    inquiry.lookup["norm"] = {"test": "norm.prior-answer-search", "verdict": "pending"}
+    del inquiry.search["outcome"], inquiry.search["basis"]
+    inquiry.passed()
+    nodes, _ = _prior_views(inquiry)
+    search = nodes[inquiry.lookup["id"]]
+    assert search["verdict"] == "pending"
+    assert search["state"] == "not-produced"
+    assert search["origins"] == []
+    assert inquiry.compare["id"] not in nodes
+
+
+def test_question_revision_requires_review_without_rewriting_verdicts(inquiry: Case) -> None:
+    inquiry.passed()
+    inquiry.question["version"] = "2"
+    inquiry.rejected("current question version")
+    inquiry.rejected("passed search with a current selection")
+    nodes, signals = _prior_views(inquiry)
+    for step in (inquiry.lookup, inquiry.compare):
+        node = nodes[step["id"]]
+        assert node["verdict"] == "pass"
+        assert "review" in node["status"].lower()
+        assert any(
+            row["record"] == node["id"] and "review" in row["signal"].lower()
+            for row in signals
+        )
+
+
+def test_current_search_preserves_both_completed_outcomes(inquiry: Case) -> None:
+    inquiry.passed()
+    nodes, _ = _prior_views(inquiry)
+    assert nodes[inquiry.lookup["id"]]["state"] == "sound"
+    assert nodes[inquiry.compare["id"]]["state"] == "sound"
+    inquiry.no_prior()
+    inquiry.passed()
+    nodes, _ = _prior_views(inquiry)
+    assert nodes[inquiry.lookup["id"]]["state"] == "sound"
+    assert inquiry.compare["id"] not in nodes
 
 
 def test_a_completed_search_requires_evidence(earth: Case) -> None:

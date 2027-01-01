@@ -40,9 +40,11 @@ from .completeness import (
 )
 from .exposure import exposure_rows
 from .exposure_graph import exposure_graph
+from .history import StateReader
 from .inquiry_graph import inquiry_graph
 from .itineraries import type_classes, type_holders
 from .itinerary_progress import itinerary_progress_graph
+from .prior_progress import PriorProgress, prior_progress
 from .schemas import shared_vocabulary_options
 from .source_state import source_state as records_source_state
 from .stages import itinerary_stage
@@ -253,6 +255,8 @@ def next_act(
     diagnosis_document: Mapping[str, Any],
     source_state: str,
     records: Records | None = None,
+    *,
+    prior: PriorProgress | None = None,
 ) -> dict[str, Any]:
     """Return the conditions and acts from the diagnosis of ``gnomon status``.
 
@@ -305,10 +309,17 @@ def next_act(
             ]
             refuted += [{**where, "condition": r["condition"]} for r in route["refuted"]]
     itineraries = diagnosis_document.get("itineraries") or {}
+    if prior is None:
+        prior = prior_progress(
+            records or {},
+            set(itineraries.get("impeached") or []),
+            set(itineraries.get("conditional") or []),
+        )
     signals = (
         [{"record": r, "signal": "impeached"} for r in itineraries.get("impeached") or []]
         + [{"record": r, "signal": "conditional"} for r in itineraries.get("conditional") or []]
         + [{"record": s, "signal": "judge anew"} for s in itineraries.get("judge_anew") or []]
+        + prior.signals
     )
     revisions = [
         {
@@ -377,6 +388,7 @@ def itinerary_progress(
     conditional: set[str],
     *,
     state: str | None = None,
+    prior: PriorProgress | None = None,
 ) -> dict[str, Any]:
     """Return each itinerary stage and its complete output-usability dependency graph."""
     return {
@@ -394,7 +406,7 @@ def itinerary_progress(
             }
             for key in _of_type(records, "itinerary")
         ],
-        "graph": itinerary_progress_graph(records, impeached, conditional),
+        "graph": itinerary_progress_graph(records, impeached, conditional, prior=prior),
     }
 
 
@@ -502,6 +514,8 @@ def all_views(
     diagnosis_document: Mapping[str, Any],
     impeached: set[str],
     conditional: set[str],
+    *,
+    states: StateReader | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Return the views of a set of records, keyed by the name of each view.
 
@@ -509,12 +523,13 @@ def all_views(
     the itineraries, are computed by the caller, which reads them per problem.
     """
     state = records_source_state(records)
+    prior = prior_progress(records, impeached, conditional, states=states)
     built = [
         problem_state(records, state=state),
-        next_act(diagnosis_document, state, records),
+        next_act(diagnosis_document, state, records, prior=prior),
         exposure(records, state=state),
         assembly(records, state=state),
-        itinerary_progress(records, impeached, conditional, state=state),
+        itinerary_progress(records, impeached, conditional, state=state, prior=prior),
         maturity_map(records, state=state),
         inquiry_graph_view(records, state=state),
         question_statements(records, state=state),

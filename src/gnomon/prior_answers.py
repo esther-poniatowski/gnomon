@@ -227,20 +227,33 @@ def _change(
     return "kind", "Choose a kind of departure."
 
 
+def search_selection(step: Record) -> list[str]:
+    """Return the recorded selection independently of the verdict on the search."""
+    search = _search(step)
+    if search.get("outcome") != "selected":
+        return []
+    return [ident for ident in _selected(search) if ident]
+
+
+def comparison_inputs(step: Record, steps: Records) -> tuple[str, str | None, str | None]:
+    """Identify a comparison by its search, selected answer and candidate."""
+    search = str(_input(step, "prior-search").get("step") or "")
+    comparison = mapping(mapping(step.get("output")).get("comparison"))
+    return search, record_of(comparison.get("prior")), _input_id(step, "target-claim", steps)
+
+
 def selected_priors(step: Record, steps: Records, records: Records) -> list[str]:
     """Use only the passed search cited by this step, at the current question version."""
     producer = steps.get(str(_input(step, "prior-search").get("step")), {})
-    search = _search(producer)
     if (
         producer.get("activity") != "prior-answer-search"
         or mapping(producer.get("norm")).get("verdict") != "pass"
-        or search.get("outcome") != "selected"
         or _search_problems(producer, steps, records)
         or mapping(producer.get("rationale")).get("serves")
         != mapping(step.get("rationale")).get("serves")
     ):
         return []
-    return [ident for ident in _selected(search) if ident]
+    return search_selection(producer)
 
 
 def _comparison_problems(step: Record, steps: Records, records: Records) -> list[Finding]:
@@ -249,8 +262,7 @@ def _comparison_problems(step: Record, steps: Records, records: Records) -> list
     if not comparison and mapping(step.get("norm")).get("verdict") == "pending":
         return []
     selection = selected_priors(step, steps, records)
-    prior_id = record_of(comparison.get("prior"))
-    candidate_id = _input_id(step, "target-claim", steps)
+    _, prior_id, candidate_id = comparison_inputs(step, steps)
     candidate = records.get(candidate_id or "", {})
     question = mapping(step.get("rationale")).get("serves")
     if not selection:

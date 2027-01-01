@@ -37,6 +37,7 @@ from . import findings as rules
 from .act_comparisons import appraisal_findings
 from .derivations import consequence_records
 from .findings import Entry, Finding, finding
+from .history import StateReader
 from .identifiers import record_of
 from .prior_answers import prior_findings
 
@@ -333,6 +334,16 @@ def filled(record: Mapping[str, Any], path: str) -> bool:
     )
 
 
+def recorded_output(step: Mapping[str, Any]) -> bool:
+    """Distinguish a recorded product from its declared type and the verdict on it."""
+    output = _block(step, "output") or {}
+    if output.get("type") == "prior-search":
+        return filled(output, "search.outcome")
+    if output.get("type") == "departure":
+        return filled(output, "comparison.changes")
+    return _stated(output, "ref")
+
+
 def record_types(record: Mapping[str, Any], types: Mapping[str, Mapping[str, Any]]) -> list[str]:
     """Return every product type that ``record`` holds in its present state, in registry order."""
     return [name for name, entry in types.items() if holds(record, entry)]
@@ -457,7 +468,7 @@ class _Itinerary:
 
     records: Mapping[str, Mapping[str, Any]]
     types: Mapping[str, Any]
-    states: Callable[[str, str], Mapping[str, Any] | None] | None
+    states: StateReader | None
     by_id: Mapping[str, Mapping[str, Any]]
     closed: Mapping[str, frozenset[str]]
     required_outputs: Mapping[str, list[str]]
@@ -1021,7 +1032,7 @@ def itinerary_problems(
     records: Mapping[str, Mapping[str, Any]],
     acts: Mapping[str, Activity] | None = None,
     types: Mapping[str, Any] | None = None,
-    states: Callable[[str, str], Mapping[str, Any] | None] | None = None,
+    states: StateReader | None = None,
 ) -> list[Finding]:
     """Return every step of the itinerary that the registries or the records contradict.
 

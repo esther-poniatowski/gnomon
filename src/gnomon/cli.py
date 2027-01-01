@@ -212,10 +212,9 @@ def cli_validate(
     that cannot be read is named on standard error and counts as an error.
     """
     from anagraphe_read import ConfigurationError
+    from logismos.reconstruction import DETAIL, GRAPH
 
-    from logismos.reconstruction import GRAPH
-
-    from .derivations.composition import DETAIL, load_proof, validate_graph
+    from .derivations.composition import load_proof, validate_graph
     from .identifiers import PLACEHOLDER_SEGMENT
     from .schemas import record_errors
 
@@ -911,6 +910,7 @@ def cli_views(
         as_document(diagnosis),
         diagnosis.impeached,
         diagnosis.conditional,
+        states=workspace.states,
     )
     if route is not None:
         assert scope is not None
