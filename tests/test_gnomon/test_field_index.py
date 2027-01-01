@@ -9,8 +9,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 import yaml
 
+from gnomon import fieldindex
 from gnomon.fieldindex import field_index, index_fields
 from gnomon.schemas import (
     load_base,
@@ -80,3 +82,57 @@ def test_the_fields_are_in_alphabetical_order_of_their_paths() -> None:
 
 def test_no_index_is_generated_outside_a_checkout(tmp_path: Path) -> None:
     assert field_index(tmp_path / "docs") is None
+
+
+@pytest.fixture
+def form_labels(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
+    """Read labels from an in-memory base schema through the field index."""
+    base = {
+        "type": "object",
+        "properties": {
+            "id": {"type": "string", "title": "identifier", "description": "the record id"},
+            "status": {"type": "string", "description": "the status of the record"},
+            "entries": {
+                "type": "array",
+                "title": "entries",
+                "description": "the entries of the record",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "outputs_to_match": {"type": "string", "description": "the outputs"},
+                        "source--_name": {"type": "string", "description": "the source name"},
+                    },
+                },
+            },
+        },
+    }
+    monkeypatch.setattr(fieldindex, "kinds", lambda: ["fixture"])
+    monkeypatch.setattr(fieldindex, "load_base", lambda kind: base)
+    monkeypatch.setattr(fieldindex, "vocabulary_options", lambda kind: {})
+    monkeypatch.setattr(fieldindex, "_documented", lambda kind, paths, docs: {})
+    return {field.path: field.title for field in index_fields()["fixture"]}
+
+
+def test_index_keeps_an_explicit_label(form_labels: dict[str, str]) -> None:
+    """The authored label can distinguish an identifier from its key."""
+    assert form_labels["id"] == "identifier"
+
+
+@pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="The current field index requires explicit titles under the record schema decision.",
+)
+@pytest.mark.parametrize(
+    ("path", "label"),
+    [
+        ("status", "status"),
+        ("entries[].outputs_to_match", "outputs to match"),
+        ("entries[].source--_name", "source name"),
+    ],
+)
+def test_index_derives_missing_labels_from_the_property_key(
+    form_labels: dict[str, str], path: str, label: str
+) -> None:
+    """The proposed fallback uses the leaf key and collapses runs of separators."""
+    assert form_labels[path] == label

@@ -166,6 +166,63 @@ def test_form_metadata_check_rejects_each_missing_component() -> None:
     ]
 
 
+@pytest.mark.parametrize("title", ["", "  "])
+def test_explicit_blank_title_is_a_metadata_defect(title: str) -> None:
+    """An explicit blank title cannot supply a field label."""
+    field = {"type": "string", "title": title, "description": "the name of the source"}
+    assert form_metadata_defects({"properties": {"source": field}}) == [("source", "title")]
+
+
+@pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="The current record schema decision requires a title on every named field.",
+)
+def test_omitting_a_redundant_title_still_requires_guidance() -> None:
+    """The proposed exception applies to the title alone."""
+    base = {
+        "properties": {
+            "status": {"type": "string", "description": "the status of the record"},
+            "source": {"type": "string"},
+        }
+    }
+    assert form_metadata_defects(base) == [("source", "description")]
+
+
+@pytest.fixture
+def linked_guidance() -> str:
+    """Generate a contract in memory with one documented field."""
+    base = {
+        "$id": "https://example.test/fixture.base.schema.yml",
+        "title": "fixture",
+        "type": "object",
+        "properties": {
+            "source": {"type": "string", "title": "source", "description": "the source of the claim"}
+        },
+    }
+    contract = schemas.contract("fixture", base, {}, {"source": "specification/source.md"})
+    return str(contract["properties"]["source"]["description"])
+
+
+def test_generated_guidance_preserves_the_gloss_and_target(linked_guidance: str) -> None:
+    """The link must preserve the authored gloss and point to its canonical note."""
+    assert linked_guidance.startswith("the source of the claim")
+    assert linked_guidance.count(documentation_target("specification/source.md")) == 1
+
+
+@pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="The current generator appends a separate sentence to the field description.",
+)
+def test_generated_guidance_keeps_the_link_within_the_gloss(linked_guidance: str) -> None:
+    """Further guidance follows the gloss in lowercase without a final period."""
+    gloss, separator, guidance = linked_guidance.partition("; ")
+    assert gloss == "the source of the claim"
+    assert separator and guidance.startswith("[") and guidance.endswith(")")
+    assert guidance.split("](", 1)[0].islower()
+
+
 def test_contract_overlay_publishes_template_values_as_standard_examples() -> None:
     """Generated contracts expose each otherwise unrepresented template value to form clients."""
     base = {
