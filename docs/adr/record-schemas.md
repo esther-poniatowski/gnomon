@@ -3,7 +3,7 @@ tags:
   - decision
 status: accepted
 created: 2026-10-29
-revised: 2026-11-13
+revised: 2027-01-01
 index: "[Architecture decisions](docs/adr/_index.md)"
 aliases:
   - Record schemas
@@ -18,11 +18,23 @@ Before this decision, the records of the package `gnomon` were specified by YAML
 
 ## Decision
 
-Each record type is declared by a JSON Schema in `src/gnomon/data/schemas/`, written in YAML under the draft 2020-12. The schema requires a root property `_schema`, fixed by the keyword `const` to a logical identifier `gnomon:<type>@<version>`, where the version is a positive integer, and it keeps its own identifier `$id`. The field `id` is designated by the keyword `x-identifier` of the schema, so that links by identifier resolve. Each field must carry a non-empty `title` and `description` for the author. The data and the intended interaction are described by schema keywords and extensions, including `x-kind`, without assigning Gnomon ownership of the rendered control. Representative content is given by an authored entry of the keyword `examples`. In the generated contract, each field governed by an epistemic note receives a canonical GitHub link. When no authored example exists, the parsed value of the keyword `x-template` is published in the contract through the standard `examples` keyword. This value shows the input shape rather than representative research content.
+Each record type is declared by a JSON Schema in `src/gnomon/data/schemas/`, written in YAML under the draft 2020-12. The schema requires a root property `_schema`, fixed by the keyword `const` to a logical identifier `gnomon:<type>@<version>`, where the version is a positive integer, and it keeps its own identifier `$id`. The field `id` is designated by the keyword `x-identifier` of the schema, so that links by identifier resolve. Each field must carry a non-empty `title` and `description` for the author. Amended on [2027-01-01](#field-labels-and-guidance). The data and the intended interaction are described by schema keywords and extensions, including `x-kind`, without assigning Gnomon ownership of the rendered control. Representative content is given by an authored entry of the keyword `examples`. In the generated contract, each field governed by an epistemic note receives a canonical GitHub link. When no authored example exists, the parsed value of the keyword `x-template` is published in the contract through the standard `examples` keyword. This value shows the input shape rather than representative research content.
 
 Structural constraints on one record must be stated in standard JSON Schema keywords. Conditional epistemic requirements, including requirements that relate several records, stay in the [requirement registry](../../src/gnomon/data/requirements.yml) and the checkers of `gnomon`. Those checkers are invoked, not reimplemented, by Ekphrasis. A closed vocabulary stays declared in its registry, and its values are written into the schemas by a generator. The templates are generated from the schemas.
 
 The integration source for record shapes, field guidance, interaction metadata and closed vocabularies is the set of generated contracts with their referenced base schemas. The integration source for view shapes is the set of generated view schemas. Conditional epistemic requirements must reach Ekphrasis through Gnomon findings after the custom-checker bridge is implemented, not through a copied form rule. Amended on 2026-11-13: a requirement of an epistemic aim on a field of the question itself is also published in the contract of the question, as a form rule under the keyword `x-rules`. These rules are generated from the requirement registry, never copied by hand. A requirement on a field of another record must still reach Ekphrasis through a finding, since that record cannot be read by a rule over one question. The controls, their progressive display and the presentation of issues are owned by Ekphrasis. The YAML source is edited by Ekphrasis, and the fields and comments outside the edited value are preserved. That editing behavior is defined by the [saving specification](https://github.com/esther-poniatowski/ekphrasis/blob/main/docs/features/saving.md). ^ekphrasis-schema-interface
+
+### Field labels and guidance
+
+Each field must have a nonempty `description`. The schema must omit `title` when Ekphrasis derives the intended label from the property's own key. Otherwise, the schema must supply a nonempty `title`. A blank title is an error.
+
+Ekphrasis replaces each run of underscores and hyphens in the key with one space and trims the result. If the result is empty, it uses the original key. Thus `outputs_to_match` yields `outputs to match`, while `id` requires `title: identifier` to display `identifier`.
+
+The field index must show the label that Ekphrasis displays for each indexed field. The index derives missing labels from the local key, including inside list entries. The contract generator must preserve the omission of redundant titles.
+
+Root, field and option titles must be lowercase labels. Descriptions must be lowercase glosses without a final period. Further guidance follows `; `, including the link to the canonical specification. Established proper nouns, acronyms and code literals retain their spelling.
+
+These rules apply to each record type at its next planned major. Published files keep their original bytes under the [schema compatibility decision](schema-contract-compatibility.md#amendment-of-2026-12-24).
 
 ## Constraints that decide the source
 
