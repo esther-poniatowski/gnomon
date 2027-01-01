@@ -46,7 +46,7 @@ The rule has four consequences for a change to a schema file:
 
 ## Migration rule
 
-An authored record must be migrated because it is the source of research content. A generated view must be regenerated from its authored records and must never be edited into conformance. The regenerated view names the current contract and identifies its inputs through `source_state`.
+An authored record must be migrated because it is the source of research content. A generated view must be regenerated from its authored records and must never be edited into conformance. The regenerated view must name the current contract and identify its inputs through `source_state`.
 
 ## Current transitions
 

@@ -19,7 +19,7 @@ The vocabulary of relations is closed, and their ends are typed, by the [decisio
 
 ## Decision
 
-Every relation between research units is declared in one registry in package data, `registries/relations.yml`, and the senses of the relations are owned by the [note on relations between research units](../epistemology/objects/knowledge/relations-between-units.md). The registry is the source of the closed values of `relations[].relation` of an answer and of a concept and of `links[].relation` of a question. These values are no longer listed in the vocabulary registry. ^one-relation-registry
+Every relation between research units must be declared in one registry in package data, `registries/relations.yml`, and the senses of the relations are owned by the [note on relations between research units](../epistemology/objects/knowledge/relations-between-units.md). The registry is the source of the closed values of `relations[].relation` of an answer and of a concept and of `links[].relation` of a question. These values are no longer listed in the vocabulary registry. ^one-relation-registry
 
 Each relation declares: ^relation-declaration
 
@@ -34,7 +34,7 @@ A relation stated by a field of its own, such as the question answered by an ans
 
 A revision travels along each edge separately. The warrant of an edge falls in one of three classes: monotonic, constitutive or defeasible. The dependent at the other end is flagged when the kind of the revision is transmitted by the class, as stated in the [transmission of a revision](../epistemology/objects/knowledge/relations-between-units.md#^transmission). An edge without a stated warrant counts as defeasible. No priority orders the revisions. ^edge-transmission
 
-The terms of the pilot resolve into the relations of `gnomon`: a rebuttal into `incompatible-with`, a rivalry of readings into two answers to one question, a motivation into the inputs of a step or `pattern_selection.motivated_by`, and a supersession into `revises` between answers, or into the step that revises a unit, such as a law, by its dotted identifier. A workspace that types the citations between its documents keeps that vocabulary for its documents. Its citations between research units migrate to the relations of `gnomon` when those units become records, and the table that maps its terms onto these relations serves that migration only. Its properties of a presentation belong to `ekthesis`. ^pilot-terms
+The terms of the pilot resolve into the relations of `gnomon`: a rebuttal into `incompatible-with`, a rivalry of readings into two answers to one question, a motivation into the inputs of a step or `pattern_selection.motivated_by`, and a supersession into `revises` between answers, or into the step that revises a unit, such as a law, by its dotted identifier. A workspace that types the citations between its documents must keep that vocabulary for its documents. Its citations between research units must migrate to the relations of `gnomon` when those units become records, and the table that maps its terms onto these relations serves that migration only. Its properties of a presentation belong to `ekthesis`. ^pilot-terms
 
 ## Constraints that decide the registry
 

@@ -22,7 +22,7 @@ Each revision must propagate to its dependents: every record resting on the revi
 
 The dependents must be flagged by the propagation, and never edited by it. The researcher must decide, for each dependent, whether it holds unchanged, needs an adjustment, or is retracted in turn. ^flag-not-edit
 
-Each revision, with its kind, and the review of each flagged dependent are recorded in a step of the itinerary. A dependent is flagged by the kind of the revision and by the warrant on which it rests, as stated in the [kinds of a revision](../epistemology/objects/knowledge/grounds-and-dependence.md#^revision-kinds). The revision travels along each relation that transmits it, by the warrant class of each edge, as fixed by the [decision on the relation registry](relation-registry.md#^edge-transmission). ^mechanism-open
+Each revision, with its kind, and the review of each flagged dependent must be recorded in a step of the itinerary. A dependent is flagged by the kind of the revision and by the warrant on which it rests, as stated in the [kinds of a revision](../epistemology/objects/knowledge/grounds-and-dependence.md#^revision-kinds). The revision travels along each relation that transmits it, by the warrant class of each edge, as fixed by the [decision on the relation registry](relation-registry.md#^edge-transmission). ^mechanism-open
 
 ## Constraints that decide the requirements
 
