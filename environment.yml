@@ -36,7 +36,7 @@ dependencies:
   - pip
   - pip:
       - anagraphe-read @ git+https://github.com/esther-poniatowski/anagraphe.git@7014562f651e82e94b362502abae1d8a226370f1#subdirectory=packages/read-python
-      - logismos @ git+https://github.com/esther-poniatowski/logismos.git@a4aa40b9570bea0e7c596078203c5a4c5b38dbc6
+      - logismos @ git+https://github.com/esther-poniatowski/logismos.git@cda9d935e9bd6b81f4e653d580624c203edb1223
       - hodegos @ git+https://github.com/esther-poniatowski/hodegos.git@8b79ceea43169478ec1210c5670616b0de665b86
       # Kleisis materializes the schema dependencies and generates the registry.
       - kleisis @ git+https://github.com/esther-poniatowski/kleisis.git@0611fe0c97aecb136542d3800abe686d0c382d40
