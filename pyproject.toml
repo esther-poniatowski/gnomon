@@ -40,7 +40,7 @@ dependencies = [
     "elenchos-profile>=0.3,<1",
     "hodegos<1",
     "jsonschema>=4.23",
-    "logismos @ git+https://github.com/esther-poniatowski/logismos.git@615fa5e9037cf92fce352d8be912dbaf937bfcb5",
+    "logismos @ git+https://github.com/esther-poniatowski/logismos.git@43acb9cd68908c847725d56fb9085095b70d6004",
     "pyyaml>=6.0",
     "rich>=13.0",
     "typer>=0.9",

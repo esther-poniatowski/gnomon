@@ -83,11 +83,11 @@ The Geonexus review reader and CLI reported the same effects when either joint p
 
 Obelos preserved both reviewers' verdicts under the same criterion.
 
-Gnomon pins [Logismos `615fa5e`](https://github.com/esther-poniatowski/logismos/commit/615fa5e9037cf92fce352d8be912dbaf937bfcb5) in the files `pyproject.toml`, `environment.yml` and `config/kleisis.yml`.
+Gnomon pins [Logismos `43acb9c`](https://github.com/esther-poniatowski/logismos/commit/43acb9cd68908c847725d56fb9085095b70d6004) in the files `pyproject.toml`, `environment.yml` and `config/kleisis.yml`.
 
 Both examples preserved their result targets, proof dependencies and all 14 exposure entries without diagnostics.
 
-The installed Logismos CLI reproduced all eight support-impact reports exactly.
+All eight support-impact reports from the installed Logismos CLI matched the baseline exactly.
 
 ### Proof review
 
