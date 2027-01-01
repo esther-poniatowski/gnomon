@@ -16,275 +16,276 @@ Looks up each field of each record by its path, with its title, its description 
 
 | Path | Title | Description | Documented in |
 | ---- | ----- | ----------- | ------------- |
-| `abstractions` | Abstractions | per factor, the factor left out | [Abstractions](../specification/answer.md) |
-| `abstractions[].factor` | Factor | the factor that the abstraction leaves out | [Abstractions](../specification/answer.md) |
-| `abstractions[].id` | Id | a name of the abstraction, unique within the answer | [Abstractions](../specification/answer.md) |
-| `aim_block` | Aim block | the block of the aim of the question | [Aim block](../specification/answer.md) |
-| `aim_block.description` | `description` | the block for the aim `description`: the values or the characterization of the observables and the features of the phenomenon | [description](../specification/answer.md) |
-| `aim_block.description.values` | Values | one entry per observable or feature that the request covers, per source of variation | [description](../specification/answer.md) |
-| `aim_block.description.values[].across` | Across | the source of variation of the phenomenon whose quantification the value takes; omit for a single instance | [description](../specification/answer.md) |
-| `aim_block.description.values[].data_version` | Data version | for a value that the estimator of the phenomenon computes: the version of the data on which it runs | [description](../specification/answer.md) |
-| `aim_block.description.values[].of` | Of | the observable or the feature whose value the entry states | [description](../specification/answer.md) |
-| `aim_block.description.values[].value` | Value | only for a characterization that no estimator computes | [description](../specification/answer.md) |
-| `aim_block.explanation` | `explanation` | the block for the aim `explanation`: the contrastive explanandum, the explanatory claim, the relation and the factors | [explanation](../specification/answer.md) |
-| `aim_block.explanation.contrastive_explanandum` | Contrastive explanandum | the fact and the foils that the explanation separates, read from the contrast of the question, or the fact alone when its locus is `none` | [Contrastive explanandum](../specification/answer.md) |
-| `aim_block.explanation.explanatory_claim` | Explanatory claim | the claim that named dependences of the core are explanatory: they make the difference between the fact and its foils, or they make the fact arise | [Explanatory claim](../specification/answer.md) |
-| `aim_block.explanation.explanatory_claim[].determinant` | Determinant | the property that makes the law, the structure or the derivation relevant | [Explanatory claim](../specification/answer.md) |
-| `aim_block.explanation.explanatory_claim[].explanatory` | Explanatory | false for a dependence that the explanation declares not explanatory | [Explanatory claim](../specification/answer.md) |
-| `aim_block.explanation.explanatory_claim[].ground` | Ground | the ground on which the claim depends | [Explanatory claim](../specification/answer.md) |
-| `aim_block.explanation.factors` | Factors $E$ | per factor, its claim: a *condition* on a quantity, a *property* of a structure or of a law, or a feature of the *organization*; the element on which it bears; the laws and relations that carry its effect; the explanandum variable or manifestation that it accounts for; the foils that it rules out; the external systems on which it draws; and, in `procedure`, only the steps that the chain from the factor to the phenomenon leaves unstated | [Factors](../specification/answer.md) |
-| `aim_block.explanation.factors[].appeals_to` | Appeals to | external systems drawn on, by declared symbol; empty when none | [Factors](../specification/answer.md) |
-| `aim_block.explanation.factors[].bears_on` | Bears on | elements the factor applies to as a property or condition; one entry per element, so a family spans several entries | [Factors](../specification/answer.md) |
-| `aim_block.explanation.factors[].caveat` | Caveat | the content of the factor that the record leaves unstated, and the reason for the omission | [Factors](../specification/answer.md) |
-| `aim_block.explanation.factors[].factor` | Factor | the kind of the factor: a condition on a quantity, a property of a structure or of a law, or a feature of the organization | [Factors](../specification/answer.md) |
-| `aim_block.explanation.factors[].holds` | Holds | empty while the claim is unformalized, with a caveat naming the gap | [Factors](../specification/answer.md) |
-| `aim_block.explanation.factors[].id` | Id | a name of the factor, unique within the answer | [Factors](../specification/answer.md) |
-| `aim_block.explanation.factors[].name` | Name | the words that designate the factor | [Factors](../specification/answer.md) |
-| `aim_block.explanation.factors[].pair` | Pair | the feature pair of the binding that carries the status; omit when the route runs on the target | [Factors](../specification/answer.md) |
-| `aim_block.explanation.factors[].procedure` | Procedure | only content beyond the chain `bears_on`, `through`, `produces` | [Factors](../specification/answer.md) |
-| `aim_block.explanation.factors[].produces` | Produces | explanandum variable or manifestation the factor accounts for | [Factors](../specification/answer.md) |
-| `aim_block.explanation.factors[].separates` | Separates | foils ruled out, by their symbols in the foil set; empty where the contrast has no locus | [Factors](../specification/answer.md) |
+| `abstractions` | abstractions | per factor, the factor left out | [Abstractions](../specification/answer.md) |
+| `abstractions[].factor` | factor | the factor that the abstraction leaves out | [Abstractions](../specification/answer.md) |
+| `abstractions[].id` | identifier | a name of the abstraction, unique within the answer | [Abstractions](../specification/answer.md) |
+| `aim_block` | aim block | the block of the aim of the question | [Aim block](../specification/answer.md) |
+| `aim_block.description` | description | the block for the aim `description`: the values or the characterization of the observables and the features of the phenomenon | [description](../specification/answer.md) |
+| `aim_block.description.values` | values | one entry per observable or feature that the request covers, per source of variation | [description](../specification/answer.md) |
+| `aim_block.description.values[].across` | across | the source of variation of the phenomenon whose quantification the value takes; omit for a single instance | [description](../specification/answer.md) |
+| `aim_block.description.values[].data_version` | data version | for a value that the estimator of the phenomenon computes: the version of the data on which it runs | [description](../specification/answer.md) |
+| `aim_block.description.values[].of` | of | the observable or the feature whose value the entry states | [description](../specification/answer.md) |
+| `aim_block.description.values[].value` | value | only for a characterization that no estimator computes | [description](../specification/answer.md) |
+| `aim_block.explanation` | explanation | the block for the aim `explanation`: the contrastive explanandum, the explanatory claim, the relation and the factors | [explanation](../specification/answer.md) |
+| `aim_block.explanation.contrastive_explanandum` | contrastive explanandum | the fact and the foils that the explanation separates, read from the contrast of the question, or the fact alone when its locus is `none` | [Contrastive explanandum](../specification/answer.md) |
+| `aim_block.explanation.explanatory_claim` | explanatory claim | the claim that named dependences of the core are explanatory: they make the difference between the fact and its foils, or they make the fact arise | [Explanatory claim](../specification/answer.md) |
+| `aim_block.explanation.explanatory_claim[].determinant` | determinant | the property that makes the law, the structure or the derivation relevant | [Explanatory claim](../specification/answer.md) |
+| `aim_block.explanation.explanatory_claim[].explanatory` | explanatory | false for a dependence that the explanation declares not explanatory | [Explanatory claim](../specification/answer.md) |
+| `aim_block.explanation.explanatory_claim[].ground` | ground | the ground on which the claim depends | [Explanatory claim](../specification/answer.md) |
+| `aim_block.explanation.factors` | factors | per factor, its claim: a *condition* on a quantity, a *property* of a structure or of a law, or a feature of the *organization*; the element on which it bears; the laws and relations that carry its effect; the explanandum variable or manifestation that it accounts for; the foils that it rules out; the external systems on which it draws; and, in `procedure`, only the steps that the chain from the factor to the phenomenon leaves unstated | [Factors](../specification/answer.md) |
+| `aim_block.explanation.factors[].appeals_to` | appeals to | external systems drawn on, by declared symbol; empty when none | [Factors](../specification/answer.md) |
+| `aim_block.explanation.factors[].bears_on` | bears on | elements the factor applies to as a property or condition; one entry per element, so a family spans several entries | [Factors](../specification/answer.md) |
+| `aim_block.explanation.factors[].caveat` | caveat | the content of the factor that the record leaves unstated, and the reason for the omission | [Factors](../specification/answer.md) |
+| `aim_block.explanation.factors[].factor` | factor | the kind of the factor: a condition on a quantity, a property of a structure or of a law, or a feature of the organization | [Factors](../specification/answer.md) |
+| `aim_block.explanation.factors[].holds` | holds | empty while the claim is unformalized, with a caveat naming the gap | [Factors](../specification/answer.md) |
+| `aim_block.explanation.factors[].id` | identifier | a name of the factor, unique within the answer | [Factors](../specification/answer.md) |
+| `aim_block.explanation.factors[].name` | name | the words that designate the factor | [Factors](../specification/answer.md) |
+| `aim_block.explanation.factors[].pair` | pair | the feature pair of the binding that carries the status; omit when the route runs on the target | [Factors](../specification/answer.md) |
+| `aim_block.explanation.factors[].procedure` | procedure | only content beyond the chain `bears_on`, `through`, `produces` | [Factors](../specification/answer.md) |
+| `aim_block.explanation.factors[].produces` | produces | explanandum variable or manifestation the factor accounts for | [Factors](../specification/answer.md) |
+| `aim_block.explanation.factors[].separates` | separates | foils ruled out, by their symbols in the foil set; empty where the contrast has no locus | [Factors](../specification/answer.md) |
 | `aim_block.explanation.factors[].target_status` | target status | how the factor bears on the target, which decides the feature pair that the binding holds for it, and is not applicable under a declared use | [Factors: target status](../specification/answer.md) |
-| `aim_block.explanation.factors[].through` | Through | laws and relations carrying the effect from `bears_on` to the explanandum | [Factors](../specification/answer.md) |
-| `aim_block.explanation.factors[].under` | Under | the transformation group of an invariance stated by `holds`; omit for any other claim | [Factors](../specification/answer.md) |
-| `aim_block.explanation.relation` | Relation | the type of the relation, one of the requested relations | [Relation](../specification/answer.md) |
-| `aim_block.exploration` | `exploration` | the block for the aim `exploration`: the space explored, its equivalence criterion, and the classes found | [exploration](../specification/answer.md) |
-| `aim_block.exploration.classes` | Classes | one entry per class found | [exploration](../specification/answer.md) |
-| `aim_block.exploration.classes[].detection` | Detection | the result of the detection criterion of the phenomenon | [exploration](../specification/answer.md) |
-| `aim_block.exploration.classes[].id` | Id | a name of the class, unique within the answer | [exploration](../specification/answer.md) |
-| `aim_block.exploration.classes[].pattern` | Pattern | an expression over declared symbols stating the pattern of the class | [exploration](../specification/answer.md) |
-| `aim_block.exploration.classes[].reading` | Reading | the pattern in words | [exploration](../specification/answer.md) |
-| `aim_block.exploration.criterion` | Criterion | the equivalence criterion that partitions the space | [exploration](../specification/answer.md) |
-| `aim_block.exploration.criterion.expression` | Expression | an expression over declared symbols stating the equivalence criterion | [exploration](../specification/answer.md) |
-| `aim_block.exploration.criterion.origin` | Origin | whether the criterion is an input fixed by the question or an output produced by the answer | [exploration](../specification/answer.md) |
-| `aim_block.exploration.criterion.reading` | Reading | the criterion in words | [exploration](../specification/answer.md) |
-| `aim_block.exploration.space` | Space | the observables and the varied factors | [exploration](../specification/answer.md) |
-| `aim_block.exploration.space.observables` | Observables | of the phenomenon | [exploration](../specification/answer.md) |
-| `aim_block.exploration.space.origin` | Origin | whether the space is an input fixed by the question or an output produced by the answer | [exploration](../specification/answer.md) |
-| `aim_block.exploration.space.varied` | Varied | the factors varied across the space, each with its range | [exploration](../specification/answer.md) |
-| `aim_block.exploration.space.varied[].factor` | Factor | the symbol of the varied factor | [exploration](../specification/answer.md) |
-| `aim_block.exploration.space.varied[].range` | Range | a set expression over declared symbols giving the range of the factor | [exploration](../specification/answer.md) |
-| `aim_block.modal_knowledge` | `modal-knowledge` | the block for the aim `modal-knowledge`: the modal claim, the space of alternatives, and the witness or the proof | [modal-knowledge](../specification/answer.md) |
-| `aim_block.modal_knowledge.modality` | Modality | the modal claim: possible, impossible or necessary | [modal-knowledge](../specification/answer.md) |
-| `aim_block.modal_knowledge.proof` | Proof | for an impossibility or a necessity | [modal-knowledge](../specification/answer.md) |
-| `aim_block.modal_knowledge.property` | Property | the property that the modal claim bears on | [modal-knowledge](../specification/answer.md) |
-| `aim_block.modal_knowledge.space` | Space | the space of alternatives that the admitted laws and the domain fix | [modal-knowledge](../specification/answer.md) |
-| `aim_block.modal_knowledge.witness` | Witness | for a possibility: the instance that witnesses it, such as a model | [modal-knowledge](../specification/answer.md) |
-| `aim_block.model_properties` | `model-properties` | the block for the aim `model-properties`: the form of the property or of the counterexample, with the proof obligations that it discharges | [model-properties](../specification/answer.md) |
-| `aim_block.model_properties.discharges` | Discharges | the proof obligations of the question that the consequence discharges, by name | [model-properties](../specification/answer.md) |
-| `aim_block.model_properties.form` | Form | the form of the property that the claim states, or of the counterexample: a derived law, a regime, a limit, a structural property or a counterexample | [model-properties](../specification/answer.md) |
-| `aim_block.prediction` | `prediction` | the block for the aim `prediction`: per predicted output, the condition of the target under which it is predicted, and its value or distribution | [prediction](../specification/answer.md) |
-| `aim_block.prediction.outputs` | Outputs | one entry per predicted output | [prediction](../specification/answer.md) |
-| `aim_block.prediction.outputs[].condition` | Condition | the condition of the target under which the output is predicted | [prediction](../specification/answer.md) |
-| `aim_block.prediction.outputs[].target` | Target | one of the outputs to match that the required accuracy of the question names | [prediction](../specification/answer.md) |
-| `aim_block.prediction.outputs[].value` | Value | a value or a distribution | [prediction](../specification/answer.md) |
-| `answers` | Answers | the identifier of the question that the answer answers | — |
-| `binding` | Binding | the record through which the claim bears on the target: per model, the identifier and the version of one binding of that model to the phenomenon of the question | [Binding](../specification/answer.md) |
-| `binding[].record` | Record | the identifier of one binding of the model to the phenomenon of the question | [Binding](../specification/answer.md) |
-| `binding[].version` | Version | the version of that binding on which the claim rests | [Binding](../specification/answer.md) |
-| `claim` | Claim | "[the claim of the answer]", as a reading, and, once formalized, an expression over declared symbols | [Claim](../specification/answer.md) |
-| `claim.caveat` | Caveat | the content of the claim that the record leaves unstated, and the reason for the omission | [Claim](../specification/answer.md) |
-| `claim.expression` | Expression | empty while the claim is not formalized, with a caveat naming the gap | [Claim](../specification/answer.md) |
-| `claim.id` | Id | A descriptive identifier of the claim, unique within the record, by which a presupposition of another answer names the claim as the statement that discharges it. | [Claim](../specification/answer.md) |
-| `claim.interventions` | Interventions | For a counterfactual claim, the admissible interventions, each named by an experiment or a simulation run whose protocol states it, or by the parameter or the variable of a model that it sets; naming them marks the claim as counterfactual. | [Claim](../specification/answer.md) |
-| `claim.presuppositions` | Presuppositions | optional; one entry per commitment that the claim takes for granted beyond the presuppositions of its question and the existence that the conditions of its quantities presuppose | [Claim](../specification/answer.md) |
-| `claim.presuppositions[].discharged_by` | Discharged by | The law of a background or of a model, the consequence of a derivation, or the claim of another answer, that establishes the presupposition; empty while it is undischarged. | [Claim](../specification/answer.md) |
-| `claim.presuppositions[].expression` | Expression | The presupposition in the expression syntax, over declared symbols. | [Claim](../specification/answer.md) |
-| `claim.presuppositions[].id` | Id | A descriptive identifier of the presupposition, unique within the record. | [Claim](../specification/answer.md) |
-| `claim.presuppositions[].reading` | Reading | The commitment that the claim and every other direct answer of its question take for granted. | [Claim](../specification/answer.md) |
-| `claim.reading` | Reading | the claim in words | [Claim](../specification/answer.md) |
-| `claim.realizations` | Realizations | fill when the question bounds the explanans to the link between two substrates; one entry per role | [Claim](../specification/answer.md) |
-| `claim.realizations[].by` | By | an expression over the symbols specific to the substrate that realizes the role | [Claim](../specification/answer.md) |
-| `claim.realizations[].id` | Id | a name of the realization, unique within the answer | [Claim](../specification/answer.md) |
-| `claim.realizations[].reading` | Reading | only content beyond the expression of `by` | [Claim](../specification/answer.md) |
-| `claim.realizations[].realizes` | Realizes | a role, declared by the model independently of any substrate | [Claim](../specification/answer.md) |
-| `dependence` | Dependence | how the claim depends on its grounds: per entry, a minimal set of grounds that suffices for the claim; the result of a sensitivity analysis over one ground [saltelli2008]; or the result of a robustness analysis across models that share the claimed structure [weisberg2006] | [Dependence](../specification/answer.md) |
-| `dependence[].grounds` | Grounds | grounds of this answer, by identifier | [Dependence](../specification/answer.md) |
-| `dependence[].kind` | Kind | the form of the dependence: a minimal set of grounds, a sensitivity analysis or a robustness analysis | [Dependence](../specification/answer.md) |
-| `dependence[].models` | Models | robustness only: the models compared | [Dependence](../specification/answer.md) |
-| `dependence[].result` | Result | omit for a minimal sufficient set | [Dependence](../specification/answer.md) |
-| `domain` | Domain | the systems and the conditions over which the claim holds | [Domain](../specification/answer.md) |
-| `erotetic_relation` | Erotetic relation | how the answer stands to its question: `complete` · `partial` · `corrective` · `reformulating`, with the presupposition that a corrective answer denies, or the revised question that a reformulating answer answers | [Erotetic relation](../specification/answer.md) |
-| `erotetic_relation.denies` | Denies | corrective only | [Erotetic relation](../specification/answer.md) |
-| `erotetic_relation.revised_question` | Revised question | reformulating only: the question that the answer answers and is assessed against | [Erotetic relation](../specification/answer.md) |
-| `erotetic_relation.value` | Value | how the answer stands to its question: complete, partial, corrective or reformulating | [Erotetic relation](../specification/answer.md) |
-| `grounds` | Grounds | what the claim depends on: per ground, its content, its *role*: `assumption` · `idealization` · `condition` · `datum` · `warrant` · `criterion`, and the record that holds it. A ground with the role `idealization` also states the distortion that it introduces, its motive (tractability, isolation or limit), the gain that it provides, the range over which it holds, and whether it is removable (controlled, ineliminable or unknown) | [Grounds](../specification/answer.md) |
-| `grounds[].content` | Content | the ground in words | [Grounds](../specification/answer.md) |
-| `grounds[].distortion` | Distortion | idealization only, as are the four keys below | [Grounds](../specification/answer.md) |
-| `grounds[].gain` | Gain | for an idealization, the derivation that it makes possible, or the factor that it exposes | [Grounds](../specification/answer.md) |
-| `grounds[].id` | Id | a name of the ground, unique within the answer | [Grounds](../specification/answer.md) |
-| `grounds[].motive` | Motive | for an idealization, the reason for making it: tractability, isolation or a limit | [Grounds](../specification/answer.md) |
-| `grounds[].range` | Range | for an idealization, an expression over declared symbols satisfied wherever the idealization holds | [Grounds](../specification/answer.md) |
-| `grounds[].record` | Record | the record or the unit that holds the ground: a law of the model or of the background, or an argued pair of a binding, for a warrant; a restriction of the domain; a criterion of the question; a phenomenon for a datum | [Grounds](../specification/answer.md) |
-| `grounds[].removable` | Removable | for an idealization, whether its distortion can be removed: controlled, ineliminable or unknown | [Grounds](../specification/answer.md) |
-| `grounds[].role` | Role | the part that the ground plays for the claim: an assumption, an idealization, a condition, a datum, a warrant or a criterion | [Grounds](../specification/answer.md) |
-| `grounds[].version` | Version | datum only: the version of the data | [Grounds](../specification/answer.md) |
-| `id` | Identifier | The identifier of the record, in the dotted form whose prefix names the record type. | — |
-| `maturity` | Maturity | optional; one maturity per specification: open \| provisional \| stabilized; a specification left out is provisional | [Maturity of a field](../specification/maturity.md) |
-| `modal_strength` | Modal strength | the strength that the answer claims: actual · possible · necessary | [Modal strength](../specification/answer.md) |
-| `relations` | Relations | the relations to other answers, as the relation registry declares them: `supports` · `tests` · `defeats` · `revises` · `incompatible-with` · `contrasts-with` | [Relations](../specification/answer.md) |
-| `relations[].members` | Members | for a relation of a set, such as an incompatibility, the other members; omit otherwise | [Relations](../specification/answer.md) |
-| `relations[].relation` | Relation | how this answer stands to the other answers, one relation of the relation registry | [Relations](../specification/answer.md) |
-| `relations[].respect` | Respect | for `contrasts-with` only, the symbols named by both claims in which they differ | [Relations](../specification/answer.md) |
-| `relations[].target` | Target | the other answer, or one of its grounds by its logical target; omit for a relation of a set | [Relations](../specification/answer.md) |
-| `relations[].warrant` | Warrant | optional, for `supports` and `tests` only; the mode of inference of the link, with a reading | [Relations](../specification/answer.md) |
-| `relations[].warrant.kind` | Kind | a mode of inference, such as `deductive` or `abductive` | [Relations](../specification/answer.md) |
-| `relations[].warrant.reading` | Reading | why the claim supports or tests the other answer | [Relations](../specification/answer.md) |
-| `route` | Route | `derivation` · `proof` · `simulation` · `estimation` · `measurement`, the records on which it runs (the target, one model, or a family of models), and a pointer to the derivation, the code or the data | [Route](../specification/answer.md) |
-| `route.derivations` | Derivations | for a derivation or a proof; the derivation records on which the claim rests | [Route](../specification/answer.md) |
-| `route.family_fidelity` | Family fidelity | fill for a family of models only | [Route](../specification/answer.md) |
-| `route.kind` | Kind | how the answer is obtained: a derivation, a proof, a simulation, an estimation or a measurement | [Route](../specification/answer.md) |
-| `route.pointer` | Pointer | a pointer to the code, the data or a published derivation; a recorded derivation is named in `derivations`, and its internal steps stay in it | [Route](../specification/answer.md) |
-| `route.runs_on` | Runs on | the target system, one model, or every model of a family, by identifier | [Route](../specification/answer.md) |
-| `sources` | Sources | per source, a provenance pointer to existing material from which the answer was adopted; the content stays external and the pointer makes no evidential claim | [Sources](../specification/answer.md) |
-| `status` | Status | the attitude taken toward the answer: entertained · hypothesized · accepted · retracted | [Status](../specification/answer.md) |
-| `support` | Support | the kind of evidence for the answer as a whole: unsupported · informal · formally-proven · empirically-supported | [Support](../specification/answer.md) |
-| `title` | Title | A short name of the record, as a label. | — |
-| `type` | Record type | The record type, which fixes the contract that the record follows. | — |
-| `uncertainty` | Uncertainty | the uncertainty of each value, as an interval, a distribution or a bound | [Uncertainty](../specification/answer.md) |
-| `uncertainty[].expression` | Expression | an expression over declared symbols stating the uncertainty | [Uncertainty](../specification/answer.md) |
-| `uncertainty[].form` | Form | the form of the uncertainty, told apart by the probability that it states | [Uncertainty](../specification/answer.md) |
-| `uncertainty[].of` | Of | the symbol of the value whose uncertainty the entry states | [Uncertainty](../specification/answer.md) |
-| `use` | Use | the purpose of an answer whose claim bears on no target: a use such as `tool`, `proof-of-principle`, `conceptual-exploration` or `understanding`, with the property that the model must have for that use | [Use](../specification/answer.md) |
-| `use.property` | Property | the property that the model must have for the declared use | [Use](../specification/answer.md) |
-| `use.value` | Value | a new use enters the vocabulary registry first | [Use](../specification/answer.md) |
-| `variant` | Variant | the variant of the target that the answer accounts for, and one further variant for each of its parts with a narrower scope | [Variant](../specification/answer.md) |
+| `aim_block.explanation.factors[].through` | through | laws and relations carrying the effect from `bears_on` to the explanandum | [Factors](../specification/answer.md) |
+| `aim_block.explanation.factors[].under` | under | the transformation group of an invariance stated by `holds`; omit for any other claim | [Factors](../specification/answer.md) |
+| `aim_block.explanation.relation` | relation | the type of the relation, one of the requested relations | [Relation](../specification/answer.md) |
+| `aim_block.exploration` | exploration | the block for the aim `exploration`: the space explored, its equivalence criterion, and the classes found | [exploration](../specification/answer.md) |
+| `aim_block.exploration.classes` | classes | one entry per class found | [exploration](../specification/answer.md) |
+| `aim_block.exploration.classes[].detection` | detection | the result of the detection criterion of the phenomenon | [exploration](../specification/answer.md) |
+| `aim_block.exploration.classes[].id` | identifier | a name of the class, unique within the answer | [exploration](../specification/answer.md) |
+| `aim_block.exploration.classes[].pattern` | pattern | an expression over declared symbols stating the pattern of the class | [exploration](../specification/answer.md) |
+| `aim_block.exploration.classes[].reading` | reading | the pattern in words | [exploration](../specification/answer.md) |
+| `aim_block.exploration.criterion` | criterion | the equivalence criterion that partitions the space | [exploration](../specification/answer.md) |
+| `aim_block.exploration.criterion.expression` | expression | an expression over declared symbols stating the equivalence criterion | [exploration](../specification/answer.md) |
+| `aim_block.exploration.criterion.origin` | origin | whether the criterion is an input fixed by the question or an output produced by the answer | [exploration](../specification/answer.md) |
+| `aim_block.exploration.criterion.reading` | reading | the criterion in words | [exploration](../specification/answer.md) |
+| `aim_block.exploration.space` | space | the observables and the varied factors | [exploration](../specification/answer.md) |
+| `aim_block.exploration.space.observables` | observables | of the phenomenon | [exploration](../specification/answer.md) |
+| `aim_block.exploration.space.origin` | origin | whether the space is an input fixed by the question or an output produced by the answer | [exploration](../specification/answer.md) |
+| `aim_block.exploration.space.varied` | varied | the factors varied across the space, each with its range | [exploration](../specification/answer.md) |
+| `aim_block.exploration.space.varied[].factor` | factor | the symbol of the varied factor | [exploration](../specification/answer.md) |
+| `aim_block.exploration.space.varied[].range` | range | a set expression over declared symbols giving the range of the factor | [exploration](../specification/answer.md) |
+| `aim_block.modal_knowledge` | modal knowledge | the block for the aim `modal-knowledge`: the modal claim, the space of alternatives, and the witness or the proof | [modal-knowledge](../specification/answer.md) |
+| `aim_block.modal_knowledge.modality` | modality | the modal claim: possible, impossible or necessary | [modal-knowledge](../specification/answer.md) |
+| `aim_block.modal_knowledge.proof` | proof | for an impossibility or a necessity | [modal-knowledge](../specification/answer.md) |
+| `aim_block.modal_knowledge.property` | property | the property that the modal claim bears on | [modal-knowledge](../specification/answer.md) |
+| `aim_block.modal_knowledge.space` | space | the space of alternatives that the admitted laws and the domain fix | [modal-knowledge](../specification/answer.md) |
+| `aim_block.modal_knowledge.witness` | witness | for a possibility: the instance that witnesses it, such as a model | [modal-knowledge](../specification/answer.md) |
+| `aim_block.model_properties` | model properties | the block for the aim `model-properties`: the form of the property or of the counterexample, with the proof obligations that it discharges | [model-properties](../specification/answer.md) |
+| `aim_block.model_properties.discharges` | discharges | the proof obligations of the question that the consequence discharges, by name | [model-properties](../specification/answer.md) |
+| `aim_block.model_properties.form` | form | the form of the property that the claim states, or of the counterexample: a derived law, a regime, a limit, a structural property or a counterexample | [model-properties](../specification/answer.md) |
+| `aim_block.prediction` | prediction | the block for the aim `prediction`: per predicted output, the condition of the target under which it is predicted, and its value or distribution | [prediction](../specification/answer.md) |
+| `aim_block.prediction.outputs` | outputs | one entry per predicted output | [prediction](../specification/answer.md) |
+| `aim_block.prediction.outputs[].condition` | condition | the condition of the target under which the output is predicted | [prediction](../specification/answer.md) |
+| `aim_block.prediction.outputs[].id` | identifier | the identifier of the prediction within the answer; use it to cite the prediction in a comparison | [prediction](../specification/answer.md) |
+| `aim_block.prediction.outputs[].target` | target | one of the outputs to match that the required accuracy of the question names | [prediction](../specification/answer.md) |
+| `aim_block.prediction.outputs[].value` | value | a value or a distribution | [prediction](../specification/answer.md) |
+| `answers` | answers | the identifier of the question that the answer answers | — |
+| `binding` | binding | the record through which the claim bears on the target: per model, the identifier and the version of one binding of that model to the phenomenon of the question | [Binding](../specification/answer.md) |
+| `binding[].record` | record | the identifier of one binding of the model to the phenomenon of the question | [Binding](../specification/answer.md) |
+| `binding[].version` | version | the version of that binding on which the claim rests | [Binding](../specification/answer.md) |
+| `claim` | claim | "[the claim of the answer]", as a reading, and, once formalized, an expression over declared symbols | [Claim](../specification/answer.md) |
+| `claim.caveat` | caveat | the content of the claim that the record leaves unstated, and the reason for the omission | [Claim](../specification/answer.md) |
+| `claim.expression` | expression | empty while the claim is not formalized, with a caveat naming the gap | [Claim](../specification/answer.md) |
+| `claim.id` | identifier | a descriptive identifier of the claim, unique within the record, by which a presupposition of another answer names the claim as the statement that discharges it | [Claim](../specification/answer.md) |
+| `claim.interventions` | interventions | for a counterfactual claim, the admissible interventions, each named by an experiment or a simulation run whose protocol states it, or by the parameter or the variable of a model that it sets; naming them marks the claim as counterfactual | [Claim](../specification/answer.md) |
+| `claim.presuppositions` | presuppositions | optional; one entry per commitment that the claim takes for granted beyond the presuppositions of its question and the existence that the conditions of its quantities presuppose | [Claim](../specification/answer.md) |
+| `claim.presuppositions[].discharged_by` | discharged by | the law of a background or of a model, the consequence of a derivation, or the claim of another answer, that establishes the presupposition; empty while it is undischarged | [Claim](../specification/answer.md) |
+| `claim.presuppositions[].expression` | expression | the presupposition in the expression syntax, over declared symbols | [Claim](../specification/answer.md) |
+| `claim.presuppositions[].id` | identifier | a descriptive identifier of the presupposition, unique within the record | [Claim](../specification/answer.md) |
+| `claim.presuppositions[].reading` | reading | the commitment that the claim and every other direct answer of its question take for granted | [Claim](../specification/answer.md) |
+| `claim.reading` | reading | the claim in words | [Claim](../specification/answer.md) |
+| `claim.realizations` | realizations | the realization of each requested role in the symbols of its substrate; give one entry per role when the question bounds the explanans to the link between two substrates | [Claim](../specification/answer.md) |
+| `claim.realizations[].by` | by | an expression over the symbols specific to the substrate that realizes the role | [Claim](../specification/answer.md) |
+| `claim.realizations[].id` | identifier | a name of the realization, unique within the answer | [Claim](../specification/answer.md) |
+| `claim.realizations[].reading` | reading | only content beyond the expression of `by` | [Claim](../specification/answer.md) |
+| `claim.realizations[].realizes` | realizes | a role, declared by the model independently of any substrate | [Claim](../specification/answer.md) |
+| `dependence` | dependence | how the claim depends on its grounds: per entry, a minimal set of grounds that suffices for the claim; the result of a sensitivity analysis over one ground [saltelli2008]; or the result of a robustness analysis across models that share the claimed structure [weisberg2006] | [Dependence](../specification/answer.md) |
+| `dependence[].grounds` | grounds | grounds of this answer, by identifier | [Dependence](../specification/answer.md) |
+| `dependence[].kind` | kind | the form of the dependence: a minimal set of grounds, a sensitivity analysis or a robustness analysis | [Dependence](../specification/answer.md) |
+| `dependence[].models` | models | robustness only: the models compared | [Dependence](../specification/answer.md) |
+| `dependence[].result` | result | the result of the sensitivity or robustness analysis; omit for a minimal sufficient set | [Dependence](../specification/answer.md) |
+| `domain` | domain | the systems and the conditions over which the claim holds | [Domain](../specification/answer.md) |
+| `erotetic_relation` | erotetic relation | how the answer stands to its question: `complete` · `partial` · `corrective` · `reformulating`, with the presupposition that a corrective answer denies, or the revised question that a reformulating answer answers | [Erotetic relation](../specification/answer.md) |
+| `erotetic_relation.denies` | denies | corrective only | [Erotetic relation](../specification/answer.md) |
+| `erotetic_relation.revised_question` | revised question | reformulating only: the question that the answer answers and is assessed against | [Erotetic relation](../specification/answer.md) |
+| `erotetic_relation.value` | value | how the answer stands to its question: complete, partial, corrective or reformulating | [Erotetic relation](../specification/answer.md) |
+| `grounds` | grounds | what the claim depends on: per ground, its content, its *role* (`assumption` · `idealization` · `condition` · `datum` · `warrant` · `criterion`), and the record that holds it; for an idealization, also the distortion introduced, the motive (tractability, isolation or limit), the gain, the range over which the idealization holds, and whether the distortion is removable (controlled, ineliminable or unknown) | [Grounds](../specification/answer.md) |
+| `grounds[].content` | content | the ground in words | [Grounds](../specification/answer.md) |
+| `grounds[].distortion` | distortion | idealization only, as are the four keys below | [Grounds](../specification/answer.md) |
+| `grounds[].gain` | gain | for an idealization, the derivation that it makes possible, or the factor that it exposes | [Grounds](../specification/answer.md) |
+| `grounds[].id` | identifier | a name of the ground, unique within the answer | [Grounds](../specification/answer.md) |
+| `grounds[].motive` | motive | for an idealization, the reason for making it: tractability, isolation or a limit | [Grounds](../specification/answer.md) |
+| `grounds[].range` | range | for an idealization, an expression over declared symbols satisfied wherever the idealization holds | [Grounds](../specification/answer.md) |
+| `grounds[].record` | record | the record or the unit that holds the ground: a law of the model or of the background, or an argued pair of a binding, for a warrant; a restriction of the domain; a criterion of the question; a phenomenon for a datum | [Grounds](../specification/answer.md) |
+| `grounds[].removable` | removable | for an idealization, whether its distortion can be removed: controlled, ineliminable or unknown | [Grounds](../specification/answer.md) |
+| `grounds[].role` | role | the part that the ground plays for the claim: an assumption, an idealization, a condition, a datum, a warrant or a criterion | [Grounds](../specification/answer.md) |
+| `grounds[].version` | version | datum only: the version of the data | [Grounds](../specification/answer.md) |
+| `id` | identifier | the identifier of the record, in the dotted form whose prefix names the record type | — |
+| `maturity` | maturity | optional; one maturity per specification: open \| provisional \| stabilized; a specification left out is provisional | [Maturity of a field](../specification/maturity.md) |
+| `modal_strength` | modal strength | the strength that the answer claims: actual · possible · necessary | [Modal strength](../specification/answer.md) |
+| `relations` | relations | the relations to other answers, as the relation registry declares them: `supports` · `tests` · `defeats` · `revises` · `incompatible-with` · `contrasts-with` | [Relations](../specification/answer.md) |
+| `relations[].members` | members | for a relation of a set, such as an incompatibility, the other members; omit otherwise | [Relations](../specification/answer.md) |
+| `relations[].relation` | relation | how this answer stands to the other answers, one relation of the relation registry | [Relations](../specification/answer.md) |
+| `relations[].respect` | respect | for `contrasts-with` only, the symbols named by both claims in which they differ | [Relations](../specification/answer.md) |
+| `relations[].target` | target | the other answer, or one of its grounds by its logical target; omit for a relation of a set | [Relations](../specification/answer.md) |
+| `relations[].warrant` | warrant | optional, for `supports` and `tests` only; the mode of inference of the link, with a reading | [Relations](../specification/answer.md) |
+| `relations[].warrant.kind` | kind | a mode of inference, such as `deductive` or `abductive` | [Relations](../specification/answer.md) |
+| `relations[].warrant.reading` | reading | why the claim supports or tests the other answer | [Relations](../specification/answer.md) |
+| `route` | route | `derivation` · `proof` · `simulation` · `estimation` · `measurement`, the records on which it runs (the target, one model, or a family of models), and a pointer to the derivation, the code or the data | [Route](../specification/answer.md) |
+| `route.derivations` | derivations | for a derivation or a proof; the derivation records on which the claim rests | [Route](../specification/answer.md) |
+| `route.family_fidelity` | family fidelity | the rule for judging fidelity by one comparison per member or one comparison of the ensemble; fill for a family of models only | [Route](../specification/answer.md) |
+| `route.kind` | kind | how the answer is obtained: a derivation, a proof, a simulation, an estimation or a measurement | [Route](../specification/answer.md) |
+| `route.pointer` | pointer | a pointer to the code, the data or a published derivation; a recorded derivation is named in `derivations`, and its internal steps stay in it | [Route](../specification/answer.md) |
+| `route.runs_on` | runs on | the target system, one model, or every model of a family, by identifier | [Route](../specification/answer.md) |
+| `sources` | sources | per source, a provenance pointer to existing material from which the answer was adopted; the content stays external and the pointer makes no evidential claim | [Sources](../specification/answer.md) |
+| `status` | status | the attitude taken toward the answer: entertained · hypothesized · accepted · retracted | [Status](../specification/answer.md) |
+| `support` | support | the kind of evidence for the answer as a whole: unsupported · informal · formally-proven · empirically-supported | [Support](../specification/answer.md) |
+| `title` | title | a short name of the record, as a label | — |
+| `type` | record type | the record type, which fixes the contract that the record follows | — |
+| `uncertainty` | uncertainty | the uncertainty of each value, as an interval, a distribution or a bound | [Uncertainty](../specification/answer.md) |
+| `uncertainty[].expression` | expression | an expression over declared symbols stating the uncertainty | [Uncertainty](../specification/answer.md) |
+| `uncertainty[].form` | form | the form of the uncertainty, told apart by the probability that it states | [Uncertainty](../specification/answer.md) |
+| `uncertainty[].of` | of | the symbol of the value whose uncertainty the entry states | [Uncertainty](../specification/answer.md) |
+| `use` | use | the purpose of an answer whose claim bears on no target: a use such as `tool`, `proof-of-principle`, `conceptual-exploration` or `understanding`, with the property that the model must have for that use | [Use](../specification/answer.md) |
+| `use.property` | property | the property that the model must have for the declared use | [Use](../specification/answer.md) |
+| `use.value` | value | the declared use of the model; add any new use to the vocabulary registry first | [Use](../specification/answer.md) |
+| `variant` | variant | the variant of the target that the answer accounts for, and one further variant for each of its parts with a narrower scope | [Variant](../specification/answer.md) |
 
 ## `assessment`
 
 | Path | Title | Description | Documented in |
 | ---- | ----- | ----------- | ------------- |
-| `against` | Against | the record whose specifications fix which tests apply: for an answer, the identifier of one question, or the revised question that a reformulating answer names; for a construct, the identifier of its problem | [Against](../specification/assessment.md) |
-| `against_version` | Against version | the version of the question that the verdicts read; omit for a construct | [Against version](../specification/assessment.md) |
-| `appraisal` | Appraisal | per virtue, the assessment of this answer, and the candidates over which it is preferred once they have been appraised | [Appraisal](../specification/assessment.md) |
-| `appraisal[].assessment` | Assessment | the result of the operational question of that virtue for this answer | [Appraisal](../specification/assessment.md) |
-| `appraisal[].preferred_over` | Preferred over | fill when other candidates have been assessed | [Appraisal](../specification/assessment.md) |
-| `appraisal[].virtue` | Virtue | the virtue that the entry appraises | [Appraisal](../specification/assessment.md) |
-| `assesses` | Assesses | the candidate answer or the construct whose verdicts this record holds: the identifier of one candidate answer, or of the record of a construct that a problem demands, such as a model | [Assesses](../specification/assessment.md) |
-| `comparisons` | Comparisons | the inputs from which each comparison cited by a verdict is recomputed: per comparison, the binding and its version, and the version of the data; the metric and the tolerance are read from the question | [Comparisons](../specification/assessment.md) |
-| `comparisons[].binding` | Binding | the identifier of the binding from which the comparison is computed | [Comparisons](../specification/assessment.md) |
-| `comparisons[].data_version` | Data version | the version of the data | [Comparisons](../specification/assessment.md) |
-| `comparisons[].id` | Id | a name of the comparison, unique within the assessment, by which a verdict cites it | [Comparisons](../specification/assessment.md) |
-| `comparisons[].version` | Version | the version of the binding | [Comparisons](../specification/assessment.md) |
-| `credence` | Credence | a number between 0 and 1, with the evidence and the prior from which it follows | [Credence](../specification/assessment.md) |
+| `against` | against | the record whose specifications fix which tests apply: for an answer, the identifier of one question, or the revised question that a reformulating answer names; for a construct, the identifier of its problem | [Against](../specification/assessment.md) |
+| `against_version` | against version | the version of the question that the verdicts read; omit for a construct | [Against version](../specification/assessment.md) |
+| `appraisal` | appraisal | per virtue, the assessment of this answer, and the candidates over which it is preferred once they have been appraised | [Appraisal](../specification/assessment.md) |
+| `appraisal[].assessment` | assessment | the result of the operational question of that virtue for this answer | [Appraisal](../specification/assessment.md) |
+| `appraisal[].preferred_over` | preferred over | the candidates over which this answer is preferred on the stated virtue; fill when other candidates have been assessed | [Appraisal](../specification/assessment.md) |
+| `appraisal[].virtue` | virtue | the virtue that the entry appraises | [Appraisal](../specification/assessment.md) |
+| `assesses` | assesses | the candidate answer or the construct whose verdicts this record holds: the identifier of one candidate answer, or of the record of a construct that a problem demands, such as a model | [Assesses](../specification/assessment.md) |
+| `comparisons` | comparisons | the inputs from which each comparison cited by a verdict is recomputed: per comparison, the binding and its version, and the version of the data; the metric and the tolerance are read from the question | [Comparisons](../specification/assessment.md) |
+| `comparisons[].binding` | binding | the identifier of the binding from which the comparison is computed | [Comparisons](../specification/assessment.md) |
+| `comparisons[].data_version` | data version | the version of the data | [Comparisons](../specification/assessment.md) |
+| `comparisons[].id` | identifier | a name of the comparison, unique within the assessment, by which a verdict cites it | [Comparisons](../specification/assessment.md) |
+| `comparisons[].version` | version | the version of the binding | [Comparisons](../specification/assessment.md) |
+| `credence` | credence | a number between 0 and 1, with the evidence and the prior from which it follows | [Credence](../specification/assessment.md) |
 | `credence.basis` | basis | the evidence and the prior from which the value follows | [Credence: basis](../specification/assessment.md) |
 | `credence.value` | value | a number between 0 and 1 | [Credence: value](../specification/assessment.md) |
-| `grounds` | Grounds | per ground of the answer judged one by one, its identifier, a verdict with its evidence, and the step of an itinerary that supplies the evidence | [Grounds](../specification/assessment.md) |
-| `grounds[].evidence` | Evidence | the derivation, the simulation, the measurement or the comparison that settles the verdict | [Grounds](../specification/assessment.md) |
-| `grounds[].ground` | Ground | the identifier of the ground of the assessed answer that the entry judges | [Grounds](../specification/assessment.md) |
-| `grounds[].holds_on` | Holds on | on a failed ground, the subdomain over which the ground still meets its role | [Grounds](../specification/assessment.md) |
-| `grounds[].step` | Step | the identifier of the step of an itinerary whose act supplies the evidence | [Grounds](../specification/assessment.md) |
-| `grounds[].verdict` | Verdict | the verdict on the ground: pending, pass, fail, inconclusive or not-applicable | [Grounds](../specification/assessment.md) |
-| `id` | Identifier | The identifier of the record, in the dotted form whose prefix names the record type. | — |
-| `maturity` | Maturity | optional; one maturity per specification: open \| provisional \| stabilized; the record status applies to every specification left out | [Maturity of a field](../specification/maturity.md) |
-| `obligations` | Obligations | per obligation, its identifier, and a verdict with the derivation or the counterexample that settles it | [Obligations](../specification/assessment.md) |
-| `obligations[].derivation` | Derivation | The identifier of the derivation record that settles the obligation. | [Obligations](../specification/assessment.md) |
-| `obligations[].evidence` | Evidence | the derivation or the counterexample that settles the implication | [Obligations](../specification/assessment.md) |
-| `obligations[].holds_on` | Holds on | on a failed obligation, the subdomain over which the implication still holds | [Obligations](../specification/assessment.md) |
-| `obligations[].obligation` | Obligation | the identifier of the proof obligation of the question that the entry settles | [Obligations](../specification/assessment.md) |
-| `obligations[].verdict` | Verdict | the verdict on the proof obligation: pending, pass, fail, inconclusive or not-applicable | [Obligations](../specification/assessment.md) |
-| `status` | Status | the maturity of the assessment record, taken by every field that the block `maturity` leaves unmarked | — |
-| `tests` | Tests | verdict: pending \| pass \| fail \| inconclusive \| not-applicable, with the evidence that settles it, and on a failed test the subdomain over which the evidence still supports the claim, under holds_on | [Tests](../specification/assessment.md) |
+| `grounds` | grounds | per ground of the answer judged one by one, its identifier, a verdict with its evidence, and the step of an itinerary that supplies the evidence | [Grounds](../specification/assessment.md) |
+| `grounds[].evidence` | evidence | the derivation, the simulation, the measurement or the comparison that settles the verdict | [Grounds](../specification/assessment.md) |
+| `grounds[].ground` | ground | the identifier of the ground of the assessed answer that the entry judges | [Grounds](../specification/assessment.md) |
+| `grounds[].holds_on` | holds on | on a failed ground, the subdomain over which the ground still meets its role | [Grounds](../specification/assessment.md) |
+| `grounds[].step` | step | the identifier of the step of an itinerary whose act supplies the evidence | [Grounds](../specification/assessment.md) |
+| `grounds[].verdict` | verdict | the verdict on the ground: pending, pass, fail, inconclusive or not-applicable | [Grounds](../specification/assessment.md) |
+| `id` | identifier | the identifier of the record, in the dotted form whose prefix names the record type | — |
+| `maturity` | maturity | optional; one maturity per specification: open \| provisional \| stabilized; the record status applies to every specification left out | [Maturity of a field](../specification/maturity.md) |
+| `obligations` | obligations | per obligation, its identifier, and a verdict with the derivation or the counterexample that settles it | [Obligations](../specification/assessment.md) |
+| `obligations[].derivation` | derivation | the identifier of the derivation record that settles the obligation | [Obligations](../specification/assessment.md) |
+| `obligations[].evidence` | evidence | the derivation or the counterexample that settles the implication | [Obligations](../specification/assessment.md) |
+| `obligations[].holds_on` | holds on | on a failed obligation, the subdomain over which the implication still holds | [Obligations](../specification/assessment.md) |
+| `obligations[].obligation` | obligation | the identifier of the proof obligation of the question that the entry settles | [Obligations](../specification/assessment.md) |
+| `obligations[].verdict` | verdict | the verdict on the proof obligation: pending, pass, fail, inconclusive or not-applicable | [Obligations](../specification/assessment.md) |
+| `status` | status | the maturity of the assessment record, taken by every field that the block `maturity` leaves unmarked | — |
+| `tests` | tests | verdict: pending \| pass \| fail \| inconclusive \| not-applicable, with the evidence that settles it, and on a failed test the subdomain over which the evidence still supports the claim, under `holds_on` | [Tests](../specification/assessment.md) |
 | `tests.admissibility` | admissibility | per criterion of the tests of the core and of the tests of the block of the aim of the question, a verdict — pending · pass · fail · inconclusive · not-applicable — with the evidence that settles it | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.admissible-explanans` | Admissible-explanans | block of an explanation | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.admissible-explanans.evidence` | Evidence | The derivation, simulation, measurement or comparison that settles the verdict. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.admissible-explanans.holds_on` | Holds on | The subdomain over which the evidence still supports the claim after a failed test. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.admissible-explanans.verdict` | Verdict | The result of applying the criterion to the assessed claim. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.binding` | Binding | the verdict on whether the answer cites one binding of each model on which it runs to the phenomenon, with its evidence | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.binding.evidence` | Evidence | The derivation, simulation, measurement or comparison that settles the verdict. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.binding.holds_on` | Holds on | The subdomain over which the evidence still supports the claim after a failed test. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.binding.verdict` | Verdict | The result of applying the criterion to the assessed claim. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.consequence` | Consequence | block of model properties | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.consequence.evidence` | Evidence | The derivation, simulation, measurement or comparison that settles the verdict. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.consequence.holds_on` | Holds on | The subdomain over which the evidence still supports the claim after a failed test. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.consequence.verdict` | Verdict | The result of applying the criterion to the assessed claim. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.contrast` | Contrast | block of an explanation | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.contrast.evidence` | Evidence | The derivation, simulation, measurement or comparison that settles the verdict. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.contrast.holds_on` | Holds on | The subdomain over which the evidence still supports the claim after a failed test. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.contrast.verdict` | Verdict | The result of applying the criterion to the assessed claim. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.grain` | Grain | the verdict on whether the claim specifies the observable at the grain of the question, with its evidence | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.grain.evidence` | Evidence | The derivation, simulation, measurement or comparison that settles the verdict. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.grain.holds_on` | Holds on | The subdomain over which the evidence still supports the claim after a failed test. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.grain.verdict` | Verdict | The result of applying the criterion to the assessed claim. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.individuation` | Individuation | the verdict on whether each bearer of the model is a unit mapped from the constituents of the system, or a unit of the model alone, with its evidence | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.individuation.evidence` | Evidence | The derivation, simulation, measurement or comparison that settles the verdict. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.individuation.holds_on` | Holds on | The subdomain over which the evidence still supports the claim after a failed test. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.individuation.verdict` | Verdict | The result of applying the criterion to the assessed claim. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.modal-strength` | Modal-strength | the verdict on whether the answer claims the modal strength that the question requests, with its evidence | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.modal-strength.evidence` | Evidence | The derivation, simulation, measurement or comparison that settles the verdict. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.modal-strength.holds_on` | Holds on | The subdomain over which the evidence still supports the claim after a failed test. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.modal-strength.verdict` | Verdict | The result of applying the criterion to the assessed claim. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.outputs` | Outputs | block of a prediction | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.outputs.evidence` | Evidence | The derivation, simulation, measurement or comparison that settles the verdict. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.outputs.holds_on` | Holds on | The subdomain over which the evidence still supports the claim after a failed test. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.outputs.verdict` | Verdict | The result of applying the criterion to the assessed claim. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.product` | Product | the verdict on whether the claim is a direct answer of the type that the question fixes, with its evidence | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.product.evidence` | Evidence | The derivation, simulation, measurement or comparison that settles the verdict. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.product.holds_on` | Holds on | The subdomain over which the evidence still supports the claim after a failed test. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.product.verdict` | Verdict | The result of applying the criterion to the assessed claim. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.relation` | Relation | block of an explanation | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.relation.evidence` | Evidence | The derivation, simulation, measurement or comparison that settles the verdict. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.relation.holds_on` | Holds on | The subdomain over which the evidence still supports the claim after a failed test. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.relation.verdict` | Verdict | The result of applying the criterion to the assessed claim. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.scope` | Scope | the verdict on whether the domain of the claim covers the reference class restricted by the domain, with its evidence | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.scope.evidence` | Evidence | The derivation, simulation, measurement or comparison that settles the verdict. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.scope.holds_on` | Holds on | The subdomain over which the evidence still supports the claim after a failed test. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.scope.verdict` | Verdict | The result of applying the criterion to the assessed claim. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.space` | Space | block of an exploration | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.space.evidence` | Evidence | The derivation, simulation, measurement or comparison that settles the verdict. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.space.holds_on` | Holds on | The subdomain over which the evidence still supports the claim after a failed test. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.space.verdict` | Verdict | The result of applying the criterion to the assessed claim. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.target-status` | Target-status | block of an explanation | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.target-status.evidence` | Evidence | The derivation, simulation, measurement or comparison that settles the verdict. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.target-status.holds_on` | Holds on | The subdomain over which the evidence still supports the claim after a failed test. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.target-status.verdict` | Verdict | The result of applying the criterion to the assessed claim. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.values` | Values | block of a description | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.values.evidence` | Evidence | The derivation, simulation, measurement or comparison that settles the verdict. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.values.holds_on` | Holds on | The subdomain over which the evidence still supports the claim after a failed test. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.values.verdict` | Verdict | The result of applying the criterion to the assessed claim. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.witness-or-proof` | Witness-or-proof | block of modal knowledge | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.witness-or-proof.evidence` | Evidence | The derivation, simulation, measurement or comparison that settles the verdict. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.witness-or-proof.holds_on` | Holds on | The subdomain over which the evidence still supports the claim after a failed test. | [Tests: admissibility](../specification/assessment.md) |
-| `tests.admissibility.witness-or-proof.verdict` | Verdict | The result of applying the criterion to the assessed claim. | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.admissible-explanans` | admissible explanans | block of an explanation | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.admissible-explanans.evidence` | evidence | the derivation, simulation, measurement or comparison that settles the verdict | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.admissible-explanans.holds_on` | holds on | the subdomain over which the evidence still supports the claim after a failed test | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.admissible-explanans.verdict` | verdict | the result of applying the criterion to the assessed claim | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.binding` | binding | the verdict on whether the answer cites one binding of each model on which it runs to the phenomenon, with its evidence | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.binding.evidence` | evidence | the derivation, simulation, measurement or comparison that settles the verdict | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.binding.holds_on` | holds on | the subdomain over which the evidence still supports the claim after a failed test | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.binding.verdict` | verdict | the result of applying the criterion to the assessed claim | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.consequence` | consequence | block of model properties | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.consequence.evidence` | evidence | the derivation, simulation, measurement or comparison that settles the verdict | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.consequence.holds_on` | holds on | the subdomain over which the evidence still supports the claim after a failed test | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.consequence.verdict` | verdict | the result of applying the criterion to the assessed claim | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.contrast` | contrast | block of an explanation | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.contrast.evidence` | evidence | the derivation, simulation, measurement or comparison that settles the verdict | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.contrast.holds_on` | holds on | the subdomain over which the evidence still supports the claim after a failed test | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.contrast.verdict` | verdict | the result of applying the criterion to the assessed claim | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.grain` | grain | the verdict on whether the claim specifies the observable at the grain of the question, with its evidence | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.grain.evidence` | evidence | the derivation, simulation, measurement or comparison that settles the verdict | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.grain.holds_on` | holds on | the subdomain over which the evidence still supports the claim after a failed test | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.grain.verdict` | verdict | the result of applying the criterion to the assessed claim | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.individuation` | individuation | the verdict on whether each bearer of the model is a unit mapped from the constituents of the system, or a unit of the model alone, with its evidence | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.individuation.evidence` | evidence | the derivation, simulation, measurement or comparison that settles the verdict | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.individuation.holds_on` | holds on | the subdomain over which the evidence still supports the claim after a failed test | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.individuation.verdict` | verdict | the result of applying the criterion to the assessed claim | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.modal-strength` | modal strength | the verdict on whether the answer claims the modal strength that the question requests, with its evidence | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.modal-strength.evidence` | evidence | the derivation, simulation, measurement or comparison that settles the verdict | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.modal-strength.holds_on` | holds on | the subdomain over which the evidence still supports the claim after a failed test | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.modal-strength.verdict` | verdict | the result of applying the criterion to the assessed claim | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.outputs` | outputs | block of a prediction | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.outputs.evidence` | evidence | the derivation, simulation, measurement or comparison that settles the verdict | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.outputs.holds_on` | holds on | the subdomain over which the evidence still supports the claim after a failed test | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.outputs.verdict` | verdict | the result of applying the criterion to the assessed claim | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.product` | product | the verdict on whether the claim is a direct answer of the type that the question fixes, with its evidence | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.product.evidence` | evidence | the derivation, simulation, measurement or comparison that settles the verdict | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.product.holds_on` | holds on | the subdomain over which the evidence still supports the claim after a failed test | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.product.verdict` | verdict | the result of applying the criterion to the assessed claim | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.relation` | relation | block of an explanation | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.relation.evidence` | evidence | the derivation, simulation, measurement or comparison that settles the verdict | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.relation.holds_on` | holds on | the subdomain over which the evidence still supports the claim after a failed test | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.relation.verdict` | verdict | the result of applying the criterion to the assessed claim | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.scope` | scope | the verdict on whether the domain of the claim covers the reference class restricted by the domain, with its evidence | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.scope.evidence` | evidence | the derivation, simulation, measurement or comparison that settles the verdict | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.scope.holds_on` | holds on | the subdomain over which the evidence still supports the claim after a failed test | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.scope.verdict` | verdict | the result of applying the criterion to the assessed claim | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.space` | space | block of an exploration | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.space.evidence` | evidence | the derivation, simulation, measurement or comparison that settles the verdict | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.space.holds_on` | holds on | the subdomain over which the evidence still supports the claim after a failed test | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.space.verdict` | verdict | the result of applying the criterion to the assessed claim | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.target-status` | target status | block of an explanation | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.target-status.evidence` | evidence | the derivation, simulation, measurement or comparison that settles the verdict | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.target-status.holds_on` | holds on | the subdomain over which the evidence still supports the claim after a failed test | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.target-status.verdict` | verdict | the result of applying the criterion to the assessed claim | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.values` | values | block of a description | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.values.evidence` | evidence | the derivation, simulation, measurement or comparison that settles the verdict | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.values.holds_on` | holds on | the subdomain over which the evidence still supports the claim after a failed test | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.values.verdict` | verdict | the result of applying the criterion to the assessed claim | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.witness-or-proof` | witness or proof | block of modal knowledge | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.witness-or-proof.evidence` | evidence | the derivation, simulation, measurement or comparison that settles the verdict | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.witness-or-proof.holds_on` | holds on | the subdomain over which the evidence still supports the claim after a failed test | [Tests: admissibility](../specification/assessment.md) |
+| `tests.admissibility.witness-or-proof.verdict` | verdict | the result of applying the criterion to the assessed claim | [Tests: admissibility](../specification/assessment.md) |
 | `tests.constraints` | constraints | per constraint of the problem, its name and a verdict — pending · pass · fail · inconclusive · not-applicable — with the evidence that settles it | [Tests: constraints](../specification/assessment.md) |
-| `tests.constraints[].constraint` | Constraint | the name of the constraint of the problem that the entry judges | [Tests: constraints](../specification/assessment.md) |
-| `tests.constraints[].evidence` | Evidence | the derivation, the simulation, the measurement or the comparison that settles the verdict | [Tests: constraints](../specification/assessment.md) |
-| `tests.constraints[].verdict` | Verdict | the verdict on the constraint: pending, pass, fail, inconclusive or not-applicable | [Tests: constraints](../specification/assessment.md) |
+| `tests.constraints[].constraint` | constraint | the name of the constraint of the problem that the entry judges | [Tests: constraints](../specification/assessment.md) |
+| `tests.constraints[].evidence` | evidence | the derivation, the simulation, the measurement or the comparison that settles the verdict | [Tests: constraints](../specification/assessment.md) |
+| `tests.constraints[].verdict` | verdict | the verdict on the constraint: pending, pass, fail, inconclusive or not-applicable | [Tests: constraints](../specification/assessment.md) |
 | `tests.warrant` | warrant | per criterion of the warrant table, a verdict with the evidence that settles it | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.adequacy-to-use` | Adequacy-to-use | replaces fidelity for an answer that declares its use | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.adequacy-to-use.evidence` | Evidence | The derivation, simulation, measurement or comparison that settles the verdict. | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.adequacy-to-use.holds_on` | Holds on | The subdomain over which the evidence still supports the claim after a failed test. | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.adequacy-to-use.verdict` | Verdict | The result of applying the criterion to the assessed claim. | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.closure` | Closure | the verdict on whether the route fits the target, as the closure of its admitted laws decides, with its evidence | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.closure.evidence` | Evidence | The derivation, simulation, measurement or comparison that settles the verdict. | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.closure.holds_on` | Holds on | The subdomain over which the evidence still supports the claim after a failed test. | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.closure.verdict` | Verdict | The result of applying the criterion to the assessed claim. | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.fidelity` | Fidelity | name the comparisons that the verdict reads, and how each of their three reports bears on it | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.fidelity.evidence` | Evidence | The derivation, simulation, measurement or comparison that settles the verdict. | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.fidelity.holds_on` | Holds on | The subdomain over which the evidence still supports the claim after a failed test. | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.fidelity.verdict` | Verdict | The result of applying the criterion to the assessed claim. | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.foil-evidence` | Foil-evidence | the verdict on whether the evidence for the contrast comes from the foil itself, with its evidence | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.foil-evidence.evidence` | Evidence | The derivation, simulation, measurement or comparison that settles the verdict. | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.foil-evidence.holds_on` | Holds on | The subdomain over which the evidence still supports the claim after a failed test. | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.foil-evidence.verdict` | Verdict | The result of applying the criterion to the assessed claim. | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.law-warrant` | Law-warrant | the verdict on whether each ground meets what its role requires, with its evidence | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.law-warrant.evidence` | Evidence | The derivation, simulation, measurement or comparison that settles the verdict. | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.law-warrant.holds_on` | Holds on | The subdomain over which the evidence still supports the claim after a failed test. | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.law-warrant.verdict` | Verdict | The result of applying the criterion to the assessed claim. | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.phenomenon-established` | Phenomenon-established | the verdict on whether the phenomenon is established before it is explained, with its evidence | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.phenomenon-established.evidence` | Evidence | The derivation, simulation, measurement or comparison that settles the verdict. | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.phenomenon-established.holds_on` | Holds on | The subdomain over which the evidence still supports the claim after a failed test. | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.phenomenon-established.verdict` | Verdict | The result of applying the criterion to the assessed claim. | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.robustness` | Robustness | the verdict on whether the claim survives each idealization among its grounds, with its evidence | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.robustness.evidence` | Evidence | The derivation, simulation, measurement or comparison that settles the verdict. | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.robustness.holds_on` | Holds on | The subdomain over which the evidence still supports the claim after a failed test. | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.robustness.verdict` | Verdict | The result of applying the criterion to the assessed claim. | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.selection` | Selection | the verdict on whether a claim about some members extends to the class after a check for selection bias, with its evidence | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.selection.evidence` | Evidence | The derivation, simulation, measurement or comparison that settles the verdict. | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.selection.holds_on` | Holds on | The subdomain over which the evidence still supports the claim after a failed test. | [Tests: warrant](../specification/assessment.md) |
-| `tests.warrant.selection.verdict` | Verdict | The result of applying the criterion to the assessed claim. | [Tests: warrant](../specification/assessment.md) |
-| `title` | Title | A short name of the record, as a label. | — |
-| `type` | Record type | The record type, which fixes the contract that the record follows. | — |
+| `tests.warrant.adequacy-to-use` | adequacy to use | the verdict on whether the model has the property required for the declared use; apply this test in place of fidelity when the answer declares its use | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.adequacy-to-use.evidence` | evidence | the derivation, simulation, measurement or comparison that settles the verdict | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.adequacy-to-use.holds_on` | holds on | the subdomain over which the evidence still supports the claim after a failed test | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.adequacy-to-use.verdict` | verdict | the result of applying the criterion to the assessed claim | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.closure` | closure | the verdict on whether the route fits the target, as the closure of its admitted laws decides, with its evidence | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.closure.evidence` | evidence | the derivation, simulation, measurement or comparison that settles the verdict | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.closure.holds_on` | holds on | the subdomain over which the evidence still supports the claim after a failed test | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.closure.verdict` | verdict | the result of applying the criterion to the assessed claim | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.fidelity` | fidelity | the verdict on whether the compared features meet the tolerance set by the question; name the comparisons and state how each of their three reports bears on the verdict | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.fidelity.evidence` | evidence | the derivation, simulation, measurement or comparison that settles the verdict | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.fidelity.holds_on` | holds on | the subdomain over which the evidence still supports the claim after a failed test | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.fidelity.verdict` | verdict | the result of applying the criterion to the assessed claim | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.foil-evidence` | foil evidence | the verdict on whether the evidence for the contrast comes from the foil itself, with its evidence | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.foil-evidence.evidence` | evidence | the derivation, simulation, measurement or comparison that settles the verdict | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.foil-evidence.holds_on` | holds on | the subdomain over which the evidence still supports the claim after a failed test | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.foil-evidence.verdict` | verdict | the result of applying the criterion to the assessed claim | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.law-warrant` | law warrant | the verdict on whether each ground meets what its role requires, with its evidence | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.law-warrant.evidence` | evidence | the derivation, simulation, measurement or comparison that settles the verdict | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.law-warrant.holds_on` | holds on | the subdomain over which the evidence still supports the claim after a failed test | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.law-warrant.verdict` | verdict | the result of applying the criterion to the assessed claim | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.phenomenon-established` | phenomenon established | the verdict on whether the phenomenon is established before it is explained, with its evidence | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.phenomenon-established.evidence` | evidence | the derivation, simulation, measurement or comparison that settles the verdict | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.phenomenon-established.holds_on` | holds on | the subdomain over which the evidence still supports the claim after a failed test | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.phenomenon-established.verdict` | verdict | the result of applying the criterion to the assessed claim | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.robustness` | robustness | the verdict on whether the claim survives each idealization among its grounds, with its evidence | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.robustness.evidence` | evidence | the derivation, simulation, measurement or comparison that settles the verdict | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.robustness.holds_on` | holds on | the subdomain over which the evidence still supports the claim after a failed test | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.robustness.verdict` | verdict | the result of applying the criterion to the assessed claim | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.selection` | selection | the verdict on whether a claim about some members extends to the class after a check for selection bias, with its evidence | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.selection.evidence` | evidence | the derivation, simulation, measurement or comparison that settles the verdict | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.selection.holds_on` | holds on | the subdomain over which the evidence still supports the claim after a failed test | [Tests: warrant](../specification/assessment.md) |
+| `tests.warrant.selection.verdict` | verdict | the result of applying the criterion to the assessed claim | [Tests: warrant](../specification/assessment.md) |
+| `title` | title | a short name of the record, as a label | — |
+| `type` | record type | the record type, which fixes the contract that the record follows | — |
 
 ## `background`
 
@@ -469,63 +470,84 @@ Looks up each field of each record by its path, with its title, its description 
 
 | Path | Title | Description | Documented in |
 | ---- | ----- | ----------- | ------------- |
-| `act_appraisals` | Act appraisals | the judgments used before choosing a ready act: the question and route, the criteria and their scales, and per act its available means and values | [Act appraisals](../specification/itinerary.md) |
-| `act_appraisals[].acts` | Acts | the ready acts considered, with their available means and researcher-authored judgments | [Act appraisals: acts](../specification/itinerary.md) |
-| `act_appraisals[].acts[].activity` | Activity | the identifier of one ready activity being appraised | [Act appraisals: acts](../specification/itinerary.md) |
-| `act_appraisals[].acts[].acts_on` | Acts on | the open condition, obtaining or evaluation addressed by the act | [Act appraisals: acts](../specification/itinerary.md) |
-| `act_appraisals[].acts[].available_means` | Available means | the instruments, data, methods and resources currently available for this act | [Act appraisals: acts](../specification/itinerary.md) |
-| `act_appraisals[].acts[].id` | Identifier | a name unique within the appraisal, used by the computed comparison | [Act appraisals: acts](../specification/itinerary.md) |
-| `act_appraisals[].acts[].judgments` | Judgments | the researcher's value and basis for each criterion applied to this act | [Act appraisals: acts](../specification/itinerary.md) |
-| `act_appraisals[].acts[].judgments[].basis` | Basis | the evidence or estimate on which the researcher assigns the value | [Act appraisals: acts](../specification/itinerary.md) |
-| `act_appraisals[].acts[].judgments[].criterion` | Criterion | the identifier of one criterion declared by this appraisal | [Act appraisals: acts](../specification/itinerary.md) |
-| `act_appraisals[].acts[].judgments[].value` | Value | one value from the declared scale of the criterion | [Act appraisals: acts](../specification/itinerary.md) |
-| `act_appraisals[].criteria` | Criteria | the criteria supplied by the researcher, each with its ordered scale and preferred direction | [Act appraisals: criteria](../specification/itinerary.md) |
-| `act_appraisals[].criteria[].id` | Identifier | a name unique within the appraisal, used by each judgment of this criterion | [Act appraisals: criteria](../specification/itinerary.md) |
-| `act_appraisals[].criteria[].preferred` | Preferred direction | whether a higher or lower value on the scale is preferred | [Act appraisals: criteria](../specification/itinerary.md) |
-| `act_appraisals[].criteria[].question` | Question | the property of an act that the criterion judges | [Act appraisals: criteria](../specification/itinerary.md) |
-| `act_appraisals[].criteria[].scale` | Scale | the admitted judgments, ordered from less to more of the named property | [Act appraisals: criteria](../specification/itinerary.md) |
-| `act_appraisals[].id` | Identifier | a name unique within the itinerary, by which a later comparison identifies this appraisal | [Act appraisals](../specification/itinerary.md) |
-| `act_appraisals[].question` | Question | the question whose ready acts are appraised | [Act appraisals](../specification/itinerary.md) |
-| `act_appraisals[].route` | Route | the route of the question on which the appraised acts occur | [Act appraisals](../specification/itinerary.md) |
-| `act_appraisals[].rule` | Comparison rule | the declared rule that compares the judgments without supplying a weight or another researcher judgment | [Act appraisals](../specification/itinerary.md) |
-| `addresses` | Addresses | the identifier of one problem record or of one question record | [Addresses](../specification/itinerary.md) |
-| `id` | Identifier | The identifier of the record, in the dotted form whose prefix names the record type. | — |
-| `steps` | Steps | one entry per activity instance, listed in any order | [Steps](../specification/itinerary.md) |
+| `act_appraisals` | act appraisals | the judgments used before choosing a ready act: the question and route, the criteria and their scales, and per act its available means and values | [Act appraisals](../specification/itinerary.md) |
+| `act_appraisals[].acts` | acts | the ready acts considered, with their available means and researcher-authored judgments | [Act appraisals: acts](../specification/itinerary.md) |
+| `act_appraisals[].acts[].activity` | activity | the identifier of one ready activity being appraised | [Act appraisals: acts](../specification/itinerary.md) |
+| `act_appraisals[].acts[].acts_on` | acts on | the open condition, obtaining or evaluation addressed by the act | [Act appraisals: acts](../specification/itinerary.md) |
+| `act_appraisals[].acts[].available_means` | available means | the instruments, data, methods and resources currently available for this act | [Act appraisals: acts](../specification/itinerary.md) |
+| `act_appraisals[].acts[].id` | identifier | a name unique within the appraisal, used by the computed comparison | [Act appraisals: acts](../specification/itinerary.md) |
+| `act_appraisals[].acts[].judgments` | judgments | the researcher's value and basis for each criterion applied to this act | [Act appraisals: acts](../specification/itinerary.md) |
+| `act_appraisals[].acts[].judgments[].basis` | basis | the evidence or estimate on which the researcher assigns the value | [Act appraisals: acts](../specification/itinerary.md) |
+| `act_appraisals[].acts[].judgments[].criterion` | criterion | the identifier of one criterion declared by this appraisal | [Act appraisals: acts](../specification/itinerary.md) |
+| `act_appraisals[].acts[].judgments[].value` | value | one value from the declared scale of the criterion | [Act appraisals: acts](../specification/itinerary.md) |
+| `act_appraisals[].criteria` | criteria | the criteria supplied by the researcher, each with its ordered scale and preferred direction | [Act appraisals: criteria](../specification/itinerary.md) |
+| `act_appraisals[].criteria[].id` | identifier | a name unique within the appraisal, used by each judgment of this criterion | [Act appraisals: criteria](../specification/itinerary.md) |
+| `act_appraisals[].criteria[].preferred` | preferred direction | whether a higher or lower value on the scale is preferred | [Act appraisals: criteria](../specification/itinerary.md) |
+| `act_appraisals[].criteria[].question` | question | the property of an act that the criterion judges | [Act appraisals: criteria](../specification/itinerary.md) |
+| `act_appraisals[].criteria[].scale` | scale | the admitted judgments, ordered from less to more of the named property | [Act appraisals: criteria](../specification/itinerary.md) |
+| `act_appraisals[].id` | identifier | a name unique within the itinerary, by which a later comparison identifies this appraisal | [Act appraisals](../specification/itinerary.md) |
+| `act_appraisals[].question` | question | the question whose ready acts are appraised | [Act appraisals](../specification/itinerary.md) |
+| `act_appraisals[].route` | route | the route of the question on which the appraised acts occur | [Act appraisals](../specification/itinerary.md) |
+| `act_appraisals[].rule` | comparison rule | the declared rule that compares the judgments without supplying a weight or another researcher judgment | [Act appraisals](../specification/itinerary.md) |
+| `addresses` | addresses | the identifier of one problem record or of one question record | [Addresses](../specification/itinerary.md) |
+| `id` | identifier | the identifier of the record, in the dotted form whose prefix names the record type | — |
+| `steps` | steps | one entry per activity instance, listed in any order | [Steps](../specification/itinerary.md) |
 | `steps[].activity` | activity | the identifier of one activity of the registry | [Steps: activity](../specification/itinerary.md) |
 | `steps[].branch` | branch | the condition under which the step is taken, and the step of the same output type taken otherwise | [Steps: branch](../specification/itinerary.md) |
-| `steps[].branch.condition` | Condition | the condition under which the step is taken | [Steps: branch](../specification/itinerary.md) |
-| `steps[].branch.otherwise` | Otherwise | the step taken when the condition fails, which produces the same output type | [Steps: branch](../specification/itinerary.md) |
-| `steps[].derivation` | derivation | The identifier of the derivation record that holds the reasoning of the step, below the grain of its product; required once a step of the activity derivation passes its norm. | [Steps: derivation](../specification/itinerary.md) |
-| `steps[].id` | id | a name unique within the itinerary, by which a later step refers to the output of this one | [Steps: id](../specification/itinerary.md) |
+| `steps[].branch.condition` | condition | the condition under which the step is taken | [Steps: branch](../specification/itinerary.md) |
+| `steps[].branch.otherwise` | otherwise | the step taken when the condition fails, which produces the same output type | [Steps: branch](../specification/itinerary.md) |
+| `steps[].derivation` | derivation | the identifier of the derivation record that holds the reasoning of the step, below the grain of its product; required once a step of the activity derivation passes its norm | [Steps: derivation](../specification/itinerary.md) |
+| `steps[].id` | identifier | a name unique within the itinerary, by which a later step refers to the output of this one | [Steps: id](../specification/itinerary.md) |
 | `steps[].inputs` | inputs | per input, its product type and what supplies it, in exactly one of three fields: the step of this itinerary that produces it, the record that holds it, or a source in words | [Steps: inputs](../specification/itinerary.md) |
-| `steps[].inputs[].as_of` | As of | the revision of the repository at which the step read the record | [Steps: inputs](../specification/itinerary.md) |
-| `steps[].inputs[].record` | Record | the record that holds the input, or the unit of a record, named by its logical target | [Steps: inputs](../specification/itinerary.md) |
-| `steps[].inputs[].source` | Source | the source outside the records that supplies the input, in words, with its pointer | [Steps: inputs](../specification/itinerary.md) |
-| `steps[].inputs[].step` | Step | the step of this itinerary that produces the input | [Steps: inputs](../specification/itinerary.md) |
-| `steps[].inputs[].type` | Type | an identifier of the product-type registry | [Steps: inputs](../specification/itinerary.md) |
+| `steps[].inputs[].as_of` | as of | the revision of the repository at which the step read the record | [Steps: inputs](../specification/itinerary.md) |
+| `steps[].inputs[].record` | record | the record that holds the input, or the unit of a record, named by its logical target | [Steps: inputs](../specification/itinerary.md) |
+| `steps[].inputs[].source` | source | the source outside the records that supplies the input, in words, with its pointer | [Steps: inputs](../specification/itinerary.md) |
+| `steps[].inputs[].step` | step | the step of this itinerary that produces the input | [Steps: inputs](../specification/itinerary.md) |
+| `steps[].inputs[].type` | type | an identifier of the product-type registry | [Steps: inputs](../specification/itinerary.md) |
 | `steps[].iterate` | iterate | the criterion that ends the repetition of a step that takes its own output type as input | [Steps: iterate](../specification/itinerary.md) |
-| `steps[].iterate.until` | Until | the criterion that ends the repetition | [Steps: iterate](../specification/itinerary.md) |
+| `steps[].iterate.until` | until | the criterion that ends the repetition | [Steps: iterate](../specification/itinerary.md) |
 | `steps[].mode` | mode | the kind of inference that the step draws, equal to the mode that the registry gives its activity | [Steps: mode](../specification/itinerary.md) |
 | `steps[].norm` | norm | the test named by the registry for the activity, written `norm.<activity>`, its verdict: pass · fail · inconclusive · pending, and, once judged, the evidence and the date of the judgment | [Steps: norm](../specification/itinerary.md) |
-| `steps[].norm.evidence` | Evidence | why the product meets the norm or fails it | [Steps: norm](../specification/itinerary.md) |
-| `steps[].norm.judged` | Judged | the date of the last judgment of the verdict | [Steps: norm](../specification/itinerary.md) |
-| `steps[].norm.test` | Test | the test named by the activity registry for this activity | [Steps: norm](../specification/itinerary.md) |
-| `steps[].norm.verdict` | Verdict | whether the output of the step meets the norm of its activity, or awaits judgment | [Steps: norm](../specification/itinerary.md) |
+| `steps[].norm.evidence` | evidence | why the product meets the norm or fails it | [Steps: norm](../specification/itinerary.md) |
+| `steps[].norm.judged` | judged | the date of the last judgment of the verdict | [Steps: norm](../specification/itinerary.md) |
+| `steps[].norm.test` | test | the test named by the activity registry for this activity | [Steps: norm](../specification/itinerary.md) |
+| `steps[].norm.verdict` | verdict | whether the output of the step meets the norm of its activity, or awaits judgment | [Steps: norm](../specification/itinerary.md) |
 | `steps[].output` | output | the product type of the product, and the record that holds the product, given while that record holds the output type | [Steps: output](../specification/itinerary.md) |
-| `steps[].output.before` | Before | for a knowledge-state-change only, the revision of the repository before the change | [Steps: output](../specification/itinerary.md) |
-| `steps[].output.ref` | Ref | the record that holds the product; omit until that record exists | [Steps: output](../specification/itinerary.md) |
-| `steps[].output.type` | Type | the product type of the output, from the registry of product types | [Steps: output](../specification/itinerary.md) |
+| `steps[].output.before` | before | for a knowledge-state-change only, the revision of the repository before the change | [Steps: output](../specification/itinerary.md) |
+| `steps[].output.comparison` | comparison | the comparison of the candidate with one answer selected by the search | [Steps: output: Comparison](../specification/itinerary.md) |
+| `steps[].output.comparison.changes` | changes | the departures from the selected answer; add one entry per change | [Steps: output: Comparison: Changes](../specification/itinerary.md) |
+| `steps[].output.comparison.changes[].basis` | basis | the change and its conditions; for a removal, state why the new reasoning works without the ground | [Steps: output: Comparison: Changes: Basis](../specification/itinerary.md) |
+| `steps[].output.comparison.changes[].case` | case | a case satisfying both conditions; omit when the predictions state the same condition | [Steps: output: Comparison: Changes: Case](../specification/itinerary.md) |
+| `steps[].output.comparison.changes[].ground` | ground | the assumption of the prior answer that changed | [Steps: output: Comparison: Changes: Ground](../specification/itinerary.md) |
+| `steps[].output.comparison.changes[].kind` | kind | the kind of departure | [Steps: output: Comparison: Changes: Kind](../specification/itinerary.md) |
+| `steps[].output.comparison.changes[].measurement` | measurement | the observation and precision that distinguish the predictions; leave empty while access is open | [Steps: output: Comparison: Changes: Measurement](../specification/itinerary.md) |
+| `steps[].output.comparison.changes[].passage` | passage | the location of the passage in the prior source that leaves the quantity open | [Steps: output: Comparison: Changes: Passage](../specification/itinerary.md) |
+| `steps[].output.comparison.changes[].prediction` | prediction | the prediction in the new answer for the same output | [Steps: output: Comparison: Changes: Prediction](../specification/itinerary.md) |
+| `steps[].output.comparison.changes[].prior_prediction` | prior prediction | the prediction in the prior answer | [Steps: output: Comparison: Changes: Prior prediction](../specification/itinerary.md) |
+| `steps[].output.comparison.changes[].quantity` | quantity | the quantity that the prior answer left open | [Steps: output: Comparison: Changes: Quantity](../specification/itinerary.md) |
+| `steps[].output.comparison.changes[].replacement` | replacement | the new assumption; omit when the new reasoning drops the prior assumption | [Steps: output: Comparison: Changes: Replacement](../specification/itinerary.md) |
+| `steps[].output.comparison.changes[].result` | result | the consequence of a derivation used by the new answer | [Steps: output: Comparison: Changes: Result](../specification/itinerary.md) |
+| `steps[].output.comparison.prior` | prior | one prior answer selected by the search | [Steps: output: Comparison: Prior](../specification/itinerary.md) |
+| `steps[].output.ref` | ref | the record that holds the product; omit until that record exists | [Steps: output](../specification/itinerary.md) |
+| `steps[].output.search` | prior search | the scope and outcome of the search for a prior answer | [Steps: output: Search](../specification/itinerary.md) |
+| `steps[].output.search.basis` | basis | the reason for selecting these answers or finding none | [Steps: output: Search: Basis](../specification/itinerary.md) |
+| `steps[].output.search.closest` | closest | the closest prior answers; include every tie and give the sources in each answer | [Steps: output: Search: Closest](../specification/itinerary.md) |
+| `steps[].output.search.inspected` | inspected | the sources examined; give a pointer for each | [Steps: output: Search: Inspected](../specification/itinerary.md) |
+| `steps[].output.search.outcome` | outcome | the result of the search; leave empty while the search is pending | [Steps: output: Search: Outcome](../specification/itinerary.md) |
+| `steps[].output.search.scope` | scope | the material and period covered by the search | [Steps: output: Search: Scope](../specification/itinerary.md) |
+| `steps[].output.search.version` | version | the version of the question searched | [Steps: output: Search: Version](../specification/itinerary.md) |
+| `steps[].output.type` | type | the product type of the output, from the registry of product types | [Steps: output](../specification/itinerary.md) |
 | `steps[].rationale` | rationale | the question that the step serves, or its problem, and the object on which the step acts: one of the eight conditions for obtaining an answer, the obtaining of the answer, or its evaluation | [Steps: rationale](../specification/itinerary.md) |
-| `steps[].rationale.acts_on` | Acts on | the condition for obtaining an answer that the step works on, or the obtaining or the evaluation of the answer | [Steps: rationale](../specification/itinerary.md) |
-| `steps[].rationale.serves` | Serves | the question that the step serves, or the problem | [Steps: rationale](../specification/itinerary.md) |
+| `steps[].rationale.acts_on` | acts on | the condition for obtaining an answer that the step works on, or the obtaining or the evaluation of the answer | [Steps: rationale](../specification/itinerary.md) |
+| `steps[].rationale.serves` | serves | the question that the step serves, or the problem | [Steps: rationale](../specification/itinerary.md) |
 | `steps[].revises` | revises | the record that the step revises, the kind of the revision, and the review of each flagged dependent: pending · revised · unaffected · retracted | [Steps: revises](../specification/itinerary.md) |
-| `steps[].revises.kind` | Kind | how the revision changes the revised record: its retraction, its scope, its framing, its classification or its content | [Steps: revises](../specification/itinerary.md) |
-| `steps[].revises.record` | Record | the record that the step revises | [Steps: revises](../specification/itinerary.md) |
-| `steps[].revises.reviews` | Reviews | one entry per flagged dependent that the researcher has reviewed | [Steps: revises](../specification/itinerary.md) |
-| `steps[].revises.reviews[].dependent` | Dependent | a record that the revision flags | [Steps: revises](../specification/itinerary.md) |
-| `steps[].revises.reviews[].state` | State | the judgment of the researcher on a flagged dependent: whether it holds, was adjusted or was retracted, or awaits judgment | [Steps: revises](../specification/itinerary.md) |
-| `title` | Title | A short name of the record, as a label. | — |
-| `type` | Record type | The record type, which fixes the contract that the record follows. | — |
+| `steps[].revises.kind` | kind | how the revision changes the revised record: its retraction, its scope, its framing, its classification or its content | [Steps: revises](../specification/itinerary.md) |
+| `steps[].revises.record` | record | the record that the step revises | [Steps: revises](../specification/itinerary.md) |
+| `steps[].revises.reviews` | reviews | one entry per flagged dependent that the researcher has reviewed | [Steps: revises](../specification/itinerary.md) |
+| `steps[].revises.reviews[].dependent` | dependent | a record that the revision flags | [Steps: revises](../specification/itinerary.md) |
+| `steps[].revises.reviews[].state` | state | the judgment of the researcher on a flagged dependent: whether it holds, was adjusted or was retracted, or awaits judgment | [Steps: revises](../specification/itinerary.md) |
+| `title` | title | a short name of the record, as a label | — |
+| `type` | record type | the record type, which fixes the contract that the record follows | — |
 
 ## `key`
 

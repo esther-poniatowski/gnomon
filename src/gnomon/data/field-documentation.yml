@@ -87,6 +87,7 @@ answer:
   aim_block.exploration.classes[].detection: specification/answer.md
   aim_block.prediction: specification/answer.md
   aim_block.prediction.outputs: specification/answer.md
+  aim_block.prediction.outputs[].id: specification/answer.md
   aim_block.prediction.outputs[].target: specification/answer.md
   aim_block.prediction.outputs[].condition: specification/answer.md
   aim_block.prediction.outputs[].value: specification/answer.md
@@ -433,6 +434,27 @@ itinerary:
   steps[].output.type: specification/itinerary.md
   steps[].output.ref: specification/itinerary.md
   steps[].output.before: specification/itinerary.md
+  steps[].output.search: specification/itinerary.md
+  steps[].output.search.version: specification/itinerary.md
+  steps[].output.search.scope: specification/itinerary.md
+  steps[].output.search.inspected: specification/itinerary.md
+  steps[].output.search.outcome: specification/itinerary.md
+  steps[].output.search.closest: specification/itinerary.md
+  steps[].output.search.basis: specification/itinerary.md
+  steps[].output.comparison: specification/itinerary.md
+  steps[].output.comparison.prior: specification/itinerary.md
+  steps[].output.comparison.changes: specification/itinerary.md
+  steps[].output.comparison.changes[].kind: specification/itinerary.md
+  steps[].output.comparison.changes[].ground: specification/itinerary.md
+  steps[].output.comparison.changes[].replacement: specification/itinerary.md
+  steps[].output.comparison.changes[].quantity: specification/itinerary.md
+  steps[].output.comparison.changes[].passage: specification/itinerary.md
+  steps[].output.comparison.changes[].result: specification/itinerary.md
+  steps[].output.comparison.changes[].prior_prediction: specification/itinerary.md
+  steps[].output.comparison.changes[].prediction: specification/itinerary.md
+  steps[].output.comparison.changes[].case: specification/itinerary.md
+  steps[].output.comparison.changes[].measurement: specification/itinerary.md
+  steps[].output.comparison.changes[].basis: specification/itinerary.md
   steps[].derivation: specification/itinerary.md
   steps[].norm: specification/itinerary.md
   steps[].norm.test: specification/itinerary.md

@@ -3,7 +3,7 @@
 # each step instantiates one registered activity; its inputs and its output take the types fixed by the activity
 # replace every UPPERCASE placeholder; leave a field empty while it is not filled
 
-_schema: gnomon:itinerary@4
+_schema: gnomon:itinerary@5
 title: "SHORT NAME OF THE ITINERARY"
 id: itin.TOPIC.NAME
 type: itinerary
@@ -44,6 +44,29 @@ steps:                           # one entry per activity instance; the steps ma
       type: PRODUCT-TYPE
       ref: RECORD                # the record that holds the product; omit until that record exists
       before: REVISION           # for a knowledge-state-change only, the revision of the repository before the change
+      search:
+        version: VERSION
+        scope: "SCOPE"
+        inspected:
+          - "SOURCE POINTER"
+        outcome:                 # selected (name the closest answer or all tied answers) | none-found (the completed search found no prior answer within its scope)
+        closest:
+          - {id: ans.TOPIC.NAME}
+        basis: "BASIS"
+      comparison:
+        prior: {id: ans.TOPIC.NAME}
+        changes:
+          - kind:                # assumption (a ground is dropped or replaced) | quantity (a derivation supplies a quantity the prior answer left open) | prediction (the predictions diverge on a shared case)
+            ground: {id: ans.TOPIC.NAME, unit: GROUND}
+            replacement: {id: ans.TOPIC.NAME, unit: GROUND}
+            quantity: {id: mod.TOPIC.NAME, unit: SYMBOL}
+            passage: "PASSAGE"
+            result: {id: derivation.TOPIC.NAME, unit: RESULT}
+            prior_prediction: {id: ans.TOPIC.NAME, unit: PREDICTION-NAME}
+            prediction: {id: ans.TOPIC.NAME, unit: PREDICTION-NAME}
+            case: "CASE"
+            measurement: "MEASUREMENT"
+            basis: "BASIS"
     derivation: derivation.TOPIC.NAME   # optional; the derivation record that holds the reasoning of the step
     norm:
       test: norm.ACTIVITY        # the test named by the activity registry for this activity

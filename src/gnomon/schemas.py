@@ -85,7 +85,9 @@ TEMPLATE_KEYWORDS = (
 Options = Mapping[str, list[tuple[str, str]]]
 
 # Only an explicit contract ID opts in. A newer base file alone must never change published bytes.
-AMENDED_FORM_CONTRACTS: frozenset[str] = frozenset()
+AMENDED_FORM_CONTRACTS = frozenset(
+    {"gnomon:answer@5", "gnomon:assessment@4", "gnomon:itinerary@5"}
+)
 
 
 #: The name of a record schema file: the record type, the major version of the contract that the

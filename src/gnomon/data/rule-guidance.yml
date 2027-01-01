@@ -86,6 +86,15 @@ rules:
   itinerary/cycle:
     repair_condition: The input references between steps form a directed acyclic graph.
     documentation_target: docs/epistemology/processes/activities/epistemic-activities.md#^itinerary-check
+  itinerary/prior-search:
+    repair_condition: The search covers the current question version and records its scope, inspected sources, selection and grounds for that outcome.
+    documentation_target: docs/specification/itinerary.md
+  itinerary/departure:
+    repair_condition: The comparison cites a selected prior answer and the relevant units of both answers, with evidence for each change.
+    documentation_target: docs/specification/itinerary.md
+  itinerary/incomplete-product:
+    repair_condition: Each passed step supplies the fields required for the product of its activity.
+    documentation_target: docs/specification/itinerary.md
   itinerary/malformed-appraisal:
     repair_condition: Every compared act has a unique identifier, available means, and one grounded value from each declared criterion scale.
     documentation_target: docs/specification/itinerary.md#^act-appraisals

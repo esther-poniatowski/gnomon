@@ -4,6 +4,7 @@
 # `always` lists the specifications every record of a kind carries, whatever the inquiry. A path
 # written `key[].field` bears on every entry of the list `key`, and a list with no entry imposes
 # nothing through it.
+# `by_activity` lists the paths within the output required when the norm of a step passes.
 # `by_block` lists the specifications that an aim block of an answer carries whenever the answer
 # holds that block, keyed by the path of the block; its paths are relative to the block.
 # `by_commitment` lists the specifications that a target system or a phenomenon carries at each
@@ -136,6 +137,10 @@ always:
   binding: [model, target, asserter, feature_pairs, domain, grain, version]
   key: [kind, domain_and_codomain, expression, version]
   assessment: [assesses, against]
+
+by_activity:
+  prior-answer-search: [search.version, search.scope, search.inspected, search.outcome, search.basis]
+  departure-comparison: [comparison.prior, comparison.changes]
 
 by_block:
   aim_block.explanation:

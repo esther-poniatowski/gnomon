@@ -17,6 +17,7 @@
 #   - `exists`: a record kind holds the type in full;
 #   - `partial`: a record holds part of the type, and the condition names the missing part;
 #   - `to-create`: no record kind holds the type, so an itinerary reaches it only as the output of a step.
+# `record: step` marks a product held by its producing step and cited only through that step.
 # `record: external pointer` marks a type held outside the records and reached by a pointer.
 # A `when` mapping states the state in which a record of a listed kind holds the type:
 #   - `commitment`: the admitted levels of commitment of the record;
@@ -49,6 +50,11 @@ product_types:
     record: [question]
     when: {form: question}
     status: exists
+  - id: prior-search
+    class: other
+    record: step
+    status: exists
+    note: "The search for a prior answer to one version of a question, including a search that found none."
   - id: identified-subject
     class: unclassed
     record: [target-system, phenomenon]
@@ -114,6 +120,11 @@ product_types:
       background: ["laws[].warrant=derived"]
     status: exists
     note: "The consequence or the counterexample that the block of model properties of an answer states, a settled proof obligation, or a law that a model or a background marks derived."
+  - id: departure
+    class: other
+    record: step
+    status: exists
+    note: "The differences between a candidate and one answer selected by a prior search."
   - id: target-claim
     class: claim
     record: [answer]

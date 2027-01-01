@@ -71,6 +71,13 @@ activities:
     norm: norm.question-decomposition
     mode: deductive
     context: discovery
+  - id: prior-answer-search
+    family: problem-posing
+    inputs: [question]
+    output: prior-search
+    norm: norm.prior-answer-search
+    mode: non-inferential
+    context: discovery
   - id: question-selection
     family: problem-posing
     inputs:
@@ -423,6 +430,13 @@ activities:
     output: consequence
     norm: norm.consequence-comparison
     mode: deductive
+    context: justification
+  - id: departure-comparison
+    family: model-analysis
+    inputs: [prior-search, target-claim]
+    output: departure
+    norm: norm.departure-comparison
+    mode: non-inferential
     context: justification
   - id: abduction
     family: target-inference

@@ -25,6 +25,7 @@ The activities of this family output a **consequence**: a statement derived from
 | `robustness-analysis` | `model` (family) | `consequence` | deductive | justification |
 | `thought-experiment` | `model` | `consequence` | deductive | discovery |
 | `model-prediction` | `model`, `target-specification` | `consequence` | deductive | justification |
+| `departure-comparison` | `prior-search`, `target-claim` | `departure` | non-inferential | justification |
 | `consequence-comparison` | `consequence` (several) | `consequence` | deductive | justification |
 
 ## Norms
@@ -36,9 +37,13 @@ The activities of this family output a **consequence**: a statement derived from
 | `robustness-analysis` | derive one result from several models that share a core and differ in their auxiliary assumptions | the result holds across models whose auxiliary assumptions are independent [levins1966] [weisberg2006] |
 | `thought-experiment` | reason about an imagined scenario that is not carried out | the conclusion follows by an argument from the premises of the scenario [norton1996] |
 | `model-prediction` | derive the values assigned by the model to observables under the conditions of a target | the values are derived from the model under the stated conditions of the target |
+| `departure-comparison` | compare a candidate with one selected prior answer | the researcher identifies the changed ground, the quantity derived or the predictions that differ for a shared case, and states the evidence for each change |
 | `consequence-comparison` | compare the consequences of rival candidates, or a derived law with a simulation, under one set of conditions | the consequences are derived under one set of conditions, and the conditions under which they differ are stated [platt1964] |
 
 ## Distinctions
+
+A departure compares two answers to a question. The comparison can identify a change of assumptions and a divergent prediction together. For a quantity left open, the comparison cites the prior passage and the consequence that supplies the quantity. The state of the problem can change when a candidate is proposed, while the comparison continues to identify the prior result. A comparison of consequences can supply evidence for the prediction case.
+
 
 - **A consequence is recorded where it is stated.** A consequence takes one of four records: a law that a model or a background marks `derived`, the block of model properties of an answer, or a settled proof obligation of an assessment. A derivation that serves another result therefore names, as its output, the model or the background whose derived law states the consequence. ^consequence-records
 

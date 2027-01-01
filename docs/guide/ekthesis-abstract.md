@@ -114,7 +114,7 @@ A reference may be an entry of the list `sources` of the problem, of the questio
 
 ### Closest prior answers
 
-The prior line must be named by the target of the answer record that holds the prior answer, `{id: <answer>}`, when one is held by the inquiry. The publication is then given in the field `sources` of that answer, and the established result must reword its field `claim.reading`. The nature and the departure must be written in words, as must the prior line and the established result when the prior answer is not held by any answer record. The relation to the prior answer may be stated in the field `relations` of the answer of the central claim, such as the relation `contrasts-with` with its field `respect`, and may be cited in the row beside the departure.
+Use the [prior search and comparison](../specification/itinerary.md#^prior-answers) when the itinerary records them. If the search found no prior answer, state the scope of the search and its outcome. Otherwise, cite the selected answer by its target `{id: <answer>}`, give the publication from its `sources` and reword its `claim.reading`. State the departure in words from the comparison with the central claim. For a prediction, give the case and the measurement that distinguishes the predictions when the comparison establishes access. When the inquiry holds no prior answer record, give the prior line, the established result and the departure in words. The row can cite a relation recorded by the central answer, such as `contrasts-with` with its `respect`.
 
 ## Outline
 

@@ -12,9 +12,11 @@ exports:
   - gnomon:answer@2
   - gnomon:answer@3
   - gnomon:answer@4
+  - gnomon:answer@5
   - gnomon:assessment@1
   - gnomon:assessment@2
   - gnomon:assessment@3
+  - gnomon:assessment@4
   - gnomon:background@1
   - gnomon:background@2
   - gnomon:background@3
@@ -30,6 +32,7 @@ exports:
   - gnomon:itinerary@2
   - gnomon:itinerary@3
   - gnomon:itinerary@4
+  - gnomon:itinerary@5
   - gnomon:key@1
   - gnomon:key@2
   - gnomon:model@1

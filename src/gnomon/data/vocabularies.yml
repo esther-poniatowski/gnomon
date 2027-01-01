@@ -1042,6 +1042,18 @@ vocabularies:
       name: a higher value on the declared scale is preferred
     - value: lower
       name: a lower value on the declared scale is preferred
+    steps.search_outcome:
+    - value: selected
+      name: name the closest answer or all tied answers
+    - value: none-found
+      name: the completed search found no prior answer within its scope
+    steps.departure:
+    - value: assumption
+      name: a ground is dropped or replaced
+    - value: quantity
+      name: a derivation supplies a quantity the prior answer left open
+    - value: prediction
+      name: the predictions diverge on a shared case
     steps.verdict:
     - value: pass
       name: the output meets the norm of the activity

@@ -1,0 +1,804 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://github.com/esther-poniatowski/gnomon/schemas/itinerary.v5.base.schema.yml
+title: itinerary record
+description: the fields of an itinerary record
+type: object
+x-identifier: id
+x-version: 5
+x-header:
+- 'specification: `docs/specification/itinerary.md`; one file per itinerary of inquiry'
+- 'activities: `src/gnomon/data/registries/activities.yml`; product types: `src/gnomon/data/registries/product-types.yml`'
+- each step instantiates one registered activity; its inputs and its output take the types fixed by the
+  activity
+- replace every UPPERCASE placeholder; leave a field empty while it is not filled
+properties:
+  title:
+    type:
+    - string
+    - 'null'
+    x-template: '"SHORT NAME OF THE ITINERARY"'
+    x-kind: markdown-line
+    description: a short name of the record, as a label
+  id:
+    type:
+    - string
+    - 'null'
+    x-template: itin.TOPIC.NAME
+    x-kind: label
+    title: identifier
+    description: the identifier of the record, in the dotted form whose prefix names the record type
+  type:
+    type:
+    - string
+    - 'null'
+    x-template: itinerary
+    x-kind: label
+    title: record type
+    description: the record type, which fixes the contract that the record follows
+  addresses:
+    type:
+    - string
+    - 'null'
+    x-template: prob.TOPIC.NAME
+    x-kind: label
+    x-comment: a problem, or a question `quest.TOPIC.NAME`
+    description: the identifier of one problem record or of one question record
+    examples:
+    - the problem of the delay before generalization
+  act_appraisals:
+    x-blank: true
+    type:
+    - array
+    - 'null'
+    # The property whose value keys each entry in the locus of a finding.
+    x-entry-key: id
+    items:
+      type: object
+      properties:
+        id:
+          type:
+          - string
+          - 'null'
+          x-template: APPRAISAL
+          x-kind: label
+          title: identifier
+          description: a name unique within the itinerary, by which a later comparison identifies
+            this appraisal
+          examples:
+          - '`first-ready-acts`; `candidate-tests`'
+        question:
+          type:
+          - string
+          - 'null'
+          x-template: quest.TOPIC.NAME
+          x-kind: label
+          description: the question whose ready acts are appraised
+        route:
+          type:
+          - string
+          - 'null'
+          x-vocabulary: act_appraisals.route
+          description: the route of the question on which the appraised acts occur
+        rule:
+          type:
+          - string
+          - 'null'
+          x-vocabulary: act_appraisals.rule
+          title: comparison rule
+          description: the declared rule that compares the judgments without supplying a weight
+            or another researcher judgment
+        criteria:
+          type:
+          - array
+          - 'null'
+          # The property whose value keys each entry in the locus of a finding.
+          x-entry-key: id
+          items:
+            type: object
+            properties:
+              id:
+                type:
+                - string
+                - 'null'
+                x-template: CRITERION
+                x-kind: label
+                title: identifier
+                description: a name unique within the appraisal, used by each judgment of this
+                  criterion
+                examples:
+                - '`feasibility`; `cost`; `expected-discrimination`'
+              question:
+                type:
+                - string
+                - 'null'
+                x-template: '"WHAT PROPERTY OF AN ACT IS JUDGED"'
+                x-kind: markdown-line
+                description: the property of an act that the criterion judges
+                examples:
+                - how likely the act is to finish with the available means
+              scale:
+                type:
+                - array
+                - 'null'
+                minItems: 2
+                items:
+                  type:
+                  - string
+                  - 'null'
+                  x-template: LEVEL
+                  x-kind: label
+                description: the admitted judgments, ordered from less to more of the named property
+                examples:
+                - [low, medium, high]
+              preferred:
+                type:
+                - string
+                - 'null'
+                x-vocabulary: act_appraisals.criteria.preferred
+                title: preferred direction
+                description: whether a higher or lower value on the scale is preferred
+          x-comment: one entry per criterion; state the scale before judging any act
+          description: the criteria supplied by the researcher, each with its ordered scale and
+            preferred direction
+        acts:
+          type:
+          - array
+          - 'null'
+          # The property whose value keys each entry in the locus of a finding.
+          x-entry-key: id
+          items:
+            type: object
+            properties:
+              id:
+                type:
+                - string
+                - 'null'
+                x-template: ACT
+                x-kind: label
+                title: identifier
+                description: a name unique within the appraisal, used by the computed comparison
+              activity:
+                type:
+                - string
+                - 'null'
+                x-template: ACTIVITY
+                x-kind: label
+                x-comment: an identifier of the activity registry
+                description: the identifier of one ready activity being appraised
+              acts_on:
+                type:
+                - string
+                - 'null'
+                x-vocabulary: steps.acts_on
+                description: the open condition, obtaining or evaluation addressed by the act
+              available_means:
+                type:
+                - array
+                - 'null'
+                items:
+                  type:
+                  - string
+                  - 'null'
+                  x-template: '"AVAILABLE INSTRUMENT, DATASET, METHOD OR RESOURCE"'
+                  x-kind: markdown-line
+                description: the instruments, data, methods and resources currently available for
+                  this act
+              judgments:
+                type:
+                - array
+                - 'null'
+                items:
+                  type: object
+                  properties:
+                    criterion:
+                      type:
+                      - string
+                      - 'null'
+                      x-template: CRITERION
+                      x-kind: label
+                      description: the identifier of one criterion declared by this appraisal
+                    value:
+                      type:
+                      - string
+                      - 'null'
+                      x-template: LEVEL
+                      x-kind: label
+                      description: one value from the declared scale of the criterion
+                    basis:
+                      type:
+                      - string
+                      - 'null'
+                      x-template: '"WHY THIS VALUE APPLIES TO THIS ACT"'
+                      x-kind: markdown-line
+                      description: the evidence or estimate on which the researcher assigns the
+                        value
+                x-comment: one entry per declared criterion
+                description: the researcher's value and basis for each criterion applied to this act
+          x-comment: one entry per ready act considered in the appraisal
+          description: the ready acts considered, with their available means and researcher-authored
+            judgments
+    x-comment: optional; one entry per comparison considered before an act becomes a step
+    description: 'the judgments used before choosing a ready act: the question and route, the criteria
+      and their scales, and per act its available means and values'
+    examples:
+    - the feasibility, cost and expected discrimination of the ready acts for one question
+  steps:
+    x-blank: true
+    type:
+    - array
+    - 'null'
+    # The property whose value keys each entry in the locus of a finding.
+    x-entry-key: id
+    items:
+      # The identifier of each item, a unit of the record that a logical target names.
+      x-identifier: id
+      type: object
+      properties:
+        id:
+          type:
+          - string
+          - 'null'
+          x-template: STEP
+          x-kind: label
+          title: identifier
+          description: a name unique within the itinerary, by which a later step refers to the output
+            of this one
+          examples:
+          - '`pose`; `test`'
+        activity:
+          type:
+          - string
+          - 'null'
+          x-template: ACTIVITY
+          x-kind: label
+          x-comment: an identifier of the activity registry
+          description: the identifier of one activity of the registry
+          examples:
+          - '`abduction`; `testing`'
+        inputs:
+          type:
+          - array
+          - 'null'
+          x-kind: records
+          items:
+            type: object
+            # What supplies an input is named in exactly one of three forms, so that each owner
+            # checks one form: a step of the itinerary, a record by its logical target, or a source.
+            oneOf:
+            - required: [step]
+              properties:
+                step:
+                  type: string
+            - required: [record]
+              properties:
+                record:
+                  type: object
+            - required: [source]
+              properties:
+                source:
+                  type: string
+            properties:
+              type:
+                type:
+                - string
+                - 'null'
+                x-template: PRODUCT-TYPE
+                x-kind: label
+                x-comment: an identifier of the product-type registry
+                description: an identifier of the product-type registry
+              step:
+                x-units: [steps]
+                type:
+                - string
+                - 'null'
+                x-template: STEP
+                x-kind: label
+                x-comment: either this field, `record` or `source`; the step of this itinerary that produces
+                  the input
+                description: the step of this itinerary that produces the input
+                examples:
+                - '`propose`'
+              record:
+                anyOf:
+                - type: 'null'
+                - $ref: '#/$defs/record-target'
+                # The records that hold a product type, at each version that Gnomon reads, since the
+                # check reads the state of the record.
+                x-target-contract: ['gnomon:answer@1', 'gnomon:answer@2', 'gnomon:answer@3', 'gnomon:answer@4', 'gnomon:answer@5',
+                  'gnomon:assessment@1', 'gnomon:assessment@2', 'gnomon:assessment@3', 'gnomon:assessment@4', 'gnomon:background@1',
+                  'gnomon:background@2', 'gnomon:background@3', 'gnomon:binding@1', 'gnomon:binding@2', 'gnomon:binding@3', 'gnomon:concept@1',
+                  'gnomon:concept@2', 'gnomon:design@1', 'gnomon:design@2', 'gnomon:key@1',
+                  'gnomon:key@2', 'gnomon:model@1', 'gnomon:model@2', 'gnomon:model@3', 'gnomon:model@4',
+                  'gnomon:phenomenon@1', 'gnomon:phenomenon@2', 'gnomon:phenomenon@3', 'gnomon:problem@1',
+                  'gnomon:problem@2', 'gnomon:problem@3', 'gnomon:question@1', 'gnomon:question@2',
+                  'gnomon:question@3', 'gnomon:question@4', 'gnomon:target-system@1', 'gnomon:target-system@2', 'gnomon:target-system@3']
+                x-template: '{id: RECORD.ID}'
+                x-comment: either this field, `step` or `source`; the record that holds the input, or the
+                  unit of a record
+                description: the record that holds the input, or the unit of a record, named by its logical
+                  target
+                examples:
+                - '`{id: quest.grokking.explain-delay}`'
+              source:
+                type:
+                - string
+                - 'null'
+                x-template: '"SOURCE"'
+                x-kind: markdown-line
+                x-comment: either this field, `step` or `record`; for a type held outside the records, such as
+                  a `source`
+                description: the source outside the records that supplies the input, in words, with its
+                  pointer
+                examples:
+                - 'liu2022: https://proceedings.neurips.cc/paper_files/paper/2022'
+              as_of:
+                type:
+                - string
+                - 'null'
+                x-template: REVISION
+                x-kind: label
+                x-comment: optional, with `record`; the revision of the repository at which the step read the
+                  record; omit to read the record in its present state
+                description: the revision of the repository at which the step read the record
+          x-comment: one entry per input of the activity
+          description: 'per input, its product type and what supplies it, in exactly one of three fields:
+            the step of this itinerary that produces it, the record that holds it, or a source in words'
+          examples:
+          - a `target-claim` produced by the step `propose`; the `data` of a phenomenon record
+        output:
+          type:
+          - object
+          - 'null'
+          properties:
+            type:
+              type:
+              - string
+              - 'null'
+              x-template: PRODUCT-TYPE
+              x-kind: label
+              description: the product type of the output, from the registry of product types
+            ref:
+              type:
+              - string
+              - 'null'
+              x-template: RECORD
+              x-kind: label
+              x-comment: the record that holds the product; omit until that record exists
+              description: the record that holds the product; omit until that record exists
+            before:
+              type:
+              - string
+              - 'null'
+              x-template: REVISION
+              x-kind: label
+              x-comment: for a knowledge-state-change only, the revision of the repository before the change
+              description: for a knowledge-state-change only, the revision of the repository before the change
+            search:
+              type: [object, 'null']
+              title: prior search
+              description: the scope and outcome of the search for a prior answer
+              properties:
+                version:
+                  type: [string, 'null']
+                  minLength: 1
+                  x-kind: label
+                  x-template: 'VERSION'
+                  description: the version of the question searched
+                scope:
+                  type: [string, 'null']
+                  minLength: 1
+                  x-kind: text
+                  x-template: '"SCOPE"'
+                  description: the material and period covered by the search
+                inspected:
+                  type: [array, 'null']
+                  items:
+                    type: string
+                    minLength: 1
+                    x-template: '"SOURCE POINTER"'
+                  description: the sources examined; give a pointer for each
+                outcome:
+                  type: [string, 'null']
+                  x-kind: label
+                  x-vocabulary: steps.search_outcome
+                  description: the result of the search; leave empty while the search is pending
+                closest:
+                  type: [array, 'null']
+                  uniqueItems: true
+                  items:
+                    $ref: '#/$defs/record-target'
+                    x-target-contract: ['gnomon:answer@1', 'gnomon:answer@2', 'gnomon:answer@3', 'gnomon:answer@4', 'gnomon:answer@5']
+                    x-kind: target-reference
+                    x-rules:
+                    - check: gnomon-prior-choices
+                      choices: true
+                      source: search
+                    x-template: '{id: ans.TOPIC.NAME}'
+                  description: the closest prior answers; include every tie and give the sources in each answer
+                basis:
+                  type: [string, 'null']
+                  minLength: 1
+                  x-kind: text
+                  x-template: '"BASIS"'
+                  description: the reason for selecting these answers or finding none
+            comparison:
+              type: [object, 'null']
+              description: the comparison of the candidate with one answer selected by the search
+              properties:
+                prior:
+                  anyOf:
+                  - type: 'null'
+                  - $ref: '#/$defs/record-target'
+                  x-target-contract: ['gnomon:answer@1', 'gnomon:answer@2', 'gnomon:answer@3', 'gnomon:answer@4', 'gnomon:answer@5']
+                  x-kind: target-reference
+                  x-rules:
+                  - check: gnomon-prior-choices
+                    choices: true
+                    source: selection
+                  x-template: '{id: ans.TOPIC.NAME}'
+                  description: one prior answer selected by the search
+                changes:
+                  type: [array, 'null']
+                  minItems: 1
+                  x-kind: records
+                  description: the departures from the selected answer; add one entry per change
+                  items:
+                    type: object
+                    required: [kind, basis]
+                    properties:
+                      kind:
+                        type: [string, 'null']
+                        x-kind: label
+                        x-vocabulary: steps.departure
+                        description: the kind of departure
+                      ground:
+                        anyOf:
+                        - type: 'null'
+                        - $ref: '#/$defs/unit-target'
+                        x-target-contract: ['gnomon:answer@1', 'gnomon:answer@2', 'gnomon:answer@3', 'gnomon:answer@4', 'gnomon:answer@5']
+                        x-kind: target-reference
+                        x-rules:
+                        - check: gnomon-prior-choices
+                          choices: true
+                          source: prior
+                          kind: assumption
+                          collection: grounds
+                          where: {role: assumption}
+                        x-template: '{id: ans.TOPIC.NAME, unit: GROUND}'
+                        description: the assumption of the prior answer that changed
+                      replacement:
+                        anyOf:
+                        - type: 'null'
+                        - $ref: '#/$defs/unit-target'
+                        x-target-contract: ['gnomon:answer@1', 'gnomon:answer@2', 'gnomon:answer@3', 'gnomon:answer@4', 'gnomon:answer@5']
+                        x-kind: target-reference
+                        x-rules:
+                        - check: gnomon-prior-choices
+                          choices: true
+                          source: candidate
+                          kind: assumption
+                          collection: grounds
+                          where: {role: assumption}
+                        x-template: '{id: ans.TOPIC.NAME, unit: GROUND}'
+                        description: the new assumption; omit when the new reasoning drops the prior assumption
+                      quantity:
+                        anyOf:
+                        - type: 'null'
+                        - $ref: '#/$defs/unit-target'
+                        x-target-contract: ['gnomon:model@1', 'gnomon:model@2', 'gnomon:model@3', 'gnomon:model@4', 'gnomon:phenomenon@1', 'gnomon:phenomenon@2', 'gnomon:phenomenon@3', 'gnomon:target-system@1', 'gnomon:target-system@2', 'gnomon:target-system@3']
+                        x-kind: target-reference
+                        x-rules:
+                        - check: gnomon-prior-choices
+                          choices: true
+                          source: quantities
+                          kind: quantity
+                          collections: [variables, parameters]
+                        x-template: '{id: mod.TOPIC.NAME, unit: SYMBOL}'
+                        description: the quantity that the prior answer left open
+                      passage:
+                        type: [string, 'null']
+                        minLength: 1
+                        x-kind: markdown-line
+                        x-template: '"PASSAGE"'
+                        description: the location of the passage in the prior source that leaves the quantity open
+                      result:
+                        anyOf:
+                        - type: 'null'
+                        - $ref: '#/$defs/unit-target'
+                        x-target-contract: ['logismos:derivation-detail@1']
+                        x-kind: target-reference
+                        x-rules:
+                        - check: gnomon-prior-choices
+                          choices: true
+                          source: derivations
+                          kind: quantity
+                          quantity: quantity
+                        x-template: '{id: derivation.TOPIC.NAME, unit: RESULT}'
+                        description: the consequence of a derivation used by the new answer
+                      prior_prediction:
+                        anyOf:
+                        - type: 'null'
+                        - $ref: '#/$defs/unit-target'
+                        x-target-contract: ['gnomon:answer@1', 'gnomon:answer@2', 'gnomon:answer@3', 'gnomon:answer@4', 'gnomon:answer@5']
+                        x-kind: target-reference
+                        x-rules:
+                        - check: gnomon-prior-choices
+                          choices: true
+                          source: prior
+                          kind: prediction
+                          collection: aim_block.prediction.outputs
+                          counterpart: prediction
+                        x-template: '{id: ans.TOPIC.NAME, unit: PREDICTION-NAME}'
+                        description: the prediction in the prior answer
+                      prediction:
+                        anyOf:
+                        - type: 'null'
+                        - $ref: '#/$defs/unit-target'
+                        x-target-contract: ['gnomon:answer@1', 'gnomon:answer@2', 'gnomon:answer@3', 'gnomon:answer@4', 'gnomon:answer@5']
+                        x-kind: target-reference
+                        x-rules:
+                        - check: gnomon-prior-choices
+                          choices: true
+                          source: candidate
+                          kind: prediction
+                          collection: aim_block.prediction.outputs
+                          counterpart: prior_prediction
+                        x-template: '{id: ans.TOPIC.NAME, unit: PREDICTION-NAME}'
+                        description: the prediction in the new answer for the same output
+                      case:
+                        type: [string, 'null']
+                        minLength: 1
+                        x-kind: text
+                        x-template: '"CASE"'
+                        description: a case satisfying both conditions; omit when the predictions state the same condition
+                      measurement:
+                        type: [string, 'null']
+                        minLength: 1
+                        x-kind: text
+                        x-template: '"MEASUREMENT"'
+                        description: the observation and precision that distinguish the predictions; leave empty while access is open
+                      basis:
+                        type: [string, 'null']
+                        minLength: 1
+                        x-kind: text
+                        x-template: '"BASIS"'
+                        description: the change and its conditions; for a removal, state why the new reasoning works without the ground
+                    allOf:
+                    - if:
+                        properties: {kind: {const: assumption}}
+                      then:
+                        required: [ground]
+                        properties:
+                          ground: {type: object}
+                          quantity: {type: 'null'}
+                          passage: {type: 'null'}
+                          result: {type: 'null'}
+                          prior_prediction: {type: 'null'}
+                          prediction: {type: 'null'}
+                          case: {type: 'null'}
+                          measurement: {type: 'null'}
+                    - if:
+                        properties: {kind: {const: quantity}}
+                      then:
+                        required: [quantity, passage, result]
+                        properties:
+                          quantity: {type: object}
+                          passage: {type: string}
+                          result: {type: object}
+                          ground: {type: 'null'}
+                          replacement: {type: 'null'}
+                          prior_prediction: {type: 'null'}
+                          prediction: {type: 'null'}
+                          case: {type: 'null'}
+                          measurement: {type: 'null'}
+                    - if:
+                        properties: {kind: {const: prediction}}
+                      then:
+                        required: [prior_prediction, prediction]
+                        properties:
+                          prior_prediction: {type: object}
+                          prediction: {type: object}
+                          ground: {type: 'null'}
+                          replacement: {type: 'null'}
+                          quantity: {type: 'null'}
+                          passage: {type: 'null'}
+                          result: {type: 'null'}
+          description: the product type of the product, and the record that holds the product, given while
+            that record holds the output type
+          examples:
+          - a `verdict` held by an assessment record
+        derivation:
+          type:
+          - string
+          - 'null'
+          x-template: derivation.TOPIC.NAME
+          x-kind: label
+          x-comment: optional; the derivation record that holds the reasoning of the step
+          description: the identifier of the derivation record that holds the reasoning of the step,
+            below the grain of its product; required once a step of the activity derivation passes its
+            norm
+          examples:
+          - '`derivation.grokking.delay-scale`'
+        norm:
+          type:
+          - object
+          - 'null'
+          properties:
+            test:
+              type:
+              - string
+              - 'null'
+              x-template: norm.ACTIVITY
+              x-kind: label
+              x-comment: the test named by the activity registry for this activity
+              description: the test named by the activity registry for this activity
+            verdict:
+              type:
+              - string
+              - 'null'
+              x-template: pending
+              x-vocabulary: steps.verdict
+              x-rules:
+              - {check: unresolved-value, value: pending}
+              description: 'whether the output of the step meets the norm of its activity, or awaits judgment'
+            evidence:
+              type:
+              - string
+              - 'null'
+              x-template: '"WHY THE PRODUCT MEETS THE NORM OR FAILS IT"'
+              x-kind: markdown-line
+              x-comment: fill with a verdict pass or fail, from the content of the products
+              description: why the product meets the norm or fails it
+            judged:
+              type:
+              - string
+              - 'null'
+              x-template: DATE
+              x-kind: label
+              x-comment: fill with a verdict pass or fail; the date of the last judgment, written YYYY-MM-DD
+              description: the date of the last judgment of the verdict
+          description: 'the test named by the registry for the activity, written `norm.<activity>`, its
+            verdict: pass · fail · inconclusive · pending, and, once judged, the evidence and the date of the judgment'
+          examples:
+          - '`norm.testing`, pending until the assessment is stabilized'
+        rationale:
+          type:
+          - object
+          - 'null'
+          properties:
+            serves:
+              type:
+              - string
+              - 'null'
+              x-template: quest.TOPIC.NAME
+              x-kind: label
+              x-comment: the question that the step serves, or the problem for a step that precedes any question
+              description: the question that the step serves, or the problem
+            acts_on:
+              type:
+              - string
+              - 'null'
+              x-vocabulary: steps.acts_on
+              description: 'the condition for obtaining an answer that the step works on, or the obtaining or the evaluation of the answer'
+          description: 'the question that the step serves, or its problem, and the object on which the
+            step acts: one of the eight conditions for obtaining an answer, the obtaining of the answer,
+            or its evaluation'
+          examples:
+          - '`quest.grokking.explain-delay`, acting on the candidates'
+        branch:
+          type:
+          - object
+          - 'null'
+          properties:
+            condition:
+              type:
+              - string
+              - 'null'
+              x-template: '"THE CONDITION UNDER WHICH THE STEP IS TAKEN"'
+              x-kind: markdown-line
+              description: the condition under which the step is taken
+            otherwise:
+              x-units: [steps]
+              type:
+              - string
+              - 'null'
+              x-template: STEP
+              x-kind: label
+              x-comment: the step taken when the condition fails, which produces the same output type
+              description: the step taken when the condition fails, which produces the same output type
+          x-comment: optional; a step taken under a condition, with its alternative
+          description: the condition under which the step is taken, and the step of the same output type
+            taken otherwise
+          examples:
+          - a simulation taken when no closed form is found, otherwise the derivation
+        iterate:
+          type:
+          - object
+          - 'null'
+          properties:
+            until:
+              type:
+              - string
+              - 'null'
+              x-template: '"THE CRITERION THAT ENDS THE REPETITION"'
+              x-kind: markdown-line
+              description: the criterion that ends the repetition
+          x-comment: optional; a step repeated on its own output until the criterion holds
+          description: the criterion that ends the repetition of a step that takes its own output type
+            as input
+          examples:
+          - a fitting repeated until the residuals fall below the tolerance of the question
+        revises:
+          type:
+          - object
+          - 'null'
+          properties:
+            record:
+              anyOf:
+              - type: 'null'
+              - $ref: '#/$defs/record-target'
+              x-template: '{id: RECORD.ID}'
+              description: the record that the step revises
+            kind:
+              x-vocabulary: steps.kind
+              type:
+              - string
+              - 'null'
+              description: 'how the revision changes the revised record: its retraction, its scope, its framing, its classification or its content'
+            reviews:
+              type:
+              - array
+              - 'null'
+              items:
+                type: object
+                properties:
+                  dependent:
+                    type:
+                    - string
+                    - 'null'
+                    x-template: RECORD
+                    x-kind: label
+                    description: a record that the revision flags
+                  state:
+                    x-vocabulary: steps.state
+                    type:
+                    - string
+                    - 'null'
+                    description: 'the judgment of the researcher on a flagged dependent: whether it holds, was adjusted or was retracted, or awaits judgment'
+              x-comment: one entry per flagged dependent that the researcher has reviewed
+              description: one entry per flagged dependent that the researcher has reviewed
+          x-comment: optional; a step that revises a record, with the kind of the revision
+          description: 'the record that the step revises, the kind of the revision, and the review of each
+            flagged dependent: pending · revised · unaffected · retracted'
+          examples:
+          - the retraction of a background law, with the answers resting on it reviewed one by one
+        mode:
+          x-vocabulary: steps.mode
+          type:
+          - string
+          - 'null'
+          description: 'the kind of inference that the step draws, equal to the mode that the registry gives its activity'
+          examples:
+          - '`abductive` for the step that proposes a candidate answer'
+    x-comment: one entry per activity instance; the steps may be listed in any order, and their references
+      form an acyclic graph
+    description: one entry per activity instance, listed in any order
+    examples:
+    - posing the problem, formulating the question, testing the candidate answer
+  metadata:
+    type: object
+    description: the metadata that the consumer of the record supplies
+$defs:
+  # A unit of another record, named by a logical target of Anagraphe without its repository, so
+  # that Anagraphe checks the record and the unit, and Gnomon reads the record in its workspace.
+  unit-target:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id, unit]
+    not:
+      required: [repository]
+  # A record, or a unit of a record, named by a logical target of Anagraphe without its repository.
+  record-target:
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    required: [id]
+    not:
+      required: [repository]

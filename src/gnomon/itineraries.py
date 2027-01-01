@@ -38,6 +38,7 @@ from .act_comparisons import appraisal_findings
 from .derivations import consequence_records
 from .findings import Entry, Finding, finding
 from .identifiers import record_of
+from .prior_answers import prior_findings
 
 DATA = Path(__file__).parent / "data"
 
@@ -55,6 +56,9 @@ EXTERNAL = "external pointer"
 
 #: The value of ``record`` for a type that no record kind holds yet.
 TO_CREATE = "to-create"
+
+#: A product that the itinerary holds at its producing step.
+STEP_PRODUCT = "step"
 
 #: The record kind whose status is an attitude, the only kind that an ``attitude`` qualifier
 #: restricts.
@@ -324,7 +328,9 @@ def filled(record: Mapping[str, Any], path: str) -> bool:
             nodes = [item for node in nodes if isinstance(node, list) for item in node]
     if value:
         return any(node == value for node in nodes)
-    return any(node not in (None, "", [], {}) for node in nodes)
+    return any(
+        node not in (None, [], {}) and (not isinstance(node, str) or node.strip()) for node in nodes
+    )
 
 
 def record_types(record: Mapping[str, Any], types: Mapping[str, Mapping[str, Any]]) -> list[str]:
@@ -445,6 +451,8 @@ class _Itinerary:
         The steps of the itinerary, keyed by identifier.
     closed : mapping
         The admitted values of the closed fields ``verdict``, ``mode`` and ``acts_on`` of a step.
+    required_outputs : mapping
+        The required fields of each passed activity that holds a product in its step.
     """
 
     records: Mapping[str, Mapping[str, Any]]
@@ -452,6 +460,7 @@ class _Itinerary:
     states: Callable[[str, str], Mapping[str, Any] | None] | None
     by_id: Mapping[str, Mapping[str, Any]]
     closed: Mapping[str, frozenset[str]]
+    required_outputs: Mapping[str, list[str]]
 
 
 @dataclass(frozen=True)
@@ -652,7 +661,7 @@ def _record_input(s: _Step, index: int, item: Mapping[str, Any]) -> list[Finding
     home = (s.itinerary.types.get(kind) or {}).get("record")
     if home == EXTERNAL:
         return []
-    if home == TO_CREATE:
+    if home in (TO_CREATE, STEP_PRODUCT):
         text = (
             f"{s.where}: no record holds a {kind}, so its input names a step, and {named} is none"
         )
@@ -748,6 +757,45 @@ def _output(s: _Step) -> list[Finding]:
     if made == "knowledge-state-change":
         found += _state_change(s, product)
     return found + _output_record(s, product, made)
+
+
+def _product(s: _Step) -> list[Finding]:
+    """Check the fields of a product held at its step, including the requirements of a pass."""
+    output = _block(s.step, "output") or {}
+    fields = s.itinerary.required_outputs.get(s.act.id, [])
+    found = []
+    if (_block(s.step, "norm") or {}).get("verdict") == "pass":
+        for path in fields:
+            if not filled(output, path):
+                found.append(
+                    finding(
+                        rules.ITINERARY_INCOMPLETE_PRODUCT,
+                        f"{s.where}: a passed {s.act.id} requires output.{path}",
+                        *s.at,
+                        "output",
+                        *path.split("."),
+                    )
+                )
+    if s.itinerary.types.get(s.act.output, {}).get("record") == STEP_PRODUCT and output.get("ref"):
+        found.append(
+            finding(
+                rules.ITINERARY_MISTYPED_OUTPUT_RECORD,
+                f"{s.where}: the step itself holds {s.act.output}",
+                *s.at,
+                "output",
+                "ref",
+            )
+        )
+    records = s.itinerary.records
+    if fields:
+        for index, item in _inputs_of(s.step):
+            if item.get("as_of"):
+                source, _ = _resolved_input(s, index, item)
+                if source is not None and item.get("type") == "target-claim":
+                    records = {**records, str(source["id"]): source}
+    for issue in prior_findings(s.step, s.itinerary.by_id, records):
+        found.append(finding(issue.rule, f"{s.where}: {issue.text}", *s.at, *issue.path))
+    return found
 
 
 def _norm(s: _Step) -> list[Finding]:
@@ -933,6 +981,7 @@ def _question_version(s: _Step) -> list[Finding]:
 #: The checks of a step whose activity is registered, in the order of their reports.
 STEP_CHECKS: tuple[Callable[[_Step], list[Finding]], ...] = (
     _output,
+    _product,
     _derivation,
     _norm,
     _rationale,
@@ -1021,6 +1070,7 @@ def itinerary_problems(
         types=product_types() if types is None else types,
         states=states,
         by_id={str(step.get("id")): step for _, step in steps},
+        required_outputs=_load(DATA / "requirements.yml").get("by_activity", {}),
         closed={name: _closed(f"steps.{name}") for name in ("verdict", "mode", "acts_on")},
     )
     found = (

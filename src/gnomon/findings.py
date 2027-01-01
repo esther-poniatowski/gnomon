@@ -246,6 +246,18 @@ ITINERARY_MISMATCHED_MODE = _rule(
     "The mode of a step is not admitted, or not the mode of its activity.",
 )
 ITINERARY_CYCLE = _rule("itinerary/cycle", "The references between the steps form a cycle.")
+PRIOR_SEARCH = _rule(
+    "itinerary/prior-search",
+    "The search lacks evidence or names a selection inconsistent with the question or outcome.",
+)
+DEPARTURE = _rule(
+    "itinerary/departure",
+    "The comparison lacks evidence or cites a unit outside the selected answers or their grounds.",
+)
+ITINERARY_INCOMPLETE_PRODUCT = _rule(
+    "itinerary/incomplete-product",
+    "A passed activity lacks a required field of its product.",
+)
 ITINERARY_MALFORMED_APPRAISAL = _rule(
     "itinerary/malformed-appraisal",
     "An act appraisal lacks the identifiers, ordered values, or grounded judgments required by"

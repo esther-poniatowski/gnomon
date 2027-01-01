@@ -55,6 +55,8 @@ The table lists every epistemic object of an inquiry, in the order of the readin
 | problem | Problem | `problem` | `problem` | [epistemic problem](../problem/epistemic-problem.md) |
 | question schema | Question | `question-schema` | `question`, with a slot at the level `placeholder` | [question schema](../question/question.md#^question-schema) |
 | question | Question | `question` | `question` | [question](../question/question.md) |
+| prior search | none of its own | `prior-search` | the search step of an itinerary | [problem-posing](../../processes/activities/problem-posing.md) |
+| departure | none of its own | `departure` | the comparison step of an itinerary | [model analysis](../../processes/activities/model-analysis.md) |
 | subject $\Sigma$ | none of its own: part of a question | none: part of a question; its system and phenomenon, once identified, form an `identified-subject` | `question` | [subject of inquiry](../subject/subject-of-inquiry.md) |
 | target specification | Definition | `target-specification` | `target-system` | [target system](../subject/target-system.md) |
 | measurement procedure | Definition | `measurement-procedure` | `target-system`, in part | [conceptual activities](../../processes/activities/conceptual-activities.md) |
@@ -87,7 +89,7 @@ Only a claim can be accepted into $K$, by the [act of acceptance](statuses-and-a
 - **Construct types**, judged for their adequacy: model, concept, design, key, classification, measurement procedure and target specification.
 - **Types not yet classed**: identified subject, binding, phenomenon, data and admitted laws. Each of them holds or reports claims, yet none is plainly stated as one claim by an answer.
 - **Evaluative types**, which report the standing of a claim or of a construct rather than a claim about the objects of study: verdict, credence and ranking.
-- **Types outside these classes**, which are neither claims, constructs of a target nor evaluations: source, problem, question schema, question and knowledge-state change.
+- **Types outside these classes**, which are neither claims, constructs of a target nor evaluations: source, problem, question schema, question, prior search, departure and knowledge-state change.
 
 The binding is the output of the binding activity, which takes a model, a phenomenon and keys.
 

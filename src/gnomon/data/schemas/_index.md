@@ -16,8 +16,10 @@ The schemas of this folder declare the shape of each record type, so that a prog
 
 - [Answer record](answer.v3.base.schema.yml): declares the fields of an answer record, which its [contract](answer.v3.contract.schema.yml) binds as `gnomon:answer@3`
 - [Answer record](answer.v4.base.schema.yml): declares the fields of an answer record, which its [contract](answer.v4.contract.schema.yml) binds as `gnomon:answer@4`
+- [Answer record](answer.v5.base.schema.yml): declares the fields of an answer record, which its [contract](answer.v5.contract.schema.yml) binds as `gnomon:answer@5`
 - [Assessment record](assessment.v2.base.schema.yml): declares the fields of an assessment record, which its [contract](assessment.v2.contract.schema.yml) binds as `gnomon:assessment@2`
 - [Assessment record](assessment.v3.base.schema.yml): declares the fields of an assessment record, which its [contract](assessment.v3.contract.schema.yml) binds as `gnomon:assessment@3`
+- [Assessment record](assessment.v4.base.schema.yml): declares the fields of an assessment record, which its [contract](assessment.v4.contract.schema.yml) binds as `gnomon:assessment@4`
 - [Background record](background.v2.base.schema.yml): declares the fields of a background record, which its [contract](background.v2.contract.schema.yml) binds as `gnomon:background@2`
 - [Background record](background.v3.base.schema.yml): declares the fields of a background record, which its [contract](background.v3.contract.schema.yml) binds as `gnomon:background@3`
 - [Binding record](binding.v2.base.schema.yml): declares the fields of a binding record, which its [contract](binding.v2.contract.schema.yml) binds as `gnomon:binding@2`
@@ -27,6 +29,7 @@ The schemas of this folder declare the shape of each record type, so that a prog
 - [Inquiry use of a derivation](derivation-use.v1.base.schema.yml): links a proof to its inquiry through [gnomon:derivation-use@1](derivation-use.v1.contract.schema.yml)
 - [Itinerary record](itinerary.v3.base.schema.yml): declares the fields of an itinerary record, which its [contract](itinerary.v3.contract.schema.yml) binds as `gnomon:itinerary@3`
 - [Itinerary record](itinerary.v4.base.schema.yml): declares the fields of an itinerary record, which its [contract](itinerary.v4.contract.schema.yml) binds as `gnomon:itinerary@4`
+- [Itinerary record](itinerary.v5.base.schema.yml): declares the fields of an itinerary record, which its [contract](itinerary.v5.contract.schema.yml) binds as `gnomon:itinerary@5`
 - [Key record](key.v2.base.schema.yml): declares the fields of a key record, which its [contract](key.v2.contract.schema.yml) binds as `gnomon:key@2`
 - [Model record](model.v3.base.schema.yml): declares the fields of a model record, which its [contract](model.v3.contract.schema.yml) binds as `gnomon:model@3`
 - [Model record](model.v4.base.schema.yml): declares the fields of a model record, which its [contract](model.v4.contract.schema.yml) binds as `gnomon:model@4`

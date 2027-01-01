@@ -5,7 +5,7 @@
 # replace every UPPERCASE placeholder; leave a field empty while it is not filled
 # record test verdicts in an assessment file
 
-_schema: gnomon:answer@4
+_schema: gnomon:answer@5
 title: "SHORT NAME OF THE CANDIDATE ANSWER"
 id: ans.TOPIC.NAME
 type: answer
@@ -112,7 +112,8 @@ aim_block:                       # fill for a complete or a partial answer only:
         detection:               # pass (the pattern meets the criterion and counts as a phenomenon) | fail (the pattern does not meet the criterion) | pending (the criterion has not yet been applied to the pattern); the result of the detection criterion of the phenomenon
   prediction:
     outputs:                     # one entry per predicted output
-      - target: {id: phen.TOPIC.NAME, unit: SYMBOL}   # one of the outputs to match that the required accuracy of the question names
+      - id: PREDICTION-NAME
+        target: {id: phen.TOPIC.NAME, unit: SYMBOL}   # one of the outputs to match that the required accuracy of the question names
         condition: "EXPRESSION OVER DECLARED SYMBOLS"   # the condition of the target under which the output is predicted
         value: "EXPRESSION OVER DECLARED SYMBOLS"   # a value or a distribution
   explanation:

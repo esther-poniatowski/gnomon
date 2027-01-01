@@ -26,6 +26,7 @@ The activities of this family output the objects that open an inquiry: a problem
 | `question-formulation` | `problem` | `question-schema` | non-inferential | discovery |
 | `subject-identification` | `question-schema` | `identified-subject` | non-inferential | discovery |
 | `question-decomposition` | `question` | `question` | deductive | discovery |
+| `prior-answer-search` | `question` | `prior-search` | non-inferential | discovery |
 | `question-selection` | `question` (several) | `question` | non-inferential | discovery |
 | `question-revision` | `question`, `target-claim \| verdict` (optional) | `question` | non-inferential | discovery |
 | `task-specification` | `question`, `problem`, `target-specification` | `question` | non-inferential | discovery |
@@ -41,6 +42,7 @@ The activities of this family output the objects that open an inquiry: a problem
 | `question-formulation` | turn a problem into a question schema, whose slots are typed placeholders | the answer space is typed: the epistemic aim, admitted by the type of result of the problem, the requested relation and the modal strength; and the presuppositions of the question are stated [hamblin1958] [belnap1976] [vanfraassen1980] |
 | `subject-identification` | fix the referent of each slot of a question schema by a definite description and pointers | each slot refers to a record at commitment `identified` |
 | `question-decomposition` | replace a question by subquestions whose answers help to answer it [hintikka1999] [hintikka2007] | erotetic implication holds: under the premises, each subquestion has a true direct answer if the question has one, and each answer to a subquestion narrows the answers to the question [wisniewski2013] |
+| `prior-answer-search` | locate the closest prior answer to a candidate question | the researcher states the scope, the sources examined and the basis for selecting the closest answers or finding none |
 | `question-selection` | choose the question to pursue among several candidates | each candidate is stated with its significance, its tractability and its dependence on other questions, and the candidates are compared on these grounds [laudan1977] |
 | `question-revision` | revise a question after a corrective answer or a refuted condition: narrow the conditions that it holds fixed or its contrast, or change the fields of its epistemic task | the revised question serves the problem of the original, and none of its presuppositions is one that a corrective answer or a refuted condition has denied [vanfraassen1980] |
 | `task-specification` | fix the components of the [epistemic task](../../objects/task/epistemic-task.md) of a question that are stated over declared symbols: its admissible explanans, its required accuracy and its proof obligations | each component that the aim requires is fixed over declared symbols or left open with its maturity: the admissible explanans names declared quantities, and the required accuracy and the proof obligations are stated over declared symbols |
@@ -48,6 +50,9 @@ The activities of this family output the objects that open an inquiry: a problem
 | `problem-decomposition` | divide a problem into subproblems, each with a demand of its own | the demands of the subproblems, once met, jointly meet the demand of the problem [polya1945] [simon1962] |
 
 ## Distinctions
+
+A search compares answers to the same demand across the sources examined. The researcher judges proximity by the target, the requested result and the conditions under which it holds. A search can return tied answers or find no prior answer within its scope. The search precedes the choice of a question when the departure bears on that choice. A later comparison uses the search for a particular candidate.
+
 
 - **Problematization and constraint specification share their output and differ in their norm.** Problematization states the demand and the constraints visible in a source. Constraint specification adds conditions that follow from background laws. These conditions may remain implicit in the statement of a problem [nickles1981].
 - **Question formulation and subject identification differ in commitment.** Formulation types each slot of the question by a placeholder. Identification fixes the referent of each slot. The quantities of each referent are declared later, by [delimitation](model-building.md).

@@ -83,11 +83,11 @@ Each family groups the activities whose output types belong to one class of prod
 
 | Family | Output types |
 | --- | --- |
-| [Problem-posing](problem-posing.md) | `problem`, `question-schema`, `identified-subject`, `question` |
+| [Problem-posing](problem-posing.md) | `problem`, `question-schema`, `identified-subject`, `question`, `prior-search` |
 | [Conceptual activities](conceptual-activities.md) | `concept`, `measurement-procedure`, `classification` |
 | [Empirical activities](empirical-activities.md) | `design`, `data`, `phenomenon` |
 | [Model-building](model-building.md) | `target-specification`, `admitted-laws`, `model`, `binding`, `key` |
-| [Model analysis](model-analysis.md) | `consequence` |
+| [Model analysis](model-analysis.md) | `consequence`, `departure` |
 | [Inference to the target](target-inference.md) | `target-claim` |
 | [Evaluation](evaluation.md) | `verdict`, `credence`, `ranking` |
 | [Explanation and integration](explanation-and-integration.md) | `explanation`, `inter-theory-relation` |
@@ -123,6 +123,7 @@ The product types form a closed list. Each type classifies the epistemic objects
 | `classification` | a partition of systems into [classes](../../vocabulary/systems/kind-class-population.md) | conceptual activities |
 | `design` | a plan of observations, interventions or simulation runs, with their conditions, a method that solves a task, or a scheme that derivations apply | empirical activities |
 | `data` | the recorded [values](../../vocabulary/quantities/variable-value-observable.md) of observables | empirical activities |
+| `prior-search` | the outcome of a search for the closest prior answer to one version of a question | problem-posing |
 | `phenomenon` | the behavior of a target that a question concerns, detected from data; only a phenomenon of the category *regularity* must be stable, as the note on [phenomena](../../vocabulary/regularities/pattern-and-phenomenon.md) states | empirical activities |
 | `target-specification` | the declared constituents and quantities of a [target](../../foundations/things-and-constructs.md) | model-building |
 | `admitted-laws` | the laws admitted about a target, with their closure and organization, as the [background](../../objects/knowledge/background.md) states them | model-building |
@@ -130,6 +131,7 @@ The product types form a closed list. Each type classifies the epistemic objects
 | `binding` | the relation of a model to a phenomenon, stated as the inferences from the model to the target that its asserter licenses | [model-building](model-building.md) |
 | `key` | a shared, versioned map between the side of a model and the side of its target | [model-building](model-building.md) |
 | `consequence` | a statement derived from a model, or from the admitted laws of a target; it becomes a claim about the target only through the [transfer to the target](#^binding-step), or when the admitted laws define the target completely | model analysis |
+| `departure` | the differences between a candidate answer and a prior answer selected by a search | model analysis |
 | `target-claim` | a [claim](../../vocabulary/representations/claim-and-hypothesis.md) about the target, under any attitude | inference to the target |
 | `verdict` | the outcome of a test of a claim or of a model | evaluation |
 | `credence` | a degree of belief in a claim | evaluation |
