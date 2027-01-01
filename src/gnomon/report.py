@@ -3,8 +3,10 @@ The report of the findings of ``gnomon check``, rendered as YAML.
 
 The report is stable: it holds no date and no absolute path, and it lists the files, the records
 and the findings in a fixed order, so that two runs on unchanged records write the same file and a
-revision of the records shows as a difference of the report. A renderer of the workspace, such as
-Ekphrasis in Obsidian, presents it to a reader.
+revision of the records shows as a difference of the report. When Gnomon cannot read a record
+file, the report lists the file with one finding of its rule ``target/<reason>`` and no record. The
+SARIF log holds the same finding. A renderer of the workspace, such as Ekphrasis in Obsidian,
+presents the report to a reader.
 
 Functions
 ---------

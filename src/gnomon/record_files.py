@@ -42,7 +42,13 @@ import yaml
 from logismos.reconstruction import GRAPH
 
 from .derivations.composition import DETAIL, compose_derivations
-from .record_failures import UNBOUND_RECORD, UNIDENTIFIED_RECORD, UNREADABLE_RECORD, RecordFailure
+from .record_failures import (
+    UNBOUND_RECORD,
+    UNIDENTIFIED_RECORD,
+    UNREADABLE_RECORD,
+    RecordFailure,
+    failure_message,
+)
 from .schemas import NAMESPACE, identifier, identifier_prefixes, load_base, record_kinds
 
 #: The suffixes of a file that may hold a record. Gnomon writes its own files under the first one.
@@ -67,7 +73,7 @@ def _parse(path: Path) -> tuple[Any, str | None]:
     try:
         return yaml.safe_load(path.read_text(encoding="utf-8")), None
     except (OSError, ValueError, yaml.YAMLError) as error:
-        return None, str(error)
+        return None, failure_message(error)
 
 
 def _contract_to_name(content: Mapping[str, Any]) -> str | None:

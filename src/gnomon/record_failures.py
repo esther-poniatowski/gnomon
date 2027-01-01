@@ -80,3 +80,22 @@ class RecordFailure:
 
     def __str__(self) -> str:
         return f"{self.path}: {self.message}"
+
+
+def failure_message(error: Exception) -> str:
+    """Return the message of an error that prevents Gnomon from reading a record file.
+
+    A report locates each failure at its file by a path relative to the checked directory. The text
+    of an ``OSError`` also holds the path passed to the command, often an absolute path. Therefore
+    the message of such an error keeps the reason stated by the operating system alone.
+
+    Examples
+    --------
+    >>> failure_message(PermissionError(13, "Permission denied", "/home/a/p/a.yml"))
+    'Permission denied'
+    >>> failure_message(ValueError("invalid literal"))
+    'invalid literal'
+    """
+    if isinstance(error, OSError) and error.strerror:
+        return error.strerror
+    return str(error)

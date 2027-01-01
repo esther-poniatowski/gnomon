@@ -361,7 +361,7 @@ def cli_check(
     errors = [x for x in found if x.finding.rule.level == "error"]
     summary = (
         f"{len(workspace.by_id)} records checked in {len(workspace.problems)} folders,"
-        f" {len(errors)} findings, {len(found) - len(errors)} warnings,"
+        f" {len(errors) + len(workspace.failures)} findings, {len(found) - len(errors)} warnings,"
         f" {len(workspace.unfilled)} templates not yet filled"
     )
     if scope is not None:
@@ -405,16 +405,6 @@ def _check_report(
             for item in future_work
         )
         return "".join(lines) + summary + "\n"
-    if output_format is CheckFormat.YAML:
-        unfilled = [p.relative_to(source).as_posix() for p in workspace.unfilled]
-        return render_yaml_report(
-            found,
-            source.name,
-            len(workspace.by_id),
-            unfilled,
-            scope=scope,
-            future_work=future_work,
-        )
     targets = [
         Located(
             failure_finding(failure),
@@ -422,6 +412,16 @@ def _check_report(
         )
         for failure in workspace.failures
     ]
+    if output_format is CheckFormat.YAML:
+        unfilled = [p.relative_to(source).as_posix() for p in workspace.unfilled]
+        return render_yaml_report(
+            [*found, *targets],
+            source.name,
+            len(workspace.by_id),
+            unfilled,
+            scope=scope,
+            future_work=future_work,
+        )
     return log_text(sarif_log([*found, *targets], __version__, scope=scope))
 
 

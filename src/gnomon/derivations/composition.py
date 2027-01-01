@@ -10,7 +10,7 @@ from logismos.reconstruction import DETAIL
 from logismos.workspace import load_argument_workspace, load_derivation
 
 from ..findings import values_at
-from ..record_failures import UNCOMPOSED_DERIVATION, RecordFailure
+from ..record_failures import UNCOMPOSED_DERIVATION, RecordFailure, failure_message
 from ..schemas import contract_bases, record_errors, unit_blocks
 from .graph import by_id, names
 from .graph import units as declared_units
@@ -230,7 +230,7 @@ def compose_derivations(
         try:
             view = load_proof(path, identifier, use)
         except (ConfigurationError, OSError, ValueError) as error:
-            failures.append(RecordFailure(use_path, UNCOMPOSED_DERIVATION, str(error)))
+            failures.append(RecordFailure(use_path, UNCOMPOSED_DERIVATION, failure_message(error)))
             continue
         retained.append((path, view))
     return sorted(retained, key=lambda pair: pair[0]), failures

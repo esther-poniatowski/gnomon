@@ -11,6 +11,7 @@ source-authoring option.
 from __future__ import annotations
 
 import json
+import os
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from types import ModuleType
@@ -43,6 +44,7 @@ from gnomon.scaffold import (
 )
 from gnomon.schemas import TEMPLATES, contract_bases
 from gnomon.vocabulary.table import symbol_uses
+from logismos.reconstruction import DETAIL
 
 from .paths import EXAMPLES, copy_inquiry
 
@@ -456,6 +458,103 @@ def test_the_report_is_stable_and_grouped_by_file(planted: Path) -> None:
     assert first == render_yaml_report(list(reversed(found)), "plant", 11)
     document = yaml.safe_load(first)
     assert document["findings"] == len(found) and document["files"][0]["file"].startswith(CASE)
+
+
+@pytest.mark.parametrize(
+    ("text", "rule"),
+    [
+        ("id: [unclosed\n", "target/unreadable-record"),
+        ("_schema: gnomon:model@3\ntype: model\n", "target/unidentified-record"),
+        ("id: mod.other\ntype: model\n", "target/unbound-record"),
+        (f"_schema: {DETAIL}\nid: der.alone\n", "target/uncomposed-derivation"),
+    ],
+)
+def test_the_report_lists_each_unreadable_file_of_the_log(
+    planted: Path, text: str, rule: str
+) -> None:
+    """The YAML report states the target results of the SARIF log.
+
+    When a record file cannot be read, the file appears once in the report. Its finding carries the
+    rule and the path of its result in the log, with the same level and message. The other records
+    keep their findings.
+    """
+    (planted / CASE / "broken.yml").write_text(text, encoding="utf-8")
+    sarif = CliRunner().invoke(app, ["check", str(planted), "--format", "sarif"])
+    report = CliRunner().invoke(app, ["check", str(planted), "--format", "yaml"])
+    assert (sarif.exit_code, report.exit_code) == (1, 1)
+    logged = [
+        (
+            result["ruleId"],
+            result["locations"][0]["logicalLocations"][0]["name"].removeprefix("path:"),
+            result["level"],
+            result["message"]["text"],
+        )
+        for result in json.loads(sarif.stdout)["runs"][0]["results"]
+        if result["ruleId"].startswith("target/")
+    ]
+    document = yaml.safe_load(report.stdout)
+    reported = [
+        (found["rule"], group["file"], found["level"], found["message"])
+        for group in document["files"]
+        for found in group["findings"]
+        if found["rule"].startswith("target/")
+    ]
+    assert [(r, f) for r, f, _, _ in logged] == [(rule, f"{CASE}/broken.yml")]
+    assert reported == logged
+    assert any(
+        found["rule"] == "vocabulary/unresolved"
+        for group in document["files"]
+        for found in group["findings"]
+    )
+
+
+def test_the_text_summary_counts_each_unreadable_file(planted: Path) -> None:
+    """The count of findings in the text summary includes each file reported as a target in the log.
+
+    The summary and the YAML report give equal counts of the findings of level error.
+    """
+
+    def counts() -> tuple[int, int]:
+        text = CliRunner().invoke(app, ["check", str(planted)]).stdout
+        summary = text.strip().splitlines()[-1]
+        document = yaml.safe_load(
+            CliRunner().invoke(app, ["check", str(planted), "--format", "yaml"]).stdout
+        )
+        errors = sum(
+            found["level"] == "error" for group in document["files"] for found in group["findings"]
+        )
+        return int(summary.split(" findings")[0].rsplit(" ", 1)[1]), errors
+
+    before = counts()
+    (planted / CASE / "broken.yml").write_text("id: [unclosed\n", encoding="utf-8")
+    after = counts()
+    assert before[0] == before[1] and after == (before[0] + 1, before[1] + 1)
+
+
+def test_the_message_of_an_unopened_file_holds_no_path(planted: Path) -> None:
+    """When a record file cannot be opened, the file is reported at its relative path.
+
+    Its message keeps the reason stated by the operating system, without the path passed to the
+    command.
+    """
+    locked = planted / CASE / "locked.yml"
+    locked.write_text("id: mod.locked\n", encoding="utf-8")
+    locked.chmod(0)
+    try:
+        if os.access(locked, os.R_OK):
+            pytest.skip("the user of the test reads a file without permissions")
+        report = CliRunner().invoke(app, ["check", str(planted), "--format", "yaml"])
+        sarif = CliRunner().invoke(app, ["check", str(planted), "--format", "sarif"])
+    finally:
+        locked.chmod(0o644)
+    reported = [
+        (group["file"], found["message"])
+        for group in yaml.safe_load(report.stdout)["files"]
+        for found in group["findings"]
+        if found["rule"] == "target/unreadable-record"
+    ]
+    assert reported == [(f"{CASE}/locked.yml", "Permission denied")]
+    assert str(planted) not in report.stdout and str(planted) not in sarif.stdout
 
 
 #: The fields of a consumer held in the block ``metadata``, each a value that a check of Gnomon
