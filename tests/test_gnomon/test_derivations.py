@@ -405,6 +405,26 @@ def test_result_answers_a_proof_goal_and_discharges_an_obligation(tmp_path: Path
     assert not derivation_problems(proof)
 
 
+@pytest.mark.parametrize("location", ["config/tools", "config", ".config"])
+def test_proof_and_graph_use_the_vault_configuration(tmp_path: Path, location: str) -> None:
+    from gnomon.derivations.composition import validate_graph
+
+    folder = tmp_path / "inquiries" / EXAMPLE.name
+    copy_inquiry(EXAMPLE, folder)
+    config = tmp_path / location / "anagraphe.yml"
+    config.parent.mkdir(parents=True)
+    (folder.parent / "anagraphe.yml").rename(config)
+    (folder.parent / "specs").rename(tmp_path / "specs")
+    (folder.parent / ".schema-resources").rename(tmp_path / ".schema-resources")
+
+    workspace = load_workspace(folder)
+    assert not workspace.failures
+    proof = workspace.by_id["derivation.grokking.delay-scale"]
+    assert unit(dict(proof), "consequences", "scale-law")["answers"] == "delay-scale"
+    graph = yaml.safe_load((folder / "argument.yml").read_text())
+    validate_graph(folder / "argument.yml", graph["id"])
+
+
 @pytest.mark.parametrize("command", ["validate", "check"])
 def test_missing_graph_premise_unit_is_reported(tmp_path: Path, command: str) -> None:
     from typer.testing import CliRunner

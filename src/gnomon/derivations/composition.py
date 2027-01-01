@@ -5,15 +5,18 @@ from pathlib import Path
 from typing import Any
 
 from anagraphe_read import ConfigurationError, Outcome, Target, open_repository
+from hodegos import DiscoveryError, Tool, discover
 from logismos.reconstruction import DETAIL
 from logismos.workspace import load_argument_workspace, load_derivation
 
 from ..findings import values_at
 from ..record_failures import UNCOMPOSED_DERIVATION, RecordFailure
 from ..schemas import contract_bases, record_errors, unit_blocks
-from .graph import by_id, names, units as declared_units
+from .graph import by_id, names
+from .graph import units as declared_units
 
 USE = "gnomon:derivation-use@1"
+ANAGRAPHE = Tool("anagraphe", ("yml",))
 
 Record = Mapping[str, Any]
 RecordFile = tuple[Path, Record]
@@ -70,13 +73,31 @@ def _apply_use(proof: Record, use: Record) -> Record:
     return view
 
 
-def _repository_root(path: Path) -> Path:
-    return next((p for p in path.resolve().parents if (p / "anagraphe.yml").is_file()), path.parent)
+def _repository(path: Path) -> tuple[Path, Path | None]:
+    """Find the nearest repository, including a vault's explicit tool configuration."""
+    folder = path.resolve().parent
+    try:
+        found = discover(ANAGRAPHE, cwd=folder, environ={})
+    except DiscoveryError as error:
+        raise ConfigurationError(str(error)) from error
+
+    # Hodegos searches the ordinary places. A vault can keep the file under config/tools.
+    for root in (folder, *folder.parents):
+        config = root / "config/tools/anagraphe.yml"
+        if config.is_file():
+            if found.configuration and root == found.root:
+                raise ConfigurationError(
+                    f"Two Anagraphe configurations at {found.configuration.path} and {config}."
+                )
+            return root, config
+        if found.configuration and root == found.root:
+            return root, found.configuration.path
+    return folder, None
 
 
-def _check_targets(root: Path, targets: Sequence[Target]) -> None:
+def _check_targets(root: Path, config: Path | None, targets: Sequence[Target]) -> None:
     """Resolve external proof endpoints against their records' declared units."""
-    repository = open_repository(root)
+    repository = open_repository(root, config=config)
     local: dict[str, list[Record]] = {}
     for record in repository.records():
         if record.problem:
@@ -103,7 +124,7 @@ def _check_targets(root: Path, targets: Sequence[Target]) -> None:
         contract = str(source.get("_schema"))
         if contract == DETAIL:
             # Logismos owns proof unit identities, including the graph-backed results.
-            proof = load_derivation(root, Target(id=target.id))
+            proof = load_derivation(root, Target(id=target.id), config=config)
             declared = declared_units(proof)
             count = sum(target.unit in group for group in declared.values())
         else:
@@ -133,23 +154,23 @@ def _proof_targets(proof: Record) -> list[Target]:
 
 def load_proof(path: Path, identifier: str, use: Record | None = None) -> Record:
     """Let Logismos resolve and validate the graph in the enclosing repository."""
-    root = _repository_root(path)
-    proof = load_derivation(root, Target(id=identifier))
+    root, config = _repository(path)
+    proof = load_derivation(root, Target(id=identifier), config=config)
     view = _apply_use(proof, use) if use is not None else proof
-    _check_targets(root, _proof_targets(view))
+    _check_targets(root, config, _proof_targets(view))
     return view
 
 
 def validate_graph(path: Path, identifier: str) -> None:
     """Validate a selected graph through Logismos, including the proofs it cites."""
-    root = _repository_root(path)
-    workspace = load_argument_workspace(root, Target(id=identifier))
+    root, config = _repository(path)
+    workspace = load_argument_workspace(root, Target(id=identifier), config=config)
     targets = list(workspace.validate_references())
     for proofs in workspace.derivations.values():
         for proof in proofs:
             targets.extend(_proof_targets(proof))
     if targets:
-        _check_targets(root, targets)
+        _check_targets(root, config, targets)
 
 
 def compose_derivations(
