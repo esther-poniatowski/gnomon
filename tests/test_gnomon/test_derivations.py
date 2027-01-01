@@ -15,6 +15,7 @@ from typing import Any, Callable
 
 import pytest
 import yaml
+from anagraphe_read import RecordFile, Repository
 
 from gnomon.check import check_workspace, load_workspace
 from gnomon.derivations import (
@@ -406,7 +407,9 @@ def test_result_answers_a_proof_goal_and_discharges_an_obligation(tmp_path: Path
 
 
 @pytest.mark.parametrize("location", ["config/tools", "config", ".config"])
-def test_proof_and_graph_use_the_vault_configuration(tmp_path: Path, location: str) -> None:
+def test_proof_and_graph_use_the_vault_configuration(
+    tmp_path: Path, location: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
     from gnomon.derivations.composition import validate_graph
 
     folder = tmp_path / "inquiries" / EXAMPLE.name
@@ -417,12 +420,24 @@ def test_proof_and_graph_use_the_vault_configuration(tmp_path: Path, location: s
     (folder.parent / "specs").rename(tmp_path / "specs")
     (folder.parent / ".schema-resources").rename(tmp_path / ".schema-resources")
 
+    original = Repository.records
+    seen: list[Repository] = []
+
+    def records(repository: Repository) -> tuple[RecordFile, ...]:
+        seen.append(repository)
+        return original(repository)
+
+    monkeypatch.setattr(Repository, "records", records)
     workspace = load_workspace(folder)
     assert not workspace.failures
     proof = workspace.by_id["derivation.grokking.delay-scale"]
     assert unit(dict(proof), "consequences", "scale-law")["answers"] == "delay-scale"
+    assert seen and all(repository is seen[0] for repository in seen)
+
+    seen.clear()
     graph = yaml.safe_load((folder / "argument.yml").read_text())
     validate_graph(folder / "argument.yml", graph["id"])
+    assert seen and all(repository is seen[0] for repository in seen)
 
 
 @pytest.mark.parametrize("command", ["validate", "check"])
