@@ -153,7 +153,7 @@ dependencies:
     source:
       kind: git
       repository: https://github.com/esther-poniatowski/logismos.git
-      commit: cda9d935e9bd6b81f4e653d580624c203edb1223
+      commit: 615fa5e9037cf92fce352d8be912dbaf937bfcb5
       archive_roots:
         - schemas
         - specs/schema-registry.yml
