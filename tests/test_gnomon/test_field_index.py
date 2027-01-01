@@ -118,11 +118,6 @@ def test_index_keeps_an_explicit_label(form_labels: dict[str, str]) -> None:
     assert form_labels["id"] == "identifier"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="The current field index requires explicit titles under the record schema decision.",
-)
 @pytest.mark.parametrize(
     ("path", "label"),
     [
@@ -134,5 +129,17 @@ def test_index_keeps_an_explicit_label(form_labels: dict[str, str]) -> None:
 def test_index_derives_missing_labels_from_the_property_key(
     form_labels: dict[str, str], path: str, label: str
 ) -> None:
-    """The proposed fallback uses the leaf key and collapses runs of separators."""
+    """The fallback uses the leaf key and collapses runs of separators."""
     assert form_labels[path] == label
+
+
+@pytest.mark.parametrize("title", ["", "  ", None])
+def test_index_rejects_an_explicit_empty_title(title: str | None) -> None:
+    """An invalid title cannot trigger the fallback for an absent title."""
+    with pytest.raises(ValueError, match="status: expected a nonempty title"):
+        fieldindex.property_label("status", {"title": title})
+
+
+def test_index_keeps_a_key_made_entirely_of_separators() -> None:
+    """A key that would yield an empty label keeps its original spelling."""
+    assert fieldindex.property_label("_--", {}) == "_--"

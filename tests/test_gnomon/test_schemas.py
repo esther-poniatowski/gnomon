@@ -108,14 +108,21 @@ def test_every_pending_verdict_declares_an_unresolved_research_state() -> None:
     assert all(rules == expected for _, _, rules in pending), pending
 
 
-def form_metadata_defects(schema: Mapping[str, Any]) -> list[tuple[str, str]]:
+def form_metadata_defects(schema: Mapping[str, Any], kind: str) -> list[tuple[str, str]]:
     """Return fields without canonical guidance or a determinate form interaction."""
     found: list[tuple[str, str]] = []
+    amended = schemas.uses_amended_forms(kind, schema)
 
     def walk(node: Mapping[str, Any], path: str, named: bool) -> None:
-        if named and not str(node.get("title") or "").strip():
-            found.append((path, "title"))
-        if named and not str(node.get("description") or "").strip():
+        if named and ("title" in node or not amended):
+            title = node.get("title")
+            key = path.rsplit(".", 1)[-1]
+            if not isinstance(title, str) or not title.strip():
+                found.append((path, "title"))
+            elif amended and title == schemas.property_label(key, {}):
+                found.append((path, "redundant title"))
+        description = node.get("description")
+        if named and (not isinstance(description, str) or not description.strip()):
             found.append((path, "description"))
         structural = any(
             isinstance(node.get(key), Mapping)
@@ -157,7 +164,7 @@ def test_form_metadata_check_rejects_each_missing_component() -> None:
             },
         }
     }
-    assert form_metadata_defects(planted) == [
+    assert form_metadata_defects(planted, "fixture") == [
         ("untitled", "title"),
         ("undocumented", "description"),
         ("undetermined", "interaction"),
@@ -166,27 +173,53 @@ def test_form_metadata_check_rejects_each_missing_component() -> None:
     ]
 
 
-@pytest.mark.parametrize("title", ["", "  "])
-def test_explicit_blank_title_is_a_metadata_defect(title: str) -> None:
+@pytest.fixture
+def amended_contract(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Select only the second major of the fixture for the amended form rules."""
+    monkeypatch.setattr(schemas, "AMENDED_FORM_CONTRACTS", frozenset({"gnomon:fixture@2"}))
+
+
+@pytest.mark.usefixtures("amended_contract")
+@pytest.mark.parametrize("title", ["", "  ", None])
+def test_explicit_blank_title_is_a_metadata_defect(title: str | None) -> None:
     """An explicit blank title cannot supply a field label."""
     field = {"type": "string", "title": title, "description": "the name of the source"}
-    assert form_metadata_defects({"properties": {"source": field}}) == [("source", "title")]
+    assert form_metadata_defects({"x-version": 2, "properties": {"source": field}}, "fixture") == [
+        ("source", "title")
+    ]
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="The current record schema decision requires a title on every named field.",
-)
+@pytest.mark.usefixtures("amended_contract")
 def test_omitting_a_redundant_title_still_requires_guidance() -> None:
-    """The proposed exception applies to the title alone."""
+    """Only the selected major may omit a title, and every field still needs guidance."""
     base = {
+        "x-version": 2,
         "properties": {
             "status": {"type": "string", "description": "the status of the record"},
             "source": {"type": "string"},
-        }
+        },
     }
-    assert form_metadata_defects(base) == [("source", "description")]
+    assert form_metadata_defects(base, "fixture") == [("source", "description")]
+    legacy = [("status", "title"), ("source", "title"), ("source", "description")]
+    assert form_metadata_defects({**base, "x-version": 1}, "fixture") == legacy
+    assert form_metadata_defects(base, "other") == legacy
+
+
+@pytest.mark.usefixtures("amended_contract")
+def test_only_redundant_titles_must_be_omitted() -> None:
+    """An explicit label can carry a distinction that the key alone cannot express."""
+    base = {
+        "x-version": 2,
+        "properties": {
+            "id": {"type": "string", "title": "identifier", "description": "the record id"},
+            "source_name": {
+                "type": "string",
+                "title": "source name",
+                "description": "the name of the source",
+            },
+        },
+    }
+    assert form_metadata_defects(base, "fixture") == [("source_name", "redundant title")]
 
 
 @pytest.fixture
@@ -194,33 +227,74 @@ def linked_guidance() -> str:
     """Generate a contract in memory with one documented field."""
     base = {
         "$id": "https://example.test/fixture.base.schema.yml",
+        "x-version": 2,
         "title": "fixture",
         "type": "object",
-        "properties": {
-            "source": {"type": "string", "title": "source", "description": "the source of the claim"}
-        },
+        "properties": {"source": {"type": "string", "description": "the source of the claim"}},
     }
     contract = schemas.contract("fixture", base, {}, {"source": "specification/source.md"})
     return str(contract["properties"]["source"]["description"])
 
 
+@pytest.mark.usefixtures("amended_contract")
 def test_generated_guidance_preserves_the_gloss_and_target(linked_guidance: str) -> None:
     """The link must preserve the authored gloss and point to its canonical note."""
     assert linked_guidance.startswith("the source of the claim")
     assert linked_guidance.count(documentation_target("specification/source.md")) == 1
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="The current generator appends a separate sentence to the field description.",
-)
+@pytest.mark.usefixtures("amended_contract")
 def test_generated_guidance_keeps_the_link_within_the_gloss(linked_guidance: str) -> None:
     """Further guidance follows the gloss in lowercase without a final period."""
     gloss, separator, guidance = linked_guidance.partition("; ")
     assert gloss == "the source of the claim"
     assert separator and guidance.startswith("[") and guidance.endswith(")")
     assert guidance.split("](", 1)[0].islower()
+
+
+@pytest.mark.usefixtures("amended_contract")
+def test_form_rules_follow_the_contract_across_nested_fields() -> None:
+    """Only the selected major changes the link form and the generated annotations."""
+    base = {
+        "$id": "https://example.test/fixture.v2.base.schema.yml",
+        "x-version": 2,
+        "title": "fixture",
+        "type": "object",
+        "properties": {
+            "entries": {
+                "type": "array",
+                "description": "the entries of the record",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "source": {"type": "string", "description": "the source of the claim"}
+                    },
+                },
+            }
+        },
+    }
+    note = "specification/source.md"
+    notes = {"entries[].source": note}
+    target = documentation_target(note)
+    amended = schemas.contract("fixture", base, {}, notes)
+    assert amended["title"] == "fixture contract"
+    assert amended["description"] == "the record type `fixture` bound to `gnomon:fixture@2`"
+    binding = amended["properties"]["_schema"]
+    assert "title" not in binding
+    assert (
+        binding["description"] == "the logical identifier of the contract that the record follows"
+    )
+    source = amended["properties"]["entries"]["items"]["properties"]["source"]
+    assert source == {
+        "description": f"the source of the claim; [read the canonical specification]({target})"
+    }
+    for kind, version in (("fixture", 1), ("other", 2)):
+        legacy = schemas.contract(kind, {**base, "x-version": version}, {}, notes)
+        assert legacy["properties"]["_schema"]["title"] == "Schema"
+        source = legacy["properties"]["entries"]["items"]["properties"]["source"]
+        assert source["description"] == (
+            f"the source of the claim\n\n[Read the canonical specification]({target})."
+        )
 
 
 def test_contract_overlay_publishes_template_values_as_standard_examples() -> None:
@@ -335,7 +409,11 @@ def test_each_documented_field_links_only_its_canonical_specification(
                 collect(items, f"{path}[]")
 
     collect(schemas.contract(kind, base, options))
-    marker = "[Read the canonical specification]("
+    marker = (
+        "[read the canonical specification]("
+        if schemas.uses_amended_forms(kind, base)
+        else "[Read the canonical specification]("
+    )
     found = {path for path, description in descriptions.items() if marker in description}
 
     assert found == set(expected)
@@ -432,7 +510,7 @@ def test_collection_fields_do_not_declare_scalar_controls(kind: str) -> None:
 @pytest.mark.parametrize("kind", KINDS)
 def test_every_field_has_canonical_form_metadata(kind: str) -> None:
     """Every field supplies guidance and enough schema data to select an interaction."""
-    assert not form_metadata_defects(schemas.load_base(kind))
+    assert not form_metadata_defects(schemas.load_base(kind), kind)
 
 
 def test_no_description_runs_the_gloss_of_its_row_into_the_content() -> None:

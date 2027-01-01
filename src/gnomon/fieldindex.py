@@ -2,8 +2,9 @@
 The field index of the records: every field of every record type, by its path, with its title, its
 description and the row of the specification note that documents it.
 
-The fields, their titles and their descriptions are read from the base schemas, and the row that
-documents a field is found by the association of :mod:`gnomon.specnotes`. A field of a list entry,
+The fields and descriptions come from the base schemas. Each label comes from the explicit title
+or the local property key. The row that documents a field is found by the association of
+:mod:`gnomon.specnotes`. A field of a list entry,
 or a nested field without a row of its own, takes the row of its nearest documented parent. A field
 that identifies the record rather than specifies the inquiry, such as ``id``, has no row. An open
 block, which holds the fields of the consumer of the record, is not indexed, since Gnomon does not
@@ -28,7 +29,14 @@ from typing import Any, Mapping
 
 import yaml
 
-from .schemas import is_open_block, kinds, load_base, render_template, vocabulary_options
+from .schemas import (
+    is_open_block,
+    kinds,
+    load_base,
+    property_label,
+    render_template,
+    vocabulary_options,
+)
 from .specnotes import (
     DOCS,
     documented_fields,
@@ -49,7 +57,7 @@ class Field:
     path : str
         The path of the field, ``[]`` marking the entries of a list.
     title : str
-        The title that the base schema gives the field.
+        The label displayed for the field.
     description : str
         The description that the base schema gives the field.
     note : str or None
@@ -110,7 +118,7 @@ def index_fields(docs: Path = DOCS) -> dict[str, list[Field]]:
             fields.append(
                 Field(
                     path,
-                    str(node.get("title") or ""),
+                    property_label(path.rsplit(".", 1)[-1], node),
                     str(node.get("description") or ""),
                     note,
                     row,

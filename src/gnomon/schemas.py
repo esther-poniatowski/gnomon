@@ -84,6 +84,9 @@ TEMPLATE_KEYWORDS = (
 
 Options = Mapping[str, list[tuple[str, str]]]
 
+# Only an explicit contract ID opts in. A newer base file alone must never change published bytes.
+AMENDED_FORM_CONTRACTS: frozenset[str] = frozenset()
+
 
 #: The name of a record schema file: the record type, the major version of the contract that the
 #: file serves, and its role, as in ``answer.v3.base.schema.yml``. A published file keeps its name,
@@ -289,18 +292,38 @@ def render_template(kind: str, base: Mapping[str, Any], options: Options) -> str
     return "\n".join(lines.out) + "\n"
 
 
+def property_label(key: str, field: Mapping[str, Any]) -> str:
+    """Return the label of a declared property using Ekphrasis's local-key rule.
+
+    >>> property_label("outputs_to_match", {})
+    'outputs to match'
+    >>> property_label("id", {"title": "identifier"})
+    'identifier'
+    """
+    if "title" in field:
+        title = field["title"]
+        if not isinstance(title, str) or not title.strip():
+            raise ValueError(f"{key}: expected a nonempty title")
+        return title
+    return re.sub(r"[_-]+", " ", key).strip() or key
+
+
 def _initial_annotations(
     field: Mapping[str, Any],
     options: Options,
     documentation: Callable[[str], str | None] | None,
     path: str,
+    gloss_links: bool,
 ) -> tuple[dict[str, Any], Any]:
     """Return the direct annotations of one field and its parsed template value."""
     added: dict[str, Any] = {}
     target = documentation(path) if documentation and path else None
     description = field.get("description")
     if target and isinstance(description, str):
-        added["description"] = f"{description}\n\n[Read the canonical specification]({target})."
+        if gloss_links:
+            added["description"] = f"{description}; [read the canonical specification]({target})"
+        else:
+            added["description"] = f"{description}\n\n[Read the canonical specification]({target})."
     template = field.get("x-template")
     template_value = yaml.safe_load(template) if isinstance(template, str) else template
     if template not in (None, "") and not field.get("examples"):
@@ -316,6 +339,8 @@ def overlay(
     options: Options,
     documentation: Callable[[str], str | None] | None = None,
     path: str = "",
+    *,
+    gloss_links: bool = False,
 ) -> dict[str, Any] | None:
     """Return the annotations and constraints that a contract adds to a field, recursively.
 
@@ -328,20 +353,22 @@ def overlay(
     The keys are closed by ``propertyNames``, since each subschema of ``allOf`` is validated alone,
     so ``additionalProperties`` in the contract would reject the keys that the base declares.
     """
-    added, template_value = _initial_annotations(field, options, documentation, path)
+    added, template_value = _initial_annotations(field, options, documentation, path, gloss_links)
     declared = field.get("properties")
     if isinstance(declared, Mapping) and declared:
         added["propertyNames"] = {"enum": list(declared)}
     nested = {}
     for name, child in (field.get("properties") or {}).items():
         child_path = f"{path}.{name}" if path else str(name)
-        if sub := overlay(child, options, documentation, child_path):
+        if sub := overlay(child, options, documentation, child_path, gloss_links=gloss_links):
             nested[name] = sub
     if nested:
         added["properties"] = nested
     items = field.get("items")
     item_annotations = (
-        overlay(items, options, documentation, f"{path}[]") if isinstance(items, Mapping) else None
+        overlay(items, options, documentation, f"{path}[]", gloss_links=gloss_links)
+        if isinstance(items, Mapping)
+        else None
     )
     if isinstance(template_value, list) and template_value:
         item_annotations = dict(item_annotations or {})
@@ -350,7 +377,9 @@ def overlay(
     if item_annotations:
         added["items"] = item_annotations
     free = field.get("additionalProperties")
-    if isinstance(free, Mapping) and (sub := overlay(free, options, documentation, f"{path}{{}}")):
+    if isinstance(free, Mapping) and (
+        sub := overlay(free, options, documentation, f"{path}{{}}", gloss_links=gloss_links)
+    ):
         added["additionalProperties"] = sub
     return added or None
 
@@ -437,6 +466,11 @@ def identifier(kind: str, version: int) -> str:
     return f"{NAMESPACE}:{kind}@{version}"
 
 
+def uses_amended_forms(kind: str, base: Mapping[str, Any]) -> bool:
+    """Return whether this exact record contract adopts the field labels and guidance amendment."""
+    return identifier(kind, int(base.get("x-version", 1))) in AMENDED_FORM_CONTRACTS
+
+
 def identifier_prefix(base: Mapping[str, Any]) -> str | None:
     """Return the prefix of the identifiers of a record type, read from the placeholder of its
     field ``id``, or None when the type declares no identifier.
@@ -503,17 +537,19 @@ def contract(
     """Return the contract of a record type: the base, the binding of ``_schema``, and its
     vocabularies."""
     version = int(base.get("x-version", 1))
+    amended = uses_amended_forms(kind, base)
+    contract_id = identifier(kind, version)
     schema: dict[str, Any] = {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": f"{BASE_URI}/{record_file_name(kind, version, 'contract')}",
         "title": f"{base.get('title', kind)} contract",
-        "description": f"The record type `{kind}`, bound to `{identifier(kind, version)}`,"
+        "description": f"The record type `{kind}`, bound to `{contract_id}`,"
         " with its closed vocabularies.",
         "allOf": [{"$ref": str(base["$id"])}],
         "required": ["_schema"],
         "properties": {
             "_schema": {
-                "const": identifier(kind, version),
+                "const": contract_id,
                 "title": "Schema",
                 "description": "The logical identifier of the contract that the record follows.",
             },
@@ -521,6 +557,12 @@ def contract(
         },
         "x-identifier": base.get("x-identifier", "id"),
     }
+    if amended:
+        schema["description"] = f"the record type `{kind}` bound to `{contract_id}`"
+        schema["properties"]["_schema"] = {
+            "const": contract_id,
+            "description": "the logical identifier of the contract that the record follows",
+        }
     prefix = identifier_prefix(base)
     if prefix in RECORD_SEGMENTS:
         schema["properties"]["id"] = {"pattern": identifier_pattern(str(prefix))}
@@ -532,6 +574,7 @@ def contract(
             base,
             options,
             lambda path: documentation_target(notes[path]) if path in notes else None,
+            gloss_links=amended,
         )
         or {}
     )
