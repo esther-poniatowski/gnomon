@@ -38,9 +38,10 @@ from elenchos_profile import log_text
 
 from . import __version__
 from . import info as pkg_info
-from .findings import RULES, Finding, Rule, close_match_hint
+from .findings import RULES, Finding, Rule, close_match_hint, failure_finding
 from .history import git_states
 from .itineraries import itinerary_problems
+from .record_failures import RecordFailure
 from .record_files import kind_file, kind_files, read_record, read_records, record_files
 from .sarif import Located, sarif_log
 from .views import question_tree, render_tree
@@ -414,10 +415,14 @@ def _check_report(
             scope=scope,
             future_work=future_work,
         )
-    stopped = (
-        f"{len(workspace.failures)} record files could not be read" if workspace.failures else None
-    )
-    return log_text(sarif_log(found, __version__, stopped, scope=scope))
+    targets = [
+        Located(
+            failure_finding(failure),
+            PurePosixPath(failure.path.relative_to(workspace.root).as_posix()),
+        )
+        for failure in workspace.failures
+    ]
+    return log_text(sarif_log([*found, *targets], __version__, scope=scope))
 
 
 def _finding_line(prefix: str, item: Finding) -> str:
@@ -624,8 +629,8 @@ class OutputFormat(str, Enum):
 
 def _read_records(
     source: Path, recursive: bool = False
-) -> tuple[dict[str, Mapping[str, Any]], dict[str, Path], list[str]]:
-    """Return the records of ``source`` keyed by identifier, the file of each, and one line per
+) -> tuple[dict[str, Mapping[str, Any]], dict[str, Path], list[RecordFailure]]:
+    """Return the records of ``source`` keyed by identifier, the file of each, and one failure per
     file whose record cannot be read.
 
     The records are those of :func:`gnomon.record_files.read_records`. A later file carrying an
@@ -759,21 +764,17 @@ def cli_itinerary(
     checked, found, stopped = _check_itineraries(records, files)
     if stopped is not None:
         typer.echo(stopped, err=True)
-    if unreadable and stopped is None:
-        stopped = (
-            f"{len(unreadable)} record files could not be read, so the itineraries naming their"
-            " records were not fully checked"
-        )
     _echo_itineraries(unreadable, found, checked, sarif and output is None)
     if sarif:
         located = [Located(p, folder / files[i].name, i, records[i]) for i, p in found]
+        located += [Located(failure_finding(f), folder / f.path.name) for f in unreadable]
         _emit(log_text(sarif_log(located, __version__, stopped)), output, "log")
-    if stopped or any(problem.rule.level == "error" for _, problem in found):
+    if stopped or unreadable or any(problem.rule.level == "error" for _, problem in found):
         raise typer.Exit(code=1)
 
 
 def _echo_itineraries(
-    unreadable: list[str],
+    unreadable: list[RecordFailure],
     found: list[tuple[str, Finding]],
     checked: int,
     to_stderr: bool,

@@ -9,6 +9,7 @@ from logismos.reconstruction import DETAIL
 from logismos.workspace import load_argument_workspace, load_derivation
 
 from ..findings import values_at
+from ..record_failures import UNCOMPOSED_DERIVATION, RecordFailure
 from ..schemas import contract_bases, record_errors, unit_blocks
 from .graph import by_id, names, units as declared_units
 
@@ -151,12 +152,18 @@ def validate_graph(path: Path, identifier: str) -> None:
         _check_targets(root, targets)
 
 
-def compose_derivations(records: Sequence[RecordFile]) -> tuple[list[RecordFile], list[str]]:
-    """Expose one transient inquiry view per local proof, keeping the proof identifier."""
+def compose_derivations(
+    records: Sequence[RecordFile],
+) -> tuple[list[RecordFile], list[RecordFailure]]:
+    """Expose one transient inquiry view per local proof, keeping the proof identifier.
+
+    Each proof detail or inquiry use that cannot be joined to its counterpart yields one failure of
+    the reason ``uncomposed-derivation``, and is left out of the returned records.
+    """
     retained: list[RecordFile] = []
     proofs: dict[str, RecordFile] = {}
     uses: dict[str, RecordFile] = {}
-    failures: list[str] = []
+    failures: list[RecordFailure] = []
     duplicates: set[str] = set()
     for path, record in records:
         schema = record.get("_schema")
@@ -166,31 +173,43 @@ def compose_derivations(records: Sequence[RecordFile]) -> tuple[list[RecordFile]
         if schema == USE:
             errors = record_errors(record)
             if errors:
-                failures.extend(f"{path}: {error}" for error in errors)
+                failures.extend(
+                    RecordFailure(path, UNCOMPOSED_DERIVATION, error) for error in errors
+                )
                 continue
             key, table = record["derivation"]["id"], uses
         else:
             key, table = record["id"], proofs
         if key in table:
-            failures.append(f"{path}: several {schema} records refer to {key}.")
+            failures.append(
+                RecordFailure(
+                    path, UNCOMPOSED_DERIVATION, f"several {schema} records refer to {key}."
+                )
+            )
             duplicates.add(key)
             continue
         table[key] = (path, record)
 
     for identifier, (path, _) in uses.items():
         if identifier not in proofs:
-            failures.append(f"{path}: no shared proof has the identifier {identifier}.")
+            failures.append(
+                RecordFailure(
+                    path, UNCOMPOSED_DERIVATION, f"no shared proof has the identifier {identifier}."
+                )
+            )
     for identifier, (path, _) in proofs.items():
         if identifier in duplicates:
             continue
         if identifier not in uses:
-            failures.append(f"{path}: {identifier} needs an inquiry use.")
+            failures.append(
+                RecordFailure(path, UNCOMPOSED_DERIVATION, f"{identifier} needs an inquiry use.")
+            )
             continue
         use_path, use = uses[identifier]
         try:
             view = load_proof(path, identifier, use)
         except (ConfigurationError, OSError, ValueError) as error:
-            failures.append(f"{use_path}: {error}")
+            failures.append(RecordFailure(use_path, UNCOMPOSED_DERIVATION, str(error)))
             continue
         retained.append((path, view))
     return sorted(retained, key=lambda pair: pair[0]), failures

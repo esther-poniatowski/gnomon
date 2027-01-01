@@ -34,6 +34,7 @@ from pathlib import Path
 from typing import Any
 
 from .derivations.composition import DETAIL
+from .record_failures import RecordFailure
 from .record_files import read_records
 from .schemas import (
     identifier,
@@ -88,14 +89,14 @@ class MigrationPlan:
         One mapping per retained contract named by a record, in the order of the contracts.
     blocked : tuple of MigrationBlock
         The records that the researcher must repair.
-    failures : tuple of str
-        One line per file that could not be read.
+    failures : tuple of RecordFailure
+        One failure per file that could not be read, whose text is the line to print.
     """
 
     root: Path
     contracts: tuple[ContractMigration, ...]
     blocked: tuple[MigrationBlock, ...]
-    failures: tuple[str, ...]
+    failures: tuple[RecordFailure, ...]
 
     @property
     def pending(self) -> bool:

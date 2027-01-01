@@ -33,6 +33,7 @@ from gnomon.findings import (
     Finding,
 )
 from gnomon.sarif import Located, sarif_log
+from logismos.reconstruction import DETAIL
 
 CYCLE = Finding(ITINERARY_CYCLE, ("steps",), "steps: a -> b -> a forms a cycle", "a -> b -> a")
 UNADDRESSED = Finding(
@@ -354,8 +355,21 @@ def test_the_log_holds_the_text_of_the_writer(
     assert output.read_bytes() == log_text(built[1]).encode("utf-8")
 
 
-def test_an_unreadable_record_declares_a_failed_run(problem: Path, tmp_path: Path) -> None:
-    (problem / "broken.yml").write_text("id: [unclosed\n", encoding="utf-8")
+@pytest.mark.parametrize(
+    ("text", "rule"),
+    [
+        ("id: [unclosed\n", "target/unreadable-record"),
+        ("_schema: gnomon:model@3\ntype: model\n", "target/unidentified-record"),
+        ("id: mod.other\ntype: model\n", "target/unbound-record"),
+        (f"_schema: {DETAIL}\nid: der.alone\n", "target/uncomposed-derivation"),
+    ],
+)
+def test_an_unreadable_record_is_a_target_of_a_complete_run(
+    problem: Path, tmp_path: Path, text: str, rule: str
+) -> None:
+    """A record file that cannot be read gives one result on the file, the other records keep
+    their results, and the run is complete."""
+    (problem / "broken.yml").write_text(text, encoding="utf-8")
     output = tmp_path / "gnomon.sarif"
     result = CliRunner().invoke(
         app,
@@ -371,9 +385,18 @@ def test_an_unreadable_record_declares_a_failed_run(problem: Path, tmp_path: Pat
         ],
     )
     assert result.exit_code == 1
-    (invocation,) = run_of(json.loads(output.read_text(encoding="utf-8")))["invocations"]
-    assert invocation["executionSuccessful"] is False
-    assert invocation["toolExecutionNotifications"][0]["level"] == "error"
+    run = run_of(json.loads(output.read_text(encoding="utf-8")))
+    assert run["invocations"] == [{"executionSuccessful": True}]
+    located = sorted(
+        (found["ruleId"], found["locations"][0]["logicalLocations"][0]["name"])
+        for found in run["results"]
+    )
+    assert located == sorted(
+        [
+            (rule, "path:problems/demo/broken.yml"),
+            ("itinerary/unknown-activity", "id:itin.demo#/steps/id=guess/activity"),
+        ]
+    )
     assert "broken.yml" in result.stderr
 
 

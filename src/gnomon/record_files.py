@@ -19,11 +19,12 @@ Functions
 parse_file
     Return the content of a YAML file, or the line that reports why it cannot be read.
 read_record
-    Return the record that a file holds, or the line that reports why it cannot be read.
+    Return the record that a file holds, or the failure that reports why it cannot be read.
 record_files
     Return the files of a folder that may hold a record, in one order.
 read_records
-    Return the records of a folder, each with its file, and the records that cannot be read.
+    Return the records of a folder, each with its file, and the failure of each file that cannot
+    be read.
 kind_files
     Return the existing files of a folder named after one record kind.
 kind_file
@@ -41,6 +42,7 @@ import yaml
 from logismos.reconstruction import GRAPH
 
 from .derivations.composition import DETAIL, compose_derivations
+from .record_failures import UNBOUND_RECORD, UNIDENTIFIED_RECORD, UNREADABLE_RECORD, RecordFailure
 from .schemas import NAMESPACE, identifier, identifier_prefixes, load_base, record_kinds
 
 #: The suffixes of a file that may hold a record. Gnomon writes its own files under the first one.
@@ -56,10 +58,16 @@ def parse_file(path: Path) -> tuple[Any, str | None]:
 
     The line names the file and the error, so that a command lists each unreadable file apart.
     """
+    content, error = _parse(path)
+    return content, None if error is None else f"{path}: {error}"
+
+
+def _parse(path: Path) -> tuple[Any, str | None]:
+    """Return the content of a YAML file, or None and the error that prevents its reading."""
     try:
         return yaml.safe_load(path.read_text(encoding="utf-8")), None
     except (OSError, ValueError, yaml.YAMLError) as error:
-        return None, f"{path}: {error}"
+        return None, str(error)
 
 
 def _contract_to_name(content: Mapping[str, Any]) -> str | None:
@@ -86,30 +94,38 @@ def _contract_to_name(content: Mapping[str, Any]) -> str | None:
 
 def read_record(
     path: Path, *, include_graph: bool = False
-) -> tuple[Mapping[str, Any] | None, str | None]:
-    """Return the record that a file holds, or None and the line that reports why it cannot be read.
+) -> tuple[Mapping[str, Any] | None, RecordFailure | None]:
+    """Return the record that a file holds, or None and the failure that reports why it cannot be
+    read.
 
-    Both values are None for a file that holds no record: an unrelated file of another tool, a generated view
-    or a configuration. The line reports three defects: the file does not parse, the record
-    declares no identifier, or the type and the identifier are those of a record of Gnomon while
-    ``_schema`` names no contract of Gnomon.
+    Both values are None for a file that holds no record: an unrelated file of another tool, a
+    generated view or a configuration. The failure reports three defects, each with its reason of
+    :mod:`gnomon.record_failures`: the file does not parse, the record declares no identifier, or
+    the type and the identifier are those of a record of Gnomon while ``_schema`` names no contract
+    of Gnomon.
     """
-    content, failure = parse_file(path)
-    if failure is not None or not isinstance(content, Mapping):
-        return None, failure
+    content, error = _parse(path)
+    if error is not None or not isinstance(content, Mapping):
+        return None, None if error is None else RecordFailure(path, UNREADABLE_RECORD, error)
     named = content.get("_schema")
     shared = named == DETAIL or (include_graph and named == GRAPH)
     if isinstance(named, str) and (named.startswith(f"{NAMESPACE}:") or shared):
         if named.startswith(OTHER_CONTRACTS):
             return None, None
         if content.get("id") in (None, ""):
-            return None, f"{path}: the record declares no identifier; write it in the field id"
+            return None, RecordFailure(
+                path,
+                UNIDENTIFIED_RECORD,
+                "the record declares no identifier; write it in the field id",
+            )
         return content, None
     expected = _contract_to_name(content)
     if expected is None:
         return None, None
     stated = f"_schema names {named}, no contract of {NAMESPACE}" if named else "no _schema"
-    return None, f"{path}: the record {content['id']} has {stated}; write _schema: {expected}"
+    return None, RecordFailure(
+        path, UNBOUND_RECORD, f"the record {content['id']} has {stated}; write _schema: {expected}"
+    )
 
 
 def record_files(root: Path, recursive: bool = True) -> list[Path]:
@@ -155,12 +171,12 @@ def record_files(root: Path, recursive: bool = True) -> list[Path]:
 
 def read_records(
     root: Path, recursive: bool = True, *, compose: bool = True
-) -> tuple[list[tuple[Path, Mapping[str, Any]]], list[str]]:
+) -> tuple[list[tuple[Path, Mapping[str, Any]]], list[RecordFailure]]:
     """Return the records of ``root``, each with its file, in the order of :func:`record_files`, and
-    one line per file whose record cannot be read. Set ``compose=False`` to read authored records
+    one failure per file whose record cannot be read. Set ``compose=False`` to read authored records
     without joining proof details to their inquiry uses."""
     records: list[tuple[Path, Mapping[str, Any]]] = []
-    failures: list[str] = []
+    failures: list[RecordFailure] = []
     for path in record_files(root, recursive):
         record, failure = read_record(path)
         if failure is not None:

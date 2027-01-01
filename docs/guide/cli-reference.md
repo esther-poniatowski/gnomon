@@ -122,6 +122,8 @@ With the option `--scope`, missing content due now is reported as a method-confo
 
 A clean-result context for interfaces such as Ekphrasis is also carried by a complete SARIF run without an error or warning. According to this context, the records satisfy the checked structural and method rules, and no truth, warrant or acceptance is established for the research claims by the check.
 
+When Gnomon cannot read a record file, the `sarif` log gives the file one result of a rule `target/<reason>`. The run still counts as complete, under the [decision on the findings output](../adr/findings-output.md#^run-completeness). With the format `text`, the command still prints the path of each unreadable record on standard error.
+
 In the `yaml` report, the findings are grouped by file, the content is sorted, and no date or absolute path is stated. This report is presented in Obsidian by a renderer such as the plugin Ekphrasis. Paths are relative to `<directory>`. The exit code is 1 for an error finding or an unreadable file, and 2 for an unknown scope or an unwritable report. The exit code remains 0 for a warning.
 
 Under the rule `check/failed`, a finding means that part of the check was stopped by a read or checker error. The failing input or checker is identified in the explanation of the finding. Correct the reported error. Then, rerun the command. The finding remains until the check completes over the named record. ^cli-check-recovery

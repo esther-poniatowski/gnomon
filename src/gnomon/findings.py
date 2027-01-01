@@ -16,6 +16,9 @@ See Also
 gnomon.sarif : the writer of a findings log.
 """
 
+# The decision on the findings output declares every rule of the catalogue in this one module.
+# pylint: disable=too-many-lines
+
 from __future__ import annotations
 
 import difflib
@@ -25,6 +28,13 @@ from typing import Any, Iterable, Iterator, Mapping
 
 from anagraphe_read import to_pointer
 
+from .record_failures import (
+    UNBOUND_RECORD,
+    UNCOMPOSED_DERIVATION,
+    UNIDENTIFIED_RECORD,
+    UNREADABLE_RECORD,
+    RecordFailure,
+)
 from .rule_guidance import load_rule_guidance, validate_guidance_coverage
 
 #: The levels of a rule: a defect that fails the check, or a warning that does not.
@@ -103,6 +113,41 @@ def _rule(
     _CATALOGUE.append(rule)
     return rule
 
+
+# --- Targets --------------------------------------------------------------------------------------
+
+#: The leading component that the findings profile of Elenchos reserves for the rules of a target
+#: left unanalyzed, whose repair lies in the target.
+TARGET_NAMESPACE = "target"
+
+TARGET_UNREADABLE_RECORD = _rule(
+    f"{TARGET_NAMESPACE}/{UNREADABLE_RECORD}",
+    "A record file cannot be read, or does not parse as YAML.",
+    result_class=CONTRACT_VALIDATION,
+)
+TARGET_UNIDENTIFIED_RECORD = _rule(
+    f"{TARGET_NAMESPACE}/{UNIDENTIFIED_RECORD}",
+    "A record declares no identifier in its field `id`.",
+    result_class=CONTRACT_VALIDATION,
+)
+TARGET_UNBOUND_RECORD = _rule(
+    f"{TARGET_NAMESPACE}/{UNBOUND_RECORD}",
+    "A record of Gnomon, by its type and its identifier, names no contract of Gnomon in `_schema`.",
+    result_class=CONTRACT_VALIDATION,
+)
+TARGET_UNCOMPOSED_DERIVATION = _rule(
+    f"{TARGET_NAMESPACE}/{UNCOMPOSED_DERIVATION}",
+    "A proof detail or an inquiry use cannot be joined to its counterpart.",
+    result_class=CONTRACT_VALIDATION,
+)
+
+#: The rule of each reason of :mod:`gnomon.record_failures`.
+TARGET_RULES: Mapping[str, Rule] = {
+    UNREADABLE_RECORD: TARGET_UNREADABLE_RECORD,
+    UNIDENTIFIED_RECORD: TARGET_UNIDENTIFIED_RECORD,
+    UNBOUND_RECORD: TARGET_UNBOUND_RECORD,
+    UNCOMPOSED_DERIVATION: TARGET_UNCOMPOSED_DERIVATION,
+}
 
 # --- Itineraries ----------------------------------------------------------------------------------
 
@@ -985,6 +1030,21 @@ def finding(
     """
     path = tuple(segment.index if isinstance(segment, Entry) else segment for segment in segments)
     return Finding(rule, path, text, value if value is not None else "", controlled_by)
+
+
+def failure_finding(failure: RecordFailure) -> Finding:
+    """Return the finding of a record file that cannot be read, on the whole file.
+
+    The rule is the rule ``target/<reason>`` of the reason of the failure, and the text is its
+    message, since the caller locates the finding in the file.
+
+    >>> from pathlib import Path
+    >>> from gnomon.record_failures import UNREADABLE_RECORD, RecordFailure
+    >>> found = failure_finding(RecordFailure(Path("a.yml"), UNREADABLE_RECORD, "bad indent"))
+    >>> found.rule.id, found.path, found.text
+    ('target/unreadable-record', (), 'bad indent')
+    """
+    return Finding(TARGET_RULES[failure.reason], (), failure.message)
 
 
 def texts(findings: Iterable[Finding]) -> list[str]:

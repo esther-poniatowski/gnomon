@@ -83,6 +83,7 @@ from .itineraries import (
     type_holders,
 )
 from .leftovers import strip_leftovers
+from .record_failures import RecordFailure
 from .record_files import read_records
 from .relations import relation_findings, workspace_relation_findings
 from .sarif import Located
@@ -137,8 +138,8 @@ class Workspace:
         The directory read.
     problems : tuple of Problem
         One problem per folder that holds records, in the order of the folders.
-    failures : tuple of str
-        One line per file whose record could not be read.
+    failures : tuple of RecordFailure
+        One failure per file whose record could not be read, whose text is the line to print.
     unfilled : tuple of Path
         The files whose record is still a template, which no check reads.
     leftovers : dict
@@ -152,7 +153,7 @@ class Workspace:
 
     root: Path
     problems: tuple[Problem, ...]
-    failures: tuple[str, ...] = ()
+    failures: tuple[RecordFailure, ...] = ()
     unfilled: tuple[Path, ...] = ()
     leftovers: Mapping[str, tuple[Finding, ...]] = field(default_factory=dict)
     replaced: tuple[tuple[Path, Mapping[str, Any]], ...] = ()

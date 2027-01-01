@@ -17,6 +17,7 @@ from .. import findings as rules
 from ..findings import Finding, Segment, finding
 from ..identifiers import PLACEHOLDER_SEGMENT, unit_of
 from ..leftovers import strip_leftovers
+from ..record_failures import RecordFailure
 from ..record_files import read_records
 from ..schemas import without_open_blocks
 from ..source_state import source_state as records_source_state
@@ -54,8 +55,9 @@ class Problem:
         The directed relation graph its target system states, one entry per edge.
     source_state : str
         Identifier of the authored records from which the vocabulary was generated.
-    failures : tuple of str
-        One line per file whose record could not be read, and is absent from the vocabulary.
+    failures : tuple of RecordFailure
+        One failure per file whose record could not be read, and is absent from the vocabulary;
+        its text is the line to print.
     """
 
     name: str
@@ -64,7 +66,7 @@ class Problem:
     local: dict[str, str] = field(default_factory=dict)
     relations: list[dict[str, Any]] = field(default_factory=list)
     source_state: str = ""
-    failures: tuple[str, ...] = ()
+    failures: tuple[RecordFailure, ...] = ()
 
     @property
     def operators(self) -> frozenset[str]:
@@ -89,9 +91,11 @@ class Problem:
 REACHED: frozenset[str] = frozenset({"constituents", "index_sets", "variables", "parameters"})
 
 
-def problem_records(directory: Path) -> tuple[list[Mapping[str, Any]], tuple[str, ...]]:
+def problem_records(
+    directory: Path,
+) -> tuple[list[Mapping[str, Any]], tuple[RecordFailure, ...]]:
     """Return the records that fill the problem of ``directory``, as the checks read them, and one
-    line per file whose record cannot be read.
+    failure per file whose record cannot be read.
 
     A generated view, such as the table ``vocabulary.yml``, is no record. The templates not yet
     started are left out, and a started record is read without its leftovers of the template.

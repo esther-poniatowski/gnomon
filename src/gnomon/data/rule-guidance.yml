@@ -1,4 +1,16 @@
 rules:
+  target/unreadable-record:
+    repair_condition: The file of the record can be read and parses as YAML.
+    documentation_target: docs/adr/findings-output.md#^run-completeness
+  target/unidentified-record:
+    repair_condition: The record declares its identifier in the field `id`.
+    documentation_target: docs/adr/findings-output.md#^run-completeness
+  target/unbound-record:
+    repair_condition: The field `_schema` names the contract of Gnomon that the type of the record selects.
+    documentation_target: docs/adr/findings-output.md#^run-completeness
+  target/uncomposed-derivation:
+    repair_condition: Each proof detail has one inquiry use, each inquiry use names an existing proof and satisfies its contract, and the proof loads.
+    documentation_target: docs/adr/findings-output.md#^run-completeness
   itinerary/unaddressed:
     repair_condition: The itinerary addresses an existing problem or question record.
     documentation_target: docs/specification/itinerary.md

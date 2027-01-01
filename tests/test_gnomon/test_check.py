@@ -1114,3 +1114,30 @@ def test_a_symbol_repeated_inside_one_record_is_no_repeated_target(tmp_path: Pat
     _write_record(tmp_path / "flow" / "system.yml", twice)
 
     assert not _repeated_targets(tmp_path)
+
+
+def test_an_unreadable_record_is_a_target_of_a_complete_check(tmp_path: Path) -> None:
+    """The log of ``gnomon check`` gives a record file that cannot be read one result on the file;
+    the other records keep their results, and the run is complete."""
+    folder = tmp_path / CASE
+    copy_inquiry(EXAMPLES / CASE, folder)
+    answer = folder / "answer.yml"
+    answer.write_text(
+        answer.read_text(encoding="utf-8").replace(
+            'holds: "0 < lambda3 * eta_rep"', 'holds: "0 < lambda3 * eta_zzz"'
+        ),
+        encoding="utf-8",
+    )
+    (folder / "broken.yml").write_text("id: [unclosed\n", encoding="utf-8")
+    result = CliRunner().invoke(app, ["check", str(folder), "--format", "sarif"])
+    assert result.exit_code == 1
+    log = json.loads(result.stdout)
+    assert violations(log) == []
+    run = log["runs"][0]
+    assert run["invocations"] == [{"executionSuccessful": True}]
+    names = {
+        found["ruleId"]: found["locations"][0]["logicalLocations"][0]["name"]
+        for found in run["results"]
+    }
+    assert names["target/unreadable-record"] == "path:broken.yml"
+    assert any("eta_zzz" in found["message"]["text"] for found in run["results"])

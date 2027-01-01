@@ -62,6 +62,7 @@ Each message format has one stable `ruleId` of the form `<area>/<kind>`, whose c
 - `dimension`
 - `contract`
 - `relation`
+- `target`, for an unreadable record file
 - `check`, for a check that stopped on an error
 
 The description, severity and result class of each rule are declared in the catalogue of the module `src/gnomon/findings.py`. The repair condition and the documentation target of each rule are declared in the [repair-guidance registry](../../src/gnomon/data/rule-guidance.yml). Exactly the same rules must be named in the two sources; otherwise, the catalogue does not load.
@@ -84,7 +85,18 @@ The discriminator is derived from the finding alone: the offending content, such
 
 ### Completeness of a run
 
-A run is complete when every record of the folder was read and every itinerary was checked. For a complete run, one invocation is declared with `executionSuccessful` set to `true`, whether or not a defect was found. When a record file cannot be read or parsed, the remaining records are checked, and a failed invocation is declared with one notification of level `error`. The same holds when the check stops on an error, such as an unreadable registry. Every finding detected before the stop is then held by the log. The results are always written, since the analysis begins once the records are listed. ^run-completeness
+A run is complete when Gnomon read or reported every record of the folder and checked every itinerary. For a complete run, one invocation is declared with `executionSuccessful` set to `true`, whether or not a defect was found. Amended on 2027-01-01: when Gnomon cannot read a record file, the file takes one result of level `error` on the resource `path:<file>`. The remaining records are still checked. The repair lies in the file. Therefore, the run still counts as complete, under the rule of the [findings profile](https://github.com/esther-poniatowski/elenchos/blob/main/docs/profile.md) on a target left unanalyzed. When the check stops on an error, such as an unreadable registry, the log sets `executionSuccessful` to `false`. The log also states the error in one entry of level `error` of `toolExecutionNotifications`. Every finding detected before the stop is then held by the log. The results are always written, since the analysis begins once the records are listed. ^run-completeness
+
+The rule of the result on an unreadable record file names the repair of the file:
+
+- `target/unreadable-record`: the file cannot be read, or does not parse as YAML;
+- `target/unidentified-record`: the record declares no identifier in its field `id`;
+- `target/unbound-record`: the type and the identifier are those of a record of Gnomon, while `_schema` is absent or names no contract of Gnomon;
+- `target/uncomposed-derivation`: a proof detail and its inquiry use cannot be joined, in one of four cases:
+  - the detail or the use is absent;
+  - two details, or two uses, carry one identifier;
+  - the use breaks its contract;
+  - the proof does not load.
 
 ### Output of the command
 

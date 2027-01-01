@@ -125,7 +125,7 @@ def test_unknown_contract_missing_binding_and_malformed_yaml_are_reported(
 
     assert len(plan.blocked) == 1
     assert "not a published" in plan.blocked[0].reasons[0]
-    broken, missing = plan.failures
+    broken, missing = map(str, plan.failures)
     assert "broken.yml" in broken
     assert missing.endswith("quest.topic.missing has no _schema; write _schema: gnomon:question@4")
     assert not plan.writable

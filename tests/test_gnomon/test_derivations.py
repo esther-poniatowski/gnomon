@@ -351,7 +351,7 @@ def test_logismos_rejects_invalid_proof_details(tmp_path: Path, field: str, mess
         record[field] = []
     path.write_text(yaml.safe_dump(record, sort_keys=False), encoding="utf-8")
     workspace = load_workspace(folder)
-    assert any(message in error for error in workspace.failures)
+    assert any(message in error for error in map(str, workspace.failures))
     assert record["id"] not in workspace.by_id
 
 
@@ -433,7 +433,7 @@ def test_result_use_rejects_an_unknown_obligation(tmp_path: Path) -> None:
     }
     path.write_text(yaml.safe_dump(use, sort_keys=False))
     workspace = load_workspace(folder)
-    assert any("unknown-obligation" in error for error in workspace.failures)
+    assert any("unknown-obligation" in error for error in map(str, workspace.failures))
     assert use["derivation"]["id"] not in workspace.by_id
 
 
@@ -487,7 +487,7 @@ def test_logismos_rejects_a_move_without_a_warrant(tmp_path: Path) -> None:
     unit(record, "moves", "solve-modes").pop("warrant")
     path.write_text(yaml.safe_dump(record, sort_keys=False), encoding="utf-8")
     workspace = load_workspace(folder)
-    assert any("warrant" in error for error in workspace.failures)
+    assert any("warrant" in error for error in map(str, workspace.failures))
     assert record["id"] not in workspace.by_id
 
 
@@ -516,7 +516,7 @@ def test_missing_graph_blocks_the_proof(tmp_path: Path) -> None:
     copy_inquiry(EXAMPLE, folder)
     (folder / "argument.yml").unlink()
     workspace = load_workspace(folder)
-    assert any("argument graph" in error and "unavailable" in error for error in workspace.failures)
+    assert any("argument graph" in error and "unavailable" in error for error in map(str, workspace.failures))
     assert "derivation.grokking.delay-scale" not in workspace.by_id
 
 
@@ -538,7 +538,7 @@ def test_inquiry_use_must_name_a_unit_of_the_linked_proof(
     use[field] = value
     path.write_text(yaml.safe_dump(use, sort_keys=False), encoding="utf-8")
     workspace = load_workspace(folder)
-    assert any(field in error and "missing-" in error for error in workspace.failures)
+    assert any(field in error and "missing-" in error for error in map(str, workspace.failures))
     assert use["derivation"]["id"] not in workspace.by_id
 
 
