@@ -35,8 +35,8 @@ dependencies:
   # reference, which a conda dependency cannot name.
   - pip
   - pip:
-      - anagraphe-read @ git+https://github.com/esther-poniatowski/anagraphe.git@7014562f651e82e94b362502abae1d8a226370f1#subdirectory=packages/read-python
-      - logismos @ git+https://github.com/esther-poniatowski/logismos.git@17ef6652fdc40beadda34da063dce06a3737c30a
+      - anagraphe-read @ git+https://github.com/esther-poniatowski/anagraphe.git@d7a9636b5a5d630b0406ba49f4d1f987da746fc5#subdirectory=packages/read-python
+      - logismos @ git+https://github.com/esther-poniatowski/logismos.git@49054d4732673bf2013fc36de4eb5bb474ec6147
       - hodegos @ git+https://github.com/esther-poniatowski/hodegos.git@8b79ceea43169478ec1210c5670616b0de665b86
       # Kleisis materializes the schema dependencies and generates the registry.
       - kleisis @ git+https://github.com/esther-poniatowski/kleisis.git@0611fe0c97aecb136542d3800abe686d0c382d40

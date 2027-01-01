@@ -15,7 +15,7 @@ from typing import Any, Callable
 
 import pytest
 import yaml
-from anagraphe_read import RecordFile, Repository
+from anagraphe_read import RecordFile, RepositoryReader
 
 from gnomon.check import check_workspace, load_workspace
 from gnomon.derivations import (
@@ -410,7 +410,7 @@ def test_result_answers_a_proof_goal_and_discharges_an_obligation(tmp_path: Path
 def test_proof_and_graph_use_the_vault_configuration(
     tmp_path: Path, location: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from gnomon.derivations.composition import validate_graph
+    from gnomon.derivations import composition
 
     folder = tmp_path / "inquiries" / EXAMPLE.name
     copy_inquiry(EXAMPLE, folder)
@@ -420,24 +420,44 @@ def test_proof_and_graph_use_the_vault_configuration(
     (folder.parent / "specs").rename(tmp_path / "specs")
     (folder.parent / ".schema-resources").rename(tmp_path / ".schema-resources")
 
-    original = Repository.records
-    seen: list[Repository] = []
+    open_repository = composition.open_repository
+    opened: list[RepositoryReader] = []
+    original = RepositoryReader.records
+    seen: list[RepositoryReader] = []
 
-    def records(repository: Repository) -> tuple[RecordFile, ...]:
-        seen.append(repository)
-        return original(repository)
+    def open_reader(root: Path, *, config: Path | None) -> RepositoryReader:
+        reader = open_repository(root, config=config)
+        opened.append(reader)
+        return reader
 
-    monkeypatch.setattr(Repository, "records", records)
+    def records(reader: RepositoryReader) -> tuple[RecordFile, ...]:
+        seen.append(reader)
+        return original(reader)
+
+    monkeypatch.setattr(composition, "open_repository", open_reader)
+    monkeypatch.setattr(RepositoryReader, "records", records)
     workspace = load_workspace(folder)
     assert not workspace.failures
     proof = workspace.by_id["derivation.grokking.delay-scale"]
     assert unit(dict(proof), "consequences", "scale-law")["answers"] == "delay-scale"
-    assert seen and all(repository is seen[0] for repository in seen)
+    assert len(opened) == 1
+    assert seen and all(reader is opened[0] for reader in seen)
 
     seen.clear()
-    graph = yaml.safe_load((folder / "argument.yml").read_text())
-    validate_graph(folder / "argument.yml", graph["id"])
-    assert seen and all(repository is seen[0] for repository in seen)
+    path = folder / "argument.yml"
+    graph = yaml.safe_load(path.read_text())
+    composition.validate_graph(path, graph["id"])
+    assert len(opened) == 2 and opened[1] is not opened[0]
+    assert seen and all(reader is opened[1] for reader in seen)
+
+    seen.clear()
+    premise = unit(graph, "reasonings", "diagonalize")["premises"][0]["premise"]
+    premise["unit"] = "missing-unit"
+    path.write_text(yaml.safe_dump(graph, sort_keys=False))
+    with pytest.raises(ValueError, match="missing-unit"):
+        composition.validate_graph(path, graph["id"])
+    assert len(opened) == 3 and all(opened[2] is not reader for reader in opened[:2])
+    assert seen and all(reader is opened[2] for reader in seen)
 
 
 @pytest.mark.parametrize("command", ["validate", "check"])

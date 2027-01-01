@@ -4,7 +4,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from anagraphe_read import ConfigurationError, Outcome, Repository, Target, open_repository
+from anagraphe_read import ConfigurationError, Outcome, RepositoryReader, Target, open_repository
 from hodegos import DiscoveryError, Tool, discover
 from logismos.reconstruction import DETAIL
 from logismos.workspace import read_argument_workspace, read_derivation
@@ -95,18 +95,18 @@ def _repository(path: Path) -> tuple[Path, Path | None]:
     return folder, None
 
 
-def _open_repository(path: Path) -> Repository:
-    """Open one repository for a proof or graph and all its external references."""
+def _open_reader(path: Path) -> RepositoryReader:
+    """Open one reader for a proof or graph and all its external references."""
     root, config = _repository(path)
     return open_repository(root, config=config)
 
 
-def _check_targets(repository: Repository, targets: Sequence[Target]) -> None:
+def _check_targets(reader: RepositoryReader, targets: Sequence[Target]) -> None:
     """Resolve external proof endpoints against their records' declared units."""
     if not targets:
         return
     local: dict[str, list[Record]] = {}
-    for record in repository.records():
+    for record in reader.records():
         if record.problem:
             continue
         identifier = record.identifier
@@ -117,8 +117,8 @@ def _check_targets(repository: Repository, targets: Sequence[Target]) -> None:
             local.setdefault(identifier, []).append(record.data)
 
     for target in dict.fromkeys(targets):
-        resolution = repository.resolve(target)
-        if resolution.outcome is Outcome.RECORD and repository.read(resolution).verified:
+        resolution = reader.resolve(target)
+        if resolution.outcome is Outcome.RECORD and reader.read(resolution).verified:
             continue
         if resolution.outcome is not Outcome.LOCAL:
             raise ValueError(f"Unresolved proof reference {target}.")
@@ -131,7 +131,7 @@ def _check_targets(repository: Repository, targets: Sequence[Target]) -> None:
         contract = str(source.get("_schema"))
         if contract == DETAIL:
             # Logismos owns proof unit identities, including the graph-backed results.
-            proof = read_derivation(repository, Target(id=target.id))
+            proof = read_derivation(reader, Target(id=target.id))
             declared = declared_units(proof)
             count = sum(target.unit in group for group in declared.values())
         else:
@@ -161,22 +161,22 @@ def _proof_targets(proof: Record) -> list[Target]:
 
 def load_proof(path: Path, identifier: str, use: Record | None = None) -> Record:
     """Let Logismos resolve and validate the graph in the enclosing repository."""
-    repository = _open_repository(path)
-    proof = read_derivation(repository, Target(id=identifier))
+    reader = _open_reader(path)
+    proof = read_derivation(reader, Target(id=identifier))
     view = _apply_use(proof, use) if use is not None else proof
-    _check_targets(repository, _proof_targets(view))
+    _check_targets(reader, _proof_targets(view))
     return view
 
 
 def validate_graph(path: Path, identifier: str) -> None:
     """Validate a selected graph through Logismos, including the proofs it cites."""
-    repository = _open_repository(path)
-    workspace = read_argument_workspace(repository, Target(id=identifier))
+    reader = _open_reader(path)
+    workspace = read_argument_workspace(reader, Target(id=identifier))
     targets = list(workspace.validate_references())
     for proofs in workspace.derivations.values():
         for proof in proofs:
             targets.extend(_proof_targets(proof))
-    _check_targets(repository, targets)
+    _check_targets(reader, targets)
 
 
 def compose_derivations(

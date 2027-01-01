@@ -36,11 +36,11 @@ urls = {homepage = "https://github.com/esther-poniatowski/gnomon"}
 requires-python = ">=3.12"
 
 dependencies = [
-    "anagraphe-read>=0.18,<1",
+    "anagraphe-read>=0.21,<1",
     "elenchos-profile>=0.3,<1",
     "hodegos<1",
     "jsonschema>=4.23",
-    "logismos @ git+https://github.com/esther-poniatowski/logismos.git@17ef6652fdc40beadda34da063dce06a3737c30a",
+    "logismos @ git+https://github.com/esther-poniatowski/logismos.git@49054d4732673bf2013fc36de4eb5bb474ec6147",
     "pyyaml>=6.0",
     "rich>=13.0",
     "typer>=0.9",
