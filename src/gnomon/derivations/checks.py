@@ -436,11 +436,7 @@ def ambiguous_purposes(record: Derivation) -> list[Finding]:
 def _root_consequences(record: Derivation) -> list[tuple[int, Mapping[str, Any]]]:
     """Return the consequences of the root sought, with their indices."""
     root = root_sought(record)
-    return [
-        (i, c)
-        for i, c in entries(record, "consequences")
-        if answers_root(c, root)
-    ]
+    return [(i, c) for i, c in entries(record, "consequences") if answers_root(c, root)]
 
 
 def failed_kernel(record: Derivation) -> list[Finding]:

@@ -17,6 +17,7 @@ from typing import Any
 import pytest
 import yaml
 from elenchos_profile import log_text, violations
+from logismos.reconstruction import DETAIL
 from typer.testing import CliRunner
 
 from gnomon import __version__, findings
@@ -33,7 +34,6 @@ from gnomon.findings import (
     Finding,
 )
 from gnomon.sarif import Located, sarif_log
-from logismos.reconstruction import DETAIL
 
 CYCLE = Finding(ITINERARY_CYCLE, ("steps",), "steps: a -> b -> a forms a cycle", "a -> b -> a")
 UNADDRESSED = Finding(

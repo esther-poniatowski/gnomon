@@ -11,11 +11,11 @@ import copy
 import re
 from functools import cache
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Mapping
 
 import pytest
 import yaml
-from anagraphe_read import RecordFile, RepositoryReader
+from anagraphe_read import RecordFile, RepositoryReader, open_repository
 
 from gnomon.check import check_workspace, load_workspace
 from gnomon.derivations import (
@@ -61,7 +61,7 @@ def _worked() -> dict[str, Any]:
     return dict(load_workspace(EXAMPLE).by_id["derivation.grokking.delay-scale"])
 
 
-def unit(record: dict[str, Any], name: str, ident: str) -> dict[str, Any]:
+def unit(record: Mapping[str, Any], name: str, ident: str) -> dict[str, Any]:
     """Return the entry of a list of the record that carries an identifier."""
     entry: dict[str, Any] = next(e for e in record[name] if e.get("id") == ident)
     return entry
@@ -420,7 +420,6 @@ def test_proof_and_graph_use_the_vault_configuration(
     (folder.parent / "specs").rename(tmp_path / "specs")
     (folder.parent / ".schema-resources").rename(tmp_path / ".schema-resources")
 
-    open_repository = composition.open_repository
     opened: list[RepositoryReader] = []
     original = RepositoryReader.records
     seen: list[RepositoryReader] = []
@@ -484,7 +483,8 @@ def test_result_use_rejects_an_unknown_obligation(tmp_path: Path) -> None:
     path = folder / "derivation-use.yml"
     use = yaml.safe_load(path.read_text())
     unit(use, "result_uses", "scale-law")["answers"] = {
-        "id": "quest.grokking.explain-delay", "unit": "unknown-obligation",
+        "id": "quest.grokking.explain-delay",
+        "unit": "unknown-obligation",
     }
     path.write_text(yaml.safe_dump(use, sort_keys=False))
     workspace = load_workspace(folder)
@@ -492,10 +492,13 @@ def test_result_use_rejects_an_unknown_obligation(tmp_path: Path) -> None:
     assert use["derivation"]["id"] not in workspace.by_id
 
 
-@pytest.mark.parametrize("premise", [
-    "absent",
-    {"premise": {"id": "mod.grokking.effective-representation", "unit": "absent"}},
-])
+@pytest.mark.parametrize(
+    "premise",
+    [
+        "absent",
+        {"premise": {"id": "mod.grokking.effective-representation", "unit": "absent"}},
+    ],
+)
 def test_validate_rejects_an_unknown_graph_premise(tmp_path: Path, premise: Any) -> None:
     from typer.testing import CliRunner
 
@@ -508,9 +511,14 @@ def test_validate_rejects_an_unknown_graph_premise(tmp_path: Path, premise: Any)
         "_schema": "logismos:argument-graph@1",
         "id": "argument.standalone",
         "claims": [{"id": "result", "kind": "proposition", "statement": "B."}],
-        "reasonings": [{
-            "id": "infer", "relation": "supports", "premises": [premise], "conclusion": "result",
-        }],
+        "reasonings": [
+            {
+                "id": "infer",
+                "relation": "supports",
+                "premises": [premise],
+                "conclusion": "result",
+            }
+        ],
     }
     path.write_text(yaml.safe_dump(graph, sort_keys=False))
     result = CliRunner().invoke(app, ["validate", str(path)])
@@ -571,7 +579,10 @@ def test_missing_graph_blocks_the_proof(tmp_path: Path) -> None:
     copy_inquiry(EXAMPLE, folder)
     (folder / "argument.yml").unlink()
     workspace = load_workspace(folder)
-    assert any("argument graph" in error and "unavailable" in error for error in map(str, workspace.failures))
+    assert any(
+        "argument graph" in error and "unavailable" in error
+        for error in map(str, workspace.failures)
+    )
     assert "derivation.grokking.delay-scale" not in workspace.by_id
 
 

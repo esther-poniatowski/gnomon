@@ -160,9 +160,9 @@ def edges(record: Mapping[str, Any]) -> list[Edge]:
     # The combined proof keeps the derivation identifier, but its inquiry fields
     # belong to the derivation-use schema.
     field_owner = "derivation-use" if kind == "derivation" else kind
-    fields = (registry.get("fields") or {}).get(field_owner) or {}
     declared_fields = {
-        _bare(path): (path, declared) for path, declared in fields.items()
+        _bare(path): (path, declared)
+        for path, declared in ((registry.get("fields") or {}).get(field_owner) or {}).items()
     }
     field_kind = field_kinds(field_owner)
     for path, text in references(record):

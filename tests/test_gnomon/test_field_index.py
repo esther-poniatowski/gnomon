@@ -16,6 +16,7 @@ from gnomon import fieldindex
 from gnomon.fieldindex import field_index, index_fields
 from gnomon.schemas import (
     load_base,
+    property_label,
     render_template,
     schema_field_paths,
     vocabulary_options,
@@ -137,9 +138,9 @@ def test_index_derives_missing_labels_from_the_property_key(
 def test_index_rejects_an_explicit_empty_title(title: str | None) -> None:
     """An invalid title cannot trigger the fallback for an absent title."""
     with pytest.raises(ValueError, match="status: expected a nonempty title"):
-        fieldindex.property_label("status", {"title": title})
+        property_label("status", {"title": title})
 
 
 def test_index_keeps_a_key_made_entirely_of_separators() -> None:
     """A key that would yield an empty label keeps its original spelling."""
-    assert fieldindex.property_label("_--", {}) == "_--"
+    assert property_label("_--", {}) == "_--"

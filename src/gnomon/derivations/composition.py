@@ -47,6 +47,12 @@ def _apply_use(proof: Record, use: Record) -> Record:
             if field in proof:
                 raise ValueError(f"{field}: inquiry use would overwrite a shared proof field.")
             view[field] = use[field]
+    _apply_units(proof, use, view)
+    return view
+
+
+def _apply_units(proof: Record, use: Record, view: dict[str, Any]) -> None:
+    """Attach inquiry fields to the named proof units in the transient view."""
     for collection, uses in (
         ("segments", "segment_uses"),
         ("consequences", "result_uses"),
@@ -68,10 +74,8 @@ def _apply_use(proof: Record, use: Record) -> Record:
             additions[label] = fields
         if additions:
             view[collection] = [
-                {**entry, **additions.get(entry["id"], {})}
-                for entry in proof[collection]
+                {**entry, **additions.get(entry["id"], {})} for entry in proof[collection]
             ]
-    return view
 
 
 def _repository(path: Path) -> tuple[Path, Path | None]:
@@ -102,10 +106,8 @@ def _open_reader(path: Path) -> RepositoryReader:
     return open_repository(root, config=config)
 
 
-def _check_targets(reader: RepositoryReader, targets: Sequence[Target]) -> None:
-    """Resolve external proof endpoints against their records' declared units."""
-    if not targets:
-        return
+def _local_records(reader: RepositoryReader) -> dict[str, list[Record]]:
+    """Index readable records by identifier, retaining duplicates for resolution."""
     local: dict[str, list[Record]] = {}
     for record in reader.records():
         if record.problem:
@@ -116,7 +118,14 @@ def _check_targets(reader: RepositoryReader, targets: Sequence[Target]) -> None:
             identifier = record.data.get(key)
         if isinstance(identifier, str):
             local.setdefault(identifier, []).append(record.data)
+    return local
 
+
+def _check_targets(reader: RepositoryReader, targets: Sequence[Target]) -> None:
+    """Resolve external proof endpoints against their records' declared units."""
+    if not targets:
+        return
+    local = _local_records(reader)
     for target in dict.fromkeys(targets):
         resolution = reader.resolve(target)
         if resolution.outcome is Outcome.RECORD and reader.read(resolution).verified:
@@ -180,18 +189,12 @@ def validate_graph(path: Path, identifier: str) -> None:
     _check_targets(reader, targets)
 
 
-def compose_derivations(
-    records: Sequence[RecordFile],
-) -> tuple[list[RecordFile], list[RecordFailure]]:
-    """Expose one transient inquiry view per local proof, keeping the proof identifier.
-
-    Each proof detail or inquiry use that cannot be joined to its counterpart yields one failure of
-    the reason ``uncomposed-derivation``, and is left out of the returned records.
-    """
-    retained: list[RecordFile] = []
+def _index_derivations(
+    records: Sequence[RecordFile], retained: list[RecordFile], failures: list[RecordFailure]
+) -> tuple[dict[str, RecordFile], dict[str, RecordFile], set[str]]:
+    """Index proofs and valid uses by proof identifier, retaining unrelated records."""
     proofs: dict[str, RecordFile] = {}
     uses: dict[str, RecordFile] = {}
-    failures: list[RecordFailure] = []
     duplicates: set[str] = set()
     for path, record in records:
         schema = record.get("_schema")
@@ -217,6 +220,20 @@ def compose_derivations(
             duplicates.add(key)
             continue
         table[key] = (path, record)
+    return proofs, uses, duplicates
+
+
+def compose_derivations(
+    records: Sequence[RecordFile],
+) -> tuple[list[RecordFile], list[RecordFailure]]:
+    """Expose one transient inquiry view per local proof, keeping the proof identifier.
+
+    Each proof detail or inquiry use that cannot be joined to its counterpart yields one failure of
+    the reason ``uncomposed-derivation``, and is left out of the returned records.
+    """
+    retained: list[RecordFile] = []
+    failures: list[RecordFailure] = []
+    proofs, uses, duplicates = _index_derivations(records, retained, failures)
 
     for identifier, (path, _) in uses.items():
         if identifier not in proofs:

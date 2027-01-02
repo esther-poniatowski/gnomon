@@ -178,9 +178,12 @@ def _form_text_defects(node: Any, path: str = "") -> list[str]:
 
 
 def test_form_text_check_distinguishes_symbols_from_capitals() -> None:
-    assert _form_text_defects(
-        {"properties": {"aim": {"title": "epistemic aim $A$", "description": "the aim"}}}
-    ) == []
+    assert (
+        _form_text_defects(
+            {"properties": {"aim": {"title": "epistemic aim $A$", "description": "the aim"}}}
+        )
+        == []
+    )
     assert _form_text_defects(
         {"properties": {"aim": {"title": "Epistemic aim $A$", "description": "the aim."}}}
     ) == [".aim.title", ".aim.description"]
@@ -1116,7 +1119,10 @@ def test_every_target_read_by_kind_names_every_version_of_the_contracts_that_it_
                 assert sorted(declared) == sorted(expected), where
             else:
                 # Earlier published schemas retain their original target metadata.
-                assert set(declared) <= expected | {"gnomon:derivation@1", "gnomon:derivation@2"}, where
+                assert set(declared) <= expected | {
+                    "gnomon:derivation@1",
+                    "gnomon:derivation@2",
+                }, where
             checked += 1
     assert checked > 100
 

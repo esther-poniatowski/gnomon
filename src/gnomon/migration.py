@@ -33,7 +33,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .derivations.composition import DETAIL
+from logismos.reconstruction import DETAIL
+
 from .record_failures import RecordFailure
 from .record_files import read_records
 from .schemas import (

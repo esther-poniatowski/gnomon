@@ -333,8 +333,7 @@ def test_question_revision_requires_review_without_rewriting_verdicts(inquiry: C
         assert node["verdict"] == "pass"
         assert "review" in node["status"].lower()
         assert any(
-            row["record"] == node["id"] and "review" in row["signal"].lower()
-            for row in signals
+            row["record"] == node["id"] and "review" in row["signal"].lower() for row in signals
         )
 
 

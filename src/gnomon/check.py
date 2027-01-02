@@ -48,7 +48,6 @@ from . import completeness as c
 from . import vocabulary as v
 from .answerability import malformed_answerability
 from .denotes_targets import repeated_targets
-
 from .derivations import (
     derivation_problems,
     misapplied_schemes,

@@ -17,7 +17,9 @@ The catalogue of :mod:`gnomon.findings` declares one rule ``target/<reason>`` pe
 Examples
 --------
 >>> from pathlib import Path
->>> failure = RecordFailure(Path("p/a.yml"), UNIDENTIFIED_RECORD, "the record declares no identifier")
+>>> failure = RecordFailure(
+...     Path("p/a.yml"), UNIDENTIFIED_RECORD, "the record declares no identifier"
+... )
 >>> str(failure)
 'p/a.yml: the record declares no identifier'
 """

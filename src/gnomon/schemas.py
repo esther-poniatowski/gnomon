@@ -369,15 +369,12 @@ def overlay(
     Schema example. The value is parsed as YAML because ``x-template`` stores the YAML source that
     the generated template writes. Authored examples remain authoritative.
 
-    The constraints comprise the values of each vocabulary and the keys that an object may hold.
-
-    The keys are closed by ``propertyNames``, since each subschema of ``allOf`` is validated alone,
-    so ``additionalProperties`` in the contract would reject the keys that the base declares.
+    The overlay closes vocabularies and uses ``propertyNames`` to restrict keys. Each branch of
+    ``allOf`` validates alone, so ``additionalProperties`` would reject keys declared by the base.
     """
     added, template_value = _initial_annotations(field, options, documentation, path, gloss_links)
-    declared = field.get("properties")
-    if isinstance(declared, Mapping) and declared:
-        added["propertyNames"] = {"enum": list(declared)}
+    if isinstance(field.get("properties"), Mapping) and field["properties"]:
+        added["propertyNames"] = {"enum": list(field["properties"])}
     nested = {}
     for name, child in (field.get("properties") or {}).items():
         child_path = f"{path}.{name}" if path else str(name)
@@ -739,7 +736,7 @@ def contract_bases() -> dict[str, dict[str, Any]]:
 
 
 @cache
-def unit_blocks(contract: str) -> tuple[tuple[tuple[str, ...], str], ...]:
+def unit_blocks(contract_id: str) -> tuple[tuple[tuple[str, ...], str], ...]:
     """Read the paths and identifier keys of the units declared by a record contract."""
     blocks: list[tuple[tuple[str, ...], str]] = []
 
@@ -756,7 +753,7 @@ def unit_blocks(contract: str) -> tuple[tuple[tuple[str, ...], str], ...]:
             else:
                 walk(child, here)
 
-    walk(contract_bases().get(contract, {}), ())
+    walk(contract_bases().get(contract_id, {}), ())
     return tuple(blocks)
 
 

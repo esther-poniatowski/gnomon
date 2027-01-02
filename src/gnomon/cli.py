@@ -35,6 +35,7 @@ from typing import TYPE_CHECKING, Any
 import typer
 import yaml
 from elenchos_profile import log_text
+from logismos.reconstruction import DETAIL, GRAPH
 
 from . import __version__
 from . import info as pkg_info
@@ -211,12 +212,7 @@ def cli_validate(
     hidden files and folders. A file named on the command line is read whatever its name. A record
     that cannot be read is named on standard error and counts as an error.
     """
-    from anagraphe_read import ConfigurationError
-    from logismos.reconstruction import DETAIL, GRAPH
-
-    from .derivations.composition import load_proof, validate_graph
     from .identifiers import PLACEHOLDER_SEGMENT
-    from .schemas import record_errors
 
     files: list[Path] = []
     for given in map(Path, paths):
@@ -236,21 +232,30 @@ def cli_validate(
             unfilled += 1
             continue
         checked += 1
-        if record.get("_schema") in (DETAIL, GRAPH):
-            try:
-                validate = load_proof if record["_schema"] == DETAIL else validate_graph
-                validate(path, str(record["id"]))
-            except (ConfigurationError, OSError, ValueError) as error:
-                failed += 1
-                typer.echo(f"{path}: {error}", err=True)
-            continue
-        for message in record_errors(record):
+        for message in _validation_errors(path, record):
             failed += 1
-            typer.echo(f"{path}: {message}")
+            typer.echo(f"{path}: {message}", err=record.get("_schema") in (DETAIL, GRAPH))
     typer.echo(
         f"{checked} records checked, {failed} errors found, {unfilled} templates not yet filled"
     )
     raise typer.Exit(code=1 if failed else 0)
+
+
+def _validation_errors(path: Path, record: Mapping[str, Any]) -> list[str]:
+    """Delegate shared records to Logismos and check inquiry records against their contract."""
+    from anagraphe_read import ConfigurationError
+
+    from .derivations.composition import load_proof, validate_graph
+    from .schemas import record_errors
+
+    if record.get("_schema") not in (DETAIL, GRAPH):
+        return record_errors(record)
+    validate = load_proof if record["_schema"] == DETAIL else validate_graph
+    try:
+        validate(path, str(record["id"]))
+    except (ConfigurationError, OSError, ValueError) as error:
+        return [str(error)]
+    return []
 
 
 def _directory(directory: str) -> Path:
@@ -711,8 +716,6 @@ def cli_migrate(
 
 
 @app.command("itinerary")
-# The command keeps its options, the root of the log and the problems found in one boundary.
-# pylint: disable-next=too-many-locals
 def cli_itinerary(
     directory: str = typer.Argument(
         ..., help="Directory holding the filled records of one problem."

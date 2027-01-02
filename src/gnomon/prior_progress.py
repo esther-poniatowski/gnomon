@@ -48,9 +48,7 @@ def _review_reasons(
     return reasons
 
 
-def _comparisons(
-    steps: Records, records: Records, unavailable: set[str]
-) -> dict[str, list[str]]:
+def _comparisons(steps: Records, records: Records, unavailable: set[str]) -> dict[str, list[str]]:
     """Offer one comparison for each unexamined pair in the same question and search."""
     examined: dict[str, set[tuple[str | None, str | None]]] = defaultdict(set)
     for step in steps.values():
@@ -83,6 +81,30 @@ def _comparisons(
     return offers
 
 
+def _report_step(
+    result: PriorProgress, full: str, step: Record, reason: str | None, offers: list[str]
+) -> None:
+    """Choose the next action from applicability, output and verdict, in that order."""
+    activity = step.get("activity")
+    verdict = mapping(step.get("norm")).get("verdict")
+    if reason == "unknown":
+        result.qualifiers[full] = "Applicability unknown · cited revision unavailable"
+        result.signal(full, "Resolve the cited revision")
+    elif reason == "review":
+        result.qualifiers[full] = "Review required"
+        result.signal(full, f"Review {activity}")
+    elif not recorded_output(step):
+        if activity == _SEARCH:
+            result.signal(full, "Finish the search")
+    elif verdict == "pending":
+        result.signal(full, "Judge the recorded result")
+    elif activity == _SEARCH and verdict == "pass":
+        if not search_selection(step):
+            result.qualifiers[full] = "No prior answer found"
+        for offer in offers:
+            result.signal(full, offer)
+
+
 def prior_progress(
     records: Records,
     impeached: set[str],
@@ -106,22 +128,5 @@ def prior_progress(
             if activity not in (_SEARCH, _COMPARISON) or not step.get("id"):
                 continue
             key = str(step["id"])
-            full = f"{ident}.{key}"
-            verdict = mapping(step.get("norm")).get("verdict")
-            if reasons.get(index) == "unknown":
-                result.qualifiers[full] = "Applicability unknown · cited revision unavailable"
-                result.signal(full, "Resolve the cited revision")
-            elif reasons.get(index) == "review":
-                result.qualifiers[full] = "Review required"
-                result.signal(full, f"Review {activity}")
-            elif not recorded_output(step):
-                if activity == _SEARCH:
-                    result.signal(full, "Finish the search")
-            elif verdict == "pending":
-                result.signal(full, "Judge the recorded result")
-            elif activity == _SEARCH and verdict == "pass":
-                if not search_selection(step):
-                    result.qualifiers[full] = "No prior answer found"
-                for offer in offers.get(key, []):
-                    result.signal(full, offer)
+            _report_step(result, f"{ident}.{key}", step, reasons.get(index), offers.get(key, []))
     return result

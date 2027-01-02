@@ -38,10 +38,9 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from logismos.reconstruction import DETAIL, GRAPH
 
-from logismos.reconstruction import GRAPH
-
-from .derivations.composition import DETAIL, compose_derivations
+from .derivations.composition import compose_derivations
 from .record_failures import (
     UNBOUND_RECORD,
     UNIDENTIFIED_RECORD,

@@ -20,6 +20,7 @@ from typing import Any
 import pytest
 import yaml
 from elenchos_profile import log_text, resolve_locus, violations
+from logismos.reconstruction import DETAIL
 from typer.testing import CliRunner
 
 from gnomon import check as check_module
@@ -44,7 +45,6 @@ from gnomon.scaffold import (
 )
 from gnomon.schemas import TEMPLATES, contract_bases
 from gnomon.vocabulary.table import symbol_uses
-from logismos.reconstruction import DETAIL
 
 from .paths import EXAMPLES, copy_inquiry
 

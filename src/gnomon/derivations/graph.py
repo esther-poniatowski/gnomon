@@ -29,6 +29,7 @@ from typing import Any, Iterable, Mapping, cast
 
 import yaml
 from anagraphe_read import Target
+from logismos import DerivationRecord, derivation_routes
 
 from ..identifiers import label, target_of
 
@@ -185,8 +186,6 @@ def upstream(record: Derivation, targets: Iterable[Name]) -> tuple[set[str], set
     >>> sorted(producers), [label(n) for n in ordered(needed)]
     (['a', 'b'], ['p', 'x', 'y', '{id: bg.a.b, unit: law}'])
     """
-    from logismos import DerivationRecord, derivation_routes
-
     proof = cast(DerivationRecord, record)
     graph = derivation_routes({None: [proof]})
     roots = (

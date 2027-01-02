@@ -59,7 +59,6 @@ class _Output:
 class _Step:
     """The fields of one authored step needed to compute graph topology and state."""
 
-    identifier: str
     itinerary: str
     local_id: str
     activity: str
@@ -67,6 +66,11 @@ class _Step:
     inputs: tuple[str, ...]
     output: _Output
     qualifier: str
+
+    @property
+    def identifier(self) -> str:
+        """Qualify the local step identifier by its itinerary."""
+        return f"{self.itinerary}.{self.local_id}"
 
 
 @dataclass(frozen=True)
@@ -163,7 +167,6 @@ def _steps(records: Records, prior: PriorProgress) -> list[_Step]:
                 realization = ""
             found.append(
                 _Step(
-                    identifier=f"{itinerary_id}.{local_id}",
                     qualifier=prior.qualifiers.get(f"{itinerary_id}.{local_id}", ""),
                     itinerary=itinerary_id,
                     local_id=local_id,

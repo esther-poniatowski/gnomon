@@ -196,6 +196,7 @@ REQUIREMENT_CELLS = {
     "from `specified`": "specified",
 }
 
+
 def requirement_paths(tpl: str | None) -> list[str]:
     if tpl is not None:
         return flatten(template(tpl))
