@@ -125,11 +125,11 @@ def test_each_command_leaves_out_the_files_of_other_tools(tmp_path: Path, comman
 UNREADABLE = {
     "unbound": (
         "type: question\nid: quest.grokking.unbound\n",
-        "the record quest.grokking.unbound has no _schema; write _schema: gnomon:question@4",
+        "the record quest.grokking.unbound has no _schema; write _schema: gnomon:question@5",
     ),
     "misnamed": (
         "_schema: gnomn:question@3\ntype: question\nid: quest.grokking.misnamed\n",
-        "_schema names gnomn:question@3, no contract of gnomon; write _schema: gnomon:question@4",
+        "_schema names gnomn:question@3, no contract of gnomon; write _schema: gnomon:question@5",
     ),
     "anonymous": (
         "_schema: gnomon:question@3\ntype: question\n",

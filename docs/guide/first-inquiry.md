@@ -22,12 +22,12 @@ The inquiry stops at a first candidate answer stated in words. The records stay 
 
 First, select the contracts of Gnomon in the vault's configuration of the tool Kleisis, and materialize them, as stated in the [installation guide](installation.md#^vault-contracts). The contracts named by the records of this tutorial are the following:
 
-- `gnomon:problem@3`;
-- `gnomon:itinerary@4`;
-- `gnomon:question@4`;
-- `gnomon:target-system@3`;
-- `gnomon:phenomenon@3`;
-- `gnomon:answer@4`.
+- `gnomon:problem@4`;
+- `gnomon:itinerary@6`;
+- `gnomon:question@5`;
+- `gnomon:target-system@4`;
+- `gnomon:phenomenon@4`;
+- `gnomon:answer@6`.
 
 Further records can be added later with the option `--with` of the command `gnomon init`, when they are required by the inquiry. Then, create the inquiry folder:
 
@@ -82,7 +82,7 @@ The fields needed to state the problem are displayed in the initial form. Option
 Use the [problem-record fields](../specification/problem.md) to state what a solution must deliver. In this inquiry, fill the form of the file `problem.yml` so that its saved body demands the factor of the pendulum that makes its period grow, and requires that a solution recover the small-swing period:
 
 ```yaml
-_schema: gnomon:problem@3
+_schema: gnomon:problem@4
 title: "Growth of the period of a pendulum with its amplitude"
 statement: "The period of a pendulum is independent of its amplitude for small swings, but grows for large swings; the factor responsible for the growth is sought"
 id: prob.pendulum.period-growth
@@ -118,7 +118,7 @@ Under the [record-identifier form](../adr/dotted-identifiers.md#^identifier-form
 Open the file `itinerary.yml` and use the [fields of an itinerary step](../specification/itinerary.md) to record the first tracked act. This step instantiates the activity `problematization`, and the judgment of the researcher is recorded in its norm:
 
 ```yaml
-_schema: gnomon:itinerary@4
+_schema: gnomon:itinerary@6
 title: "Itinerary of the inquiry into the growth of the period"
 id: itin.pendulum.explain-growth
 type: itinerary
@@ -155,12 +155,12 @@ Run the command *Open primary view* in Obsidian, enter the completion target `pr
 
 Create a [question schema](../epistemology/objects/question/question.md#^question-schema) for the answer demanded by the problem. At this stage, typed placeholders stand in the [target and phenomenon slots](../specification/question-subject.md#^placeholder-slots) for the records awaited.
 
-Run the command *Create instance* in Obsidian, choose *Question record — gnomon:question@4*, and enter `pendulum/question.yml`. The record is then created and opened as a form.
+Run the command *Create instance* in Obsidian, choose *question record contract — gnomon:question@5*, and enter `pendulum/question.yml`. The record is then created and opened as a form.
 
 Fill the new form so that the saved record asks why the period grows rather than keeps its small-swing value:
 
 ```yaml
-_schema: gnomon:question@4
+_schema: gnomon:question@5
 title: "Explanation of the growth of the period"
 statement: "Why does the period of a pendulum grow with its amplitude, rather than stay at its value for small swings?"
 id: quest.pendulum.explain-growth
@@ -262,12 +262,12 @@ Each act is printed on one line, with its required inputs, its product, and the 
 
 Identify the [subject of the question](../epistemology/objects/subject/subject-of-inquiry.md) by replacing its placeholders with records. The target and phenomenon remain at the [commitment `identified`](../epistemology/objects/question/question.md#^commitment-levels), so their referents are fixed by their descriptions and pointers, without formal declarations.
 
-Run the command *Create instance* twice. Choose *Target system record — gnomon:target-system@3* and enter `pendulum/target-system.yml`; then choose *Phenomenon record — gnomon:phenomenon@3* and enter `pendulum/phenomenon.yml`.
+Run the command *Create instance* twice. Choose *target system record contract — gnomon:target-system@4* and enter `pendulum/target-system.yml`; then choose *phenomenon record contract — gnomon:phenomenon@4* and enter `pendulum/phenomenon.yml`.
 
 Fill the form of the file `target-system.yml` so that the class of rigid pendulums is identified:
 
 ```yaml
-_schema: gnomon:target-system@3
+_schema: gnomon:target-system@4
 title: "Rigid pendulum in a uniform gravitational field"
 id: system.rigid-pendulum
 type: target-system
@@ -291,7 +291,7 @@ A target system has its own topic under the [record-identifier form](../adr/dott
 Fill the form of the file `phenomenon.yml` with this first identification of the growth of the period:
 
 ```yaml
-_schema: gnomon:phenomenon@3
+_schema: gnomon:phenomenon@4
 title: "Growth of the period with the amplitude"
 statement: "the period of a rigid pendulum grows with the amplitude of its swing"
 id: phen.pendulum.period-growth
@@ -357,12 +357,12 @@ Open the primary view for the completion target `subject-identified`. The identi
 
 ## Stage 5: propose a first candidate answer
 
-The [specified-subject stage](../epistemology/processes/inquiry/specification-order.md#^specification-stages) is entered only when formal declarations are required by an open condition. In this tutorial, stage 4 is therefore passed over, and a candidate answer is proposed in words. Run the command *Create instance*, choose *Answer record — gnomon:answer@4*, and enter `pendulum/answer.yml`.
+The [specified-subject stage](../epistemology/processes/inquiry/specification-order.md#^specification-stages) is entered only when formal declarations are required by an open condition. In this tutorial, stage 4 is therefore passed over, and a candidate answer is proposed in words. Run the command *Create instance*, choose *answer record contract — gnomon:answer@6*, and enter `pendulum/answer.yml`.
 
 In the candidate answer, the growth of the period is attributed to the restoring torque of gravity, which grows more slowly than the angle of the swing. Its claim stays unformalized: the field `expression` is empty, and the gap is named in the caveat. Fill the form with this first draft of the claim, its grounds, its route and its explanatory block:
 
 ```yaml
-_schema: gnomon:answer@4
+_schema: gnomon:answer@6
 title: "Restoring torque weaker than linear"
 id: ans.pendulum.weak-restoring-torque
 type: answer

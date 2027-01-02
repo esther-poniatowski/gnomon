@@ -86,7 +86,26 @@ Options = Mapping[str, list[tuple[str, str]]]
 
 # Only an explicit contract ID opts in. A newer base file alone must never change published bytes.
 AMENDED_FORM_CONTRACTS = frozenset(
-    {"gnomon:answer@5", "gnomon:assessment@4", "gnomon:itinerary@5"}
+    {
+        "gnomon:answer@5",
+        "gnomon:answer@6",
+        "gnomon:assessment@4",
+        "gnomon:assessment@5",
+        "gnomon:background@4",
+        "gnomon:binding@4",
+        "gnomon:concept@3",
+        "gnomon:derivation-use@2",
+        "gnomon:design@3",
+        "gnomon:itinerary@5",
+        "gnomon:itinerary@6",
+        "gnomon:key@3",
+        "gnomon:model@5",
+        "gnomon:operators@3",
+        "gnomon:phenomenon@4",
+        "gnomon:problem@4",
+        "gnomon:question@5",
+        "gnomon:target-system@4",
+    }
 )
 
 

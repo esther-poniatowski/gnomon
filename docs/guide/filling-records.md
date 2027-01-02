@@ -57,7 +57,7 @@ A unit of another record must be named in a field by a logical target, the form 
 
 ## Keep the field `_schema`
 
-The field `_schema`, at the top of each template, names the contract followed by the record, such as `gnomon:question@4`, by the type of the record and the version of the contract. Leave this field as written in the template; it is changed only by a migration of the contracts. A record is recognized by this field in every command, as stated in the rule on the [files of records](cli-reference.md#^record-files). Each record is checked against that contract by the command `gnomon validate`, and the form of the record is built from the same contract by the plugin Ekphrasis, as stated in the [decision on record schemas](../adr/record-schemas.md).
+The field `_schema`, at the top of each template, names the contract followed by the record, such as `gnomon:question@5`, by the type of the record and the version of the contract. Leave this field as written in the template; it is changed only by a migration of the contracts. A record is recognized by this field in every command, as stated in the rule on the [files of records](cli-reference.md#^record-files). Each record is checked against that contract by the command `gnomon validate`, and the form of the record is built from the same contract by the plugin Ekphrasis, as stated in the [decision on record schemas](../adr/record-schemas.md).
 
 ## Mark the maturity of a field
 

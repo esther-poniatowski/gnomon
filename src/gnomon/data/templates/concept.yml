@@ -3,7 +3,7 @@
 # a concept of another project is referenced by its identifier, never copied
 # replace every UPPERCASE placeholder; leave a field empty while it is not filled
 
-_schema: gnomon:concept@2
+_schema: gnomon:concept@3
 title: "SHORT NAME OF THE CONCEPT"
 id: concept.TOPIC.NAME
 type: concept

@@ -13,63 +13,83 @@ exports:
   - gnomon:answer@3
   - gnomon:answer@4
   - gnomon:answer@5
+  - gnomon:answer@6
   - gnomon:assessment@1
   - gnomon:assessment@2
   - gnomon:assessment@3
   - gnomon:assessment@4
+  - gnomon:assessment@5
   - gnomon:background@1
   - gnomon:background@2
   - gnomon:background@3
+  - gnomon:background@4
   - gnomon:binding@1
   - gnomon:binding@2
   - gnomon:binding@3
+  - gnomon:binding@4
   - gnomon:concept@1
   - gnomon:concept@2
+  - gnomon:concept@3
   - gnomon:design@1
   - gnomon:design@2
+  - gnomon:design@3
   - gnomon:derivation-use@1
+  - gnomon:derivation-use@2
   - gnomon:itinerary@1
   - gnomon:itinerary@2
   - gnomon:itinerary@3
   - gnomon:itinerary@4
   - gnomon:itinerary@5
+  - gnomon:itinerary@6
   - gnomon:key@1
   - gnomon:key@2
+  - gnomon:key@3
   - gnomon:model@1
   - gnomon:model@2
   - gnomon:model@3
   - gnomon:model@4
+  - gnomon:model@5
   - gnomon:operators@1
   - gnomon:operators@2
+  - gnomon:operators@3
   - gnomon:phenomenon@1
   - gnomon:phenomenon@2
   - gnomon:phenomenon@3
+  - gnomon:phenomenon@4
   - gnomon:problem@1
   - gnomon:problem@2
   - gnomon:problem@3
+  - gnomon:problem@4
   - gnomon:question@1
   - gnomon:question@2
   - gnomon:question@3
   - gnomon:question@4
+  - gnomon:question@5
   - gnomon:target-system@1
   - gnomon:target-system@2
   - gnomon:target-system@3
+  - gnomon:target-system@4
   - gnomon:view.assembly@1
   - gnomon:view.assembly@2
   - gnomon:view.assembly@3
+  - gnomon:view.assembly@4
   - gnomon:view.exposure@2
   - gnomon:view.exposure@3
   - gnomon:view.exposure@4
   - gnomon:view.exposure@5
   - gnomon:view.exposure@6
+  - gnomon:view.exposure@7
   - gnomon:view.expressions@1
   - gnomon:view.expressions@2
   - gnomon:view.inquiry-graph@1
+  - gnomon:view.inquiry-graph@2
   - gnomon:view.itinerary-progress@2
   - gnomon:view.itinerary-progress@3
   - gnomon:view.itinerary-progress@4
+  - gnomon:view.itinerary-progress@5
   - gnomon:view.maturity@1
   - gnomon:view.maturity@2
+  - gnomon:view.maturity@3
   - gnomon:view.next-act@2
   - gnomon:view.next-act@3
   - gnomon:view.next-act@4
@@ -77,17 +97,21 @@ exports:
   - gnomon:view.next-act@6
   - gnomon:view.next-act@7
   - gnomon:view.next-act@8
+  - gnomon:view.next-act@9
   - gnomon:view.problem-state@1
   - gnomon:view.problem-state@2
   - gnomon:view.problem-state@3
+  - gnomon:view.problem-state@4
   - gnomon:view.question-statements@1
   - gnomon:view.question-statements@2
   - gnomon:view.question-statements@3
+  - gnomon:view.question-statements@4
   - gnomon:view.question-tree@1
   - gnomon:view.question-tree@2
   - gnomon:view.question-tree@3
   - gnomon:view.vocabulary@2
   - gnomon:view.vocabulary@3
+  - gnomon:view.vocabulary@4
 
 # The keywords to which Gnomon gives a meaning: each renders the template of a record from its base
 # schema, as `src/gnomon/schemas.py` states.

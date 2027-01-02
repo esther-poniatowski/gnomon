@@ -1,0 +1,485 @@
+# The schema of a view that `gnomon views` generates; the view is read-only.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://github.com/esther-poniatowski/gnomon/schemas/views/view.assembly.v4.schema.yml
+title: assembly of each level
+description: 'the components, parts, citations, gaps, limits and excluded parts of each level of the inquiry; the view is computed from the records and never edited'
+type: object
+readOnly: true
+additionalProperties: false
+required:
+- _schema
+- id
+- type
+- title
+- generated_by
+- source_state
+- graph
+- levels
+- components
+- parts
+- citations
+- gaps
+- limits
+- excluded
+properties:
+  _schema:
+    description: the contract that fixes the fields of the view
+    const: gnomon:view.assembly@4
+  id:
+    description: the identifier of the generated view
+    const: view.assembly
+    title: identifier
+  type:
+    description: the record type, here a generated view
+    const: view
+  title:
+    description: the name of the generated view
+    type: string
+  generated_by:
+    description: the command that writes this view
+    type: string
+  source_state:
+    type: string
+    pattern: '^sha256:[0-9a-f]{64}$'
+    description: digest of the canonical authored records from which this view was generated
+  graph:
+    type: object
+    x-kind: graph
+    title: assembly topology
+    description: connects levels to their components and parts; citations remain in their provenance
+      table; the graph makes no claim about sufficiency or causation and encodes no chronological,
+      proof or reading order
+    additionalProperties: false
+    required: [presentation, nodes, edges]
+    properties:
+      presentation:
+        description: the display conventions for the categories and roles in this graph
+        $ref: https://github.com/esther-poniatowski/ekphrasis/specs/schemas/graph-presentation.schema.json
+        x-graph-role: presentation
+        title: presentation profile
+      nodes:
+        description: the objects represented by the nodes of the graph
+        type: array
+        x-graph-role: nodes
+        title: levels, components and parts
+        items:
+          type: object
+          additionalProperties: false
+          required:
+          - id
+          - category
+          - category_label
+          - shape
+          - marker
+          - kind
+          - family
+          - label
+          - link
+          - status_axis
+          - status
+          - root
+          - root_label
+          - roles
+          - assembly_states
+          properties:
+            id:
+              description: the identifier of the node within this graph
+              type: string
+              x-kind: label
+              x-graph-role: node-id
+              title: identifier
+            category:
+              description: the category used to group nodes in the graph
+              const: product
+              x-kind: label
+              x-graph-role: node-category
+            category_label:
+              description: the displayed name of the category
+              type: string
+              x-kind: text
+              x-graph-role: node-category-label
+            shape:
+              description: the shape assigned to the node by the presentation profile
+              type: string
+              x-kind: label
+              x-graph-role: node-shape
+            marker:
+              description: the marker identifying the node category
+              type: string
+              x-kind: label
+              x-graph-role: node-marker
+            kind:
+              description: the kind of research object represented by the node
+              type: string
+              x-kind: label
+              x-graph-role: node-kind
+            family:
+              description: the family to which the node belongs
+              const: assembly
+              x-kind: label
+              x-graph-role: node-family
+            label:
+              description: the text displayed on the node
+              type: string
+              x-graph-role: node-label
+            link:
+              type: [string, object]
+              anyOf:
+                - {const: ''}
+                - $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+              x-graph-role: node-link
+              description: the logical target of the authored record opened from the node title; empty when no record is named
+            status_axis:
+              description: the property measured by the status of the node
+              enum: [Problem status, Question status, Attitude, Maturity]
+              x-kind: text
+              x-graph-role: node-status-axis
+            status:
+              type: string
+              x-kind: text
+              x-graph-role: node-status
+              description: authored record status, not a judgment of truth
+            root:
+              description: whether this node is a root of the displayed graph
+              type: boolean
+              x-graph-role: node-root
+            root_label:
+              description: the label shown for the root
+              type: string
+              x-kind: text
+              x-graph-role: node-root-label
+            roles:
+              description: the roles of the node in the assembly
+              type: array
+              uniqueItems: true
+              title: assembly roles
+              items:
+                enum: [level, component, part]
+                x-kind: label
+            assembly_states:
+              type: array
+              uniqueItems: true
+              description: level-relative counts, component state or part assessment state; detailed
+                findings remain in the tables
+              items:
+                type: string
+                x-kind: text
+      edges:
+        description: the directed relations between nodes of the graph
+        type: array
+        x-graph-role: edges
+        title: assembly composition
+        items:
+          type: object
+          additionalProperties: false
+          required: [source, target, kind, label, levels]
+          properties:
+            source:
+              description: the identifier of the node from which the relation starts
+              type: string
+              x-kind: label
+              x-graph-role: edge-source
+            target:
+              description: the identifier of the node at which the relation ends
+              type: string
+              x-kind: label
+              x-graph-role: edge-target
+            kind:
+              description: the type of directed relation between the two nodes
+              enum: [assembly-component, assembly-part]
+              x-kind: label
+              x-graph-role: edge-kind
+            label:
+              description: the text displayed for the relation
+              type: string
+              x-kind: text
+              x-graph-role: edge-label
+            levels:
+              type: array
+              uniqueItems: true
+              description: levels in whose assembly the relation occurs
+              items:
+                type: string
+                x-kind: label
+  levels:
+    type: array
+    x-kind: table
+    description: one row per level, a problem or a question that other questions serve, with the number
+      of its parts, the number settled, and its synthesis, the accepted answer to the level that the parts
+      support
+    items:
+      type: object
+      additionalProperties: false
+      required:
+      - level
+      - kind
+      - title
+      - status
+      - version
+      - parts
+      - settled
+      - synthesis
+      - gaps
+      properties:
+        level:
+          description: the problem or question whose components are assembled here
+          type: string
+          x-kind: label
+        kind:
+          description: whether the level is a problem or a question
+          type: string
+          x-kind: label
+        title:
+          description: the name of the problem or question at this level
+          type: string
+        status:
+          description: the status recorded for this item
+          type: string
+          x-kind: label
+        version:
+          description: the version of the record considered in this row
+          type: string
+          x-kind: label
+        parts:
+          description: the number of parts of this level
+          type: integer
+        settled:
+          description: the number of settled parts
+          type: integer
+        synthesis:
+          description: the accepted answer that the parts support
+          type: string
+          x-kind: label
+        gaps:
+          description: the number of open dependencies of this level
+          type: integer
+  components:
+    type: array
+    x-kind: table
+    description: one row per question that serves a level, with its link; `supplies` marks a component
+      whose answers are parts, and `deferred` names the exclusion that defers it
+    items:
+      type: object
+      additionalProperties: false
+      required:
+      - level
+      - component
+      - link
+      - supplies
+      - answers
+      - accepted
+      - settled
+      - deferred
+      properties:
+        level:
+          description: the problem or question whose components are assembled here
+          type: string
+          x-kind: label
+        component:
+          description: the question that supplies the part or serves the level
+          type: string
+          x-kind: label
+        link:
+          description: the relation by which this question serves the level
+          type: string
+          x-kind: label
+        supplies:
+          description: whether the answers to this component supply parts of the level
+          type: boolean
+        answers:
+          description: the identifiers of the answers to this component
+          type: string
+          x-kind: label
+        accepted:
+          description: the identifiers of the accepted answers to this component
+          type: string
+          x-kind: label
+        settled:
+          description: whether the component question is settled
+          type: boolean
+        deferred:
+          description: the exclusion that defers the component
+          type: string
+          x-kind: label
+  parts:
+    type: array
+    x-kind: table
+    description: one row per answer to a supplying component, and per construct that a step obtains for
+      it, with the state of its assessments
+    items:
+      type: object
+      additionalProperties: false
+      required:
+      - level
+      - part
+      - component
+      - kind
+      - status
+      - erotetic
+      - assessment
+      properties:
+        level:
+          description: the problem or question whose components are assembled here
+          type: string
+          x-kind: label
+        part:
+          description: the answer or construct that supplies a part of this level
+          type: string
+          x-kind: label
+        component:
+          description: the question that supplies the part or serves the level
+          type: string
+          x-kind: label
+        kind:
+          description: whether the part is an answer or a construct
+          type: string
+          x-kind: label
+        status:
+          description: the status recorded for this item
+          type: string
+          x-kind: label
+        erotetic:
+          description: the relation of the answer to its question
+          type: string
+          x-kind: label
+          title: erotetic relation
+        assessment:
+          description: the assessment state of the part
+          type: string
+          x-kind: label
+  citations:
+    type: array
+    x-kind: table
+    description: one row per citation between the questions of a level, a link between them or an edge
+      between their answers, named in `through`
+    items:
+      type: object
+      additionalProperties: false
+      required:
+      - level
+      - source
+      - target
+      - relation
+      - through
+      properties:
+        level:
+          description: the problem or question whose components are assembled here
+          type: string
+          x-kind: label
+        source:
+          description: the question from which the citation proceeds
+          type: string
+          x-kind: label
+        target:
+          description: the question to which the citation points
+          type: string
+          x-kind: label
+        relation:
+          description: the relation between the two entries
+          type: string
+          x-kind: label
+        through:
+          description: the record or relation through which the citation is made
+          type: string
+  gaps:
+    type: array
+    x-kind: table
+    description: 'one row per dependency not yet resolved: an open or deferred component, a missing synthesis,
+      or an accepted part without a current satisfied assessment'
+    items:
+      type: object
+      additionalProperties: false
+      required:
+      - level
+      - gap
+      - subject
+      - detail
+      properties:
+        level:
+          description: the problem or question whose components are assembled here
+          type: string
+          x-kind: label
+        gap:
+          description: the kind of unresolved dependency
+          type: string
+          x-kind: label
+        subject:
+          description: the item whose dependency remains unresolved
+          type: string
+          x-kind: label
+        detail:
+          description: the circumstances of the unresolved dependency
+          type: string
+  limits:
+    type: array
+    x-kind: table
+    description: 'one row per limit of validity: a domain restriction or the limit of the question, the
+      scope of an accepted part or synthesis, or a part out of scope; listed, never combined'
+    items:
+      type: object
+      additionalProperties: false
+      required:
+      - level
+      - part
+      - limit
+      - unit
+      - statement
+      properties:
+        level:
+          description: the problem or question whose components are assembled here
+          type: string
+          x-kind: label
+        part:
+          description: the answer or construct that supplies a part of this level
+          type: string
+          x-kind: label
+        limit:
+          description: the kind of limit on the validity of the part
+          type: string
+          x-kind: label
+        unit:
+          description: the unit to which the limit applies
+          type: string
+          x-kind: label
+        statement:
+          description: the statement of the limit
+          type: string
+  excluded:
+    type: array
+    x-kind: table
+    title: excluded parts
+    description: one row per entry of the field `excludes` of a level question
+    items:
+      type: object
+      additionalProperties: false
+      required:
+      - level
+      - id
+      - kind
+      - question
+      - reading
+      - reason
+      properties:
+        level:
+          description: the problem or question whose components are assembled here
+          type: string
+          x-kind: label
+        id:
+          description: the identifier of the exclusion within the level
+          type: string
+          x-kind: label
+          title: identifier
+        kind:
+          description: the kind of excluded part
+          type: string
+          x-kind: label
+        question:
+          description: the question associated with the exclusion
+          type: string
+          x-kind: label
+        reading:
+          description: the reading of the excluded part
+          type: string
+        reason:
+          description: the reason for excluding this part
+          type: string

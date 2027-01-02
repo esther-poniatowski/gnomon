@@ -1,4 +1,4 @@
-_schema: gnomon:design@2
+_schema: gnomon:design@3
 title: "Sweep of the nonreciprocal coupling across system sizes"
 id: design.nonreciprocal-active-matter.coupling-sweep
 type: design

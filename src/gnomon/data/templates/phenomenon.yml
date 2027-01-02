@@ -4,7 +4,7 @@
 # specifications follow the order of the specification note
 # exploratory question: leave the statement, the category, the occurrence and the evidential status empty, since the inquiry produces them; fill the candidate observables, the varied indices and the detection criterion
 
-_schema: gnomon:phenomenon@3
+_schema: gnomon:phenomenon@4
 title: "SHORT NAME OF THE PHENOMENON"
 statement: "THE PHENOMENON IN WORDS: THE BEARER AND ITS BEHAVIOR"   # a reading only: the signatures fix the bearer, the manifestations fix the behavior
 id: phen.TOPIC.NAME

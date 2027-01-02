@@ -143,6 +143,67 @@ def form_metadata_defects(schema: Mapping[str, Any], kind: str) -> list[tuple[st
     return found
 
 
+def _form_text_defects(node: Any, path: str = "") -> list[str]:
+    """Check displayed annotations, preserving mathematical symbols and literal identifiers."""
+    if not isinstance(node, dict):
+        return []
+    defects: list[str] = []
+    for key in ("title", "description"):
+        value = node.get(key)
+        if not isinstance(value, str):
+            continue
+        plain = re.sub(r"\$[^$]+\$|`[^`]+`|\]\([^)]+\)", "", value)
+        plain = re.sub(
+            r"\b(?:[A-Z]{2,}|Gnomon|Anagraphe|Ekphrasis|Logismos|Bayesian|YAML|LaTeX|JSON)\b",
+            "",
+            plain,
+        )
+        if path.endswith(".dimensional_formula"):
+            plain = re.sub(r"\b[MLT]\b", "", plain)
+        if re.search(r"[A-Z]", plain) or value.endswith("."):
+            defects.append(f"{path}.{key}")
+    for key, child in node.get("properties", {}).items():
+        name = f"{path}.{key}"
+        if child.get("title") == schemas.property_label(key, {}):
+            defects.append(f"{name}.redundant title")
+        defects.extend(_form_text_defects(child, name))
+    for key, child in node.get("$defs", {}).items():
+        defects.extend(_form_text_defects(child, f"{path}.$defs.{key}"))
+    for key in ("items", "additionalProperties"):
+        defects.extend(_form_text_defects(node.get(key), f"{path}.{key}"))
+    for key in ("oneOf", "anyOf", "allOf"):
+        for index, child in enumerate(node.get(key, [])):
+            defects.extend(_form_text_defects(child, f"{path}.{key}[{index}]"))
+    return defects
+
+
+def test_form_text_check_distinguishes_symbols_from_capitals() -> None:
+    assert _form_text_defects(
+        {"properties": {"aim": {"title": "epistemic aim $A$", "description": "the aim"}}}
+    ) == []
+    assert _form_text_defects(
+        {"properties": {"aim": {"title": "Epistemic aim $A$", "description": "the aim."}}}
+    ) == [".aim.title", ".aim.description"]
+
+
+def test_active_forms_use_one_convention() -> None:
+    """Check current records and views, excluding historical contracts and authored values."""
+    registry = yaml.safe_load((ROOT / "specs/schema-registry.yml").read_text())
+    current = [schemas.base_path(kind) for kind in KINDS]
+    current.extend(schemas.contract_path(kind) for kind in KINDS)
+    views = schemas.SCHEMAS / "views"
+    for family in {p.name.rsplit(".v", 1)[0] for p in views.glob("view.*.schema.yml")}:
+        paths = list(views.glob(f"{family}.v*.schema.yml"))
+        current.append(max(paths, key=lambda p: int(p.name.rsplit(".v", 1)[1].split(".")[0])))
+    for path in current:
+        schema = yaml.safe_load(path.read_text(encoding="utf-8"))
+        assert not _form_text_defects(schema), path
+        coverage = schema.get("properties", {}).get("coverage", {}).get("$ref")
+        if coverage:
+            component = yaml.safe_load((ROOT / registry["resources"][coverage]).read_text())
+            assert not _form_text_defects(component), coverage
+
+
 def test_form_metadata_check_rejects_each_missing_component() -> None:
     """The metadata check must detect absent titles, descriptions, and interaction data."""
     planted = {
@@ -356,8 +417,8 @@ def test_contract_publishes_the_canonical_specification_in_field_guidance() -> N
         ]
     )
     assert description.endswith(
-        "[Read the canonical specification](https://github.com/esther-poniatowski/gnomon/"
-        "blob/main/docs/specification/question-task.md)."
+        "; [read the canonical specification](https://github.com/esther-poniatowski/gnomon/"
+        "blob/main/docs/specification/question-task.md)"
     )
 
 

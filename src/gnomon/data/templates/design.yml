@@ -3,7 +3,7 @@
 # a step or a rule is named by a descriptive identifier, never by a number
 # replace every UPPERCASE placeholder; leave a field empty while it is not filled
 
-_schema: gnomon:design@2
+_schema: gnomon:design@3
 title: "SHORT NAME OF THE DESIGN"
 id: design.TOPIC.NAME
 type: design

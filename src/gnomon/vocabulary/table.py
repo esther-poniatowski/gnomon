@@ -1,7 +1,7 @@
 """
 The symbol table of a problem: the declarations collected from its records, those that no
 grammatical field reaches, and the vocabulary record of the problem, a YAML view bound to the schema
-``gnomon:view.vocabulary@3`` that a renderer displays as the other views.
+``gnomon:view.vocabulary@4`` that a renderer displays as the other views.
 """
 
 from __future__ import annotations
@@ -221,7 +221,7 @@ def load_problem(directory: Path, registry: Path | None = None) -> Problem:
 def as_data(problem: Problem) -> dict[str, Any]:
     """Return the vocabulary of a problem in the record form it is stored in."""
     return {
-        "_schema": "gnomon:view.vocabulary@3",
+        "_schema": "gnomon:view.vocabulary@4",
         "id": f"vocab.{problem.name}",
         "type": "vocabulary",
         "title": f"Vocabulary of {problem.name}",

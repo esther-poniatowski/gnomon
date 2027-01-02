@@ -61,7 +61,9 @@ def identifier_pattern(prefix: str) -> str:
     >>> bool(re.fullmatch(identifier_pattern("quest"), "quest.grokking.explain_delay"))
     False
     """
-    return f"^{re.escape(prefix)}" + rf"\.{SEGMENT}" * (RECORD_SEGMENTS[prefix] - 1) + "$"
+    # A hyphen outside a character class is literal. Escaping it breaks ECMAScript /u.
+    literal = re.escape(prefix).replace(r"\-", "-")
+    return f"^{literal}" + rf"\.{SEGMENT}" * (RECORD_SEGMENTS[prefix] - 1) + "$"
 
 
 def topic(identifier: str) -> str | None:

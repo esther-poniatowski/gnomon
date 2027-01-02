@@ -4,7 +4,7 @@
 # replace every UPPERCASE placeholder; leave a field empty while it is not filled
 # specifications follow the order of the specification note
 
-_schema: gnomon:key@2
+_schema: gnomon:key@3
 title: "SHORT NAME OF THE KEY"
 id: key.TOPIC.NAME
 type: key

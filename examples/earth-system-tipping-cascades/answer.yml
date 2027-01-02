@@ -1,6 +1,6 @@
 # tests prediction against a partially known empirical target; the route runs on a stylized model, bound to the phenomenon
 
-_schema: gnomon:answer@4
+_schema: gnomon:answer@6
 title: "Overshoot forecast from a network of four elements"
 id: ans.earth-tipping-subsystems.four-element-overshoot-network
 type: answer
@@ -67,9 +67,11 @@ binding:
 aim_block:
   prediction:
     outputs:
-      - target: {id: phen.earth-tipping-subsystems.transition-sequences, unit: pi}
+      - id: pi
+        target: {id: phen.earth-tipping-subsystems.transition-sequences, unit: pi}
         condition: "peak > conv"
         value: "p_tip(node, \"overshoot\")"
-      - target: {id: phen.earth-tipping-subsystems.transition-sequences, unit: Fi}
+      - id: Fi
+        target: {id: phen.earth-tipping-subsystems.transition-sequences, unit: Fi}
         condition: "peak > conv"
         value: "mean_{member}( tev_m <= time )"

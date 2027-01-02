@@ -1,0 +1,144 @@
+# The schema of the vocabulary that `gnomon vocabulary` generates in the folder of a problem; the
+# record is read-only.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://github.com/esther-poniatowski/gnomon/schemas/views/view.vocabulary.v4.schema.yml
+title: vocabulary of a problem
+description: 'every symbol that the records of one problem declare, the symbols reused across records, the operators that the problem may use, and the directed relations of its target system; the vocabulary is computed from the records and never edited'
+type: object
+readOnly: true
+additionalProperties: false
+required:
+- _schema
+- id
+- type
+- title
+- problem
+- generated_by
+- source_state
+- symbols
+- reused_across_records
+- operators
+- relations
+properties:
+  _schema:
+    description: the contract that fixes the fields of the view
+    const: gnomon:view.vocabulary@4
+  id:
+    description: the identifier of the generated view
+    type: string
+    pattern: '^vocab\.'
+    title: identifier
+  type:
+    description: the record type, here a generated view
+    const: vocabulary
+  title:
+    description: the name of the generated view
+    type: string
+  problem:
+    description: the identifier of the problem under consideration
+    type: string
+  generated_by:
+    description: the command that writes this view
+    type: string
+  source_state:
+    type: string
+    pattern: '^sha256:[0-9a-f]{64}$'
+    description: digest of the canonical authored records from which this view was generated
+  symbols:
+    type: array
+    x-kind: table
+    description: per symbol, the record and the block that declare it, its signature and its name
+    items:
+      type: object
+      additionalProperties: false
+      required:
+      - symbol
+      - declared_in
+      - block
+      - signature
+      - name
+      properties:
+        symbol:
+          description: the symbol declared in the named record
+          type: string
+          x-kind: label
+        declared_in:
+          description: the identifier of the record that declares the symbol
+          type: string
+          x-kind: label
+        block:
+          description: the block of that record in which the symbol is declared
+          type: string
+          x-kind: label
+        signature:
+          description: the indices and arguments declared for this symbol
+          type: array
+          items:
+            type: string
+        name:
+          description: the name associated with the symbol in its declaration
+          type: string
+  reused_across_records:
+    type: object
+    title: symbols reused across records
+    description: each symbol that several records declare, with those records; the same letter then
+      denotes distinct quantities
+    additionalProperties:
+      type: array
+      items:
+        type: string
+  operators:
+    description: the operators available in the problem
+    type: object
+    additionalProperties: false
+    properties:
+      canonical:
+        description: the operators supplied by the canonical registry
+        type: array
+        items:
+          type: string
+        title: canonical operators
+      declared:
+        description: the operators declared by the problem
+        type: object
+        title: operators declared by the problem
+        additionalProperties:
+          type: string
+  relations:
+    type: array
+    x-kind: table
+    title: directed relations
+    description: per edge of the relation graph of the target system, its sources, its reach, the
+      quantities through which it acts, and its ordered tuples
+    items:
+      type: object
+      additionalProperties: false
+      required:
+      - edge
+      - sources
+      - reach
+      - through
+      - tuples
+      properties:
+        edge:
+          description: the identifier of the directed relation
+          type: string
+          x-kind: label
+        sources:
+          description: the constituents from which the relation proceeds
+          type: array
+          items:
+            type: string
+        reach:
+          description: the constituents reached by this relation
+          type: string
+          x-kind: label
+        through:
+          description: the intermediaries through which the relation proceeds
+          type: array
+          items:
+            type: string
+        tuples:
+          description: the ordered tuples specified by this relation
+          type: string
+          title: ordered tuples

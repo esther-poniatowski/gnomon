@@ -1,0 +1,176 @@
+# The schema of a view that `gnomon views` generates; the view is read-only.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://github.com/esther-poniatowski/gnomon/schemas/views/view.inquiry-graph.v2.schema.yml
+title: operational inquiry graph
+description: 'the typed research products, epistemic activities and directed relations that constitute an inquiry; the view is computed from the records and never edited'
+type: object
+readOnly: true
+additionalProperties: false
+required:
+- _schema
+- id
+- type
+- title
+- generated_by
+- source_state
+- graph
+properties:
+  _schema:
+    description: the contract that fixes the fields of the view
+    const: gnomon:view.inquiry-graph@2
+  id:
+    description: the identifier of the generated view
+    const: view.inquiry-graph
+    title: identifier
+  type:
+    description: the record type, here a generated view
+    const: view
+  title:
+    description: the name of the generated view
+    type: string
+  generated_by:
+    description: the command that writes this view
+    type: string
+  source_state:
+    type: string
+    pattern: '^sha256:[0-9a-f]{64}$'
+    description: digest of the canonical authored records from which this view was generated
+  graph:
+    type: object
+    x-kind: graph
+    title: inquiry
+    description: products and activities connected by typed, directed relations
+    additionalProperties: false
+    required:
+    - nodes
+    - edges
+    properties:
+      presentation:
+        $ref: https://github.com/esther-poniatowski/ekphrasis/specs/schemas/graph-presentation.schema.json
+        x-graph-role: presentation
+        title: presentation profile
+        description: reusable semantic defaults embedded once in the graph; retained artifacts may omit the profile
+      nodes:
+        description: the objects represented by the nodes of the graph
+        type: array
+        x-graph-role: nodes
+        items:
+          type: object
+          additionalProperties: false
+          required:
+          - id
+          - category
+          - category_label
+          - shape
+          - marker
+          - kind
+          - family
+          - label
+          - link
+          - status_axis
+          - status
+          - root
+          - root_label
+          properties:
+            id:
+              description: the identifier of the node within this graph
+              type: string
+              x-kind: label
+              x-graph-role: node-id
+              title: identifier
+            category:
+              description: the category used to group nodes in the graph
+              type: string
+              enum: [product, activity, source]
+              x-kind: label
+              x-graph-role: node-category
+            category_label:
+              description: the displayed name of the category
+              type: string
+              x-kind: text
+              x-graph-role: node-category-label
+            shape:
+              description: the shape assigned to the node by the presentation profile
+              type: string
+              enum: [rectangle, capsule, dashed]
+              x-kind: label
+              x-graph-role: node-shape
+            marker:
+              description: the marker identifying the node category
+              type: string
+              x-kind: label
+              x-graph-role: node-marker
+            kind:
+              description: the kind of research object represented by the node
+              type: string
+              x-kind: label
+              x-graph-role: node-kind
+            family:
+              description: the family to which the node belongs
+              type: string
+              x-kind: label
+              x-graph-role: node-family
+            label:
+              description: the text displayed on the node
+              type: string
+              x-graph-role: node-label
+            link:
+              type: [string, object]
+              anyOf:
+                - {type: string}
+                - $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+              x-graph-role: node-link
+              description: the logical target of the record opened from the node label, or the web address of a source; empty when the node has no target
+            status:
+              description: the status recorded for this item
+              type: string
+              x-kind: label
+              x-graph-role: node-status
+            status_axis:
+              description: the property measured by the status of the node
+              type: string
+              x-kind: text
+              x-graph-role: node-status-axis
+            root:
+              description: whether this node is a root of the displayed graph
+              type: boolean
+              x-graph-role: node-root
+            root_label:
+              description: the label shown for the root
+              type: string
+              x-kind: text
+              x-graph-role: node-root-label
+      edges:
+        description: the directed relations between nodes of the graph
+        type: array
+        x-graph-role: edges
+        title: relations
+        items:
+          type: object
+          additionalProperties: false
+          required:
+          - source
+          - target
+          - kind
+          - label
+          properties:
+            source:
+              description: the identifier of the node from which the relation starts
+              type: string
+              x-kind: label
+              x-graph-role: edge-source
+            target:
+              description: the identifier of the node at which the relation ends
+              type: string
+              x-kind: label
+              x-graph-role: edge-target
+            kind:
+              description: the type of directed relation between the two nodes
+              type: string
+              x-kind: label
+              x-graph-role: edge-kind
+            label:
+              description: the text displayed for the relation
+              type: string
+              x-kind: text
+              x-graph-role: edge-label

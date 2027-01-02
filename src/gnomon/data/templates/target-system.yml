@@ -4,7 +4,7 @@
 # replace every UPPERCASE placeholder; leave a field empty while it is not filled
 # specifications follow the order of the specification note
 
-_schema: gnomon:target-system@3
+_schema: gnomon:target-system@4
 title: "NAME OF THE SYSTEM"
 id: system.TOPIC
 type: target-system

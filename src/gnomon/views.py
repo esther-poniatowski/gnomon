@@ -245,7 +245,7 @@ def problem_state(records: Records, *, state: str | None = None) -> dict[str, An
                 }
             )
     return {
-        **_header("problem-state", "State of each problem", _source_state(records, state), 3),
+        **_header("problem-state", "State of each problem", _source_state(records, state), 4),
         "problems": problems,
         "obstacles": obstacles,
     }
@@ -343,7 +343,7 @@ def next_act(
         for n in diagnosis_document.get("narrowings") or []
     ]
     return {
-        **_header("next-act", "Open conditions and ready acts", source_state, 8),
+        **_header("next-act", "Open conditions and ready acts", source_state, 9),
         "conditions": conditions,
         "open_conditions": open_conditions,
         "comparisons": act_comparisons(records or {}),
@@ -363,7 +363,7 @@ def exposure(records: Records, *, state: str | None = None) -> dict[str, Any]:
             "exposure",
             "Exposure of each answer to revision",
             _source_state(records, state),
-            6,
+            7,
         ),
         "graph": exposure_graph(records, rows),
         "exposures": rows,
@@ -376,7 +376,7 @@ def assembly(records: Records, *, state: str | None = None) -> dict[str, Any]:
     :mod:`gnomon.assembly` computes."""
     tables = assembly_tables(records)
     return {
-        **_header("assembly", "Assembly of each level", _source_state(records, state), 3),
+        **_header("assembly", "Assembly of each level", _source_state(records, state), 4),
         "graph": assembly_graph(records, tables),
         **tables,
     }
@@ -396,7 +396,7 @@ def itinerary_progress(
             "itinerary-progress",
             "Progress of each itinerary",
             _source_state(records, state),
-            4,
+            5,
         ),
         "itineraries": [
             {
@@ -432,7 +432,7 @@ def maturity_map(records: Records, *, state: str | None = None) -> dict[str, Any
         for path, value in sorted((record.get("maturity") or {}).items()):
             rows.append({"record": key, "field": str(path), "maturity": str(value)})
     return {
-        **_header("maturity", "Maturity of each record", _source_state(records, state), 2),
+        **_header("maturity", "Maturity of each record", _source_state(records, state), 3),
         "fields": rows,
     }
 
@@ -473,7 +473,7 @@ def inquiry_graph_view(records: Records, *, state: str | None = None) -> dict[st
             "inquiry-graph",
             "Operational inquiry graph",
             _source_state(records, state),
-            1,
+            2,
         ),
         "graph": inquiry_graph(records),
     }
@@ -503,7 +503,7 @@ def question_statements(records: Records, *, state: str | None = None) -> dict[s
             "question-statements",
             "Statement of each question",
             _source_state(records, state),
-            3,
+            4,
         ),
         "statements": rows,
     }

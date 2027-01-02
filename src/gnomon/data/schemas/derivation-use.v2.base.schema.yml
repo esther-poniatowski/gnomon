@@ -1,0 +1,243 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://github.com/esther-poniatowski/gnomon/schemas/derivation-use.v2.base.schema.yml
+title: inquiry use of a derivation
+type: object
+x-version: 2
+required: [id, type, derivation]
+x-identifier: id
+properties:
+  id:
+    title: identifier
+    description: identify this use within the inquiry
+    x-template: derivation-use.TOPIC.NAME
+    x-kind: label
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/record-id
+  type: {const: derivation-use, x-template: derivation-use, title: record type, description: the inquiry use of one proof}
+  derivation:
+    description: select the local proof whose results this inquiry uses
+    x-template: '{id: derivation.TOPIC.NAME}'
+    type: [object]
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+    x-target-contract: ['logismos:derivation-detail@1']
+    required: [id]
+    not:
+      anyOf:
+        - required: [repository]
+        - required: [unit]
+  status:
+    description: state the maturity of this inquiry use
+    x-template: provisional
+    x-vocabulary: .status
+    type: [string, 'null']
+  serves:
+    x-target-contract: ['gnomon:question@1', 'gnomon:question@2', 'gnomon:question@3', 'gnomon:question@4',
+      'gnomon:model@1', 'gnomon:model@2', 'gnomon:model@3', 'gnomon:model@4', 'gnomon:background@1', 'gnomon:background@2', 'gnomon:background@3', 'gnomon:background@4', 'gnomon:model@5', 'gnomon:question@5']
+    description: identify the question, obligation, law or operation that calls for the proof
+    x-template: '{id: quest.TOPIC.NAME}'
+    type: [object, 'null']
+    anyOf:
+      - type: 'null'
+      - $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+        required: [id]
+        not: {required: [repository]}
+  runs_on:
+    description: name the records that supply the premises by their record identifiers
+    x-template: '[mod.TOPIC.NAME]'
+    type: array
+    items:
+      type: [string, 'null']
+      x-kind: label
+  uses:
+    description: name other derivations used in this inquiry
+    x-template: '[derivation.TOPIC.NAME]'
+    type: array
+    uniqueItems: true
+    items:
+      type: string
+      x-kind: label
+      $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/record-id
+  kernel:
+    description: name the step or segment that determines the result
+    x-template: STEP
+    x-kind: label
+    type: string
+    $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/unit-id
+  orientations:
+    type:
+      - array
+      - 'null'
+    x-blank: true
+    x-comment: one entry per non-routine move and per segment
+    description: the prospective rationale of each non-routine move and of each segment
+    # The property whose value keys each entry in the locus of a finding.
+    x-entry-key: id
+    items:
+      # The identifier of each item, a unit of the record that a logical target names.
+      x-identifier: id
+      type: object
+      additionalProperties: false
+      required: [id, of]
+      properties:
+        id:
+          type:
+            - string
+            - 'null'
+          x-template: ORIENTATION-NAME
+          x-kind: label
+          title: identifier
+          description: a descriptive identifier of the orientation, unique within the record
+          examples:
+            - isolate-slow-mode
+        of:
+          type:
+            - string
+            - 'null'
+          x-template: MOVE-OR-SEGMENT-NAME
+          x-kind: label
+          description: name a move or segment in the linked proof
+          examples:
+            - slowest-dominates
+        purpose:
+          type:
+            - string
+            - 'null'
+          x-template: '"TO …"'
+          x-kind: markdown-line
+          description: 'the end of the move, written as a goal: to determine an unknown, or to bring about a change'
+          examples:
+            - to isolate the mode that sets the long-time behavior
+        determines:
+          type:
+            - string
+            - 'null'
+          x-template: SOUGHT-NAME
+          x-kind: label
+          x-comment: either this field or change
+          description: name the goal in the linked proof
+        change:
+          type:
+            - string
+            - 'null'
+          x-vocabulary: orientations.change
+          x-comment: either this field or determines
+          description: the intended change of state that the purpose brings about
+          examples:
+            - isolate
+        occasion:
+          type:
+            - string
+            - 'null'
+          x-template: INTERPRETATION-NAME
+          x-kind: label
+          x-comment: when the purpose does not follow from the sought alone
+          description: name the interpretation in the linked proof that motivates this move
+          examples:
+            - spectral-gap
+        means:
+          type:
+            - string
+            - 'null'
+          x-template: '"KIND OF MOVE, SCHEME OR ACT"'
+          x-kind: markdown-line
+          x-comment: optional
+          description: the kind of move, the scheme or the act that the purpose calls for
+          examples:
+            - take the limit of long times
+        alternatives:
+          type:
+            - array
+            - 'null'
+          x-comment: optional
+          description: the moves considered at that point and set aside, each with its reason
+          items:
+            type: object
+            properties:
+              move:
+                type:
+                  - string
+                  - 'null'
+                x-template: '"THE MOVE SET ASIDE"'
+                x-kind: markdown-line
+                description: the move set aside
+                examples:
+                  - integrate the nonlinear effective dynamics numerically
+              reason:
+                type:
+                  - string
+                  - 'null'
+                x-vocabulary: orientations.reason
+                description: 'why the move considered was set aside: a constraint of validity, or a strategic disadvantage'
+                examples:
+                  - costlier
+        provenance:
+          type:
+            - string
+            - 'null'
+          x-vocabulary: orientations.provenance
+          description: whether the orientation was written while the derivation was carried out, or reconstructed afterwards from a source
+          examples:
+            - reconstructed
+        expected_gain:
+          type:
+            - string
+            - 'null'
+          x-template: '"THE GAIN EXPECTED"'
+          x-kind: markdown-line
+          x-comment: optional
+          description: the gain that the move is expected to bring
+          examples:
+            - one rate in place of the whole spectrum
+  segment_uses:
+    description: identify the design applied by each segment
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, applies]
+      properties:
+        id:
+          title: label
+          description: name the segment in the linked proof
+          x-template: SEGMENT-NAME
+          x-kind: label
+          type: string
+          $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/unit-id
+        applies:
+          title: design
+          description: name the design used by this segment
+          x-template: design.TOPIC.NAME
+          x-kind: label
+          $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/record-id
+  result_uses:
+    description: connect each consequence to the inquiry
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [id]
+      properties:
+        id:
+          title: label
+          description: name the consequence in the linked proof
+          x-template: RESULT-NAME
+          x-kind: label
+          type: string
+          $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/unit-id
+        answers:
+          x-target-contract: ['gnomon:question@1', 'gnomon:question@2', 'gnomon:question@3', 'gnomon:question@4', 'gnomon:model@1', 'gnomon:model@2', 'gnomon:model@3', 'gnomon:model@4', 'gnomon:background@1', 'gnomon:background@2', 'gnomon:background@3', 'gnomon:background@4', 'gnomon:model@5', 'gnomon:question@5']
+          x-template: '{id: quest.TOPIC.NAME, unit: OBLIGATION}'
+          title: inquiry target
+          description: select the obligation discharged or the law or operation served by this result
+          type: [object]
+          $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+          required: [id, unit]
+        record:
+          x-template: '{id: mod.TOPIC.NAME, unit: LAW}'
+          title: registration
+          description: select the law or operation established by this result
+          type: [object]
+          $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+          x-target-contract: ['gnomon:model@1', 'gnomon:model@2', 'gnomon:model@3', 'gnomon:model@4', 'gnomon:background@1', 'gnomon:background@2', 'gnomon:background@3', 'gnomon:background@4', 'gnomon:model@5']
+          required: [id, unit]
+        gain: {type: string, description: state what this result establishes for the inquiry, x-template: '"WHAT THE RESULT ESTABLISHES"'}
+        pattern: {type: string, description: state the pattern that can be reused, x-template: '"REUSABLE PATTERN"'}

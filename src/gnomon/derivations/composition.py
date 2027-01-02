@@ -16,6 +16,7 @@ from .graph import by_id, names
 from .graph import units as declared_units
 
 USE = "gnomon:derivation-use@1"
+USES = frozenset({USE, "gnomon:derivation-use@2"})
 ANAGRAPHE = Tool("anagraphe", ("yml",))
 
 Record = Mapping[str, Any]
@@ -194,10 +195,10 @@ def compose_derivations(
     duplicates: set[str] = set()
     for path, record in records:
         schema = record.get("_schema")
-        if schema not in (DETAIL, USE):
+        if schema != DETAIL and schema not in USES:
             retained.append((path, record))
             continue
-        if schema == USE:
+        if schema in USES:
             errors = record_errors(record)
             if errors:
                 failures.extend(

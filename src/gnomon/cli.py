@@ -532,7 +532,7 @@ def cli_vocabulary(
     ),
 ) -> None:
     """Collect the symbols and operators of one problem into its vocabulary record, a YAML view
-    that a renderer displays through the schema ``gnomon:view.vocabulary@3``.
+    that a renderer displays through the schema ``gnomon:view.vocabulary@4``.
 
     The table is written from the records that can be read. The command names each other record on
     standard error, and then exits with status 1.

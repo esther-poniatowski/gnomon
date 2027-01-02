@@ -33,7 +33,7 @@ from .resources import registry_resources
 VIEW_SCHEMAS = Path(__file__).resolve().parents[2] / "src/gnomon/data/schemas/views"
 
 #: The name of a view schema file: the contract name ``view.<name>`` and the major version of its
-#: contract, as in ``view.next-act.v8.schema.yml`` for ``gnomon:view.next-act@8``.
+#: contract, as in ``view.next-act.v9.schema.yml`` for ``gnomon:view.next-act@9``.
 VIEW_SCHEMA_FILE = re.compile(
     r"view\.(?P<name>[a-z0-9]+(?:-[a-z0-9]+)*)\.v(?P<version>[1-9][0-9]*)\.schema\.yml"
 )
@@ -252,7 +252,7 @@ def test_the_inquiry_graph_connects_products_through_typed_activities() -> None:
         (edge["source"], edge["target"], edge["kind"], edge["label"]) for edge in graph["edges"]
     }
 
-    assert view["_schema"] == "gnomon:view.inquiry-graph@1"
+    assert view["_schema"] == "gnomon:view.inquiry-graph@2"
     assert presentation["profile"] == "gnomon-operational"
     assert presentation["layouts"]["recommended"] == "layered-directed"
     assert {item["id"] for item in presentation["node_kinds"]} >= {
@@ -570,12 +570,12 @@ def test_a_named_scope_writes_only_its_primary_view(tmp_path: Path, scope: str, 
     assert list(document).index("coverage") == list(document).index("source_state") + 1
     schema = yaml.safe_load(_current_view_schema_path(view).read_text(encoding="utf-8"))
     assert schema["properties"]["coverage"]["$ref"].endswith(
-        "/schemas/views/components/coverage.v1.schema.yml"
+        "/schemas/views/components/coverage.v2.schema.yml"
     )
     coverage_schema = yaml.safe_load(
         (
             Path(__file__).resolve().parents[2]
-            / "src/gnomon/data/schemas/views/components/coverage.v1.schema.yml"
+            / "src/gnomon/data/schemas/views/components/coverage.v2.schema.yml"
         ).read_text(encoding="utf-8")
     )
     registry = Registry().with_resource(
@@ -701,7 +701,7 @@ def test_coverage_requires_the_shared_view_header() -> None:
     """Coverage cannot be placed predictably when the source-state header is absent."""
     with pytest.raises(ValueError, match="must carry source_state"):
         attach_view_coverage(
-            {"_schema": "gnomon:view.problem-state@3"},
+            {"_schema": "gnomon:view.problem-state@4"},
             {
                 "scope": "problem-posed",
                 "authored_records": [],
@@ -796,7 +796,7 @@ def test_the_next_act_view_separates_ready_choices_from_required_predecessors() 
 
     view = gnomon.views.next_act(diagnosis, "sha256:" + "0" * 64)
 
-    assert view["_schema"] == "gnomon:view.next-act@8"
+    assert view["_schema"] == "gnomon:view.next-act@9"
     assert view["comparisons"] == []
     assert [group["condition"] for group in view["open_conditions"]] == [
         "definiteness",
@@ -989,22 +989,20 @@ def test_every_view_of_the_worked_inquiries_follows_its_schema_and_is_stable(
         stateless = None
         stateless_with_state = None
         for version in retained:
-            retained_path = (
-                schemas / "compatibility" / name.replace(".yml", f".v{version}.schema.yml")
-            )
-            assert registry["schemas"][f"{family}@{version}"] == str(
-                retained_path.relative_to(root)
-            )
+            retained_path = root / registry["schemas"][f"{family}@{version}"]
             retained_schema = yaml.safe_load(retained_path.read_text(encoding="utf-8"))
             retained_view = _view_for_retained_contract(name.removesuffix(".yml"), version, view)
             if "source_state" not in retained_schema["properties"]:
                 stateless = retained_schema
                 stateless_with_state = {**retained_view}
                 retained_view.pop("source_state")
-            retained_errors = [
-                e.message for e in Draft202012Validator(retained_schema).iter_errors(retained_view)
-            ]
+            retained_validator = Draft202012Validator(retained_schema, registry=resource_registry)
+            retained_errors = [e.message for e in retained_validator.iter_errors(retained_view)]
             assert not retained_errors, f"{name}@{version}: {retained_errors}"
+        if name == "inquiry-graph.yml":
+            # The first graph already required source_state.
+            assert stateless is None
+            continue
         assert stateless is not None, f"{name}: no contract retained without source_state"
         assert stateless_with_state is not None
         assert "Additional properties are not allowed ('source_state' was unexpected)" in [
@@ -1024,7 +1022,7 @@ SENTENCE_FIELDS = {
 LABEL_PREDECESSORS = {"exposure": 3, "question-statements": 2}
 
 #: The contract that introduced each sentence kind, before later independent transitions.
-LABEL_SUCCESSORS = {"exposure": 4, "question-statements": None}
+LABEL_SUCCESSORS = {"exposure": 4, "question-statements": 3}
 
 
 def _view_schema(name: str, version: int | None = None) -> dict[str, Any]:
@@ -1032,8 +1030,10 @@ def _view_schema(name: str, version: int | None = None) -> dict[str, Any]:
     path = (
         _current_view_schema_path(name)
         if version is None
-        else VIEW_SCHEMAS / "compatibility" / f"{name}.v{version}.schema.yml"
+        else VIEW_SCHEMAS / f"view.{name}.v{version}.schema.yml"
     )
+    if not path.exists():
+        path = VIEW_SCHEMAS / "compatibility" / f"{name}.v{version}.schema.yml"
     loaded: dict[str, Any] = yaml.safe_load(path.read_text(encoding="utf-8"))
     return loaded
 
@@ -1193,7 +1193,7 @@ def test_the_progress_reports_the_stage_of_each_itinerary() -> None:
         impeached=set(),
         conditional=set(),
     )
-    assert view["_schema"] == "gnomon:view.itinerary-progress@4"
+    assert view["_schema"] == "gnomon:view.itinerary-progress@5"
     assert view["itineraries"] == [
         {"itinerary": "itin.a.b", "addresses": "prob.a.b", "stage": "in-progress"}
     ]

@@ -1,0 +1,262 @@
+# The schema of a view that `gnomon views` generates; the view is read-only.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://github.com/esther-poniatowski/gnomon/schemas/views/view.exposure.v7.schema.yml
+title: exposure of each answer to revision
+description: 'for each answer, every exposing unit reached when Gnomon walks its dependencies; the table preserves the kind, reason and recorded route of each finding; the graph collapses those findings into answer-to-unit reachability; the view is computed from the records and never edited'
+type: object
+readOnly: true
+additionalProperties: false
+required:
+- _schema
+- id
+- type
+- title
+- generated_by
+- source_state
+- exposures
+- graph
+properties:
+  _schema:
+    description: the contract that fixes the fields of the view
+    const: gnomon:view.exposure@7
+  id:
+    description: the identifier of the generated view
+    const: view.exposure
+    title: identifier
+  type:
+    description: the record type, here a generated view
+    const: view
+  title:
+    description: the name of the generated view
+    type: string
+  generated_by:
+    description: the command that writes this view
+    type: string
+  source_state:
+    type: string
+    pattern: '^sha256:[0-9a-f]{64}$'
+    description: digest of the canonical authored records from which this view was generated
+  coverage:
+    description: the records used at the selected completion target and the kinds needed for later targets
+    $ref: https://github.com/esther-poniatowski/gnomon/schemas/views/components/coverage.v2.schema.yml
+  graph:
+    type: object
+    x-kind: graph
+    title: exposure reachability
+    description: answers connected to every exposing unit reached when Gnomon walks their dependencies
+    additionalProperties: false
+    required: [presentation, nodes, edges]
+    properties:
+      presentation:
+        description: the display conventions for the categories and roles in this graph
+        $ref: https://github.com/esther-poniatowski/ekphrasis/specs/schemas/graph-presentation.schema.json
+        x-graph-role: presentation
+        title: presentation profile
+      nodes:
+        description: the objects represented by the nodes of the graph
+        type: array
+        x-graph-role: nodes
+        title: answers and exposing units
+        items:
+          type: object
+          additionalProperties: false
+          required:
+          - id
+          - category
+          - category_label
+          - shape
+          - marker
+          - kind
+          - family
+          - label
+          - link
+          - status_axis
+          - status
+          - root
+          - root_label
+          - reference
+          - record
+          - role
+          properties:
+            id:
+              description: the identifier of the node within this graph
+              type: string
+              x-kind: label
+              x-graph-role: node-id
+              title: identifier
+            category:
+              description: the category used to group nodes in the graph
+              const: product
+              x-kind: label
+              x-graph-role: node-category
+            category_label:
+              description: the displayed name of the category
+              type: string
+              x-kind: text
+              x-graph-role: node-category-label
+            shape:
+              description: the shape assigned to the node by the presentation profile
+              type: string
+              x-kind: label
+              x-graph-role: node-shape
+            marker:
+              description: the marker identifying the node category
+              type: string
+              x-kind: label
+              x-graph-role: node-marker
+            kind:
+              description: the kind of research object represented by the node
+              enum:
+              - answer
+              - law
+              - move
+              - posit
+              - operation
+              - consequence
+              - presupposition
+              - existence
+              - assumption
+              - commitment
+              x-kind: label
+              x-graph-role: node-kind
+            family:
+              description: the family to which the node belongs
+              const: exposure
+              x-kind: label
+              x-graph-role: node-family
+            label:
+              description: the text displayed on the node
+              type: string
+              x-graph-role: node-label
+            link:
+              type: [string, object]
+              anyOf:
+                - {const: ''}
+                - $ref: https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target
+              x-graph-role: node-link
+              description: the logical target of the authored record opened from the node title; empty when no record is named
+            status_axis:
+              description: the property measured by the status of the node
+              const: Exposure role
+              x-kind: text
+              x-graph-role: node-status-axis
+            status:
+              description: the status recorded for this item
+              enum: [Answer, Revisable unit]
+              x-kind: text
+              x-graph-role: node-status
+            root:
+              description: whether this node is a root of the displayed graph
+              const: false
+              x-graph-role: node-root
+            root_label:
+              description: the label shown for the root
+              const: ''
+              x-kind: text
+              x-graph-role: node-root-label
+            reference:
+              description: the address of the unit represented by the node
+              type: string
+              x-kind: label
+            record:
+              description: the record that contains the exposing unit
+              type: string
+              x-kind: label
+              title: owning record
+            role:
+              description: the role of the node in the exposure of the answer
+              enum: [answer, revisable-unit]
+              x-kind: label
+              title: exposure role
+      edges:
+        description: the directed relations between nodes of the graph
+        type: array
+        x-graph-role: edges
+        title: exposure relations
+        items:
+          type: object
+          additionalProperties: false
+          required: [source, target, kind, label, reasons, vias]
+          properties:
+            source:
+              description: the answer exposed to revision
+              type: string
+              x-kind: label
+              x-graph-role: edge-source
+              title: answer
+            target:
+              description: the unit that exposes the answer to revision
+              type: string
+              x-kind: label
+              x-graph-role: edge-target
+              title: revisable unit
+            kind:
+              description: the kind of unit that exposes the answer
+              const: exposed-by
+              x-kind: label
+              x-graph-role: edge-kind
+            label:
+              description: the text displayed for the relation
+              const: exposed by
+              x-kind: text
+              x-graph-role: edge-label
+            reasons:
+              description: the reasons why this unit exposes the answer to revision
+              type: array
+              uniqueItems: true
+              items:
+                type: string
+                x-kind: text
+            vias:
+              description: the routes by which the answer depends on the unit
+              type: array
+              uniqueItems: true
+              title: routes
+              items:
+                type: string
+                x-kind: text
+  exposures:
+    type: array
+    x-kind: table
+    description: per answer, each unit that exposes it, the kind of that unit, the reason of the exposure,
+      and the record through which the walk reaches it
+    items:
+      type: object
+      additionalProperties: false
+      required:
+      - answer
+      - unit
+      - kind
+      - reason
+      - via
+      properties:
+        answer:
+          description: the identifier of the answer under consideration
+          type: string
+          x-kind: label
+        unit:
+          type: string
+          x-kind: label
+          description: the reference of the exposing unit
+        kind:
+          description: the kind of unit that exposes the answer to revision
+          enum:
+          - law
+          - move
+          - posit
+          - operation
+          - consequence
+          - presupposition
+          - existence
+          - assumption
+          - commitment
+          x-kind: label
+        reason:
+          type: string
+          x-kind: text
+          description: the warrant of a law, the error of a move or an operation, or the state of a posit,
+            a consequence or a presupposition
+        via:
+          type: string
+          description: '`direct` for a ground of the answer, or the derivation, the presupposition or the
+            answer through which the walk reaches the unit'

@@ -1,4 +1,4 @@
-_schema: gnomon:derivation-use@1
+_schema: gnomon:derivation-use@2
 id: derivation-use.TOPIC.NAME
 type: derivation-use
 derivation: {id: derivation.TOPIC.NAME}

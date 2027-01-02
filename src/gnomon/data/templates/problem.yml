@@ -3,7 +3,7 @@
 # the questions serving this problem name it in their field `addresses`
 # replace every UPPERCASE placeholder; leave a field empty while it is not filled
 
-_schema: gnomon:problem@3
+_schema: gnomon:problem@4
 title: "SHORT NAME OF THE PROBLEM"
 statement: "THE PROBLEM IN WORDS: THE RESULT SOUGHT, AND THE OBSTACLE TO OBTAINING IT"
 id: prob.TOPIC.NAME

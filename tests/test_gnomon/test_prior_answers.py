@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 import pytest
+import yaml
 
 from gnomon.answerability import as_document, diagnose
 from gnomon.check import Problem, Workspace, check_workspace, load_workspace
@@ -93,7 +94,7 @@ class Case:
             {"type": "departure", "comparison": self.comparison},
         )
         self.itinerary = {
-            "_schema": "gnomon:itinerary@5",
+            "_schema": "gnomon:itinerary@6",
             "id": f"itin.{topic(self.question['id'])}.prior-search",
             "type": "itinerary",
             "title": "Prior search and comparison",
@@ -132,7 +133,7 @@ class Case:
 def earth(examples: dict[str, Workspace]) -> Case:
     case = Case(examples[EARTH])
     for answer in (case.answer, case.prior):
-        answer["_schema"] = "gnomon:answer@5"
+        answer["_schema"] = "gnomon:answer@6"
         outputs = answer["aim_block"]["prediction"]["outputs"]
         outputs[0]["id"] = "transition-probability"
         outputs[1]["id"] = "transition-time"
@@ -544,11 +545,15 @@ def test_a_comparison_reads_the_candidate_at_the_cited_revision(earth: Case) -> 
 
 def test_a_legacy_prediction_needs_an_author_supplied_identifier(tmp_path: Path) -> None:
     source = EXAMPLES / EARTH / "answer.yml"
-    (tmp_path / "answer.yml").write_bytes(source.read_bytes())
+    legacy = yaml.safe_load(source.read_text(encoding="utf-8"))
+    legacy["_schema"] = "gnomon:answer@4"
+    for output in legacy["aim_block"]["prediction"]["outputs"]:
+        del output["id"]
+    (tmp_path / "answer.yml").write_text(yaml.safe_dump(legacy), encoding="utf-8")
     plan = plan_migration(tmp_path)
     assert not plan.failures
     assert len(plan.blocked) == 1
-    assert plan.blocked[0].current == "gnomon:answer@5"
+    assert plan.blocked[0].current == "gnomon:answer@6"
     assert any("id" in reason for reason in plan.blocked[0].reasons)
 
 

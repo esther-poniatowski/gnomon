@@ -21,11 +21,11 @@ A derivation establishes a consequence from premises. The proof units are define
 
 ## Create the records
 
-To create the graph and the proof in the tool Ekphrasis, use the Logismos schemas in the inquiry registry. For the inquiry use, select the contract `gnomon:derivation-use@1`, or run the command `gnomon init <directory> --with derivation-use --full-template` when starting an inquiry. Give the three records distinct identifiers. Each proof must have exactly one inquiry use in a workspace.
+To create the graph and the proof in the tool Ekphrasis, use the Logismos schemas in the inquiry registry. For the inquiry use, select the contract `gnomon:derivation-use@2`, or run the command `gnomon init <directory> --with derivation-use --full-template` when starting an inquiry. Give the three records distinct identifiers. Each proof must have exactly one inquiry use in a workspace.
 
 1. In the graph, whose contract is `logismos:argument-graph@1`, give each reasoning the identifier of its move or consequence. Put each input under the key `premises[].premise` and the output under the key `conclusion`. Use `{id, unit}` for a record and its unit. For example, the move `diagonalize` takes the model law `representation_flow` and the proof object `hessian`, and yields the object `modal-flow`. Enter the basis of the inference under the key `justification` and its conditions under the key `applies_when`. The individual premise can be qualified in the optional fields `role` and `origin`.
 2. In the proof, whose contract is `logismos:derivation-detail@1`, set the field `argument.id` to the graph identifier. Give each proof unit a distinct label. Within this file, the local unit is identified by a label such as `hessian`. In the graph, that unit is cited as `{id: derivation.grokking.delay-scale, unit: hessian}`. ^derivation-identifiers
-3. In the inquiry use, whose contract is `gnomon:derivation-use@1`, set the field `derivation.id` to the proof identifier. Enter the inquiry fields below. To check the records and the references, run the command `gnomon validate <directory>`. Then, to check the inquiry, run the command `gnomon check <directory>`.
+3. In the inquiry use, whose contract is `gnomon:derivation-use@2`, set the field `derivation.id` to the proof identifier. Enter the inquiry fields below. To check the records and the references, run the command `gnomon validate <directory>`. Then, to check the inquiry, run the command `gnomon check <directory>`.
 
 ## Proof details
 

@@ -1,0 +1,126 @@
+# The schema of a view that `gnomon views` generates; the view is read-only.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://github.com/esther-poniatowski/gnomon/schemas/views/view.problem-state.v4.schema.yml
+title: state of each problem
+description: 'the demand met, the answers and the obstacles of each problem; the view is computed from the records and never edited'
+type: object
+readOnly: true
+additionalProperties: false
+required:
+- _schema
+- id
+- type
+- title
+- generated_by
+- source_state
+- problems
+- obstacles
+properties:
+  _schema:
+    description: the contract that fixes the fields of the view
+    const: gnomon:view.problem-state@4
+  id:
+    description: the identifier of the generated view
+    const: view.problem-state
+    title: identifier
+  type:
+    description: the record type, here a generated view
+    const: view
+  title:
+    description: the name of the generated view
+    type: string
+  generated_by:
+    description: the command that writes this view
+    type: string
+  source_state:
+    type: string
+    pattern: '^sha256:[0-9a-f]{64}$'
+    description: digest of the canonical authored records from which this view was generated
+  coverage:
+    description: the records used at the selected completion target and the kinds needed for later targets
+    $ref: https://github.com/esther-poniatowski/gnomon/schemas/views/components/coverage.v2.schema.yml
+  problems:
+    type: array
+    x-kind: table
+    description: one row per problem, with its demand met, its accepted answers and its candidates; `may_close`
+      marks a problem whose demand is met while its status is still posed
+    items:
+      type: object
+      additionalProperties: false
+      required:
+      - problem
+      - title
+      - status
+      - result_type
+      - request
+      - demand_met
+      - presupposition_denied
+      - accepted
+      - candidates
+      - may_close
+      properties:
+        problem:
+          description: the identifier of the problem under consideration
+          type: string
+          x-kind: label
+        title:
+          description: the title of the problem
+          type: string
+        status:
+          description: the status recorded for this item
+          type: string
+          x-kind: label
+        result_type:
+          description: the kind of result that the problem demands
+          type: string
+          x-kind: label
+        request:
+          description: the number or extent of results that the problem requests
+          type: string
+          x-kind: label
+        demand_met:
+          description: whether the accepted answers meet the demand of the problem
+          type: string
+          x-kind: label
+        presupposition_denied:
+          description: whether the records deny a presupposition of this problem
+          type: string
+          x-kind: label
+        accepted:
+          description: the accepted answers to the question or problem
+          type: string
+          title: accepted answers
+        candidates:
+          description: the answers under consideration for this problem
+          type: string
+        may_close:
+          description: whether the demand is met while the problem is still open
+          type: boolean
+  obstacles:
+    type: array
+    x-kind: table
+    description: per problem and obstacle, whether the problem states it and whether the records show
+      it
+    items:
+      type: object
+      additionalProperties: false
+      required:
+      - problem
+      - obstacle
+      - stated
+      - derived
+      properties:
+        problem:
+          description: the identifier of the problem under consideration
+          type: string
+          x-kind: label
+        obstacle:
+          description: the obstacle to knowledge under consideration
+          type: string
+          x-kind: label
+        stated:
+          description: whether the problem names this obstacle
+          type: boolean
+        derived:
+          description: whether the records establish the obstacle
+          type: boolean

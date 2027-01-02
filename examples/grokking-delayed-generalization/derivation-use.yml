@@ -1,4 +1,4 @@
-_schema: gnomon:derivation-use@1
+_schema: gnomon:derivation-use@2
 type: derivation-use
 id: derivation-use.grokking.delay-scale
 derivation:

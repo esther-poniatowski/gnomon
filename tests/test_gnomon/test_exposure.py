@@ -157,7 +157,7 @@ def test_an_origin_records_the_descent_of_a_derived_law() -> None:
 
 def test_the_view_states_the_kind_of_each_unit() -> None:
     view = exposure(load_workspace(GROKKING).by_id)
-    assert view["_schema"] == "gnomon:view.exposure@6"
+    assert view["_schema"] == "gnomon:view.exposure@7"
     kinds = {row["unit"]: row["kind"] for row in view["exposures"]}
     assert kinds[f"{DERIVATION}.slowest-dominates"] == "move"
     assert kinds["mod.grokking.effective-representation.decoder-step"] == "operation"

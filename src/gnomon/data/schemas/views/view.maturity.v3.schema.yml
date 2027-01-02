@@ -1,0 +1,62 @@
+# The schema of a view that `gnomon views` generates; the view is read-only.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://github.com/esther-poniatowski/gnomon/schemas/views/view.maturity.v3.schema.yml
+title: maturity of each record
+description: 'the maturity of each marked field, and the default of each record; the view is computed from the records and never edited'
+type: object
+readOnly: true
+additionalProperties: false
+required:
+- _schema
+- id
+- type
+- title
+- generated_by
+- source_state
+- fields
+properties:
+  _schema:
+    description: the contract that fixes the fields of the view
+    const: gnomon:view.maturity@3
+  id:
+    description: the identifier of the generated view
+    const: view.maturity
+    title: identifier
+  type:
+    description: the record type, here a generated view
+    const: view
+  title:
+    description: the name of the generated view
+    type: string
+  generated_by:
+    description: the command that writes this view
+    type: string
+  source_state:
+    type: string
+    pattern: '^sha256:[0-9a-f]{64}$'
+    description: digest of the canonical authored records from which this view was generated
+  fields:
+    type: array
+    x-kind: table
+    description: per record and field, its maturity; the row `(default)` gives the maturity of the unmarked
+      fields
+    items:
+      type: object
+      additionalProperties: false
+      required:
+      - record
+      - field
+      - maturity
+      properties:
+        record:
+          description: the identifier of the record in this row
+          type: string
+          x-kind: label
+        field:
+          description: the path of the field within this record
+          type: string
+          x-kind: label
+        maturity:
+          description: the maturity of this field or the default for unmarked fields
+          type: string
+          x-kind: label

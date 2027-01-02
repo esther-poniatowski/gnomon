@@ -1,0 +1,65 @@
+# The shared coverage block of a view selected through `gnomon views --scope`.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://github.com/esther-poniatowski/gnomon/schemas/views/components/coverage.v2.schema.yml
+title: coverage at the selected completion target
+description: the authored records that Gnomon reads for the selected view and each absent record kind required at a subsequent completion target
+type: object
+readOnly: true
+additionalProperties: false
+required:
+- scope
+- authored_records
+- later_record_kinds
+properties:
+  scope:
+    description: the completion target selected for this view
+    type: string
+    x-kind: label
+    title: selected completion target
+  authored_records:
+    type: array
+    x-kind: table
+    title: authored records included
+    description: each started authored record that Gnomon reads to generate the view
+    items:
+      type: object
+      additionalProperties: false
+      required:
+      - record
+      - kind
+      properties:
+        record:
+          description: the identifier of the record in this row
+          type: string
+          x-kind: label
+        kind:
+          description: the kind of the authored record read by the view
+          type: string
+          x-kind: label
+  later_record_kinds:
+    type: array
+    x-kind: table
+    title: absent later record kinds
+    description: each absent record kind required after the selected completion target
+    items:
+      type: object
+      additionalProperties: false
+      required:
+      - due_scope
+      - kind
+      - expected_file
+      properties:
+        due_scope:
+          description: the first later completion target that requires this record kind
+          type: string
+          x-kind: label
+          title: due completion target
+        kind:
+          description: the kind of record missing at the later completion target
+          type: string
+          x-kind: label
+          title: record kind
+        expected_file:
+          description: the file expected to hold the missing record
+          type: string
+          x-kind: label

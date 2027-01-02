@@ -237,7 +237,7 @@ def test_the_assembly_graph_connects_levels_components_and_parts() -> None:
 def test_the_assembly_view_presents_the_graph_before_its_tables() -> None:
     view = assembly(_records(), state="sha256:" + "0" * 64)
 
-    assert view["_schema"] == "gnomon:view.assembly@3"
+    assert view["_schema"] == "gnomon:view.assembly@4"
     assert list(view).index("graph") < list(view).index("levels")
 
 

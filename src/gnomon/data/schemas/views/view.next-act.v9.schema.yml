@@ -1,0 +1,515 @@
+# The schema of a view that `gnomon views` generates; the view is read-only.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://github.com/esther-poniatowski/gnomon/schemas/views/view.next-act.v9.schema.yml
+title: open conditions and ready acts
+description: 'the diagnosis of `gnomon status`, with each open condition separating required predecessors from ready acts, and each valid appraisal compared by its declared rule; the view is computed from the records and never edited'
+type: object
+readOnly: true
+additionalProperties: false
+required:
+- _schema
+- id
+- type
+- title
+- generated_by
+- source_state
+- conditions
+- open_conditions
+- comparisons
+- refuted
+- revisions
+- signals
+- narrowings
+properties:
+  _schema:
+    description: the contract that fixes the fields of the view
+    const: gnomon:view.next-act@9
+  id:
+    description: the identifier of the generated view
+    const: view.next-act
+    title: identifier
+  type:
+    description: the record type, here a generated view
+    const: view
+  title:
+    description: the name of the generated view
+    type: string
+  generated_by:
+    description: the command that writes this view
+    type: string
+  source_state:
+    type: string
+    pattern: '^sha256:[0-9a-f]{64}$'
+    description: digest of the canonical authored records from which this view was generated
+  coverage:
+    description: the records used at the selected completion target and the kinds needed for later targets
+    $ref: https://github.com/esther-poniatowski/gnomon/schemas/views/components/coverage.v2.schema.yml
+  conditions:
+    type: array
+    x-kind: table
+    description: per question, route and condition, its state and what shows it
+    items:
+      type: object
+      additionalProperties: false
+      required:
+      - question
+      - route
+      - condition
+      - state
+      - source
+      properties:
+        question:
+          description: the identifier of the question under consideration
+          type: string
+          x-kind: label
+        route:
+          description: the route through which the question can be answered
+          type: string
+          x-kind: label
+        condition:
+          description: the condition of answerability at this point on the route
+          type: string
+          x-kind: label
+        state:
+          description: the current state of the condition on this route
+          type: string
+          x-kind: label
+        source:
+          description: the evidence for the reported state of the condition
+          type: string
+          x-kind: label
+  open_conditions:
+    type: array
+    x-kind: records
+    description: each open condition and all registered activities that act on it
+    items:
+      type: object
+      additionalProperties: false
+      required:
+      - question
+      - route
+      - condition
+      - required_predecessors
+      - ready_acts
+      properties:
+        question:
+          description: the identifier of the question under consideration
+          type: string
+          x-kind: label
+        route:
+          description: the route through which the question can be answered
+          type: string
+          x-kind: label
+        condition:
+          description: the condition of answerability at this point on the route
+          type: string
+          x-kind: label
+        required_predecessors:
+          type: array
+          x-kind: table
+          description: per waiting activity, its missing inputs and what the activity can produce
+            after those inputs exist and its norm passes
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - activity
+            - missing_inputs
+            - required_inputs
+            - output_type
+            - produces_in
+            - may_unblock
+            properties:
+              activity:
+                description: the activity that awaits the missing inputs
+                type: string
+                x-kind: label
+                title: before activity
+              missing_inputs:
+                description: the required inputs still missing or impeached
+                type: array
+                title: missing unimpeached inputs
+                items:
+                  type: string
+              required_inputs:
+                description: the inputs required to perform the activity
+                type: array
+                title: all required inputs
+                items:
+                  type: string
+              output_type:
+                description: the kind of product that the activity can yield
+                type: string
+                x-kind: label
+              produces_in:
+                type: array
+                title: recorded in
+                description: records or fields that can hold the output; a partial prefix means
+                  that the record holds only part of the product type
+                items:
+                  type: string
+              may_unblock:
+                type: array
+                description: waiting activities that can use this output type after the norm passes
+                items:
+                  type: string
+                  x-kind: label
+        ready_acts:
+          type: array
+          x-kind: table
+          description: the unranked activities available now and what each can produce if its norm
+            passes
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - activity
+            - required_inputs
+            - output_type
+            - produces_in
+            - may_unblock
+            - conditional
+            properties:
+              activity:
+                description: the activity available with the current inputs
+                type: string
+                x-kind: label
+              required_inputs:
+                description: the inputs required to perform the activity
+                type: array
+                items:
+                  type: string
+              output_type:
+                description: the kind of product that the activity can yield
+                type: string
+                x-kind: label
+              produces_in:
+                type: array
+                title: recorded in
+                description: records or fields that can hold the output; a partial prefix means
+                  that the record holds only part of the product type
+                items:
+                  type: string
+              may_unblock:
+                type: array
+                description: waiting activities that can use this output type after the norm passes
+                items:
+                  type: string
+                  x-kind: label
+              conditional:
+                description: whether the activity depends on a conditional input
+                type: boolean
+  comparisons:
+    type: array
+    x-kind: records
+    title: comparisons from supplied criteria
+    description: each valid appraisal, with the authored inputs and every relation derived by its
+      declared rule
+    items:
+      type: object
+      additionalProperties: false
+      required:
+      - itinerary
+      - appraisal
+      - question
+      - route
+      - rule
+      - rule_statement
+      - selection
+      - leading_acts
+      - criteria
+      - acts
+      - judgments
+      - relations
+      properties:
+        itinerary:
+          description: the identifier of the itinerary that contains the step or appraisal
+          type: string
+          x-kind: label
+        appraisal:
+          description: the identifier of the appraisal within its itinerary
+          type: string
+          x-kind: label
+        question:
+          description: the identifier of the question under consideration
+          type: string
+          x-kind: label
+        route:
+          description: the route through which the question can be answered
+          type: string
+          x-kind: label
+        rule:
+          description: the rule used to compare the acts
+          const: ordinal-dominance
+          x-kind: label
+        rule_statement:
+          description: the stated procedure for comparing the acts
+          type: string
+          x-kind: text
+        selection:
+          description: whether the comparison determines a choice
+          type: string
+          enum:
+          - determined
+          - unresolved
+          x-kind: label
+        leading_acts:
+          description: the acts that no other considered act dominates
+          type: array
+          title: undominated acts
+          items:
+            type: string
+            x-kind: label
+        criteria:
+          description: the criteria supplied for the comparison
+          type: array
+          x-kind: table
+          title: supplied criteria
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - criterion
+            - question
+            - scale
+            - preferred
+            properties:
+              criterion:
+                description: the criterion under which the act is judged
+                type: string
+                x-kind: label
+              question:
+                description: the question answered by applying this criterion
+                type: string
+                x-kind: markdown-line
+              scale:
+                description: the ordered values admitted by this criterion
+                type: array
+                title: ordered scale
+                items:
+                  type: string
+                  x-kind: label
+              preferred:
+                description: the direction of preference on the scale
+                type: string
+                enum:
+                - higher
+                - lower
+                x-kind: label
+                title: preferred direction
+        acts:
+          description: the acts included in the comparison
+          type: array
+          x-kind: table
+          title: considered acts
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - act
+            - activity
+            - acts_on
+            - available_means
+            properties:
+              act:
+                description: the identifier of the act within the appraisal
+                type: string
+                x-kind: label
+              activity:
+                description: the activity that the step performs or the researcher may perform
+                type: string
+                x-kind: label
+              acts_on:
+                description: the object on which the act operates
+                type: string
+                x-kind: label
+              available_means:
+                description: the means available for performing this act
+                type: array
+                items:
+                  type: string
+                  x-kind: markdown-line
+        judgments:
+          description: the recorded values and their bases for each act and criterion
+          type: array
+          x-kind: table
+          title: supplied judgments
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - act
+            - criterion
+            - value
+            - basis
+            properties:
+              act:
+                description: the identifier of the act within the appraisal
+                type: string
+                x-kind: label
+              criterion:
+                description: the criterion under which the act is judged
+                type: string
+                x-kind: label
+              value:
+                description: the value assigned to this act on the scale of the criterion
+                type: string
+                x-kind: label
+              basis:
+                description: the evidence or reasoning for assigning the value
+                type: string
+                x-kind: markdown-line
+        relations:
+          description: the comparisons derived from the supplied judgments
+          type: array
+          x-kind: table
+          title: pairwise relations
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - act
+            - other
+            - relation
+            - better_on
+            - worse_on
+            - equal_on
+            properties:
+              act:
+                description: the identifier of the act within the appraisal
+                type: string
+                x-kind: label
+              other:
+                description: the other act in this comparison
+                type: string
+                x-kind: label
+                title: compared with
+              relation:
+                description: the result of comparing the two acts by ordinal dominance
+                type: string
+                enum:
+                - dominates
+                - dominated-by
+                - equivalent
+                - incomparable
+                x-kind: label
+              better_on:
+                description: the criteria on which this act ranks above the other
+                type: array
+                items:
+                  type: string
+                  x-kind: label
+              worse_on:
+                description: the criteria on which this act ranks below the other
+                type: array
+                items:
+                  type: string
+                  x-kind: label
+              equal_on:
+                description: the criteria on which the two acts have equal values
+                type: array
+                items:
+                  type: string
+                  x-kind: label
+  refuted:
+    type: array
+    x-kind: table
+    title: refuted conditions
+    description: the conditions that call for a revision
+    items:
+      type: object
+      additionalProperties: false
+      required:
+      - question
+      - route
+      - condition
+      properties:
+        question:
+          description: the identifier of the question under consideration
+          type: string
+          x-kind: label
+        route:
+          description: the route through which the question can be answered
+          type: string
+          x-kind: label
+        condition:
+          description: the condition of answerability at this point on the route
+          type: string
+          x-kind: label
+  revisions:
+    type: array
+    x-kind: table
+    description: per revision, its kind and the dependents still to review, each with the relation and
+      the warrant class that flag it
+    items:
+      type: object
+      additionalProperties: false
+      required:
+      - step
+      - record
+      - kind
+      - to_review
+      properties:
+        step:
+          description: the identifier of the step within its itinerary
+          type: string
+          x-kind: label
+        record:
+          description: the record affected by the revision
+          type: string
+          x-kind: label
+        kind:
+          description: the kind of revision that triggered the review
+          type: string
+          x-kind: label
+        to_review:
+          description: the dependent records that still require review
+          type: string
+  signals:
+    type: array
+    x-kind: table
+    description: the records impeached or conditional, and the steps whose norm is judged anew
+    items:
+      type: object
+      additionalProperties: false
+      required:
+      - record
+      - signal
+      properties:
+        record:
+          description: the identifier of the record in this row
+          type: string
+          x-kind: label
+        signal:
+          description: the state that calls for review of this record
+          type: string
+  narrowings:
+    type: array
+    x-kind: table
+    title: narrowings of scope
+    description: per answer whose test fails beyond a subdomain that the test names, the scope-narrowing
+      revision that the failure proposes
+    items:
+      type: object
+      additionalProperties: false
+      required:
+      - answer
+      - holds_on
+      - test
+      - assessment
+      properties:
+        answer:
+          description: the identifier of the answer under consideration
+          type: string
+          x-kind: label
+        holds_on:
+          description: the subdomain on which the tested claim still holds
+          type: string
+        test:
+          description: the test that limits the scope of the answer
+          type: string
+          x-kind: label
+        assessment:
+          description: the assessment that records the test and its verdict
+          type: string
+          x-kind: label

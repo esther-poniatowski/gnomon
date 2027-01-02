@@ -63,13 +63,13 @@ def test_the_plan_maps_each_retained_contract_to_its_successor(tmp_path: Path) -
     plan = plan_migration(tmp_path)
 
     assert [(m.previous, m.current, len(m.records)) for m in plan.contracts] == [
-        ("gnomon:problem@1", "gnomon:problem@3", 2),
-        ("gnomon:problem@2", "gnomon:problem@3", 1),
+        ("gnomon:problem@1", "gnomon:problem@4", 2),
+        ("gnomon:problem@2", "gnomon:problem@4", 1),
     ]
     assert plan.writable
     assert _assert_plan(yaml.safe_dump(plan.document()))["contracts"] == [
-        {"from": "gnomon:problem@1", "to": "gnomon:problem@3"},
-        {"from": "gnomon:problem@2", "to": "gnomon:problem@3"},
+        {"from": "gnomon:problem@1", "to": "gnomon:problem@4"},
+        {"from": "gnomon:problem@2", "to": "gnomon:problem@4"},
     ]
     assert (tmp_path / "a.yml").read_bytes() == first
 
@@ -88,7 +88,7 @@ def test_semantic_repair_is_blocked_instead_of_inferred(tmp_path: Path) -> None:
     assert not plan.contracts
     assert not plan.writable
     assert len(plan.blocked) == 1
-    assert plan.blocked[0].current == "gnomon:problem@3"
+    assert plan.blocked[0].current == "gnomon:problem@4"
     assert any("banana is not admitted" in reason for reason in plan.blocked[0].reasons)
     assert path.read_bytes() == before
 
@@ -99,7 +99,7 @@ def test_current_records_generated_views_and_foreign_yaml_need_no_migration(
     """The planner limits its scope to outdated authored Gnomon records."""
     _write(
         tmp_path / "problem.yml",
-        "_schema: gnomon:problem@3\ntype: problem\nid: prob.topic.name\nstatus: posed\n",
+        "_schema: gnomon:problem@4\ntype: problem\nid: prob.topic.name\nstatus: posed\n",
     )
     _write(
         tmp_path / "view.yml",
@@ -127,7 +127,7 @@ def test_unknown_contract_missing_binding_and_malformed_yaml_are_reported(
     assert "not a published" in plan.blocked[0].reasons[0]
     broken, missing = map(str, plan.failures)
     assert "broken.yml" in broken
-    assert missing.endswith("quest.topic.missing has no _schema; write _schema: gnomon:question@4")
+    assert missing.endswith("quest.topic.missing has no _schema; write _schema: gnomon:question@5")
     assert not plan.writable
 
 
@@ -140,7 +140,7 @@ def test_the_command_writes_the_plan_and_no_record(tmp_path: Path) -> None:
 
     assert result.exit_code == 0, result.output
     assert _assert_plan(target.read_text(encoding="utf-8"))["_schema"] == PLAN_CONTRACT
-    assert "a.yml: would update gnomon:problem@1 -> gnomon:problem@3" in result.stdout
+    assert "a.yml: would update gnomon:problem@1 -> gnomon:problem@4" in result.stdout
     assert (tmp_path / "a.yml").read_bytes() == record
 
 
@@ -151,7 +151,7 @@ def test_without_output_the_plan_takes_standard_output(tmp_path: Path) -> None:
 
     assert result.exit_code == 0, result.output
     assert _assert_plan(result.stdout)["contracts"] == [
-        {"from": "gnomon:problem@1", "to": "gnomon:problem@3"}
+        {"from": "gnomon:problem@1", "to": "gnomon:problem@4"}
     ]
     assert "plan written" in result.stderr
 
@@ -170,14 +170,14 @@ def test_one_blocked_record_withholds_the_whole_plan(tmp_path: Path) -> None:
 
     assert result.exit_code == 1
     assert not target.exists()
-    assert "b.yml: cannot migrate gnomon:problem@1 -> gnomon:problem@3" in result.stderr
+    assert "b.yml: cannot migrate gnomon:problem@1 -> gnomon:problem@4" in result.stderr
     assert "no plan written" in result.stdout
 
 
 def test_a_current_workspace_needs_no_plan(tmp_path: Path) -> None:
     _write(
         tmp_path / "problem.yml",
-        "_schema: gnomon:problem@3\ntype: problem\nid: prob.topic.name\nstatus: posed\n",
+        "_schema: gnomon:problem@4\ntype: problem\nid: prob.topic.name\nstatus: posed\n",
     )
 
     result = CliRunner().invoke(app, ["migrate", str(tmp_path)])

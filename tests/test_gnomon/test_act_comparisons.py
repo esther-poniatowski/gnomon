@@ -140,11 +140,11 @@ def test_the_next_act_contract_displays_a_complete_comparison() -> None:
     view = next_act({}, "sha256:" + "0" * 64, {"itin.demo.cause": itinerary})
     schema_path = (
         Path(__file__).resolve().parents[2]
-        / "src/gnomon/data/schemas/views/view.next-act.v8.schema.yml"
+        / "src/gnomon/data/schemas/views/view.next-act.v9.schema.yml"
     )
     schema = yaml.safe_load(schema_path.read_text(encoding="utf-8"))
 
-    assert view["_schema"] == "gnomon:view.next-act@8"
+    assert view["_schema"] == "gnomon:view.next-act@9"
     assert view["comparisons"][0]["selection"] == "determined"
     assert list(Draft202012Validator(schema).iter_errors(view)) == []
 

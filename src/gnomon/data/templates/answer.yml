@@ -5,7 +5,7 @@
 # replace every UPPERCASE placeholder; leave a field empty while it is not filled
 # record test verdicts in an assessment file
 
-_schema: gnomon:answer@5
+_schema: gnomon:answer@6
 title: "SHORT NAME OF THE CANDIDATE ANSWER"
 id: ans.TOPIC.NAME
 type: answer

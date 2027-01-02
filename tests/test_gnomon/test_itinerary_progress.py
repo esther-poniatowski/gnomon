@@ -72,7 +72,7 @@ def test_progress_graph_preserves_branches_cycles_and_every_displayed_origin() -
     nodes = {node["id"]: node for node in graph["nodes"] if node["category"] == "activity"}
     edges = {(edge["source"], edge["target"], edge["kind"]) for edge in graph["edges"]}
 
-    assert view["_schema"] == "gnomon:view.itinerary-progress@4"
+    assert view["_schema"] == "gnomon:view.itinerary-progress@5"
     assert list(nodes) == [
         "itin.a.join",
         "itin.a.failed",
@@ -163,7 +163,7 @@ def test_progress_graph_links_an_unrecorded_schema_to_its_realized_question() ->
 def test_current_contract_validates_the_graph_and_retains_the_tabular_predecessor() -> None:
     schema_root = ROOT / "src" / "gnomon" / "data" / "schemas" / "views"
     current = yaml.safe_load(
-        (schema_root / "view.itinerary-progress.v4.schema.yml").read_text(encoding="utf-8")
+        (schema_root / "view.itinerary-progress.v5.schema.yml").read_text(encoding="utf-8")
     )
     retained = yaml.safe_load(
         (schema_root / "compatibility" / "itinerary-progress.v3.schema.yml").read_text(
@@ -184,7 +184,7 @@ def test_current_contract_validates_the_graph_and_retains_the_tabular_predecesso
     )
 
     assert not list(Draft202012Validator(current, registry=registry).iter_errors(view))
-    assert current["properties"]["_schema"]["const"] == "gnomon:view.itinerary-progress@4"
+    assert current["properties"]["_schema"]["const"] == "gnomon:view.itinerary-progress@5"
     assert current["properties"]["graph"]["x-kind"] == "graph"
     assert retained["properties"]["_schema"]["const"] == "gnomon:view.itinerary-progress@3"
     assert retained["properties"]["steps"]["x-kind"] == "table"

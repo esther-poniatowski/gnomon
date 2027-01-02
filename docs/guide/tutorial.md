@@ -123,7 +123,7 @@ The object of a question is identified through records by the [subject of the qu
 
 The act is recorded by the step `identify`. This step instantiates the activity `subject-identification`, takes the question schema produced by the step `formulate`, and outputs the identified subject, held by the phenomenon record. Its norm passed on 2026-10-27.
 
-Each record is checked by the command `gnomon validate` against the contract named in its field `_schema`, such as `gnomon:phenomenon@3`:
+Each record is checked by the command `gnomon validate` against the contract named in its field `_schema`, such as `gnomon:phenomenon@4`:
 
 ```sh
 gnomon validate examples/grokking-delayed-generalization
@@ -133,7 +133,7 @@ gnomon validate examples/grokking-delayed-generalization
 15 records checked, 0 errors found, 0 templates not yet filled
 ```
 
-For this stage, the result means that the phenomenon record fits the contract `gnomon:phenomenon@3`: for instance, its commitment and its evidential status take admitted values. The files of the derivation are counted one by one here, so the count is fifteen. A contract covers one record at a time. Therefore, the agreement of the records with one another is not established by this result; it is checked by the command `gnomon check`.
+For this stage, the result means that the phenomenon record fits the contract `gnomon:phenomenon@4`: for instance, its commitment and its evidential status take admitted values. The files of the derivation are counted one by one here, so the count is fifteen. A contract covers one record at a time. Therefore, the agreement of the records with one another is not established by this result; it is checked by the command `gnomon check`.
 
 ## Stage 4: specify the target and admit the background
 

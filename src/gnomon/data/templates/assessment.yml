@@ -6,7 +6,7 @@
 # give `not-applicable` to a test whose specification is empty in the question
 # fill the appraisal for one answer at a time; name another candidate only when one exists
 
-_schema: gnomon:assessment@4
+_schema: gnomon:assessment@5
 title: "SHORT NAME OF THE ASSESSMENT"
 id: assess.TOPIC.NAME
 type: assessment

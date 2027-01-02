@@ -63,7 +63,7 @@ Open the file `active-slice/question.yml`, then run the command *Diagnose setup*
 In the sparse question form, only the fields required at the `question-typed` checkpoint are present. Fill the form until its saved source has the following content:
 
 ```yaml
-_schema: gnomon:question@4
+_schema: gnomon:question@5
 title: "Mathematical account of delayed generalization"
 statement: "Which mathematical properties of training produce the delay between fitting the training data and generalizing to held-out data?"
 id: quest.grokking.explain-delay
@@ -127,12 +127,12 @@ Therefore, apply the [selective-promotion rule](../procedures/inquiry/promoting-
 
 ## Promote the selected subject
 
-Run the command *Create instance* twice. First, choose *Target system record — gnomon:target-system@3* for `active-slice/target-system.yml`. Second, choose *Phenomenon record — gnomon:phenomenon@3* for `active-slice/phenomenon.yml`.
+Run the command *Create instance* twice. First, choose *target system record contract — gnomon:target-system@4* for `active-slice/target-system.yml`. Second, choose *phenomenon record contract — gnomon:phenomenon@4* for `active-slice/phenomenon.yml`.
 
 Fill the target-system form:
 
 ```yaml
-_schema: gnomon:target-system@3
+_schema: gnomon:target-system@4
 title: "Trained networks in selected runs"
 id: system.delayed-generalization-networks
 type: target-system
@@ -152,7 +152,7 @@ reference_class:
 Fill the phenomenon form with the observed behavior and its data pointer:
 
 ```yaml
-_schema: gnomon:phenomenon@3
+_schema: gnomon:phenomenon@4
 title: "Delayed generalization"
 statement: "The network fits its training data before its performance on held-out data improves."
 id: phen.grokking.delayed-generalization

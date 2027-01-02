@@ -1,0 +1,76 @@
+# The schema of a view that `gnomon views` generates; the view is read-only.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://github.com/esther-poniatowski/gnomon/schemas/views/view.question-statements.v4.schema.yml
+title: statement of each question
+description: 'the statement of each question, authored and composed from its fields in the statement frame; the view is computed from the records and never edited'
+type: object
+readOnly: true
+additionalProperties: false
+required:
+- _schema
+- id
+- type
+- title
+- generated_by
+- source_state
+- statements
+properties:
+  _schema:
+    description: the contract that fixes the fields of the view
+    const: gnomon:view.question-statements@4
+  id:
+    description: the identifier of the generated view
+    const: view.question-statements
+    title: identifier
+  type:
+    description: the record type, here a generated view
+    const: view
+  title:
+    description: the name of the generated view
+    type: string
+  generated_by:
+    description: the command that writes this view
+    type: string
+  source_state:
+    type: string
+    pattern: '^sha256:[0-9a-f]{64}$'
+    description: digest of the canonical authored records from which this view was generated
+  statements:
+    type: array
+    x-kind: table
+    description: per question, the statement authored and the statement composed from its fields; the
+      slots that the fields leave unfilled are written in brackets and listed under gaps
+    items:
+      type: object
+      additionalProperties: false
+      required:
+      - question
+      - aim
+      - authored
+      - composed
+      - gaps
+      properties:
+        question:
+          description: the identifier of the question under consideration
+          type: string
+          x-kind: label
+        aim:
+          description: the kind of knowledge that the question seeks
+          type: string
+          x-kind: label
+          title: epistemic aim
+        authored:
+          description: the statement entered by the researcher
+          type: string
+          x-kind: markdown-line
+          title: authored statement
+        composed:
+          description: the statement assembled from the fields of the question
+          type: string
+          x-kind: markdown-line
+          title: composed statement
+        gaps:
+          description: the slots of the statement frame left unfilled
+          type: string
+          x-kind: label
+          title: unfilled slots

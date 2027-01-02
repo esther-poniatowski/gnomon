@@ -682,7 +682,7 @@ def test_init_offers_the_inquiry_use_instead_of_the_standalone_derivation(tmp_pa
     result = runner.invoke(app, ["init", str(folder), "--with", "derivation-use"])
     assert result.exit_code == 0, result.output
     use = yaml.safe_load((folder / "derivation-use.yml").read_text(encoding="utf-8"))
-    assert use["_schema"] == "gnomon:derivation-use@1"
+    assert use["_schema"] == "gnomon:derivation-use@2"
     assert use["derivation"] == {"id": "derivation.TOPIC.NAME"}
     result = runner.invoke(app, ["init", str(folder), "--with", "derivation"])
     assert result.exit_code == 1
